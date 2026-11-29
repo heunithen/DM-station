@@ -34,3 +34,8 @@ El resultado del módulo se genera en `dist/characters` cuando se ejecuta desde 
 ## Arquitectura
 
 DM Station está pensada como aplicación de escritorio multiplataforma (objetivo: Tauri) para dirigir partidas presenciales. El mapa y la grilla son referencias para la mesa física, no un VTT.
+
+
+## Validación automatizada
+
+El workflow `Character app validation` se ejecuta en cada Pull Request que modifica el módulo. Comprueba las operaciones CRUD de IndexedDB, los tipos y componentes Svelte, y la compilación de Vite. Estas comprobaciones no sustituyen todavía una prueba manual del flujo completo dentro del navegador.
