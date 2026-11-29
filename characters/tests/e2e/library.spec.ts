@@ -10,15 +10,29 @@ test('creator opens and the local library survives reload and reopening a charac
   await expect(page.getByRole('heading', { name: /Creación de personaje/ })).toBeVisible();
   await expect(page.getByText('Concepto del personaje')).toBeVisible();
 
-  // Exercise the same IndexedDB storage module used by the UI, in a real browser.
+  // Insert a persisted record into the browser's real IndexedDB database.
+  // CRUD behavior of CharacterStorage is covered separately by the Node tests.
   await page.evaluate(async () => {
-    const { CharacterStorage } = await import('/DM-station/characters/src/character-storage.js');
-    await CharacterStorage.save({
-      id: 'e2e-character-persistence',
-      name: 'Personaje de prueba',
-      sections: [{ name: 'PERSONAJE', stats: [{ name: 'Clase', value: 'Guerrero' }] }],
-      portrait: ''
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('dm-station-characters', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
     });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('characters', 'readwrite');
+      tx.objectStore('characters').put({
+        id: 'e2e-character-persistence',
+        name: 'Personaje de prueba',
+        sections: [{ name: 'PERSONAJE', stats: [{ name: 'Clase', value: 'Guerrero' }] }],
+        portrait: '',
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
   });
 
   await page.reload();
