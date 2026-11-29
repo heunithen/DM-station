@@ -84,9 +84,41 @@ body{background:var(--app);color:var(--ink)}
 .campaign-card span{font-size:9px;letter-spacing:1.3px;color:#b49ae8;text-transform:uppercase}
 .campaign-empty{padding:20px;border:1px dashed #514b61;border-radius:8px;color:#aaa6bb;font-size:12px;grid-column:1/-1}
 .campaign-foot{margin-top:28px;color:#777589;font-size:10px}
+
+.campaign-screen{background:#171821;align-items:stretch;justify-content:flex-start;padding:0;overflow:auto}
+.campaign-shell{width:100%;max-width:none;max-height:none;min-height:100%;display:flex;flex-direction:column}
+.campaign-top{height:66px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,72px);background:#20212c;border-bottom:1px solid #383849}
+.campaign-brand{margin:0;gap:11px}.campaign-brand .brandmark{width:32px;height:32px;border-radius:9px;font-size:17px}
+.campaign-brand strong{font-size:12px;letter-spacing:1.7px}.campaign-brand small{font-size:10px;color:#9d9bad}
+.campaign-top-label{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#a49db7}
+.campaign-content{width:min(1120px,calc(100% - 48px));margin:0 auto;padding:clamp(30px,6vh,66px) 0 34px;flex:1}
+.campaign-intro{margin:0 0 28px}.campaign-intro .eyebrow{font-size:9px;letter-spacing:2px;color:#b49ae8}
+.campaign-intro h1{font:500 clamp(26px,4vw,34px) Georgia,serif;margin:9px 0 7px;color:#efedf6}
+.campaign-intro p{max-width:580px;color:#a6a4b7;font-size:12px;line-height:1.65}
+.campaign-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px}
+.campaign-toolbar h2{font:500 16px Georgia,serif;color:#e7e4ef;margin:0}
+.campaign-create{background:#7251a8;border:1px solid #8b6abd;color:#fff;border-radius:6px;padding:9px 13px;font-size:11px;font-weight:650}
+.campaign-create:hover{background:#8663bb}
+.campaign-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:17px}
+.campaign-card{display:flex;flex-direction:column;padding:0;overflow:hidden;background:#242531;border:1px solid #414153;border-radius:8px;text-align:left;color:#e9e6f1;min-height:245px;transition:border-color .15s,transform .15s,background .15s}
+.campaign-card:hover{border-color:#9475c4;background:#2a2939;transform:translateY(-2px)}
+.campaign-cover{height:132px;position:relative;overflow:hidden;background:linear-gradient(135deg,#5c536f,#262a39)}
+.campaign-cover:before,.campaign-cover:after{content:"";position:absolute;inset:0}
+.campaign-cover:before{background:radial-gradient(ellipse at 50% 110%,#a58bca55,transparent 55%),linear-gradient(145deg,transparent 35%,#11121c99)}
+.campaign-cover:after{opacity:.45;background:linear-gradient(155deg,transparent 48%,#171821 49% 51%,transparent 52%),linear-gradient(25deg,transparent 56%,#171821 57% 59%,transparent 60%)}
+.campaign-cover .cover-symbol{position:absolute;inset:0;display:grid;place-items:center;font:48px Georgia,serif;color:#e0d1fa99;text-shadow:0 4px 18px #08081099}
+.campaign-cover .cover-tag{position:absolute;z-index:1;left:13px;top:12px;font-size:8px;letter-spacing:1.4px;text-transform:uppercase;color:#f0eaff;background:#201d2dbb;padding:5px 7px;border-radius:3px}
+.campaign-card-body{padding:13px 14px 12px;display:flex;flex-direction:column;flex:1}
+.campaign-card b{font:500 17px Georgia,serif;margin:0 0 6px;color:#f0edf7}
+.campaign-description{font-size:10px;color:#aaa8ba;line-height:1.45;min-height:29px}
+.campaign-meta{display:flex;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;color:#8f8da2;font-size:9px}
+.campaign-meta strong{font-weight:500;color:#b7a0e1}
+.campaign-empty{padding:26px;border:1px dashed #514b61;border-radius:8px;color:#aaa6bb;font-size:12px;grid-column:1/-1;background:#22232f}
+.campaign-foot{width:min(1120px,calc(100% - 48px));margin:0 auto;padding:15px 0 22px;border-top:1px solid #343444;color:#777589;font-size:9px}
+@media(max-width:600px){.campaign-top{padding:0 16px}.campaign-top-label{display:none}.campaign-content{width:calc(100% - 32px);padding-top:30px}.campaign-list{grid-template-columns:1fr}.campaign-cover{height:115px}.campaign-foot{width:calc(100% - 32px)}}
 </style>
 </head>
-<body><section class="campaign-screen" id="campaignScreen"><div class="campaign-shell"><div class="campaign-brand"><div class="brandmark">✦</div><div><strong>DM STATION</strong><small>Tu espacio de dirección de juego</small></div></div><div class="campaign-intro"><div class="eyebrow">Dungeon Master workspace</div><h1>¿Qué campaña vamos a dirigir?</h1><p>Crea una campaña nueva o continúa una que ya tengas guardada. Cada campaña conserva sus escenas y su espacio de trabajo en este dispositivo.</p></div><div class="campaign-actions"><button class="campaign-create" id="createCampaign">＋ Crear campaña</button></div><div class="campaign-list" id="campaignList"></div><div class="campaign-foot">Los datos se almacenan localmente en este navegador.</div></div></section><div class="app hidden">
+<body><section class="campaign-screen" id="campaignScreen"><div class="campaign-shell"><header class="campaign-top"><div class="campaign-brand"><div class="brandmark">✦</div><div><strong>DM STATION</strong><small>Tu espacio de dirección de juego</small></div></div><div class="campaign-top-label">Biblioteca de campañas</div></header><main class="campaign-content"><div class="campaign-intro"><div class="eyebrow">DUNGEON MASTER WORKSPACE</div><h1>Campañas</h1><p>Selecciona una campaña para continuar o crea una nueva aventura. Cada una conserva su propio mundo, escenas y herramientas.</p></div><div class="campaign-toolbar"><h2>Tu biblioteca</h2><button class="campaign-create" id="createCampaign">＋ Nueva campaña</button></div><div class="campaign-list" id="campaignList"></div></main><footer class="campaign-foot">Los datos de tus campañas se guardan localmente en este dispositivo.</footer></div></section><div class="app hidden">
 <header class="topbar">
  <div class="brand"><div class="brandmark">✦</div><span>DM STATION</span></div>
  <div class="topgroup"><button class="topbtn" id="campaignName">⌂ &nbsp; Confines de Valdoria ▾</button><span class="divider"></span><span class="crumb">Escena / <b id="crumbScene">Bosque de los susurros</b></span></div>
@@ -138,7 +170,7 @@ try{campaigns=JSON.parse(localStorage.getItem('dmstation-campaigns-v1'))||[]}cat
 if(!campaigns.length){try{const legacy=JSON.parse(localStorage.getItem('dmstation-workspace-v4'));if(legacy?.scenes?.length)campaigns=[{id:'legacy-'+Date.now(),name:'Confines de Valdoria',workspace:legacy,updatedAt:Date.now()}]}catch(e){}}
 let selectedLayer=0,zoom=100,grid=false;
 function persist(){if(activeCampaignId){const item=campaigns.find(x=>x.id===activeCampaignId);if(item){item.workspace=state;item.updatedAt=Date.now();localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns))}}localStorage.setItem('dmstation-workspace-v4',JSON.stringify(state));$('.status').innerHTML='<i></i> Guardado local'}
-function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map(x=>'<button class="campaign-card" data-campaign="'+esc(x.id)+'"><span>CAMPAÑA GUARDADA</span><b>'+esc(x.name)+'</b><small>'+(x.workspace?.scenes?.length||0)+' escenas · Última sesión '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</small></button>').join(''):'<div class="campaign-empty">Todavía no hay campañas. Crea una para comenzar a preparar tu partida.</div>';box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign))}
+function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map((x,i)=>{const themes=[['#66627d','#252a3b','✦','FANTASÍA'],['#6b5a50','#29232a','♜','AVENTURA'],['#4d6670','#202a35','◇','MISTERIO'],['#655477','#282337','⚔','CAMPAÑA']];const t=themes[i%themes.length];const desc=x.description||'Una aventura por descubrir. Continúa donde quedó la última sesión.';return '<button class="campaign-card" data-campaign="'+esc(x.id)+'"><div class="campaign-cover" style="background:linear-gradient(135deg,'+t[0]+','+t[1]+')"><span class="cover-tag">'+t[3]+'</span><span class="cover-symbol">'+t[2]+'</span></div><div class="campaign-card-body"><b>'+esc(x.name)+'</b><span class="campaign-description">'+esc(desc)+'</span><div class="campaign-meta"><span>'+(x.workspace?.scenes?.length||0)+' escenas</span><strong>Última sesión · '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</strong></div></div></button>'}).join(''):'<div class="campaign-empty">Todavía no hay campañas guardadas.<br>Crea una campaña para comenzar a preparar tu partida.</div>';box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign))}
 function openCampaign(id){const item=campaigns.find(x=>x.id===id);if(!item)return;activeCampaignId=id;state=item.workspace||JSON.parse(JSON.stringify(starter));if(!state.scenes?.length)state=JSON.parse(JSON.stringify(starter));$('#campaignScreen').classList.add('hidden');$('.app').classList.remove('hidden');$('#campaignName').textContent='⌂  '+item.name+' ▾';render();persist()}
 $('#createCampaign').onclick=()=>{const name=prompt('Nombre de la campaña');if(!name?.trim())return;const workspace=JSON.parse(JSON.stringify(starter));workspace.scenes=workspace.scenes.slice(0,1);const item={id:'campaign-'+Date.now(),name:name.trim(),workspace,updatedAt:Date.now()};campaigns.push(item);localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns));openCampaign(item.id)};
 
