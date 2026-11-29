@@ -5,7 +5,7 @@ test('creator opens and the local library survives reload and reopening a charac
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.goto('/DM-station/characters/');
-  await expect(page.getByRole('heading', { name: 'Personajes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Personajes', exact: true })).toBeVisible();
   await page.getByRole('button', { name: /Iniciar creación de personaje/ }).first().click();
   await expect(page.getByRole('heading', { name: /Creación de personaje/ })).toBeVisible();
   await expect(page.getByText('Concepto del personaje')).toBeVisible();
