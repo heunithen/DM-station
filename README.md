@@ -39,4 +39,4 @@ DM Station está pensada como aplicación de escritorio multiplataforma (objetiv
 
 ## Validación automatizada
 
-El workflow `Character app validation` se ejecuta en cada Pull Request que modifica el módulo. Comprueba las operaciones CRUD de IndexedDB, los tipos y componentes Svelte, y la compilación de Vite. Estas comprobaciones no sustituyen todavía una prueba manual del flujo completo dentro del navegador.
+El workflow `Character app validation` se ejecuta en cada Pull Request que modifica el módulo. Comprueba las operaciones CRUD de IndexedDB, los tipos y componentes Svelte, una prueba de navegador con Chromium para abrir el creador y recuperar una ficha tras recargar, y la compilación de Vite. La prueba automatizada cubre la persistencia y reapertura de fichas; la comunicación real de tiradas dentro del panel integrado todavía requiere una prueba manual.
