@@ -6,3 +6,4 @@ import App from './LocalApp.svelte';
 
 const app = new App({ target: document.getElementById('app')! });
 export default app;
+import './styles/dm-station-purple-theme.css';
