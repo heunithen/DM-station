@@ -1778,21 +1778,13 @@
   async function builderRollAbility(ability:string) {
     if (builderRolledScoresByAbility[ability] !== undefined || builderRollingAbility) return;
     builderRollingAbility = ability;
-    notice = 'Esperando resultado de Dice+ para '+ability+'…';
-    try {
-      const resultText = await rollQuickDicePlus('4d6kh3','Característica '+ability);
-      const match = resultText.match(/(?:Total:\s*)?(-?\d+)\s*$/);
-      const value = match ? Number(match[1]) : NaN;
-      if (!Number.isInteger(value) || value < 3 || value > 18) throw new Error('Dice+ no devolvió un total válido para '+ability+'. Resultado: '+resultText);
-      builderRolledScoresByAbility = {...builderRolledScoresByAbility,[ability]:value};
-      builderData.abilities = {...builderData.abilities,[ability]:value};
-      builderRolledScores = Object.values(builderRolledScoresByAbility);
-      notice = ability+': '+value+'. Tiradas completadas: '+builderRolledScores.length+'/6.';
-    } catch(error) {
-      notice = error instanceof Error ? error.message : 'No se pudo obtener el resultado de Dice+.';
-    } finally {
-      builderRollingAbility = '';
-    }
+    const dice = Array.from({length:4}, () => Math.floor(Math.random()*6)+1).sort((a,b)=>a-b);
+    const value = dice.slice(1).reduce((sum,die)=>sum+die,0);
+    builderRolledScoresByAbility = {...builderRolledScoresByAbility,[ability]:value};
+    builderData.abilities = {...builderData.abilities,[ability]:value};
+    builderRolledScores = Object.values(builderRolledScoresByAbility);
+    notice = ability+': '+value+' (4d6, se descarta '+dice[0]+'). Tiradas completadas: '+builderRolledScores.length+'/6.';
+    builderRollingAbility = '';
   }
   function builderSetAbilityMethod(event?:Event) {
     if (event) builderData.method = (event.currentTarget as HTMLSelectElement).value;
@@ -5446,7 +5438,7 @@ import './styles/character-portrait-picker.css';
                     {:else if builderData.method === 'pointBuy'}
                       <div class="builder-ability-stepper"><button type="button" class="secondary ability-plus" aria-label={'Subir '+ability} on:click={()=>builderAdjustPointBuy(ability,1)} disabled={Number(builderData.abilities[ability])>=15||builderPointCost()-BUILDER_POINT_COST[Number(builderData.abilities[ability])]+BUILDER_POINT_COST[Number(builderData.abilities[ability])+1]>27}>+</button><strong>{builderData.abilities[ability]}</strong><button type="button" class="secondary ability-minus" aria-label={'Bajar '+ability} on:click={()=>builderAdjustPointBuy(ability,-1)} disabled={Number(builderData.abilities[ability])<=8}>−</button></div>
                     {:else if builderData.method === 'rolled'}
-                      <div class="builder-ability-stepper"><strong>{builderData.abilities[ability] || 0}</strong><button type="button" class="secondary" on:click={()=>builderRollAbility(ability)} disabled={builderRolledScoresByAbility[ability] !== undefined || Boolean(builderRollingAbility) || !obrReady}>{builderRollingAbility === ability ? 'Tirando…' : builderRolledScoresByAbility[ability] !== undefined ? 'Tirada hecha' : 'Tirar en Dice+'}</button></div>
+                      <div class="builder-ability-stepper"><strong>{builderData.abilities[ability] || 0}</strong><button type="button" class="secondary" on:click={()=>builderRollAbility(ability)} disabled={builderRolledScoresByAbility[ability] !== undefined || Boolean(builderRollingAbility)}>{builderRollingAbility === ability ? 'Tirando…' : builderRolledScoresByAbility[ability] !== undefined ? 'Tirada hecha' : 'Tirar en Dice+'}</button></div>
                     {:else}
                       <input type="number" min="1" max="20" step="1" bind:value={builderData.abilities[ability]} />
                     {/if}
