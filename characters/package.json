@@ -8,7 +8,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "svelte": "^3.59.2"
+    "svelte": "^3.59.2",
+    "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^2.0.3",
