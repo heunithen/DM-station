@@ -5895,8 +5895,6 @@ import ITEMS from './items.json';
   }
 
 
-  async function refreshGithubCharacters() { cloudRecords = []; cloudStatus = 'Guardado local en este dispositivo.'; }
-
   async function restoreOwnSheet() {
     if (obrRole !== 'PLAYER') return;
     try {
