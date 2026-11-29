@@ -1,5 +1,4 @@
 {
-  "extends": "@tsconfig/svelte/tsconfig.json",
   "compilerOptions": {
     "allowJs": true,
     "checkJs": false,
@@ -9,9 +8,13 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "strict": false,
-    "moduleResolution": "bundler",
+    "moduleResolution": "node",
     "target": "ES2020",
-    "module": "ESNext"
+    "module": "ESNext",
+    "lib": [
+      "ES2020",
+      "DOM"
+    ]
   },
   "include": [
     "src/**/*"
