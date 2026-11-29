@@ -7071,7 +7071,7 @@ import './styles/character-portrait-picker.css';
       {/if}
       {#if sheet && !playerCreating && !masterViewingEntry}
         <section class="panel player-character-actions">
-          {#if webReadOnly}<p class="muted">Ficha compartida para consulta. No se pueden modificar sus datos desde este enlace.</p><button class="primary" type="button" on:click={() => exportCharacterSummary(sheet, playerName)}>Exportar resumen PDF</button>
+          {#if webReadOnly}<p class="muted">Ficha compartida para consulta. No se pueden modificar sus datos desde este enlace.</p>
           {:else if demoPreview}
             <p class="muted"><strong>Vista de ejemplo.</strong> Este personaje es ficticio y no se guarda ni modifica tu ficha.</p>
             <button class="secondary" on:click={closeDemoPreview}>Volver al inicio</button>
