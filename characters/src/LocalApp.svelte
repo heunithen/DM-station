@@ -1003,33 +1003,6 @@
     }
   }
 
-  const statBubblePending = new Map<string, { playerName: string; stats: any }>();
-  const statBubbleTimers = new Map<string, ReturnType<typeof setTimeout>>();
-  const statBubbleProcessing = new Set<string>();
-
-  function syncSheetStatsFromStatBubbles(characterId: string, playerNameValue: string, stats: any) {
-    if (!supabaseRoomId || !characterId || !stats || typeof stats !== 'object') return;
-    if (obrRole !== 'GM' && characterId !== supabasePlayerId) return;
-
-    // Conservar solo la última lectura recibida durante una ráfaga de cambios.
-    statBubblePending.set(characterId, {
-      playerName: playerNameValue,
-      stats: {
-        health: Number(stats.health),
-        'max health': Number(stats['max health']),
-        'temporary health': Number(stats['temporary health']),
-        'armor class': Number(stats['armor class'])
-      }
-    });
-
-    const previousTimer = statBubbleTimers.get(characterId);
-    if (previousTimer) clearTimeout(previousTimer);
-    statBubbleTimers.set(characterId, setTimeout(() => {
-      statBubbleTimers.delete(characterId);
-      void flushStatBubbleChanges(characterId);
-    }, 180));
-  }
-
   async function flushStatBubbleChanges(_characterId: string) { return; }
 
   function registerStatBubblesSync() { return; }
@@ -2801,10 +2774,10 @@
       }
       // La ficha se abre solo después de confirmar su guardado en el registro compartido.
       const characterToSave = JSON.parse(JSON.stringify(generated)) as RawSheet;
-      await saveCharacterToSupabase(characterToSave);
+      const savedCharacter = await saveCharacterToSupabase(characterToSave);
       clearBuilderDraft();
       builderPreview = null;
-      sheet = characterToSave;
+      sheet = (savedCharacter || characterToSave) as RawSheet;
       playerCreating = false;
       demoPreview = false;
       activeTab = 'Datos';
