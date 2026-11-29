@@ -1,5 +1,10 @@
 <script lang="ts">
   import './styles/character-library.css';
+  import { onMount } from 'svelte';
+  import { fetchWithTimeout } from './fetchWithTimeout';
+  import { createRetryScheduler } from './retryScheduler';
+  import { GithubCharacterStorage, type GithubConfig, type GithubCharacterRecord } from './githubCharacterStorage';
+
   import './styles/creator-and-sheet-polish.css';
   import './styles/character-sheet-core.css';
   import './styles/character-progression-controls.css';
@@ -14,15 +19,10 @@
   import './styles/director-layers.css';
   import './styles/character-spells.css';
   import { expandEncounterForCombat } from './encounterRules.mjs';
-import { onMount } from 'svelte';
-import { fetchWithTimeout } from './fetchWithTimeout';
-import { createRetryScheduler } from './retryScheduler';
   import { CharacterStorage } from '../../src/character-storage.js';
-  const OBR = Object.create(null);
-  OBR.isAvailable = false;
+  const OBR: any = { isAvailable: false };
   
-  import { GithubCharacterStorage, type GithubConfig, type GithubCharacterRecord } from './githubCharacterStorage';
-  import { ELF_BONUS_SKILLS, getAllowedWeaponMasteries, getStandardArrayAssignments, isOriginFeatDistinct, isSpeciesSkillAllowed, isValidAbilityIncreases, isValidUniqueSelection } from './builderRules.mjs';
+    import { ELF_BONUS_SKILLS, getAllowedWeaponMasteries, getStandardArrayAssignments, isOriginFeatDistinct, isSpeciesSkillAllowed, isValidAbilityIncreases, isValidUniqueSelection } from './builderRules.mjs';
   import { getBackgroundCharacteristics } from './backgroundCharacteristics.mjs';
 
   const KEY = 'com.heunithen.dnd2024-character-builder/character';
