@@ -1,4 +1,4 @@
-.character-library{font-family:Inter,system-ui,sans-serif}
+.character-library{position:fixed;inset:0;z-index:40;overflow:auto;font-family:Inter,system-ui,sans-serif}
 .character-library .primary{background:#7251a8;border:1px solid #8b6abd;color:#fff;border-radius:6px;padding:10px 14px;font-size:11px;font-weight:650;cursor:pointer}
 .character-library .primary:hover{background:#8663bb}
 .character-library .danger-text{background:transparent;border:0;color:#d68b98;font-size:11px;cursor:pointer}
