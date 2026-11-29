@@ -9,7 +9,7 @@ La rama `feature/dnd2024-character-integration` incorpora:
 - Creador de personajes D&D 2024 dentro de DM Station, abierto como panel integrado.
 - Biblioteca local de personajes con creación, edición, consulta y eliminación.
 - Persistencia mediante IndexedDB, sin depender de Owlbear Rodeo ni de un servicio remoto para guardar fichas.
-- La biblioteca gráfica completa de 204 imágenes del repositorio original está trasladada a `characters/public/`, conservando sus carpetas y rutas: retratos, ilustraciones de especie, emblemas de clase, iconos y demás recursos. Se sirve desde el propio módulo, sin depender del sitio original ni de una conexión externa. Las imágenes subidas por el usuario quedan guardadas dentro de la ficha local.
+- La biblioteca gráfica completa de 204 imágenes del repositorio original está trasladada a `characters/public/`, conservando sus carpetas y rutas: retratos, ilustraciones de especie, emblemas de clase, iconos y demás recursos. Los 176 archivos de la carpeta de retratos están incorporados a las galerías de selección de la ficha y del creador. Todos los recursos se sirven desde el propio módulo, sin depender del sitio original ni de una conexión externa. Las imágenes subidas por el usuario quedan guardadas dentro de la ficha local.
 - Conservación de borradores del creador en el navegador.
 - Retirada de la integración heredada de Owlbear Rodeo, sincronización de salas, tracker de combate del director y generador de encuentros.
 - Tiradas de características durante la creación con 4d6, descartando el dado menor.
