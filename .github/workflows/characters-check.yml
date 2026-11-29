@@ -1,0 +1,28 @@
+name: Character app validation
+on:
+  push:
+    branches: [main, feature/dnd2024-character-integration]
+    paths:
+      - 'characters/**'
+      - 'src/character-storage.js'
+      - '.github/workflows/characters-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: characters
+        run: npm install
+      - name: Check Svelte and TypeScript
+        working-directory: characters
+        run: npm run check
+      - name: Build character app
+        working-directory: characters
+        run: npm run build
