@@ -95,7 +95,7 @@
   let spellChangeOriginal: string[] = [];
 
 
-  let syncStatus = 'Owlbear Rodeo no está conectado.';
+  let syncStatus = 'Guardado local en este dispositivo.';
   let autoSyncTimer: ReturnType<typeof setTimeout>;
   let syncInProgress = false;
   let syncPending = false;
@@ -2774,7 +2774,7 @@
       }
       // La ficha se abre solo después de confirmar su guardado en el registro compartido.
       const characterToSave = JSON.parse(JSON.stringify(generated)) as RawSheet;
-      const savedCharacter = await saveCharacterToSupabase(characterToSave);
+      const savedCharacter = await saveCharacterLocal(characterToSave);
       clearBuilderDraft();
       builderPreview = null;
       sheet = (savedCharacter || characterToSave) as RawSheet;
@@ -3336,7 +3336,7 @@ import ITEMS from './items.json';
     supabaseSaving = true;
     try {
       const snapshot = JSON.parse(JSON.stringify(sheet)) as RawSheet;
-      await saveCharacterToSupabase(snapshot);
+      await saveCharacterLocal(snapshot);
       syncPending = JSON.stringify(sheet) !== JSON.stringify(snapshot);
       if (syncPending) autoSyncRetry.schedule(350);
     } catch (error) {
@@ -3414,7 +3414,7 @@ import ITEMS from './items.json';
       if (!imported || typeof imported !== 'object' || !Array.isArray(imported.sections)) {
         throw new Error('Formato de ficha no válido');
       }
-      await saveCharacterToSupabase(imported);
+      await saveCharacterLocal(imported);
       sheet = imported;
       playerCreating = false;
       importOpen = false;
@@ -3674,7 +3674,7 @@ import ITEMS from './items.json';
     try { const value = JSON.parse(getCharacterStat(target, section, field) || '{}'); return value && typeof value === 'object' ? value : {}; }
     catch { return {}; }
   }
-  async function saveCharacterToSupabase(snapshot: RawSheet, _playerId?: string, _playerNameValue?: string) {
+  async function saveCharacterLocal(snapshot: RawSheet, _playerId?: string, _playerNameValue?: string) {
     if (demoPreview) return;
     const saved = await CharacterStorage.save(snapshot);
     syncStatus = 'Ficha guardada en este dispositivo.';
@@ -3690,7 +3690,7 @@ import ITEMS from './items.json';
     void CharacterStorage.save(snapshot).then(async saved => {
       if (sheet?.id === snapshot.id) sheet = saved as RawSheet;
       characterLibrary = await CharacterStorage.list() as RawSheet[];
-      syncStatus = 'Guardado local';
+      syncStatus = 'Guardado en este dispositivo';
     }).catch(error => { syncStatus = 'Error al guardar localmente: ' + (error instanceof Error ? error.message : String(error)); });
   }
   function captureProgressionSections():RawSection[] {
@@ -5308,10 +5308,10 @@ import ITEMS from './items.json';
     if (levelUpIsPlayer) {
       sheet = updated;
       syncPending = false;
-      void saveCharacterToSupabase(updated).then(() => { syncStatus = 'Ficha guardada en Supabase.'; }).catch(error => { syncStatus = 'Error al guardar en Supabase: ' + String(error); });
+      void saveCharacterLocal(updated).then(() => { syncStatus = 'Ficha guardada en Supabase.'; }).catch(error => { syncStatus = 'Error al guardar en Supabase: ' + String(error); });
     } else {
       const playerId=levelUpEntry.playerId;
-      void saveCharacterToSupabase(updated, playerId, levelUpEntry.playerName).then(() => loadSupabaseRoomCharacters()).catch(error => { syncStatus = 'Error al guardar en Supabase: ' + String(error); notice = 'No se pudo guardar el cambio de nivel en la base de datos.'; });
+      void saveCharacterLocal(updated, playerId, levelUpEntry.playerName).then(() => loadSupabaseRoomCharacters()).catch(error => { syncStatus = 'Error al guardar en Supabase: ' + String(error); notice = 'No se pudo guardar el cambio de nivel en la base de datos.'; });
     }
     levelUpEntry=null;
     levelUpIsPlayer=false;
@@ -5826,7 +5826,7 @@ import ITEMS from './items.json';
     roomStatSending.add(entry.playerId);
     roomStatSending = new Set(roomStatSending);
     try {
-      await saveCharacterToSupabase(pending, entry.playerId, entry.playerName);
+      await saveCharacterLocal(pending, entry.playerId, entry.playerName);
       if (roomStatPending.get(entry.playerId) === pending) {
         roomStatPending.delete(entry.playerId);
         roomStatPending = new Map(roomStatPending);
