@@ -261,6 +261,19 @@ const modules={
 'Ajustes':()=>'<p>Preferencias generales de la aplicación.</p><div class="module-row">Almacenamiento<small>Local en este navegador</small></div><div class="module-row">Modo de trabajo<small>DM individual · D&D</small></div>'
 };
 $('#closeCharacterApp').onclick=()=>$('#characterAppOverlay').classList.add('hidden');
+window.addEventListener('message',event=>{
+ if(event.origin!==window.location.origin || event.source!==$('#characterAppOverlay iframe')?.contentWindow) return;
+ const data=event.data;
+ if(data?.type==='dm-station:roll' && typeof data.notation==='string'){
+  $('#characterAppOverlay').classList.add('hidden');
+  openModule('Dados');
+  window.setTimeout(()=>{
+   const formula=$('#diceFormula');
+   if(formula){formula.value=data.notation;formula.dispatchEvent(new Event('input',{bubbles:true}));}
+   toast('Tirada preparada: '+data.notation+(data.label?' · '+data.label:''));
+  },40);
+ }
+});
 function openModule(name){
 function renderSceneFiles(){
  const box=$('#sceneFileList');if(!box)return;const files=scene().files||[];
