@@ -2043,7 +2043,7 @@
       const toolOptions=BUILDER_BACKGROUND_TOOL_OPTIONS[builderData.background]||[];
       add(toolOptions.length>0&&!toolOptions.includes(builderData.backgroundToolChoice),'Competencia con herramienta del trasfondo.');
       add(!builderOriginFeatChoicesOk(backgroundFeat,builderData.backgroundFeatChoices,builderData.backgroundMagicCantrips,builderData.backgroundMagicSpell),'Elecciones de la dote del trasfondo.');
-      add(!builderValidFeatChoices(backgroundFeat,builderData.backgroundFeatChoices,'background'),'La dote del trasfondo contiene una elección incompatible o repetida con otra competencia.');
+      add(!builderValidFeatChoices(backgroundFeat,builderData.backgroundFeatChoices,'background'),'Dote del trasfondo «'+backgroundFeat+'»: alguna opción seleccionada está repetida o ya se obtiene por otra fuente. Sustituye la opción incompatible en este bloque.');
     }
 
     if(step===3) {
@@ -2056,7 +2056,7 @@
       if(builderData.species==='Humano') {
         add(!isOriginFeatDistinct(builderData.species,backgroundFeat,builderData.speciesExtraFeat,BUILDER_FEATS),'La dote adicional humana debe ser válida y distinta de la dote del trasfondo.');
         add(!builderOriginFeatChoicesOk(builderData.speciesExtraFeat,builderData.speciesFeatChoices,builderData.speciesMagicCantrips,builderData.speciesMagicSpell),'Elecciones de la dote de origen adicional humana.');
-        add(!builderValidFeatChoices(builderData.speciesExtraFeat,builderData.speciesFeatChoices,'species'),'La dote adicional humana contiene una elección incompatible o repetida con otra competencia.');
+        add(!builderValidFeatChoices(builderData.speciesExtraFeat,builderData.speciesFeatChoices,'species'),'Dote adicional humana «'+builderData.speciesExtraFeat+'»: alguna opción está repetida o ya se obtiene por el trasfondo, otra dote o la especie. Sustituye la opción incompatible en este bloque.');
       }
     }
 
@@ -2079,10 +2079,11 @@
     if(step===6) {
       const selected=builderData.classSkillChoices.filter(Boolean);
       const validSkills=isValidUniqueSelection(selected,BUILDER_CLASS_SKILLS[builderData.className].options,BUILDER_CLASS_SKILLS[builderData.className].count,[...background.skills,builderData.speciesSkill,...featSkills]);
-      add(!validSkills,'Competencias de habilidad de clase: revisa la cantidad, las opciones y que no se repitan competencias.');
+      add(!validSkills,'Competencias de clase: elige exactamente '+BUILDER_CLASS_SKILLS[builderData.className].count+' habilidades permitidas y distintas de las que ya obtienes por trasfondo, especie o dotes.');
       add(cls.weaponCount>0&&!isValidUniqueSelection(builderData.weaponMasteries,getAllowedWeaponMasteries(builderData.className,BUILDER_WEAPON_MASTERY_OPTIONS),cls.weaponCount),'Maestrías con armas: revisa la cantidad y elige únicamente armas permitidas para tu clase, sin repetir.');
       const allSkillChoices=[...background.skills,...selected,builderData.speciesSkill,...featSkills].filter(Boolean);
-      add(new Set(allSkillChoices).size!==allSkillChoices.length,'Competencias de habilidad: hay una habilidad repetida entre el trasfondo, la especie, la clase o las dotes.');
+      const skillConflicts=builderSkillConflictDetails();
+      add(skillConflicts.length>0,'Habilidades duplicadas: '+skillConflicts.join('; ')+'. Cada habilidad solo puede obtenerse una vez. Cambia la selección en la fuente indicada.');
       const expectedTools=builderData.className==='Bardo'?3:builderData.className==='Monje'?1:0;
       const validTools=builderData.className==='Bardo'?BUILDER_MUSICAL_INSTRUMENTS:builderData.className==='Monje'?[...BUILDER_ARTISAN_TOOLS,...BUILDER_MUSICAL_INSTRUMENTS]:[];
       const featTools=[...builderData.backgroundFeatChoices,...builderData.speciesFeatChoices].filter(choice=>BUILDER_FEAT_TOOL_OPTIONS.includes(choice));
@@ -2141,6 +2142,14 @@
   }
   type BuilderChoiceField = 'backgroundFeatChoices'|'backgroundMagicCantrips'|'speciesFeatChoices'|'speciesMagicCantrips'|'languages'|'classExpertise'|'weaponMasteries'|'classToolsChoices'|'classSkillChoices'|'warlockTomeCantrips'|'warlockTomeRituals'|'selectedCantrips'|'wizardSpellbook'|'selectedSpells';
   let builderStepError = '';
+  let builderInvalidFieldKeys:string[] = [];
+  function builderFieldInvalid(key:string) { return builderInvalidFieldKeys.includes(key); }
+  function builderSkillConflictDetails() {
+    const groups:[string,string[]][]=[['Trasfondo',BUILDER_BACKGROUND_DATA[builderData.background]?.skills||[]],['Especie',builderData.speciesSkill?[builderData.speciesSkill]:[]],['Dote del trasfondo',builderData.backgroundFeatChoices.filter(choice=>BUILDER_SKILL_OPTIONS.includes(choice))],['Dote adicional de especie',builderData.species==='Humano'?builderData.speciesFeatChoices.filter(choice=>BUILDER_SKILL_OPTIONS.includes(choice)):[]],['Clase',builderData.classSkillChoices.filter(Boolean)]];
+    const owners=new Map<string,string[]>();
+    for(const [source,values] of groups) for(const value of values) if(value) owners.set(value,[...(owners.get(value)||[]),source]);
+    return [...owners.entries()].filter(([,sources])=>sources.length>1).map(([name,sources])=>name+' ('+sources.join(' + ')+')');
+  }
   let choiceCursorProgress: {x:number;y:number;count:number;max:number} | null = null;
   let choiceCursorPosition = {x:0,y:0};
   function trackChoiceCursor(event:PointerEvent) {
@@ -2175,6 +2184,7 @@
     builderData=nextData;
     choiceCursorProgress = {...choiceCursorPosition,count:updated.length,max};
     builderStepError='';
+    builderInvalidFieldKeys=[];
   }
   function builderStepCanAdvance():boolean {
     if(builderStep===0||builderStep===1) return true;
@@ -2569,6 +2579,7 @@
   }
   async function finishBuilder() {
     builderStepError = '';
+    builderInvalidFieldKeys = [];
     try {
       const missing = builderMissingFields();
       if (missing.length) {
@@ -2583,6 +2594,14 @@
             8:'Magia y conjuros',9:'Idiomas',10:'Detalles del personaje'
           };
           const issues = builderStepMissingFields(firstInvalidStep);
+          if(firstInvalidStep===2) builderInvalidFieldKeys=['backgroundFeatChoices'];
+          if(firstInvalidStep===3) builderInvalidFieldKeys=['speciesFeatChoices'];
+          if(firstInvalidStep===6) {
+            if(issues.some(issue=>/habilidad|habilidades/i.test(issue))) builderInvalidFieldKeys.push('classSkillChoices','backgroundFeatChoices','speciesFeatChoices','speciesSkill');
+            if(issues.some(issue=>/herramientas/i.test(issue))) builderInvalidFieldKeys.push('classToolsChoices');
+            if(issues.some(issue=>/pericias/i.test(issue))) builderInvalidFieldKeys.push('classExpertise');
+            if(issues.some(issue=>/maestrías con armas/i.test(issue))) builderInvalidFieldKeys.push('weaponMasteries');
+          }
           builderStepError = 'No se puede generar la ficha. Revisa estos campos:\nHe vuelto al paso «' + (stepNames[firstInvalidStep] || 'Creación del personaje') + '» porque hay una elección incompleta o incompatible.\n\nRevisa exactamente lo siguiente:\n• ' + issues.join('\n• ') + '\n\nCorrige estos campos y continúa. Si hay otro problema en un paso posterior, el asistente volverá a señalarlo antes de guardar.';
         } else {
           builderStepError = 'No se puede generar la ficha. Revisa estos campos: hay elecciones incompatibles en la creación del personaje. Revisa los pasos anteriores.';
@@ -2612,7 +2631,8 @@
       keepBuilderAtTop();
     } catch (error) {
       console.error('Error al generar la ficha:', error);
-      builderStepError = 'No se pudo generar la ficha: ' + (error instanceof Error ? error.message : String(error));
+      builderInvalidFieldKeys=[];
+      builderStepError = 'No se pudo generar la ficha. La aplicación encontró un error al construir o guardar la ficha: ' + (error instanceof Error ? error.message : String(error)) + '. Tus elecciones siguen en el asistente; revisa el paso señalado y vuelve a intentarlo.';
       requestAnimationFrame(() => document.querySelector('.builder-step-error')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
     }
   }
@@ -5489,7 +5509,7 @@ import './styles/character-portrait-picker.css';
               {/if}
               {#if builderBackgroundSetup && builderBackgroundChosen}
               {#if ['Habilidoso','Fabricante','Músico'].includes(BUILDER_BACKGROUND_DATA[builderData.background].feat)}
-                <div class="builder-choice-wrapper"><strong>Elecciones de la dote {BUILDER_BACKGROUND_DATA[builderData.background].feat}</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Opciones de la dote del trasfondo</strong><span>{builderData.backgroundFeatChoices.length}/{3}</span></div><div class="builder-checkbox-grid">{#each builderAvailableFeatChoices(BUILDER_BACKGROUND_DATA[builderData.background].feat,'background') as choice}<label class="builder-checkbox" class:builder-choice-blocked={builderFeatChoiceBlocked(BUILDER_BACKGROUND_DATA[builderData.background].feat,'background').includes(choice) && !builderData.backgroundFeatChoices.includes(choice)}><input type="checkbox" checked={builderData.backgroundFeatChoices.includes(choice)} on:change={(event) => builderToggleChoice('backgroundFeatChoices',choice,3,event)} disabled={(!builderData.backgroundFeatChoices.includes(choice) && builderFeatChoiceBlocked(BUILDER_BACKGROUND_DATA[builderData.background].feat,'background').includes(choice)) || (!builderData.backgroundFeatChoices.includes(choice) && builderData.backgroundFeatChoices.length >= (3))} /><span>{choice}</span>{#if builderSkillDescription(choice)}<small class="builder-skill-description">{builderSkillDescription(choice)}</small>{/if}</label>{/each}</div></div></div>
+                <div class="builder-choice-wrapper" class:builder-field-invalid={builderFieldInvalid('backgroundFeatChoices')}><strong>Elecciones de la dote {BUILDER_BACKGROUND_DATA[builderData.background].feat}</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Opciones de la dote del trasfondo</strong><span>{builderData.backgroundFeatChoices.length}/{3}</span></div><div class="builder-checkbox-grid">{#each builderAvailableFeatChoices(BUILDER_BACKGROUND_DATA[builderData.background].feat,'background') as choice}<label class="builder-checkbox" class:builder-choice-blocked={builderFeatChoiceBlocked(BUILDER_BACKGROUND_DATA[builderData.background].feat,'background').includes(choice) && !builderData.backgroundFeatChoices.includes(choice)}><input type="checkbox" checked={builderData.backgroundFeatChoices.includes(choice)} on:change={(event) => builderToggleChoice('backgroundFeatChoices',choice,3,event)} disabled={(!builderData.backgroundFeatChoices.includes(choice) && builderFeatChoiceBlocked(BUILDER_BACKGROUND_DATA[builderData.background].feat,'background').includes(choice)) || (!builderData.backgroundFeatChoices.includes(choice) && builderData.backgroundFeatChoices.length >= (3))} /><span>{choice}</span>{#if builderSkillDescription(choice)}<small class="builder-skill-description">{builderSkillDescription(choice)}</small>{/if}</label>{/each}</div></div></div>
               {:else if builderMagicInitiateClass(BUILDER_BACKGROUND_DATA[builderData.background].feat)}
                 <p class="muted">Lista de Iniciado en la magia: {builderMagicInitiateClass(BUILDER_BACKGROUND_DATA[builderData.background].feat)}</p>
                 <label>Aptitud mágica de la dote<select bind:value={builderData.backgroundMagicAbility}><option>Inteligencia</option><option>Sabiduría</option><option>Carisma</option></select></label>
@@ -5593,7 +5613,7 @@ import './styles/character-portrait-picker.css';
                 <label>Ganas competencia en una habilidad adicional<select bind:value={builderData.speciesSkill}><option value="">Elige una habilidad</option>{#each builderAvailableSpeciesSkills() as skill}<option>{skill}</option>{/each}</select></label>
                 <label>Dote de origen adicional humana<select bind:value={builderData.speciesExtraFeat} on:change={() => { builderData.speciesFeatChoices = []; builderData.speciesMagicCantrips = []; builderData.speciesMagicSpell = ''; }}>{#each BUILDER_FEATS.filter(feat => feat !== BUILDER_BACKGROUND_DATA[builderData.background].feat) as feat}<option>{feat}</option>{/each}</select></label>
                 {#if ['Habilidoso','Fabricante','Músico'].includes(builderData.speciesExtraFeat)}
-                  <div class="builder-choice-wrapper"><strong>Elecciones de la dote adicional</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Opciones de la dote adicional humana</strong><span>{builderData.speciesFeatChoices.length}/{3}</span></div><div class="builder-checkbox-grid">{#each builderAvailableFeatChoices(builderData.speciesExtraFeat,'species') as choice}<label class="builder-checkbox" class:builder-choice-blocked={builderFeatChoiceBlocked(builderData.speciesExtraFeat,'species').includes(choice) && !builderData.speciesFeatChoices.includes(choice)}><input type="checkbox" checked={builderData.speciesFeatChoices.includes(choice)} on:change={(event) => builderToggleChoice('speciesFeatChoices',choice,3,event)} disabled={(!builderData.speciesFeatChoices.includes(choice) && builderFeatChoiceBlocked(builderData.speciesExtraFeat,'species').includes(choice)) || (!builderData.speciesFeatChoices.includes(choice) && builderData.speciesFeatChoices.length >= (3))} /><span>{choice}</span>{#if builderSkillDescription(choice)}<small class="builder-skill-description">{builderSkillDescription(choice)}</small>{/if}</label>{/each}</div></div></div>
+                  <div class="builder-choice-wrapper" class:builder-field-invalid={builderFieldInvalid('speciesFeatChoices')}><strong>Elecciones de la dote adicional</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Opciones de la dote adicional humana</strong><span>{builderData.speciesFeatChoices.length}/{3}</span></div><div class="builder-checkbox-grid">{#each builderAvailableFeatChoices(builderData.speciesExtraFeat,'species') as choice}<label class="builder-checkbox" class:builder-choice-blocked={builderFeatChoiceBlocked(builderData.speciesExtraFeat,'species').includes(choice) && !builderData.speciesFeatChoices.includes(choice)}><input type="checkbox" checked={builderData.speciesFeatChoices.includes(choice)} on:change={(event) => builderToggleChoice('speciesFeatChoices',choice,3,event)} disabled={(!builderData.speciesFeatChoices.includes(choice) && builderFeatChoiceBlocked(builderData.speciesExtraFeat,'species').includes(choice)) || (!builderData.speciesFeatChoices.includes(choice) && builderData.speciesFeatChoices.length >= (3))} /><span>{choice}</span>{#if builderSkillDescription(choice)}<small class="builder-skill-description">{builderSkillDescription(choice)}</small>{/if}</label>{/each}</div></div></div>
                 {:else if builderMagicInitiateClass(builderData.speciesExtraFeat)}
                   <label>Aptitud mágica de la dote adicional<select bind:value={builderData.speciesFeatMagicAbility}><option>Inteligencia</option><option>Sabiduría</option><option>Carisma</option></select></label>
                   <div class="builder-choice-wrapper"><strong>Dos trucos de la dote adicional</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Trucos de la dote adicional humana</strong><span>{builderData.speciesMagicCantrips.length}/{2}</span></div><div class="builder-checkbox-grid">{#each BUILDER_SPELL_LISTS[builderMagicInitiateClass(builderData.speciesExtraFeat)].cantrips as spell}<label class="builder-checkbox"><input type="checkbox" checked={builderData.speciesMagicCantrips.includes(spell)} on:change={(event) => builderToggleChoice('speciesMagicCantrips',spell,2,event)} disabled={!builderData.speciesMagicCantrips.includes(spell) && builderData.speciesMagicCantrips.length >= (2)} /><span>{spell}</span><small class="builder-option-description">{builderSpellInfo(spell)?.level === 0 ? 'Truco' : 'Nivel ' + (builderSpellInfo(spell)?.level ?? '—')} · {builderSpellInfo(spell)?.school || 'Conjuro'}</small><small class="builder-option-description">{builderSpellInfo(spell)?.description || 'Descripción no disponible.'}</small></label>{/each}</div></div></div>
@@ -5666,16 +5686,16 @@ import './styles/character-portrait-picker.css';
                 <label>{BUILDER_CLASS_DATA[builderData.className].specialLabel}<select bind:value={builderData.classSpecialChoice} on:change={()=>builderSetClassSpellSelectionMode(builderData.classSpellSelectionMode)}><option value="">Elige una opción</option>{#each BUILDER_CLASS_DATA[builderData.className].specialOptions as option}<option>{option}</option>{/each}</select></label>
               {/if}
               {#if builderData.className === 'Pícaro'}
-                <div class="builder-choice-wrapper"><strong>Pericia: elige 2 habilidades en las que ya seas competente</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Pericias</strong><span aria-live="polite" aria-atomic="true">{builderData.classExpertise.length} de 2 seleccionadas</span></div><div class="builder-checkbox-grid">{#each [...BUILDER_BACKGROUND_DATA[builderData.background].skills,...builderData.classSkillChoices.filter(Boolean),builderData.speciesSkill,...builderData.backgroundFeatChoices.filter(choice => BUILDER_SKILL_OPTIONS.includes(choice)),...builderData.speciesFeatChoices.filter(choice => BUILDER_SKILL_OPTIONS.includes(choice))].filter(Boolean) as skill}<label class="builder-checkbox"><input type="checkbox" checked={builderData.classExpertise.includes(skill)} on:change={(event) => builderToggleChoice('classExpertise',skill,2,event)} disabled={!builderData.classExpertise.includes(skill) && builderData.classExpertise.length >= (2)} /><span>{skill}</span><small class="builder-skill-description">{builderSkillDescription(skill)}</small></label>{/each}</div></div></div>
+                <div class="builder-choice-wrapper" class:builder-field-invalid={builderFieldInvalid('classExpertise')}><strong>Pericia: elige 2 habilidades en las que ya seas competente</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Pericias</strong><span aria-live="polite" aria-atomic="true">{builderData.classExpertise.length} de 2 seleccionadas</span></div><div class="builder-checkbox-grid">{#each [...BUILDER_BACKGROUND_DATA[builderData.background].skills,...builderData.classSkillChoices.filter(Boolean),builderData.speciesSkill,...builderData.backgroundFeatChoices.filter(choice => BUILDER_SKILL_OPTIONS.includes(choice)),...builderData.speciesFeatChoices.filter(choice => BUILDER_SKILL_OPTIONS.includes(choice))].filter(Boolean) as skill}<label class="builder-checkbox"><input type="checkbox" checked={builderData.classExpertise.includes(skill)} on:change={(event) => builderToggleChoice('classExpertise',skill,2,event)} disabled={!builderData.classExpertise.includes(skill) && builderData.classExpertise.length >= (2)} /><span>{skill}</span><small class="builder-skill-description">{builderSkillDescription(skill)}</small></label>{/each}</div></div></div>
               {/if}
               {#if BUILDER_CLASS_DATA[builderData.className].weaponCount > 0}
                 <div class="builder-choice-wrapper"><strong>Maestrías con armas ({BUILDER_CLASS_DATA[builderData.className].weaponCount})</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Maestrías con armas</strong><span aria-live="polite" aria-atomic="true">{builderData.weaponMasteries.length} de {BUILDER_CLASS_DATA[builderData.className].weaponCount} seleccionadas</span></div><div class="builder-checkbox-grid">{#each getAllowedWeaponMasteries(builderData.className,BUILDER_WEAPON_MASTERY_OPTIONS) as weapon}<label class="builder-checkbox"><input type="checkbox" checked={builderData.weaponMasteries.includes(weapon)} on:change={(event) => builderToggleChoice('weaponMasteries',weapon,BUILDER_CLASS_DATA[builderData.className].weaponCount,event)} disabled={!builderData.weaponMasteries.includes(weapon) && builderData.weaponMasteries.length >= (BUILDER_CLASS_DATA[builderData.className].weaponCount)} /><span>{weapon}</span></label>{/each}</div></div></div>
                 <small class="muted">Selecciona los tipos de arma indicados por tu clase. Las opciones se guardan en la ficha.</small>
               {/if}
               {#if builderData.className === 'Bardo'}
-                <div class="builder-choice-wrapper"><strong>Instrumentos musicales competentes</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Competencias con herramientas</strong><span aria-live="polite" aria-atomic="true">{builderData.classToolsChoices.length} de 3 seleccionadas</span></div><div class="builder-checkbox-grid">{#each BUILDER_MUSICAL_INSTRUMENTS.filter(tool => ![builderBackgroundToolDisplay(),...builderData.backgroundFeatChoices,...builderData.speciesFeatChoices].includes(tool)||builderData.classToolsChoices.includes(tool)) as tool}<label class="builder-checkbox"><input type="checkbox" checked={builderData.classToolsChoices.includes(tool)} on:change={(event) => builderToggleChoice('classToolsChoices',tool,3,event)} disabled={!builderData.classToolsChoices.includes(tool) && builderData.classToolsChoices.length >= 3} /><span>{tool}</span></label>{/each}</div></div></div>
+                <div class="builder-choice-wrapper" class:builder-field-invalid={builderFieldInvalid('classToolsChoices')}><strong>Instrumentos musicales competentes</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Competencias con herramientas</strong><span aria-live="polite" aria-atomic="true">{builderData.classToolsChoices.length} de 3 seleccionadas</span></div><div class="builder-checkbox-grid">{#each BUILDER_MUSICAL_INSTRUMENTS.filter(tool => ![builderBackgroundToolDisplay(),...builderData.backgroundFeatChoices,...builderData.speciesFeatChoices].includes(tool)||builderData.classToolsChoices.includes(tool)) as tool}<label class="builder-checkbox"><input type="checkbox" checked={builderData.classToolsChoices.includes(tool)} on:change={(event) => builderToggleChoice('classToolsChoices',tool,3,event)} disabled={!builderData.classToolsChoices.includes(tool) && builderData.classToolsChoices.length >= 3} /><span>{tool}</span></label>{/each}</div></div></div>
               {:else if builderData.className === 'Monje'}
-                <div class="builder-choice-wrapper"><strong>Competencia con herramientas</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Competencias con herramientas</strong><span aria-live="polite" aria-atomic="true">{builderData.classToolsChoices.length} de 1 seleccionada</span></div><div class="builder-checkbox-grid">{#each [...BUILDER_ARTISAN_TOOLS,...BUILDER_MUSICAL_INSTRUMENTS].filter(tool => ![builderBackgroundToolDisplay(),...builderData.backgroundFeatChoices,...builderData.speciesFeatChoices].includes(tool)||builderData.classToolsChoices.includes(tool)) as tool}<label class="builder-checkbox"><input type="checkbox" checked={builderData.classToolsChoices.includes(tool)} on:change={(event) => builderToggleChoice('classToolsChoices',tool,1,event)} disabled={!builderData.classToolsChoices.includes(tool) && builderData.classToolsChoices.length >= (1)} /><span>{tool}</span></label>{/each}</div></div></div>
+                <div class="builder-choice-wrapper" class:builder-field-invalid={builderFieldInvalid('classToolsChoices')}><strong>Competencia con herramientas</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Competencias con herramientas</strong><span aria-live="polite" aria-atomic="true">{builderData.classToolsChoices.length} de 1 seleccionada</span></div><div class="builder-checkbox-grid">{#each [...BUILDER_ARTISAN_TOOLS,...BUILDER_MUSICAL_INSTRUMENTS].filter(tool => ![builderBackgroundToolDisplay(),...builderData.backgroundFeatChoices,...builderData.speciesFeatChoices].includes(tool)||builderData.classToolsChoices.includes(tool)) as tool}<label class="builder-checkbox"><input type="checkbox" checked={builderData.classToolsChoices.includes(tool)} on:change={(event) => builderToggleChoice('classToolsChoices',tool,1,event)} disabled={!builderData.classToolsChoices.includes(tool) && builderData.classToolsChoices.length >= (1)} /><span>{tool}</span></label>{/each}</div></div></div>
               {/if}
               
               
