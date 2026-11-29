@@ -41,7 +41,7 @@ test('creator opens and the local library survives reload and reopening a charac
   await card.getByRole('button', { name: 'Abrir ficha' }).click();
   await expect(page.getByText('Personaje de prueba', { exact: true }).first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Biblioteca' }).click();
+  await page.getByRole('button', { name: 'Biblioteca', exact: true }).click();
   await expect(page.locator('.character-library-card').filter({ hasText: 'Personaje de prueba' })).toBeVisible();
 
   expect(pageErrors).toEqual([]);
