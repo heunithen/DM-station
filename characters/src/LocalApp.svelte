@@ -31,6 +31,7 @@
 
   let libraryView = true;
   let characterLibrary: RawSheet[] = [];
+  let portraitPickerCollapsed = false;
   async function openCharacterFromLibrary(character: RawSheet) {
     sheet = JSON.parse(JSON.stringify(character)) as RawSheet;
     playerCreating = false; demoPreview = false; builderPreview = null; libraryView = false;
@@ -1053,6 +1054,7 @@
   function resetBuilder() {
     builderData = createInitialBuilderData();
     builderData.player = playerName || '';
+    portraitPickerCollapsed = false;
     builderStep = 0; builderClassChosen = false; builderSpeciesChosen = false; builderBackgroundChosen = false; builderBackgroundSetup = false; builderSpeciesSlideIndex = 7; builderSpeciesSetup = false; builderRolledScores = []; builderRolledScoresByAbility = {}; builderRollingAbility = ''; builderPreview = null; builderStepError = ''; lastGeneratedName = ''; nameSuggestionGenerated = false;
   }
   const BUILDER_PORTRAITS: string[] = [
@@ -1263,7 +1265,7 @@
       if(file.size>8*1024*1024) throw new Error('La imagen debe pesar menos de 8 MB.');
       const dataUrl=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('No se pudo leer la imagen.'));reader.readAsDataURL(file);});
       if(sheetPortraitPickerOpen && sheet){sheet.portrait=dataUrl;sheet={...sheet};scheduleAutoSync();sheetPortraitPickerOpen=false;}
-      else {builderData={...builderData,portrait:dataUrl};portraitPickerOpen=false;}
+      else {builderData={...builderData,portrait:dataUrl};portraitPickerCollapsed=true;portraitPickerOpen=false;}
     } catch(error){portraitPickerError=error instanceof Error?error.message:'No se pudo cargar el retrato.';}
     finally{input.value='';}
   }
@@ -2209,6 +2211,7 @@
   }
   function builderChoosePortrait(portrait:string) {
     builderData={...builderData,portrait};
+    portraitPickerCollapsed=true;
     builderStepError='';
   }
   function builderNext() {
@@ -2619,16 +2622,16 @@
       }
       // La ficha se abre solo después de confirmar su guardado en el registro compartido.
       const characterToSave = JSON.parse(JSON.stringify(generated)) as RawSheet;
-      const savedCharacter = await saveCharacterLocal(characterToSave);
+      await saveCharacterLocal(characterToSave);
       clearBuilderDraft();
       builderPreview = null;
-      sheet = (savedCharacter || characterToSave) as RawSheet;
+      sheet = null;
       playerCreating = false;
       demoPreview = false;
-      activeTab = 'Datos';
+      libraryView = true;
+      characterLibrary = await CharacterStorage.list() as RawSheet[];
       builderStep = 0;
-      notice = 'Personaje creado y guardado en este dispositivo.';
-      keepBuilderAtTop();
+      notice = 'Personaje creado y guardado en Personajes. Puedes abrirlo para editarlo o eliminarlo.';
     } catch (error) {
       console.error('Error al generar la ficha:', error);
       builderInvalidFieldKeys=[];
@@ -5331,7 +5334,7 @@ import './styles/character-portrait-picker.css';
   <header class="topbar">
     <a class="brand" href="#inicio"><img class="brand-icon" src="./icono.webp" alt="" /><span><strong>FORJA DE AVENTUREROS</strong><small>D&D · 2024</small></span></a>
     <button class="secondary" type="button" on:click={returnToLibrary}>Biblioteca</button>
-    <nav><span>{playerName || 'Jugador local'}</span></nav>
+
   </header>
 
   {#if libraryView}
@@ -5350,13 +5353,13 @@ import './styles/character-portrait-picker.css';
               <div class="character-library-card-body"><h2>{character.name || 'Personaje sin nombre'}</h2>
                 <p>{sheetClassName(character) || 'Clase'} · Nivel {sheetLevel(character)} · {sheetValueByNames(character,['Especie','Raza']) || 'Especie'}</p>
                 <small>Modificado: {character.updatedAt ? new Date(Number(character.updatedAt)).toLocaleDateString('es-CL') : '—'}</small>
-                <div class="character-library-actions"><button class="primary" type="button" on:click={() => openCharacterFromLibrary(character)}>Abrir ficha</button><button class="danger-text" type="button" on:click={() => removeCharacterFromLibrary(character)}>Eliminar</button></div>
+                <div class="character-library-actions"><button class="primary" type="button" on:click={() => openCharacterFromLibrary(character)}>Abrir y editar</button><button class="danger-text" type="button" on:click={() => removeCharacterFromLibrary(character)}>Eliminar</button></div>
               </div>
             </article>
           {/each}
         </div>
       {:else}
-        <div class="character-library-empty"><div>✦</div><h2>No hay personajes guardados</h2><p>Inicia una creación para añadir el primer personaje a esta biblioteca.</p><button class="primary" type="button" on:click={startBuilder}>Iniciar creación de personaje</button></div>
+        <div class="character-library-empty"><div>✦</div><h2>No hay personajes guardados</h2><p>Usa el botón «Iniciar creación de personaje» de la parte superior para añadir el primero a esta biblioteca.</p></div>
       {/if}
     </main>
   {:else}
@@ -5394,22 +5397,24 @@ import './styles/character-portrait-picker.css';
             {#if builderStep===0}
               <h3>01. Concepto del personaje</h3>
               <p class="muted">Imagina cómo es visualmente tu personaje y elige una imagen que más se parezca a lo que tienes en mente.</p>
-              <div class="builder-info"><strong>Jugador</strong><p>{playerName || 'Jugador local (opcional)'}</p></div>
               <section class="builder-portrait-picker" aria-label="Retrato del personaje">
                 <div class="builder-portrait-heading">
-                  <strong>Retrato del personaje</strong><label class="local-portrait-upload">＋ Subir imagen<input type="file" accept="image/*" on:change={chooseUploadedPortrait} /></label>
+                  <strong>Retrato del personaje</strong>
+                  {#if builderData.portrait && portraitPickerCollapsed}<button type="button" class="secondary builder-change-portrait" on:click={()=>portraitPickerCollapsed=false}>Cambiar retrato</button>{:else}<label class="local-portrait-upload">＋ Subir imagen<input type="file" accept="image/*" on:change={chooseUploadedPortrait} /></label>{/if}
                 </div>
                 {#if portraitPickerError}<p class="portrait-picker-error">{portraitPickerError}</p>{/if}
                 {#if portraitLoading}<p class="muted">Cargando retratos…</p>{/if}
-                <div class="builder-portrait-grid" aria-label="Galería de retratos">
-                  {#each [...new Set([...communityPortraits, ...BUILDER_PORTRAITS])] as portrait}
-                    <button type="button" class="builder-portrait-option" class:selected={builderData.portrait===portrait} class:dimmed={Boolean(builderData.portrait && builderData.portrait!==portrait)} aria-label="Elegir retrato {portrait.split('/').pop()}" aria-pressed={builderData.portrait===portrait} on:click={()=>builderChoosePortrait(portrait)}>
-                      <img src={portrait} alt="" loading="lazy" />
-                    </button>
-                  {/each}
-                </div>
-              </section>
-              <p class="hint">No necesitas completar todos los detalles narrativos ahora.</p>
+                {#if builderData.portrait && portraitPickerCollapsed}
+                  <div class="builder-portrait-selected"><img src={builderData.portrait} alt="Retrato seleccionado" /><span>Retrato seleccionado</span></div>
+                {:else}
+                  <div class="builder-portrait-grid" aria-label="Galería de retratos">
+                    {#each [...new Set([...communityPortraits, ...BUILDER_PORTRAITS])] as portrait}
+                      <button type="button" class="builder-portrait-option" class:selected={builderData.portrait===portrait} aria-label="Elegir retrato {portrait.split('/').pop()}" aria-pressed={builderData.portrait===portrait} on:click={()=>builderChoosePortrait(portrait)}>
+                        <img src={portrait} alt="" loading="lazy" />
+                      </button>
+                    {/each}
+                  </div>
+                }             <p class="hint">No necesitas completar todos los detalles narrativos ahora.</p>
             {:else if builderStep===1}
               <h3>02. Elige tu clase</h3>
               <p class="muted">Explora las clases y revisa qué tipo de aventurero quieres interpretar.</p>
