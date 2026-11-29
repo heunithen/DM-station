@@ -20,6 +20,9 @@ jobs:
       - name: Install dependencies
         working-directory: characters
         run: npm install
+      - name: Test local character storage
+        working-directory: characters
+        run: npm test
       - name: Check Svelte and TypeScript
         working-directory: characters
         run: npm run check
