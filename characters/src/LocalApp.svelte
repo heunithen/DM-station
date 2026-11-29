@@ -50,7 +50,6 @@
   let characterStorageReady = false;
   let importOpen = false;
   let notice = '';
-  let playerName = '';
   let activeTab = 'Todas';
   let monsterCrFilter = '';
   let monsterLetterFilter = '';
@@ -1053,7 +1052,6 @@
   }
   function resetBuilder() {
     builderData = createInitialBuilderData();
-    builderData.player = playerName || '';
     portraitPickerCollapsed = false;
     builderStep = 0; builderClassChosen = false; builderSpeciesChosen = false; builderBackgroundChosen = false; builderBackgroundSetup = false; builderSpeciesSlideIndex = 7; builderSpeciesSetup = false; builderRolledScores = []; builderRolledScoresByAbility = {}; builderRollingAbility = ''; builderPreview = null; builderStepError = ''; lastGeneratedName = ''; nameSuggestionGenerated = false;
   }
@@ -2486,7 +2484,7 @@
       values: { id: 2, name:'VALORES', stats: values.map((_,i)=>({id:i+1,name:'✎',value:''})) }
     });
     const pairs = [
-      general('PERSONAJE',['Nombre','Clase','Subclase','Nivel','Especie','Trasfondo','Alineamiento','Experiencia','Jugador','Edad','Altura']),
+      general('PERSONAJE',['Nombre','Clase','Subclase','Nivel','Especie','Trasfondo','Alineamiento','Experiencia','Edad','Altura']),
       general('ATRIBUTOS',BUILDER_ABILITY_NAMES),
       general('COMBATE',['Puntos de golpe actuales','Puntos de golpe máximos','Dados de golpe','Armor Class','Initiative','Speed','Bonificador por competencia','Salvaciones','Fórmula de clase de armadura']),
       general('SALVACIONES',BUILDER_ABILITY_NAMES),
@@ -2513,7 +2511,7 @@
       if (index >= valueStats.length) throw new Error('La sección de valores «' + target.heading.name + '» no coincide con sus etiquetas.');
       valueStats[index].value = value;
     };
-    put(0,0,b.name || 'Personaje sin nombre'); put(0,1,b.className); put(0,2,'No disponible (se elige en nivel 3)'); put(0,3,'1'); put(0,4,b.species); put(0,5,b.background); put(0,6,b.alignment); put(0,7,'0 PX'); put(0,8,b.player || '—'); put(0,9,b.age || '—'); put(0,10,b.height || '—');
+    put(0,0,b.name || 'Personaje sin nombre'); put(0,1,b.className); put(0,2,'No disponible (se elige en nivel 3)'); put(0,3,'1'); put(0,4,b.species); put(0,5,b.background); put(0,6,b.alignment); put(0,7,'0 PX'); put(0,8,b.age || '—'); put(0,9,b.height || '—');
     BUILDER_ABILITY_NAMES.forEach((a,i)=>put(1,i,String(finalAbilities[a])+' ('+mod(Number(finalAbilities[a]))+')'));
     put(2,0,String(Math.max(1,hp))+' PG'); put(2,1,String(Math.max(1,hp))+' PG'); put(2,2,'1d'+(BUILDER_HIT_DIE[b.className] || 8)); put(2,3,String(builderStartingAC())); put(2,8,builderStartingACFormula()); put(2,4,(builderModifier(Number(finalAbilities.Destreza)) + ([b.feat,b.species === 'Humano' ? b.speciesExtraFeat : ''].includes('Alerta') ? 2 : 0) >= 0 ? '+' : '') + (builderModifier(Number(finalAbilities.Destreza)) + ([b.feat,b.species === 'Humano' ? b.speciesExtraFeat : ''].includes('Alerta') ? 2 : 0))); put(2,5,(b.species === 'Goliat' || (b.species === 'Elfo' && b.speciesChoice === 'Elfo de los bosques') ? '10,5 m' : '9 m')); put(2,6,proficiency); put(2,7,BUILDER_SAVES[b.className] || '—');
     const allFeatChoices = [...b.backgroundFeatChoices, ...(b.species === 'Humano' ? b.speciesFeatChoices : [])];
@@ -2615,7 +2613,6 @@
         });
         return;
       }
-      builderData.player = playerName || builderData.player || '';
       const generated = buildLevelOneSheet();
       if (!generated || !Array.isArray(generated.sections) || !generated.sections.length) {
         throw new Error('La ficha se generó sin secciones. Revisa las elecciones y vuelve a intentarlo.');
@@ -4081,7 +4078,7 @@ import ITEMS from './items.json';
     }
     if (!window.confirm('¿Quieres subir de nivel?')) return;
     levelUpIsPlayer = true;
-    openLevelUp({ playerId: 'local-player', playerName: playerName || 'Jugador', sheet });
+    openLevelUp({ playerId: 'local-player', playerName: 'Jugador', sheet });
   }
 
   function openLevelUp(entry: LevelUpEntry) {
