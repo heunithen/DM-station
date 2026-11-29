@@ -1,29 +1,36 @@
 # DM Station
 
-Prototipo visual 0.1 de una estación de trabajo para Dungeon Masters, pensada para campañas presenciales.
+Estación de trabajo para dirigir campañas presenciales. Las campañas y escenas se organizan desde la aplicación principal; las fichas D&D 2024 se gestionan en un módulo independiente integrado en la misma interfaz.
 
-## Estado
+## Integración de personajes D&D 2024
 
-Esta primera versión es una maqueta interactiva para validar navegación, jerarquía y dirección visual. Todavía no implementa almacenamiento real de campañas, sincronización de personajes ni conexión con reglas o bestiario.
+La rama `feature/dnd2024-character-integration` incorpora:
 
-## Ejecutar en Kubuntu
+- Creador de personajes D&D 2024 dentro de DM Station, abierto como panel integrado.
+- Biblioteca local de personajes con creación, edición, consulta y eliminación.
+- Persistencia mediante IndexedDB, sin depender de Owlbear Rodeo ni de un servicio remoto para guardar fichas.
+- Conservación de borradores del creador en el navegador.
+- Envío de las tiradas solicitadas desde la ficha al módulo de dados de DM Station mediante `postMessage`.
+- Aplicación independiente en `characters/`, construida con Svelte y Vite.
 
-No requiere instalación ni dependencias:
+La integración se mantiene en una rama de trabajo; todavía no está publicada en la versión principal de GitHub Pages.
 
-1. Clona el repositorio.
-2. Abre `index.html` en Firefox o Chromium.
+## Ejecutar localmente
 
-Para trabajar en la interfaz, basta editar el HTML y recargar el navegador.
+La interfaz principal puede abrirse desde `index.html`.
 
-## Funciones demostrativas
+Para desarrollar y validar el módulo de personajes:
 
-- Biblioteca de campañas.
-- Creación local de campañas (se guarda en el navegador mediante localStorage).
-- Espacio de campaña con navegación lateral.
-- Vistas conceptuales de personajes, escenas, encuentros, bestiario, conjuros, reglas y mapas.
-- Búsqueda de muestra y tiradas de dados.
+```bash
+cd characters
+npm install
+npm run check
+npm test
+npm run build
+```
 
-## Dirección del proyecto
+El resultado del módulo se genera en `dist/characters` cuando se ejecuta desde el flujo de publicación configurado.
 
-Aplicación de escritorio multiplataforma (objetivo: Tauri), con campañas como eje organizador. Preparada para dirigir partidas presenciales: el mapa y la grilla son referencias para la mesa física, no un VTT.
+## Arquitectura
 
+DM Station está pensada como aplicación de escritorio multiplataforma (objetivo: Tauri) para dirigir partidas presenciales. El mapa y la grilla son referencias para la mesa física, no un VTT.
