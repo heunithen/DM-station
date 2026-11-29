@@ -52,8 +52,9 @@ export const CharacterStorage = Object.freeze({
     const db = await openDatabase();
     try {
       const tx = db.transaction(STORE_NAME, 'readonly');
+      const done = transactionDone(tx);
       const result = await requestResult(tx.objectStore(STORE_NAME).getAll());
-      await transactionDone(tx);
+      await done;
       return result.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     } finally {
       db.close();
@@ -64,8 +65,9 @@ export const CharacterStorage = Object.freeze({
     const db = await openDatabase();
     try {
       const tx = db.transaction(STORE_NAME, 'readonly');
+      const done = transactionDone(tx);
       const result = await requestResult(tx.objectStore(STORE_NAME).get(id));
-      await transactionDone(tx);
+      await done;
       return result || null;
     } finally {
       db.close();
@@ -78,10 +80,13 @@ export const CharacterStorage = Object.freeze({
     }
     const db = await openDatabase();
     try {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
       const id = character.id || makeId();
-      const previous = await requestResult(store.get(id));
+      const readTx = db.transaction(STORE_NAME, 'readonly');
+      const readDone = transactionDone(readTx);
+      const previous = await requestResult(readTx.objectStore(STORE_NAME).get(id));
+      await readDone;
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const done = transactionDone(tx);
       const now = Date.now();
       const record = {
         ...character,
@@ -90,8 +95,8 @@ export const CharacterStorage = Object.freeze({
         createdAt: previous?.createdAt || character.createdAt || now,
         updatedAt: now
       };
-      store.put(record);
-      await transactionDone(tx);
+      tx.objectStore(STORE_NAME).put(record);
+      await done;
       return record;
     } finally {
       db.close();
@@ -102,8 +107,9 @@ export const CharacterStorage = Object.freeze({
     const db = await openDatabase();
     try {
       const tx = db.transaction(STORE_NAME, 'readwrite');
+      const done = transactionDone(tx);
       tx.objectStore(STORE_NAME).delete(id);
-      await transactionDone(tx);
+      await done;
       return true;
     } finally {
       db.close();
