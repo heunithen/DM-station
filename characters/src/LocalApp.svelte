@@ -3484,34 +3484,11 @@ import ITEMS from './items.json';
   }
 
   async function sendSheetRoll(notation: string, label: string) {
-    if (!obrReady || (obrRole !== 'PLAYER' && obrRole !== 'GM')) {
-      notice = 'Las tiradas solo pueden enviarse desde Owlbear Rodeo.';
-      return;
-    }
     if (!/^[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?(?:[+-]\d+)?$/i.test(notation)) {
-      notice = 'La notación de dados no es válida: ' + notation;
-      return;
+      notice = 'La notación de dados no es válida: ' + notation; return;
     }
-    try {
-      const ready = await checkDicePlusReady();
-      if (!ready) {
-        notice = 'Dice+ no está disponible en esta sala. Activa la extensión Dice+ para tirar.';
-        return;
-      }
-      const playerId = await OBR.player.getId();
-      const currentPlayerName = await OBR.player.getName();
-      const cleanLabel = label.replace(/[#+\-*/(),\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
-      const rollId = 'forja_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
-      lastRollId = rollId;
-      await OBR.broadcast.sendMessage('dice-plus/roll-request', {
-        rollId, playerId, playerName: currentPlayerName, rollTarget: 'everyone',
-        diceNotation: notation + (cleanLabel ? '#' + cleanLabel : ''),
-        showResults: true, timestamp: Date.now(), source: DICE_PLUS_SOURCE
-      }, { destination: 'ALL' });
-      notice = 'Tirada enviada a Dice+: ' + notation;
-    } catch {
-      notice = 'No se pudo enviar la tirada a Dice+.';
-    }
+    window.parent.postMessage({ type: 'dm-station:roll', notation, label }, window.location.origin);
+    notice = 'Tirada preparada en Dados de DM Station.';
   }
 
   async function checkDicePlusReady(): Promise<boolean> {
@@ -3936,150 +3913,6 @@ import ITEMS from './items.json';
     const saved = await CharacterStorage.save(snapshot);
     syncStatus = 'Ficha guardada en este dispositivo.';
     return saved;
-  }
-
-  async function shareWebCreationLink() {
-    const url = new URL(window.location.origin + '/-creacion-personaje-dnd-2024./');
-    url.search = '';
-    url.hash = '';
-    url.searchParams.set('webCreate', '1');
-    try {
-      await navigator.clipboard.writeText(url.toString());
-      notice = 'Enlace general copiado. Cualquier persona podrá crear un personaje sin pertenecer a una sala de Owlbear.';
-    } catch {
-      window.prompt('Copia este enlace general para compartirlo:', url.toString());
-    }
-  }
-
-  function openWebCharacter(entry: RoomEntry) {
-    const url = new URL(window.location.href);
-    url.search = '';
-    url.hash = '';
-    url.searchParams.set('web', '1');
-    url.searchParams.set('room', entry.roomId || supabaseRoomId);
-    url.searchParams.set('player', entry.playerId);
-    window.open(url.toString(), '_blank', 'noopener');
-  }
-
-  async function restoreSharedWebCharacter() {
-    const params = new URLSearchParams(window.location.search);
-    const createMode = params.get('webCreate') === '1';
-    if (!createMode && params.get('web') !== '1') return;
-    const roomId = createMode ? PUBLIC_WEB_ROOM_ID : (params.get('room') || '').trim();
-    const playerId = (params.get('player') || '').trim();
-    webCreateMode = true;
-    webReadOnly = false;
-    characterStorageReady = false;
-    if (!roomId) {
-      syncStatus = 'El enlace de creación está incompleto. Solicita un nuevo enlace general.';
-      characterStorageReady = true;
-      return;
-    }
-    supabaseRoomId = roomId;
-    if (createMode) {
-      supabasePlayerId = crypto.randomUUID ? crypto.randomUUID() : 'web-' + Date.now() + '-' + Math.random().toString(36).slice(2);
-      supabasePlayerName = '';
-      playerName = '';
-      const hasDraft = (() => { try { return Boolean(localStorage.getItem(builderDraftKey())); } catch { return false; } })();
-      if (hasDraft && window.confirm('Hay un borrador de creación guardado en este dispositivo. ¿Quieres continuar donde lo dejaste?')) {
-        if (!restoreBuilderDraft()) {
-          clearBuilderDraft();
-          resetBuilder();
-          notice = 'El borrador no era válido y se inició una creación nueva.';
-        } else notice = 'Borrador recuperado. Puedes continuar la creación desde el último paso guardado.';
-      } else {
-        if (hasDraft) clearBuilderDraft();
-        resetBuilder();
-      }
-      playerCreating = true;
-      sheet = null;
-      syncStatus = 'Creación desde navegador · Completa el asistente para guardar tu personaje.';
-      characterStorageReady = true;
-      return;
-    }
-    if (!playerId) {
-      syncStatus = 'El enlace de la ficha está incompleto.';
-      characterStorageReady = true;
-      return;
-    }
-    try {
-      const query = '?select=sheet,player_name&room_id=eq.' + encodeURIComponent(roomId) +
-        '&player_id=eq.' + encodeURIComponent(playerId) + '&deleted_at=is.null&limit=1';
-      const response = await fetch(SUPABASE_URL + '/rest/v1/characters' + query, {
-        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-      });
-      if (!response.ok) throw new Error('Supabase (' + response.status + ').');
-      const rows = await response.json();
-      const row = rows?.[0];
-      if (!row?.sheet || !Array.isArray(row.sheet.sections)) {
-        sheet = null;
-        syncStatus = 'No se encontró la ficha. Puede haber sido eliminada o el enlace ya no ser válido.';
-      } else {
-        sheet = repairGenericStatLabels(row.sheet as RawSheet) as RawSheet;
-        playerName = String(row.player_name || 'Jugador');
-        supabasePlayerId = playerId;
-        supabasePlayerName = playerName;
-        playerCreating = false;
-        demoPreview = false;
-        syncStatus = 'Ficha creada desde navegador · Los cambios se guardan automáticamente.';
-      }
-    } catch (error) {
-      sheet = null;
-      syncStatus = 'No se pudo abrir la ficha: ' + (error instanceof Error ? error.message : String(error));
-    } finally {
-      characterStorageReady = true;
-    }
-  }
-
-  async function loadOwnCharacterFromSupabase(): Promise<RawSheet | null> {
-    if (!supabaseRoomId || !supabasePlayerId) return null;
-    const query = '?select=sheet&room_id=eq.' + encodeURIComponent(supabaseRoomId) +
-      '&player_id=eq.' + encodeURIComponent(supabasePlayerId) + '&deleted_at=is.null&limit=1';
-    const response = await fetchWithTimeout(SUPABASE_URL + '/rest/v1/characters' + query, {
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-    }, 12000);
-    if (!response.ok) throw new Error('No se pudo recuperar la ficha de Supabase (' + response.status + ').');
-    const rows = await response.json();
-    const stored = rows?.[0]?.sheet;
-    return stored && Array.isArray(stored.sections) ? repairGenericStatLabels(stored as RawSheet) as RawSheet : null;
-  }
-
-  async function loadSupabaseRoomCharacters() {
-    if (!supabaseRoomId) return;
-    const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
-    const [response, publicResponse] = await Promise.all([
-      fetchWithTimeout(SUPABASE_URL + '/rest/v1/characters?select=player_id,player_name,sheet,deleted_at&room_id=eq.' + encodeURIComponent(supabaseRoomId) + '&deleted_at=is.null&order=updated_at.desc', { headers }, 12000),
-      fetchWithTimeout(SUPABASE_URL + '/rest/v1/characters?select=player_id,player_name,sheet,deleted_at&room_id=eq.' + encodeURIComponent(PUBLIC_WEB_ROOM_ID) + '&deleted_at=is.null&order=updated_at.desc', { headers }, 12000)
-    ]);
-    if (!response.ok) throw new Error('No se pudieron cargar las fichas de la sala desde Supabase.');
-    if (!publicResponse.ok) throw new Error('No se pudieron cargar los personajes creados desde el enlace general.');
-    const rows = await response.json();
-    const publicRows = await publicResponse.json();
-    liveRoomSheets = rows.filter((row:any)=>row.sheet && Array.isArray(row.sheet.sections)).map((row:any)=>{
-      const playerId = row.player_id;
-      const savedSheet = repairGenericStatLabels(row.sheet as RawSheet) as RawSheet;
-      // La actualización periódica de Supabase no debe pisar borradores que el GM aún no ha enviado.
-      const pendingSheet = roomStatPending.get(playerId);
-      return {
-        playerId, playerName: row.player_name || 'Jugador',
-        sheet: pendingSheet || savedSheet, source: savedSheet._creationSource === 'web' ? 'web' : 'owlbear', live: false
-      };
-    });
-    publicWebSheets = publicRows.filter((row:any)=>row.sheet && Array.isArray(row.sheet.sections)).map((row:any)=>({
-      playerId: row.player_id,
-      playerName: row.player_name || 'Jugador',
-      sheet: repairGenericStatLabels(row.sheet as RawSheet) as RawSheet,
-      source: 'web', roomId: PUBLIC_WEB_ROOM_ID, globalPool: true, live: false
-    }));
-    refreshRoomSheetList();
-    if (masterViewingEntry) {
-      const latest = liveRoomSheets.find(entry => entry.playerId === masterViewingEntry?.playerId);
-      const editingMasterSheet = Boolean(document.querySelector('.nautical-sheet')?.contains(document.activeElement));
-      if (latest && !syncPending && !supabaseSaving && !editingMasterSheet) {
-        masterViewingEntry = latest;
-        sheet = JSON.parse(JSON.stringify(latest.sheet)) as RawSheet;
-      }
-    }
   }
 
   function saveSheetMutation() {
