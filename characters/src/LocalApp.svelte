@@ -5350,7 +5350,7 @@ import './styles/character-portrait-picker.css';
               <div class="character-library-card-body"><h2>{character.name || 'Personaje sin nombre'}</h2>
                 <p>{sheetClassName(character) || 'Clase'} · Nivel {sheetLevel(character)} · {sheetValueByNames(character,['Especie','Raza']) || 'Especie'}</p>
                 <small>Modificado: {character.updatedAt ? new Date(Number(character.updatedAt)).toLocaleDateString('es-CL') : '—'}</small>
-                <div class="character-library-actions"><button class="primary" type="button" on:click={() => openCharacterFromLibrary(character)}>Abrir y editar</button><button class="danger-text" type="button" on:click={() => removeCharacterFromLibrary(character)}>Eliminar</button></div>
+                <div class="character-library-actions"><button class="primary" type="button" on:click={() => openCharacterFromLibrary(character)}>Abrir ficha</button><button class="danger-text" type="button" on:click={() => removeCharacterFromLibrary(character)}>Eliminar</button></div>
               </div>
             </article>
           {/each}
