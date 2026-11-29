@@ -2620,7 +2620,7 @@
       if (!generated || !Array.isArray(generated.sections) || !generated.sections.length) {
         throw new Error('La ficha se generó sin secciones. Revisa las elecciones y vuelve a intentarlo.');
       }
-      // La ficha se abre solo después de confirmar su guardado en el registro compartido.
+      // La creación solo termina cuando la ficha queda guardada en la biblioteca local.
       const characterToSave = JSON.parse(JSON.stringify(generated)) as RawSheet;
       await saveCharacterLocal(characterToSave);
       clearBuilderDraft();
@@ -5811,7 +5811,7 @@ import './styles/character-portrait-picker.css';
             {#if builderStepError}<p class="builder-step-error" role="alert">{builderStepError}</p>{/if}
             <div class="builder-actions">
               {#if builderStep>0}<button type="button" class="secondary" on:click={builderBack}>Anterior</button>{/if}
-              {#if builderStep<11}<button type="button" class="primary" on:click={builderNext}>Siguiente</button>{:else if builderStep===11}<button type="button" class="primary" on:click={finishBuilder}>Guardar cambios y abrir ficha</button>{/if}
+              {#if builderStep<11}<button type="button" class="primary" on:click={builderNext}>Siguiente</button>{:else if builderStep===11}<button type="button" class="primary" on:click={finishBuilder}>Guardar personaje en Personajes</button>{/if}
             </div>
           {:else}
 <div class="section-heading"><h3>Personaje generado</h3><span class="count">Nivel 1</span></div>
@@ -5881,8 +5881,7 @@ import './styles/character-portrait-picker.css';
                 <span class="level-up-trigger"><span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Clase'],e)}>{sheetClassName(sheet) || 'Clase sin definir'}</span> · Nivel <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Nivel','Nivel de clase'],e)}>{sheetLevel(sheet)}</span></span>
                 <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Especie','Raza'],e)}>{sheetValueByNames(sheet, ['Especie','Raza']) || 'Especie sin definir'}</span>
                 <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Trasfondo','Antecedente'],e)}>{sheetValueByNames(sheet, ['Trasfondo','Antecedente']) || 'Trasfondo sin definir'}</span>
-                <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Nombre del jugador','Jugador'],e)}>{sheetValueByNames(sheet, ['Nombre del jugador','Jugador']) || playerName || 'Jugador'}</span>
-              </div>
+               </div>
             </div>
             {#if demoPreview}
               <div class="header-actions">
