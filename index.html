@@ -27,9 +27,66 @@
 .toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#303b32;color:#fff;padding:9px 14px;border-radius:6px;font-size:11px;z-index:30;box-shadow:var(--shadow)}
 @media(max-width:850px){.right{width:210px}.stage-wrap{padding:9px}.bottom{height:70px}.scene-card{width:125px;min-width:125px}}
 @media(max-width:650px){body{overflow:auto}.app{height:100dvh}.topbar{padding:0 9px}.topgroup .crumb,.status{display:none}.rail{width:46px}.rail button{width:34px;height:34px}.right{width:170px}.stage-caption{left:13px;top:13px}.stage-caption p{display:none}.bottom{padding:7px}.scene-card{width:112px;min-width:112px}.stage-tools{bottom:8px}.righthead{padding:0 8px}.layers{padding:7px}.layer{padding:7px 3px;gap:4px}.layer-thumb{width:20px;height:21px}.layer-name{font-size:9px}}
+
+:root{color-scheme:dark;--app:#171821;--surface:#20212c;--white:#252633;--line:#373848;--ink:#e6e5ef;--muted:#9999ad;--accent:#a78bfa;--accent-soft:#352b50;--green:#9bdbb0;--shadow:0 10px 32px #08081066}
+body{background:var(--app);color:var(--ink)}
+.topbar{background:#20212c;border-color:#373848}
+.brandmark{background:#6546a5;color:#f5efff}
+.topbtn,.iconbtn{background:#292a38;border-color:#414255;color:#dedced}
+.topbtn:hover,.iconbtn:hover{border-color:#8064bd;background:#343044}
+.status{color:#a8d8b5}.status i{background:#7fc69a}
+.rail{background:#211f2d;border-color:#393548}
+.rail button{color:#a6a1b8}.rail button:hover{background:#373044;color:#eee8ff}
+.rail button.active{background:#49356b;color:#e6d7ff}
+.rail button[title]:after{background:#171520;color:#f4efff}
+.workspacebar{background:#22232f;border-color:#393a49}
+.scene-title{color:#e9e7f2}.scene-title small{color:#9999ad}
+.workspace-actions button{color:#aaa8bd}.workspace-actions button:hover{background:#373044;border-color:#514467;color:#f1eaff}
+.stage{border-color:#454456;box-shadow:0 8px 26px #08081055}
+.right{background:#22232f;border-color:#393a49}
+.righthead{border-color:#393a49;color:#e6e4ef}
+.layer:hover{background:#30303f}
+.layer.selected{background:#3b3150;border-color:#70569b}
+.layer-actions button{background:#2b2c3a;border-color:#424355;color:#d0cede}
+.layer-help{border-color:#393a49;color:#9695aa}
+.bottom{background:#22232f;border-color:#393a49}
+.scene-card{background:#292a38;border-color:#414255;color:#e4e2ee}
+.scene-card.active{border-color:#a78bfa;box-shadow:inset 0 0 0 1px #a78bfa;background:#342b48}
+.scene-card small{color:#a3a1b4}
+.addscene{border-color:#625477;color:#b8a3e9}
+.addscene:hover{border-color:#b99aff;color:#d4c1ff}
+.module{background:#252633;border-color:#454456;box-shadow:0 16px 45px #08081099}
+.module-head{background:#252633;border-color:#414255}
+.module-row{border-color:#393a49}
+.module-input{background:#1d1e29;border-color:#454456;color:#eeeaf7}
+.module-btn{background:#30313f;border-color:#4a4b5e;color:#e6e3ef}
+.module-btn.primary{background:#7251a8;border-color:#8664bd;color:white}
+.stage-tools{background:#252633ed;border-color:#454456}
+.stage-tools button{color:#c2bdd3}
+.stage-tools button:hover{background:#44345e;color:#fff}
+.toast{background:#49356b;color:#fff}
+.campaign-screen{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 15%,#302743 0%,#1a1a25 48%,#14151d 100%);display:flex;align-items:center;justify-content:center;padding:28px;color:#ece9f5}
+.campaign-shell{width:min(760px,100%);max-height:100%;overflow:auto}
+.campaign-brand{display:flex;align-items:center;gap:13px;margin-bottom:48px}
+.campaign-brand .brandmark{width:42px;height:42px;border-radius:12px;font-size:22px}
+.campaign-brand strong{font-size:15px;letter-spacing:2px}.campaign-brand small{display:block;color:#a5a0b7;margin-top:4px;font-size:11px;letter-spacing:.3px}
+.campaign-intro{margin-bottom:25px}.campaign-intro .eyebrow{font-size:10px;letter-spacing:2px;color:#b49ae8;text-transform:uppercase}
+.campaign-intro h1{font:500 clamp(27px,5vw,38px) Georgia,serif;margin:10px 0 8px}
+.campaign-intro p{color:#aaa8ba;font-size:13px;line-height:1.6;margin:0}
+.campaign-actions{display:flex;gap:10px;align-items:center;margin:26px 0 30px}
+.campaign-create{background:#7957b1;border:1px solid #9472ca;color:white;border-radius:7px;padding:11px 16px;font-weight:650}
+.campaign-create:hover{background:#8966c3}
+.campaign-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.campaign-card{background:#242431;border:1px solid #414052;border-radius:9px;padding:16px;text-align:left;color:#e9e6f1;min-height:112px}
+.campaign-card:hover{border-color:#9273c2;background:#2b293a}
+.campaign-card b{display:block;font:500 17px Georgia,serif;margin:5px 0 8px}
+.campaign-card small{color:#aaa6bb;font-size:10px}
+.campaign-card span{font-size:9px;letter-spacing:1.3px;color:#b49ae8;text-transform:uppercase}
+.campaign-empty{padding:20px;border:1px dashed #514b61;border-radius:8px;color:#aaa6bb;font-size:12px;grid-column:1/-1}
+.campaign-foot{margin-top:28px;color:#777589;font-size:10px}
 </style>
 </head>
-<body><div class="app">
+<body><section class="campaign-screen" id="campaignScreen"><div class="campaign-shell"><div class="campaign-brand"><div class="brandmark">✦</div><div><strong>DM STATION</strong><small>Tu espacio de dirección de juego</small></div></div><div class="campaign-intro"><div class="eyebrow">Dungeon Master workspace</div><h1>¿Qué campaña vamos a dirigir?</h1><p>Crea una campaña nueva o continúa una que ya tengas guardada. Cada campaña conserva sus escenas y su espacio de trabajo en este dispositivo.</p></div><div class="campaign-actions"><button class="campaign-create" id="createCampaign">＋ Crear campaña</button></div><div class="campaign-list" id="campaignList"></div><div class="campaign-foot">Los datos se almacenan localmente en este navegador.</div></div></section><div class="app hidden">
 <header class="topbar">
  <div class="brand"><div class="brandmark">✦</div><span>DM STATION</span></div>
  <div class="topgroup"><button class="topbtn" id="campaignName">⌂ &nbsp; Confines de Valdoria ▾</button><span class="divider"></span><span class="crumb">Escena / <b id="crumbScene">Bosque de los susurros</b></span></div>
@@ -75,10 +132,16 @@ const starter={
  {name:'La posada del ciervo',type:'Narrativa',icon:'⌂',kicker:'REFUGIO EN EL CAMINO',subtitle:'El fuego reúne a viajeros que no se conocen.',layers:[{name:'Personajes presentes',visible:true,kind:'Tokens',items:[]},{name:'Imagen de ambiente',visible:true,kind:'Fondo',items:[]}]},
  {name:'Mapa conceptual',type:'Planificación',icon:'◇',kicker:'TRAMAS Y CONEXIONES',subtitle:'Relaciones, pistas y acontecimientos de la campaña.',layers:[{name:'Pistas',visible:true,kind:'Notas',items:[{type:'note',name:'El sello partido',text:'El mismo símbolo aparece en la torre y en los documentos del capitán.',x:25,y:42},{type:'note',name:'Capitán Orvek',text:'Conoce el origen del sello, pero oculta su relación con la cripta.',x:61,y:34},{type:'note',name:'La vieja torre',text:'Bajo sus cimientos existe una entrada sellada.',x:48,y:69}]}]}
  ]};
-let state;try{state=JSON.parse(localStorage.getItem('dmstation-workspace-v4'))||starter}catch(e){state=starter}
-if(!state.scenes?.length)state=starter;
+let state=starter;
+let campaigns=[];let activeCampaignId=null;
+try{campaigns=JSON.parse(localStorage.getItem('dmstation-campaigns-v1'))||[]}catch(e){campaigns=[]}
+if(!campaigns.length){try{const legacy=JSON.parse(localStorage.getItem('dmstation-workspace-v4'));if(legacy?.scenes?.length)campaigns=[{id:'legacy-'+Date.now(),name:'Confines de Valdoria',workspace:legacy,updatedAt:Date.now()}]}catch(e){}}
 let selectedLayer=0,zoom=100,grid=false;
-function persist(){localStorage.setItem('dmstation-workspace-v4',JSON.stringify(state));$('.status').innerHTML='<i></i> Guardado local'}
+function persist(){if(activeCampaignId){const item=campaigns.find(x=>x.id===activeCampaignId);if(item){item.workspace=state;item.updatedAt=Date.now();localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns))}}localStorage.setItem('dmstation-workspace-v4',JSON.stringify(state));$('.status').innerHTML='<i></i> Guardado local'}
+function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map(x=>'<button class="campaign-card" data-campaign="'+esc(x.id)+'"><span>CAMPAÑA GUARDADA</span><b>'+esc(x.name)+'</b><small>'+(x.workspace?.scenes?.length||0)+' escenas · Última sesión '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</small></button>').join(''):'<div class="campaign-empty">Todavía no hay campañas. Crea una para comenzar a preparar tu partida.</div>';box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign))}
+function openCampaign(id){const item=campaigns.find(x=>x.id===id);if(!item)return;activeCampaignId=id;state=item.workspace||JSON.parse(JSON.stringify(starter));if(!state.scenes?.length)state=JSON.parse(JSON.stringify(starter));$('#campaignScreen').classList.add('hidden');$('.app').classList.remove('hidden');$('#campaignName').textContent='⌂  '+item.name+' ▾';render();persist()}
+$('#createCampaign').onclick=()=>{const name=prompt('Nombre de la campaña');if(!name?.trim())return;const workspace=JSON.parse(JSON.stringify(starter));workspace.scenes=workspace.scenes.slice(0,1);const item={id:'campaign-'+Date.now(),name:name.trim(),workspace,updatedAt:Date.now()};campaigns.push(item);localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns));openCampaign(item.id)};
+
 function scene(){return state.scenes[state.activeScene]}
 function render(){
  const s=scene();$('#sceneName').textContent=s.name;$('#crumbScene').textContent=s.name;$('#sceneIcon').textContent=s.icon;$('#sceneType').textContent='· '+s.type;$('#captionKicker').textContent=s.kicker||'CAMPAÑA · ESCENA';$('#captionTitle').textContent=s.name;$('#captionSub').textContent=s.subtitle||'';
@@ -119,10 +182,10 @@ const modules={
 function openModule(name){$('#moduleTitle').textContent=name;$('#moduleBody').innerHTML=modules[name]?modules[name](): '<p>Herramienta disponible en la siguiente etapa.</p>';$('#module').classList.remove('hidden')}
 function closeModule(){$('#module').classList.add('hidden')}
 document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-module]').forEach(x=>x.classList.toggle('active',x===b));openModule(b.dataset.module)});
-$('#closeModule').onclick=closeModule;$('#settingsBtn').onclick=()=>openModule('Ajustes');$('#campaignName').onclick=()=>toast('Selector de campañas: esta maqueta contiene una campaña de ejemplo.');
+$('#closeModule').onclick=closeModule;$('#settingsBtn').onclick=()=>openModule('Ajustes');$('#campaignName').onclick=()=>{persist();$('.app').classList.add('hidden');$('#campaignScreen').classList.remove('hidden');renderCampaigns()};
 function addTokenFromModule(name){let l=scene().layers.find(x=>x.kind==='Tokens')||scene().layers[0];l.items.push({type:'token',name,foe:true,x:55,y:52});render();persist();toast(name+' añadido a la escena.')}
 function filterModule(q){document.querySelectorAll('#moduleResults .module-row').forEach(r=>r.classList.toggle('hidden',!r.textContent.toLowerCase().includes(q.toLowerCase())))}
 function roll(d){let max=Number(d.slice(1));let n=Math.floor(Math.random()*max)+1;$('#rollResult').textContent=n+' ('+d+')'}
 function toast(msg){let e=document.createElement('div');e.className='toast';e.textContent=msg;document.body.append(e);setTimeout(()=>e.remove(),2200)}
-render();
+renderCampaigns();
 </script></body></html>
