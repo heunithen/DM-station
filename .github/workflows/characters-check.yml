@@ -32,6 +32,12 @@ jobs:
       - name: Check Svelte and TypeScript
         working-directory: characters
         run: npm run check
+      - name: Install Chromium for browser tests
+        working-directory: characters
+        run: npx playwright install --with-deps chromium
+      - name: Run browser integration tests
+        working-directory: characters
+        run: npm run test:e2e
       - name: Build character app
         working-directory: characters
         run: npm run build
