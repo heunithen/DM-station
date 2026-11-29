@@ -48,7 +48,7 @@
   }
   async function removeCharacterFromLibrary(character: RawSheet) {
     if (!character.id || !window.confirm('¿Eliminar «' + (character.name || 'Personaje') + '» de este dispositivo?')) return;
-    await CharacterStorage.remove(String(character.id)); await refreshCharacterLibrary();
+    await CharacterStorage.remove(character.id); await refreshCharacterLibrary();
   }
 
   let roomSheets: RoomEntry[] = [];
