@@ -188,9 +188,10 @@ function scene(){return state.scenes[state.activeScene]}\nfunction folder(){retu
 function render(){
  ensureFolders(state);
  const s=scene();
- if(s)state.activeFolderId=s.folderId;
+ if(!state.activeFolderId||!state.folders.some(f=>f.id===state.activeFolderId))state.activeFolderId=s?.folderId||state.folders[0]?.id;
  $('#sceneCount').textContent=state.scenes.length+' escenas';
  $('#folderTree').innerHTML=state.folders.map(f=>'<section class="folder-block"><div class="folder-row"><button class="folder-toggle" data-folder="'+esc(f.id)+'">▾</button><button class="folder-name" data-folder-open="'+esc(f.id)+'">▰ '+esc(f.name)+'</button><button class="folder-menu" data-folder-music="'+esc(f.id)+'" title="Música de carpeta">♫</button></div><div class="folder-scenes">'+state.scenes.map((x,i)=>x.folderId===f.id?'<button class="tree-scene '+(i===state.activeScene?'selected':'')+'" data-scene-index="'+i+'">▧ '+esc(x.name)+'</button>':'').join('')+'</div><div class="folder-music-note">'+(f.musicUrl?'♫ Música asociada':'Sin música asociada')+'</div></section>').join('');
+ document.querySelectorAll('[data-folder]').forEach(b=>b.onclick=()=>{const block=b.closest('.folder-block');const list=block.querySelector('.folder-scenes');list.classList.toggle('hidden');b.textContent=list.classList.contains('hidden')?'▸':'▾'});
  document.querySelectorAll('[data-folder-open]').forEach(b=>b.onclick=()=>{state.activeFolderId=b.dataset.folderOpen;const first=state.scenes.findIndex(x=>x.folderId===state.activeFolderId);if(first>=0)state.activeScene=first;render();persist();activateFolderMusic()});
  document.querySelectorAll('[data-folder-music]').forEach(b=>b.onclick=()=>{const f=state.folders.find(x=>x.id===b.dataset.folderMusic);const url=prompt('URL del archivo de música (MP3, OGG o WAV). Deja vacío para quitarla.',f.musicUrl||'');if(url===null)return;f.musicUrl=url.trim();if(f.id===state.activeFolderId)activeAudioFolder=null;render();persist();if(f.id===state.activeFolderId)activateFolderMusic()});
  document.querySelectorAll('[data-scene-index]').forEach(b=>b.onclick=()=>{state.activeScene=+b.dataset.sceneIndex;state.activeFolderId=scene().folderId;selectedLayer=0;render();persist();activateFolderMusic()});
@@ -236,7 +237,7 @@ function activateFolderMusic(){
  const audio=$('#folderAudio');if(!audio)return;
  activeAudioFolder=f.id;
  if(f.musicUrl){if(audio.src!==new URL(f.musicUrl,location.href).href)audio.src=f.musicUrl;audio.play().catch(()=>toast('Pulsa reproducir para iniciar la música de esta carpeta.'))}
- else{audio.pause();audio.removeAttribute('src');audio.load()}
+ else{/* Sin música propia: conservar la reproducción actual hasta definir el comportamiento. */}
 }
 document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-module]').forEach(x=>x.classList.toggle('active',x===b));openModule(b.dataset.module)});
 $('#closeModule').onclick=closeModule;$('#settingsBtn').onclick=()=>openModule('Ajustes');$('#campaignName').onclick=()=>{persist();$('.app').classList.add('hidden');$('#campaignScreen').classList.remove('hidden');renderCampaigns()};
