@@ -1,0 +1,60 @@
+name: Import character creator image assets
+
+on:
+  push:
+    branches:
+      - feature/dnd2024-character-integration
+    paths:
+      - .github/workflows/import-character-assets.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-assets:
+    if: github.ref == 'refs/heads/feature/dnd2024-character-integration'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/dnd2024-character-integration
+
+      - name: Download original creator repository
+        run: |
+          curl --fail --location --retry 3 \
+            https://codeload.github.com/heunithen/-creacion-personaje-dnd-2024./zip/refs/heads/main \
+            --output /tmp/original-creator.zip
+          mkdir -p /tmp/original-creator
+          unzip -q /tmp/original-creator.zip -d /tmp/original-creator
+          SOURCE_DIR="$(find /tmp/original-creator -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -d "$SOURCE_DIR/public"
+
+          find "$SOURCE_DIR/public" -type f \
+            \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \
+               -o -iname '*.gif' -o -iname '*.svg' -o -iname '*.avif' -o -iname '*.ico' \) \
+            -print0 | while IFS= read -r -d '' FILE; do
+              RELATIVE_PATH="${FILE#"$SOURCE_DIR/public/"}"
+              mkdir -p "characters/public/$(dirname "$RELATIVE_PATH")"
+              cp "$FILE" "characters/public/$RELATIVE_PATH"
+            done
+
+          echo "Imported image count:"
+          find characters/public -type f \
+            \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \
+               -o -iname '*.gif' -o -iname '*.svg' -o -iname '*.avif' -o -iname '*.ico' \) \
+            | wc -l
+          du -sh characters/public
+
+      - name: Commit bundled image library
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add characters/public
+          if git diff --cached --quiet; then
+            echo "All image assets are already present."
+            exit 0
+          fi
+          git commit -m "Bundle complete character creator image library"
+          git push origin HEAD:feature/dnd2024-character-integration
