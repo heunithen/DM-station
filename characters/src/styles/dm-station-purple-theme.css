@@ -497,3 +497,202 @@ footer{border-color:#393a49!important;color:#9995ad!important}
   .builder-competency-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .builder-competency-option{padding:9px!important}
 }
+
+
+/* Corrección estructural del creador: elimina alturas rígidas y recupera el encuadre. */
+.main{
+  width:100%!important;
+  max-width:1180px!important;
+  margin-inline:auto!important;
+  padding:clamp(18px,3vw,36px) clamp(12px,2.4vw,28px) 72px!important;
+}
+.builder-panel{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:18px 0!important;
+  padding:clamp(16px,2.2vw,28px)!important;
+  overflow:visible!important;
+}
+.builder-panel .builder-class-flyer,
+.builder-panel .builder-background-flyer,
+.builder-panel .builder-species-flyer{
+  position:relative!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  width:min(100%,920px)!important;
+  max-width:920px!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:640px!important;
+  margin:18px auto 22px!important;
+  padding:clamp(18px,2.4vw,28px)!important;
+  gap:14px!important;
+  overflow:hidden!important;
+}
+.builder-panel .builder-class-title-row,
+.builder-panel .builder-background-title-row,
+.builder-panel .builder-species-title-row{
+  display:grid!important;
+  grid-template-columns:36px minmax(0,1fr) 36px!important;
+  align-items:center!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.builder-panel .builder-class-title-row h4,
+.builder-panel .builder-background-title-row h4,
+.builder-panel .builder-species-title-row h4{
+  min-width:0!important;
+  margin:0!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+  font-size:clamp(26px,4vw,42px)!important;
+  line-height:1.08!important;
+}
+.builder-panel .builder-class-select-row,
+.builder-panel .builder-background-ability-chips{
+  flex:0 0 auto!important;
+  min-width:0!important;
+}
+.builder-panel .builder-class-content,
+.builder-panel .builder-background-content,
+.builder-panel .builder-species-content{
+  display:grid!important;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;
+  align-items:stretch!important;
+  gap:clamp(14px,2vw,22px)!important;
+  flex:1 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+}
+.builder-panel .builder-class-learn,
+.builder-panel .builder-background-learn,
+.builder-panel .builder-species-learn{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:100%!important;
+  margin:0!important;
+  padding:clamp(14px,1.8vw,20px)!important;
+  overflow-wrap:anywhere!important;
+}
+.builder-panel .builder-class-information,
+.builder-panel .builder-background-information,
+.builder-panel .builder-species-information{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(118px,auto)!important;
+  align-content:stretch!important;
+  align-items:stretch!important;
+  gap:10px!important;
+  min-width:0!important;
+  min-height:100%!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding:0!important;
+}
+.builder-panel .builder-class-info-section,
+.builder-panel .builder-background-info-section,
+.builder-panel .builder-species-info-section{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  min-width:0!important;
+  min-height:118px!important;
+  height:100%!important;
+  margin:0!important;
+  padding:13px!important;
+  overflow-wrap:anywhere!important;
+}
+.builder-panel .builder-class-info-section h5,
+.builder-panel .builder-background-info-section h5,
+.builder-panel .builder-species-info-section h5{
+  margin:3px 0 8px!important;
+  line-height:1.25!important;
+}
+.builder-panel .builder-class-info-section strong,
+.builder-panel .builder-background-info-section strong,
+.builder-panel .builder-species-info-section strong{
+  display:block!important;
+  margin-top:auto!important;
+  line-height:1.45!important;
+  overflow-wrap:anywhere!important;
+}
+.builder-panel .builder-species-art{
+  display:block!important;
+  grid-column:1/-1!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:190px!important;
+  max-height:190px!important;
+  min-height:0!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+.builder-panel .builder-background-counter{
+  flex:0 0 auto!important;
+  align-self:flex-end!important;
+  margin:0!important;
+}
+.builder-panel .builder-flyer-select{
+  flex:0 0 auto!important;
+  align-self:flex-start!important;
+  margin-top:4px!important;
+}
+.builder-panel .builder-actions{
+  width:100%!important;
+  margin-inline:0!important;
+}
+@media(max-width:760px){
+  .main{padding:16px 12px 48px!important}
+  .builder-panel{padding:14px!important}
+  .builder-panel .builder-class-flyer,
+  .builder-panel .builder-background-flyer,
+  .builder-panel .builder-species-flyer{
+    min-height:0!important;
+    padding:16px!important;
+    gap:12px!important;
+  }
+  .builder-panel .builder-class-content,
+  .builder-panel .builder-background-content,
+  .builder-panel .builder-species-content{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+  }
+  .builder-panel .builder-class-learn,
+  .builder-panel .builder-background-learn,
+  .builder-panel .builder-species-learn{min-height:0!important}
+  .builder-panel .builder-class-information,
+  .builder-panel .builder-background-information,
+  .builder-panel .builder-species-information{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(104px,auto)!important;
+    overflow:visible!important;
+  }
+  .builder-panel .builder-species-art{height:170px!important;max-height:170px!important}
+}
+@media(max-width:480px){
+  .builder-panel .builder-class-information,
+  .builder-panel .builder-background-information,
+  .builder-panel .builder-species-information{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-rows:auto!important;
+  }
+  .builder-panel .builder-class-info-section,
+  .builder-panel .builder-background-info-section,
+  .builder-panel .builder-species-info-section{
+    min-height:0!important;
+    height:auto!important;
+  }
+}
