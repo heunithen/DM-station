@@ -1,9 +1,7 @@
 <script lang="ts">
   import './styles/character-library.css';
   import { onMount } from 'svelte';
-  import { fetchWithTimeout } from './fetchWithTimeout';
   import { createRetryScheduler } from './retryScheduler';
-  import { GithubCharacterStorage, type GithubConfig, type GithubCharacterRecord } from './githubCharacterStorage';
 
   import './styles/creator-and-sheet-polish.css';
   import './styles/character-sheet-core.css';
@@ -101,8 +99,6 @@
   let autoSyncTimer: ReturnType<typeof setTimeout>;
   let syncInProgress = false;
   let syncPending = false;
-  const SUPABASE_URL = 'https://akbvedwkpjokphzridla.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_BOiPUrLlhogEadY_phsFMw_s6JrIzcP';
   let supabaseRoomId = '';
   let supabasePlayerId = '';
   let supabasePlayerName = '';
@@ -5651,57 +5647,10 @@ import ITEMS from './items.json';
   }
 
   async function rollQuickDicePlus(notation:string,label:string): Promise<string> {
-    if (!obrReady || (obrRole!=='PLAYER' && obrRole!=='GM')) throw new Error('Las tiradas solo pueden enviarse desde Owlbear Rodeo.');
     const valid=/^[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?(?:(?:[+-])(?:(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?|\d+))*$/i.test(notation);
-    if (!valid) throw new Error('Notación no válida para Dice+: '+notation);
-    if (!(await checkDicePlusReady())) throw new Error('Dice+ no está disponible en esta sala. Activa la extensión Dice+.');
-    const playerId=await OBR.player.getId();
-    const playerName=await OBR.player.getName();
-    const rollId='forja_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
-    lastRollId=rollId;
-    return await new Promise<string>(async(resolve,reject)=>{
-      let settled=false;
-      let unsubResult:()=>void=()=>{};
-      let unsubError:()=>void=()=>{};
-      const finish=(error:Error|null,value='')=>{
-        if(settled)return;
-        settled=true;
-        clearTimeout(timer);
-        unsubResult();
-        unsubError();
-        if(error)reject(error);else resolve(value);
-      };
-      const timer=setTimeout(()=>finish(new Error('Dice+ no respondió con el resultado de la tirada.')),12000);
-      const resultChannel=`${DICE_PLUS_SOURCE}/roll-result`;
-      const errorChannel=`${DICE_PLUS_SOURCE}/roll-error`;
-      unsubResult=OBR.broadcast.onMessage(resultChannel,(event:any)=>{
-        const payload=event?.data??event;
-        if(payload?.rollId!==rollId)return;
-        const result=payload.result??payload;
-        const total=result?.totalValue;
-        const summary=result?.rollSummary;
-        const textResult=typeof summary==='string'&&summary.trim()?summary.trim():
-          total!==undefined&&total!==null?'Total: '+total:
-          result?.groups?JSON.stringify(result.groups):'Resultado recibido de Dice+';
-        const resultWithTotal=total!==undefined&&total!==null?textResult+' · Total: '+total:textResult;
-        finish(null,resultWithTotal);
-      });
-      unsubError=OBR.broadcast.onMessage(errorChannel,(event:any)=>{
-        const payload=event?.data??event;
-        if(payload?.rollId!==rollId)return;
-        finish(new Error('Dice+ rechazó la tirada: '+String(payload.error||payload.notation||'error desconocido')));
-      });
-      try {
-        const cleanLabel=label.replace(/[#+\-*/(),\r\n]/g,' ').replace(/\s+/g,' ').trim();
-        await OBR.broadcast.sendMessage('dice-plus/roll-request',{
-          rollId,playerId,playerName,rollTarget:'everyone',
-          diceNotation:notation+(cleanLabel?'#'+cleanLabel:''),
-          showResults:true,timestamp:Date.now(),source:DICE_PLUS_SOURCE
-        },{destination:'ALL'});
-      } catch(error) {
-        finish(error instanceof Error?error:new Error('No se pudo enviar la tirada a Dice+.'));
-      }
-    });
+    if (!valid) throw new Error('Notación no válida: '+notation);
+    window.parent.postMessage({type:'dm-station:roll',notation,label},window.location.origin);
+    return 'Tirada preparada en Dados de DM Station.';
   }
 
   async function rollQuickButton(index:number) {
@@ -6242,280 +6191,6 @@ import ITEMS from './items.json';
     }
   }
 
-  async function exportCharacterSummary(target: RawSheet | null, playerLabel = '') {
-    if (!target) return;
-    await exportCleanCharacterPdf(target, playerLabel);
-  }
-
-
-  async function exportCleanCharacterPdf(target: RawSheet | null, playerLabel = '') {
-    if (!target) return;
-    notice = 'Generando ficha PDF…';
-    try {
-      const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
-      const pdf = await PDFDocument.create();
-      const W = 595.28, H = 841.89, M = 32;
-      const ink = rgb(0.05,0.05,0.05), muted = rgb(0.30,0.30,0.30);
-      const line = rgb(0.12,0.12,0.12), pale = rgb(0.93,0.93,0.93);
-      const accent = rgb(0.12,0.12,0.12), white = rgb(1,1,1);
-      const regular = await pdf.embedFont(StandardFonts.Helvetica);
-      const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-      const italic = await pdf.embedFont(StandardFonts.HelveticaOblique);
-      const clean = (value: unknown) => {
-        const v = displayValue(value).replace(/[\u0000-\u001f]/g,' ').trim();
-        return !v || v === '—' || v === '-' ? '' : v;
-      };
-      const stat = (sectionName: string, name: string) => clean(getCharacterStat(target, sectionName, name));
-      const first = (pairs: Array<[string,string]>) => {
-        for (const [sec,name] of pairs) { const v = stat(sec,name); if (v) return v; }
-        return '';
-      };
-      const section = (names: string[]) => (target.sections || []).find(item => names.some(n => String(item.name || '').toLowerCase() === n.toLowerCase()));
-      const sectionStats = (names: string[]) => section(names)?.stats || [];
-      const safeName = (target.name || 'personaje').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'') || 'personaje';
-      const text = (p: any, value: unknown, x: number, y: number, size=8, font: any=regular, color: any=ink, max=0) => {
-        const v = clean(value); if (!v) return;
-        p.drawText(v,{x,y,size,font,color,maxWidth:max||undefined,wordBreaks:[' ']});
-      };
-      const wrapped = (p: any, value: unknown, x: number, y: number, width: number, size=7, maxLines=3) => {
-        const v=clean(value); if (!v) return y;
-        const words=v.split(/\s+/); let row='', cy=y, count=0;
-        for (const word of words) {
-          const next=row ? row+' '+word : word;
-          if (row && regular.widthOfTextAtSize(next,size)>width) {
-            text(p,row,x,cy,size); cy-=size+2; count++; row=word;
-            if(count>=maxLines) return cy;
-          } else row=next;
-        }
-        if(row && count<maxLines) { text(p,row,x,cy,size); cy-=size+2; }
-        return cy;
-      };
-      const panel = (p: any,x:number,y:number,w:number,h:number,title:string) => {
-        p.drawRectangle({x,y,width:w,height:h,borderColor:line,borderWidth:0.65,color:white});
-        p.drawRectangle({x,y:y+h-17,width:w,height:17,color:pale});
-        text(p,title.toUpperCase(),x+7,y+h-12,7,bold,accent);
-        p.drawLine({start:{x:x+5,y:y+h-19},end:{x:x+w-5,y:y+h-19},thickness:0.45,color:line});
-      };
-      const footer = (p:any,n:number) => {
-        p.drawLine({start:{x:M,y:25},end:{x:W-M,y:25},thickness:0.5,color:line});
-        text(p,'D&D 2024 · Ficha de personaje',M,13,6,italic,muted);
-        text(p,'Página '+n+' de 2',W-83,13,6,regular,muted);
-      };
-      const heading = (p:any,subtitle:string) => {
-        text(p,target.name || 'Personaje',M,H-39,18,bold,accent, W-2*M);
-        text(p,subtitle,M,H-55,7,italic,muted,W-2*M);
-        p.drawLine({start:{x:M,y:H-64},end:{x:W-M,y:H-64},thickness:1.2,color:accent});
-        p.drawLine({start:{x:M,y:H-67},end:{x:W-M,y:H-67},thickness:0.35,color:line});
-      };
-      const characterName=target.name || 'Personaje';
-      const className=first([['PERSONAJE','Clase']]);
-      const level=sheetLevel(target);
-      const species=first([['PERSONAJE','Especie'],['PERSONAJE','Raza']]);
-      const background=first([['PERSONAJE','Trasfondo'],['PERSONAJE','Antecedente']]);
-      const alignment=first([['PERSONAJE','Alineamiento']]);
-      const player=first([['PERSONAJE','Jugador']]) || playerLabel || '—';
-      const abilities=['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'];
-      const skills=['Acrobacias','Atletismo','Conocimiento arcano','Engaño','Historia','Interpretación','Intimidación','Investigación','Juego de manos','Medicina','Naturaleza','Perspicacia','Persuasión','Percepción','Religión','Sigilo','Supervivencia','Trato con animales'];
-      const featureGroups=playerFeatureGroups(target);
-      const traits=[...(featureGroups.traits||[]),...(featureGroups.feats||[])];
-      const ownedInventory=getShopOwnedItems(target).map((entry:any)=>({name:String(entry.name||''),value:entry.quantity>1?'× '+entry.quantity:'× 1'})).filter((item:any)=>item.name);
-      const attackNames=splitChoiceList(stat('ATAQUES','Armas incluidas en el equipo'));
-      const storedAttackProfiles=stat('ATAQUES','Perfiles de ataque');
-      const decodeWeaponName=(value:string)=>String(value||'').replace(/&#(?:x([0-9a-f]+)|(\d+));/gi,(_match,hex,decimal)=>String.fromCodePoint(parseInt(hex||decimal,hex?16:10))).trim();
-      const knownWeapons=Object.keys(WEAPON_PROFILES);
-      const rawAttackText=decodeWeaponName([attackNames.join(', '),storedAttackProfiles].join(' '));
-      const inventoryWeaponNames=ownedInventory.map((item:any)=>decodeWeaponName(item.name));
-      const detectedProfileNames=knownWeapons.filter(weapon=>normalizeLevelText(rawAttackText).includes(normalizeLevelText(weapon)));
-      const allAttackNames=[...new Map([...attackNames.map(decodeWeaponName),...inventoryWeaponNames,...detectedProfileNames]
-        .filter((name:string)=>knownWeapons.some(weapon=>normalizeLevelText(weapon)===normalizeLevelText(name)))
-        .map((name:string)=>[normalizeLevelText(name),name])).values()];
-      const attackSource=allAttackNames.length?weaponAttackDetails(target,allAttackNames.join(', ')):decodeWeaponName(storedAttackProfiles);
-      const attacks=attackSource.split(/\r?\n/).map(v=>decodeWeaponName(v).trim()).filter(Boolean).map(row=>{
-        const m=row.match(/^(.+?):\s*ataque\s*([+-]?\d+)\s*[·|]\s*([^·|]+)(?:\s*[·|]\s*(.*))?$/i);
-        if(m) return [m[1].trim(),m[2],m[3].trim(),(m[4]||'').trim()];
-        const name=row.split(':')[0].trim();
-        return [name || row,'','',''];
-      }).slice(0,6);
-      const legacyEquipment=first([['EQUIPO','Equipo inicial']]);
-      const inventory=ownedInventory.length?ownedInventory:(legacyEquipment?legacyEquipment.split(/[;\n]+/).map((name:string)=>name.trim()).filter(Boolean).map((name:string)=>({name,value:''})):sectionStats(['INVENTARIO']).filter(item=>/equipo|objeto/i.test(String(item.name||''))).map(item=>({name:String(item.name||''),value:clean(item.value)})).filter(item=>item.name||item.value));
-      const spellRows=sectionStats(['DETALLE DE CONJUROS','DETALLES DE CONJUROS','CONJUROS']).map(item=>({name:String(item.name||''),value:clean(item.value)})).filter(item=>item.name||item.value);
-      const proficiencies=sectionStats(['COMPETENCIAS']).map(item=>({name:String(item.name||''),value:clean(item.value)})).filter(item=>item.name||item.value);
-      const isBarbarian=/bárbaro|barbarian/i.test(className);
-      const furyFeature=traits.find(f=>/furia|rage/i.test(String(f.name||'')));
-      const furyText=String(furyFeature?.description||'');
-      const page1=pdf.addPage([W,H]);
-      heading(page1,[className,level?'Nivel '+level:'',species,background].filter(Boolean).join(' · '));
-      panel(page1,M,704,W-2*M,57,'IDENTIDAD');
-      text(page1,'CLASE Y NIVEL',M+9,731,6,bold,muted); text(page1,[className,level?'Nivel '+level:''].filter(Boolean).join(' · ')||'—',M+9,715,9,bold);
-      text(page1,'ESPECIE',M+160,731,6,bold,muted); text(page1,species||'—',M+160,715,9,bold);
-      text(page1,'TRASFONDO',M+270,731,6,bold,muted); text(page1,background||'—',M+270,715,9,bold);
-      text(page1,'JUGADOR',M+390,731,6,bold,muted); text(page1,player,M+390,715,8,bold,ink,105);
-      text(page1,'ALINEAMIENTO: '+(alignment||'—'),M+9,692,6,regular,muted);
-      // Combat values are deliberately the most prominent elements on the page.
-      const combat=[
-        ['CLASE DE ARMADURA',first([['COMBATE','Armor Class'],['COMBATE','Clase de armadura'],['COMBATE','CA']])],
-        ['INICIATIVA',first([['COMBATE','Initiative'],['COMBATE','Iniciativa']])],
-        ['VELOCIDAD',first([['COMBATE','Speed'],['COMBATE','Velocidad']])],
-        ['PUNTOS DE GOLPE',''+(first([['COMBATE','Puntos de golpe actuales'],['COMBATE','Hit Points: current']])||'—')+' / '+(first([['COMBATE','Puntos de golpe máximos'],['COMBATE','Hit Points: max']])||'—')]
-      ];
-      combat.forEach((v,i)=>{
-        const x=M+i*133.8;
-        page1.drawRectangle({x,y:625,width:126,height:57,borderColor:accent,borderWidth:1,color:pale});
-        text(page1,v[0],x+7,666,6,bold,muted);
-        text(page1,v[1],x+7,641,17,bold,accent,112);
-      });
-      // Ability scores in six clear cards.
-      panel(page1,M,500,W-2*M,108,'CARACTERÍSTICAS');
-      abilities.forEach((name,i)=>{
-        const x=M+8+i*88.5, raw=stat('ATRIBUTOS',name), score=abilityScoreNumber(raw), mod=abilityModifier(raw);
-        const cx=x+34, cy=550;
-        page1.drawRectangle({x,y:512,width:78,height:78,borderColor:line,borderWidth:0.65,color:white});
-        page1.drawCircle({x:cx,y:cy,size:17,borderColor:accent,borderWidth:1.1,color:pale});
-        text(page1,mod===null?'—':signedBonus(mod),cx-11,cy-4,10,bold,accent,22);
-        text(page1,name.toUpperCase(),x+3,526,6,bold,muted,72);
-        text(page1,'Punt. '+(score===null?'—':score),x+3,515,6,regular,ink,72);
-      });
-      // Saving throws and skills with an at-a-glance proficiency marker.
-      const skillRowFill=rgb(0.975,0.975,0.975), skillDivider=rgb(0.78,0.78,0.78);
-      panel(page1,M,285,174,198,'SALVACIONES');
-      abilities.forEach((name,i)=>{
-        const raw=stat('SALVACIONES',name), proficient=/competente|proficient/i.test(raw);
-        const y=448-i*28;
-        if(i%2===1) page1.drawRectangle({x:M+7,y:y-5,width:160,height:17,color:skillRowFill});
-        page1.drawCircle({x:M+13,y:y+2,size:3.5,borderColor:proficient?accent:line,borderWidth:0.8,color:proficient?accent:white});
-        text(page1,name,M+24,y,7,proficient?bold:regular);
-        text(page1,(raw.replace(/\s*[·|].*$/,'')||'—'),M+119,y,7,bold,accent,45);
-      });
-      panel(page1,215,285,348,198,'HABILIDADES');
-      skills.forEach((name,i)=>{
-        const col=i<9?0:1,row=i%9,x=224+col*168,y=448-row*20;
-        if(row%2===1) page1.drawRectangle({x:x-3,y:y-5,width:163,height:15,color:skillRowFill});
-        const raw=stat('HABILIDADES',name), proficient=/competente|pericia|proficient|expertise/i.test(raw);
-        page1.drawCircle({x:x+3,y:y+2,size:3,borderColor:proficient?accent:line,borderWidth:0.8,color:proficient?accent:white});
-        text(page1,name,x+11,y,6.3,proficient?bold:regular,ink,105);
-        text(page1,raw.replace(/\s*[·|].*$/,'')||'—',x+119,y,6.5,bold,proficient?accent:muted,38);
-      });
-      page1.drawLine({start:{x:389,y:291},end:{x:389,y:462},thickness:0.35,color:skillDivider});
-      panel(page1,M,145,W-2*M,125,'ATAQUES');
-      text(page1,'ARMA',M+9,252,6,bold,muted);
-      text(page1,'BONO',M+205,252,6,bold,muted);
-      text(page1,'DAÑO Y PROPIEDADES',M+258,252,6,bold,muted);
-      attacks.forEach((row,i)=>{
-        const y=235-i*16;
-        if(i%2===1) page1.drawRectangle({x:M+5,y:y-5,width:W-2*M-10,height:15,color:skillRowFill});
-        const name=String(row[0]||'Ataque');
-        const nameSize=Math.max(5.4,Math.min(7.2,180*7.2/Math.max(1,regular.widthOfTextAtSize(name,7.2))));
-        text(page1,name,M+9,y,nameSize,bold,ink,185);
-        text(page1,row[1]?signedBonus(Number(row[1])):'—',M+205,y,7.2,bold,accent,42);
-        text(page1,[row[2],row[3]].filter(Boolean).join(' · ')||'—',M+258,y,6.4,regular,ink,263);
-      });
-      if(!attacks.length) text(page1,'No hay ataques registrados.',M+9,235,7,italic,muted);
-      // Proficiencies are kept in a dedicated readable line, not stranded under the attack table.
-      const profText=proficiencies.map(v=>[v.name,v.value].filter(Boolean).join(': ')).join(' · ') ||
-        first([['COMPETENCIAS','Skills'],['COMPETENCIAS','Competencias'],['COMPETENCIAS','Armas y armaduras'],['COMPETENCIAS','Idiomas']]);
-      wrapped(page1,'COMPETENCIAS: '+(profText||'—'),M+7,132,W-2*M-14,6.2,2);
-      // Los rasgos de clase, incluida Furia, se presentan juntos en la página siguiente.
-      footer(page1,1);
-
-      const page2=pdf.addPage([W,H]);
-      heading(page2,'HISTORIA, RASGOS Y EQUIPO');
-      panel(page2,M,665,W-2*M,96,'PERSONALIDAD E HISTORIA');
-      const story=[
-        ['PERSONALIDAD',first([['DETALLES DEL TRASFONDO','Rasgos de personalidad'],['HISTORIA','Rasgos de personalidad']])],
-        ['IDEALES',first([['DETALLES DEL TRASFONDO','Ideales'],['HISTORIA','Ideales']])],
-        ['VÍNCULOS',first([['DETALLES DEL TRASFONDO','Vínculos'],['HISTORIA','Vínculos']])],
-        ['DEFECTOS',first([['DETALLES DEL TRASFONDO','Defectos'],['HISTORIA','Defectos']])]
-      ];
-      story.forEach((item,i)=>{
-        const col=i%2,row=Math.floor(i/2),x=M+10+col*265,y=728-row*39;
-        text(page2,item[0],x,y,6,bold,muted);
-        wrapped(page2,item[1]||' ',x,y-12,248,7,2);
-      });
-      panel(page2,M,430,W-2*M,215,'RASGOS Y DOTES');
-      let fy=612, featureIndex=0;
-      for(const feature of traits){
-        const title=String(feature.name||'Rasgo');
-        const desc=String(feature.description||'');
-        const descWidth=W-2*M-32, descSize=6.5;
-        let previewLine='', previewCount=0;
-        for(const word of desc.split(/\s+/).filter(Boolean)){
-          const next=previewLine?previewLine+' '+word:word;
-          if(previewLine && regular.widthOfTextAtSize(next,descSize)>descWidth){
-            previewCount++; previewLine=word;
-            if(previewCount>=3) break;
-          } else previewLine=next;
-        }
-        if(previewLine && previewCount<3) previewCount++;
-        const rowHeight=12+Math.max(1,previewCount)*(descSize+2)+5;
-        const rowBottom=fy-rowHeight+3;
-        if(featureIndex%2===1) page2.drawRectangle({x:M+5,y:rowBottom,width:W-2*M-10,height:rowHeight,color:skillRowFill});
-        text(page2,title+(feature.source?' · '+feature.source:''),M+10,fy,7.5,bold,accent,W-2*M-20);
-        fy-=12;
-        fy=wrapped(page2,desc,M+16,fy,descWidth,descSize,3)-5;
-        featureIndex++;
-        if(fy<445) break;
-      }
-      panel(page2,M,225,260,185,'EQUIPO E INVENTARIO');
-      inventory.slice(0,14).forEach((item,i)=>{
-        const y=378-i*12;
-        if(i%2===1) page2.drawRectangle({x:M+7,y:y-5,width:246,height:11,color:skillRowFill});
-        page2.drawRectangle({x:M+10,y:y-1,width:6,height:6,borderColor:line,borderWidth:0.65});
-        text(page2,item.name,M+22,y,6.5,regular,ink,145);
-        text(page2,item.value,M+174,y,6.5,bold,ink,70);
-      });
-      const coins=first([['EQUIPO','Monedas'],['INVENTARIO','Monedas']]);
-      text(page2,'MONEDAS',M+10,241,6,bold,muted);
-      text(page2,coins||'CP: —   PP: —   PE: —   PO: —   PPT: —',M+10,230,6.5,bold);
-      panel(page2,310,225,253,185,'NOTAS Y APARIENCIA');
-      const notes=[stat('HISTORIA','Historia'),stat('DETALLES DEL TRASFONDO','Apariencia'),stat('DETALLES DEL TRASFONDO','Historia'),stat('PERSONAJE','Descripción')].filter(Boolean).join('\n');
-      let ny=378;
-      for(const para of notes.split(/\n+/).filter(Boolean)){
-        ny=wrapped(page2,para,322,ny,229,7,5)-7;
-        if(ny<240) break;
-      }
-      if(!notes) text(page2,'',322,378,7);
-      if(inventory.length===0) text(page2,'Equipo no registrado',M+22,378,6.5,italic,muted);
-      // Spellcasting is intentionally omitted when the character has no spells.
-      if(spellRows.length){
-        panel(page2,M,65,W-2*M,135,'CONJUROS');
-        const ability=first([['CONJUROS','Aptitud mágica'],['CONJUROS','Atributo de lanzamiento']]);
-        const dc=first([['CONJUROS','CD de salvación'],['CONJUROS','CD de conjuro']]);
-        const attack=first([['CONJUROS','Bonificador de ataque'],['CONJUROS','Ataque de conjuro']]);
-        text(page2,'APTITUD: '+(ability||'—')+'   CD: '+(dc||'—')+'   ATAQUE: '+(attack||'—'),M+10,176,7,bold);
-        spellRows.slice(0,7).forEach((item,i)=>text(page2,item.name+' · '+item.value,M+10,158-i*13,6.5,regular,ink,W-2*M-20));
-      }
-      footer(page2,2);
-      const bytes=await pdf.save();
-      const blob=new Blob([bytes],{type:'application/pdf'});
-      const url=URL.createObjectURL(blob);
-      const link=document.createElement('a');
-      link.href=url; link.download=safeName+'.pdf';
-      document.body.appendChild(link); link.click(); link.remove();
-      window.setTimeout(()=>URL.revokeObjectURL(url),30000);
-      notice='Ficha PDF generada: '+safeName+'.pdf';
-    } catch(error) {
-      console.error('No se pudo generar la ficha PDF',error);
-      notice='No se pudo generar la ficha PDF: '+(error instanceof Error?error.message:String(error));
-    }
-  }
-  async function exportSheet() {
-    if (!sheet) return;
-    const json = JSON.stringify(sheet, null, 2);
-    const safeName = (sheet.name || 'personaje')
-      .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
-      .replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'personaje';
-    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = safeName + '.json';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notice = 'Personaje exportado como ' + safeName + '.json';
-  }
-
   async function deleteSheet() {
     if (!sheet?.id || !window.confirm('¿Eliminar este personaje de la biblioteca local?')) return;
     await CharacterStorage.remove(String(sheet.id));
@@ -6810,7 +6485,7 @@ import './styles/character-portrait-picker.css';
                   <label>Estilo de nombre<select bind:value={nameGender}><option value="Hombre">Masculino</option><option value="Mujer">Femenino</option><option value="Otro">Neutro</option></select></label>
                   <button class="secondary name-generator-button" type="button" disabled={nameGenerating} on:click={generateCharacterName}>{nameGenerating ? 'Generando…' : 'Generar sugerencia'}</button>
                 </div>
-                <p class="hint">El nombre se define aquí y se conserva durante toda la creación. Sugerencias generadas con <a href="https://cuename.com/" target="_blank" rel="noreferrer">Cuename</a>.</p>
+                <p class="hint">El nombre se define aquí y se conserva durante toda la creación. Puedes generar una sugerencia local.</p>
               </div>
               {#if BUILDER_SPECIES_CHOICES[builderData.species].length > 0}
                 <div class="builder-lineage-picker">
@@ -7434,7 +7109,7 @@ import './styles/character-portrait-picker.css';
                 {:else if playerSheetTab === 'Tiendita'}
                   <section class="sheet-section player-shop-section">
                     <div class="shopkeeper-banner">
-                      <img src="https://heunithen.github.io/-creacion-personaje-dnd-2024./images/character-creation/portraits/vendedor.png" alt="Vendedor de la tienda" />
+                      <div class="shopkeeper-placeholder" aria-hidden="true">✦</div>
                       <div><h3>La Tiendita</h3><p>Compra equipo para tus aventuras o vende lo que ya no necesites. Los objetos mágicos siguen los valores de rareza de la Guía del Dungeon Master 2024.</p></div>
                     </div>
                     <div class="shop-balance">
