@@ -1,7 +1,7 @@
 name: Deploy preview to GitHub Pages
 on:
   push:
-    branches: [main]
+    branches: [main, feature/dnd2024-character-integration]
   workflow_dispatch:
 permissions:
   contents: read
