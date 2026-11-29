@@ -5948,7 +5948,7 @@ import './styles/character-portrait-picker.css';
 <svelte:head><title>Forja de Aventureros — D&D 2024</title></svelte:head>
 <div class="app-shell" class:web-readonly={webReadOnly}>
   <header class="topbar">
-    <a class="brand" href="#inicio"><img class="brand-icon" src="/-creacion-personaje-dnd-2024./icono.webp" alt="" /><span><strong>FORJA DE AVENTUREROS</strong><small>D&D · 2024</small></span></a>
+    <a class="brand" href="#inicio"><img class="brand-icon" src="https://heunithen.github.io/-creacion-personaje-dnd-2024./icono.webp" alt="" /><span><strong>FORJA DE AVENTUREROS</strong><small>D&D · 2024</small></span></a>
     <button class="secondary" type="button" on:click={returnToLibrary}>Biblioteca</button>
     {#if obrRole === 'GM' && masterViewingEntry}<nav><span>{masterViewingEntry.playerName || 'Jugador'}</span><button type="button" class="primary" on:click={closeMasterCharacter}>Salir de hoja del jugador</button></nav>{:else if obrRole === 'GM'}<nav><span>Director de juego</span></nav>{:else}<nav><span>{playerName || 'Jugador local'}</span></nav>{/if}
   </header>
@@ -6018,7 +6018,7 @@ import './styles/character-portrait-picker.css';
               <div class="builder-info"><strong>Jugador</strong><p>{playerName || 'Jugador local (opcional)'}</p></div>
               <section class="builder-portrait-picker" aria-label="Retrato del personaje">
                 <div class="builder-portrait-heading">
-                  <strong>Retrato del personaje</strong><label class="local-portrait-upload">＋ Subir imagen<input type="file" accept="image/*" on:change={chooseUploadedPortrait} /></label><label class="local-portrait-upload">＋ Subir imagen<input type="file" accept="image/*" on:change={chooseUploadedPortrait} /></label>
+                  <strong>Retrato del personaje</strong><label class="local-portrait-upload">＋ Subir imagen<input type="file" accept="image/*" on:change={chooseUploadedPortrait} /></label>
                 </div>
                 {#if portraitPickerError}<p class="portrait-picker-error">{portraitPickerError}</p>{/if}
                 {#if portraitLoading}<p class="muted">Cargando retratos…</p>{/if}
@@ -6052,7 +6052,7 @@ import './styles/character-portrait-picker.css';
                   <aside class="builder-class-learn">
                     <button type="button" class="builder-class-emblem-button" class:chosen={builderClassChosen && builderData.className===builderDisplayedClass} on:click={()=>builderChooseClass(builderDisplayedClass)} aria-label={'Elegir la clase '+builderDisplayedClass}>
                       <span class="builder-class-emblem-frame">
-                        <img class="builder-class-emblem" src={'/-creacion-personaje-dnd-2024./images/character-creation/classes/individual/class-emblem-'+BUILDER_CLASS_EMBLEMS[builderDisplayedClass]+'.webp'} alt="" />
+                        <img class="builder-class-emblem" src={'https://heunithen.github.io/-creacion-personaje-dnd-2024./images/character-creation/classes/individual/class-emblem-'+BUILDER_CLASS_EMBLEMS[builderDisplayedClass]+'.webp'} alt="" />
                       </span>
                     </button>
                     <span>CONOCE LA CLASE</span>
@@ -6175,7 +6175,7 @@ import './styles/character-portrait-picker.css';
                     </section>
                     <img
                       class="builder-species-art"
-                      src={'/-creacion-personaje-dnd-2024./images/character-creation/' + ({
+                      src={'https://heunithen.github.io/-creacion-personaje-dnd-2024./images/character-creation/' + ({
                         'Aasimar': 'aasimar.webp',
                         'Dracónido': 'dragones.webp',
                         'Enano': 'enanos.webp',
