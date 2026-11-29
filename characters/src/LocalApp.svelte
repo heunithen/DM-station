@@ -99,15 +99,11 @@
   let autoSyncTimer: ReturnType<typeof setTimeout>;
   let syncInProgress = false;
   let syncPending = false;
-  let supabaseRoomId = '';
-  let supabasePlayerId = '';
-  let supabasePlayerName = '';
   let masterViewingEntry: RoomEntry | null = null;
   let supabaseSaveTimer: ReturnType<typeof setTimeout> | undefined;
   let supabaseSaving = false;
   const autoSyncRetry = createRetryScheduler(() => { void flushAutoSync(); });
   let webReadOnly = false;
-  let webCreateMode = false;
   let fileInput: HTMLInputElement;
   type RollPart = { id: string; name: string; die: number; bonus: number };
   type CustomRoll = { id: string; name: string; parts: RollPart[] };
@@ -1285,15 +1281,6 @@
     }
     masterTab = tab;
   }
-  let githubConfig: GithubConfig | null = null;
-  let githubStore: GithubCharacterStorage | null = null;
-  let githubTokenDraft = '';
-  let githubOwnerDraft = 'heunithen';
-  let githubRepoDraft = '-creacion-personaje-dnd-2024.';
-  let githubBranchDraft = 'main';
-  let cloudRecords: GithubCharacterRecord[] = [];
-  let cloudLoading = false;
-  let cloudStatus = 'Almacenamiento GitHub sin configurar.';
 
   type BuilderData = {
     name: string; player: string; portrait: string; age: string; height: string; appearance: string; personality: string; ideals: string; bonds: string; flaws: string; className: string; species: string; background: string;
@@ -1363,7 +1350,7 @@
   const BUILDER_DRAFT_STORAGE_KEY = 'dnd2024-builder-draft-v1';
   let builderDraftSaveTimer: ReturnType<typeof setTimeout> | undefined;
   function builderDraftKey() {
-    const scope = webCreateMode ? 'web' : (supabaseRoomId && supabasePlayerId ? supabaseRoomId + ':' + supabasePlayerId : 'local');
+    const scope = 'local';
     return BUILDER_DRAFT_STORAGE_KEY + ':' + scope;
   }
   function builderDraftSnapshot() {
@@ -2814,8 +2801,6 @@
       }
       // La ficha se abre solo después de confirmar su guardado en el registro compartido.
       const characterToSave = JSON.parse(JSON.stringify(generated)) as RawSheet;
-      if (webCreateMode) characterToSave._creationSource = 'web';
-      if (webCreateMode) supabasePlayerName = builderData.player || supabasePlayerName || 'Jugador';
       await saveCharacterToSupabase(characterToSave);
       clearBuilderDraft();
       builderPreview = null;
@@ -2824,16 +2809,7 @@
       demoPreview = false;
       activeTab = 'Datos';
       builderStep = 0;
-      notice = 'Personaje creado y guardado en la base de datos.';
-      if (webCreateMode) {
-        const url = new URL(window.location.href);
-        url.search = '';
-        url.searchParams.set('web', '1');
-        url.searchParams.set('room', supabaseRoomId);
-        url.searchParams.set('player', supabasePlayerId);
-        window.history.replaceState({}, '', url.toString());
-        webReadOnly = false;
-      }
+      notice = 'Personaje creado y guardado en este dispositivo.';
       keepBuilderAtTop();
     } catch (error) {
       console.error('Error al generar la ficha:', error);
@@ -3353,44 +3329,14 @@ import ITEMS from './items.json';
   }
 
   async function performCustomRoll(group: CustomRoll, roll: RollPart, mode: 'normal' | 'advantage' | 'disadvantage') {
-    if (!obrReady || (obrRole !== 'PLAYER' && obrRole !== 'GM')) {
-      notice = 'Las tiradas solo pueden enviarse desde Owlbear Rodeo.';
-      return;
+    const die = Number(roll.die), bonus = Number(roll.bonus);
+    if (![4,6,8,10,12,20,100].includes(die) || !Number.isFinite(bonus) || !Number.isInteger(bonus)) {
+      notice = 'La tirada tiene un dado o bonificador no válido.'; return;
     }
-    try {
-      const ready = await checkDicePlusReady();
-      if (!ready) {
-        notice = 'Dice+ no está disponible en esta sala. Activa la extensión Dice+ para tirar.';
-        return;
-      }
-      const playerId = await OBR.player.getId();
-      const currentPlayerName = await OBR.player.getName();
-      const die = Number(roll.die);
-      const bonus = Number(roll.bonus);
-      if (![4, 6, 8, 10, 12, 20, 100].includes(die) || !Number.isFinite(bonus) || !Number.isInteger(bonus)) {
-        notice = 'La tirada tiene un dado o bonificador no válido. Revisa su configuración.';
-        return;
-      }
-      const dice = mode === 'normal' ? '1d' + die : '2d' + die + (mode === 'advantage' ? 'kh1' : 'kl1');
-      const modifier = bonus === 0 ? '' : (bonus > 0 ? '+' : '') + bonus;
-      const label = (group.name + ' ' + roll.name).replace(/[#+\-*/(),\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
-      const notation = dice + modifier + (label ? '#' + label : '');
-      const rollId = 'forja_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
-      lastRollId = rollId;
-      await OBR.broadcast.sendMessage('dice-plus/roll-request', {
-        rollId,
-        playerId,
-        playerName: currentPlayerName,
-        rollTarget: 'everyone',
-        diceNotation: notation,
-        showResults: true,
-        timestamp: Date.now(),
-        source: DICE_PLUS_SOURCE
-      }, { destination: 'ALL' });
-      notice = 'Tirada enviada a Dice+.';
-    } catch {
-      notice = 'No se pudo enviar la tirada a Dice+.';
-    }
+    const dice = mode === 'normal' ? '1d' + die : '2d' + die + (mode === 'advantage' ? 'kh1' : 'kl1');
+    const notation = dice + (bonus === 0 ? '' : (bonus > 0 ? '+' : '') + bonus);
+    window.parent.postMessage({type:'dm-station:roll',notation,label:(group.name+' '+roll.name).trim()},window.location.origin);
+    notice = 'Tirada preparada en Dados de DM Station.';
   }
 
   function editField(target: Record<string, unknown>, key: string, event: Event) {
@@ -6033,7 +5979,7 @@ import './styles/character-portrait-picker.css';
   <header class="topbar">
     <a class="brand" href="#inicio"><img class="brand-icon" src="/-creacion-personaje-dnd-2024./icono.webp" alt="" /><span><strong>FORJA DE AVENTUREROS</strong><small>D&D · 2024</small></span></a>
     <button class="secondary" type="button" on:click={returnToLibrary}>Biblioteca</button>
-    {#if obrRole === 'GM' && masterViewingEntry}<nav><span>{masterViewingEntry.playerName || 'Jugador'}</span><button type="button" class="primary" on:click={closeMasterCharacter}>Salir de hoja del jugador</button></nav>{:else if obrRole === 'GM'}<nav><span>Director de juego</span></nav>{:else}<nav><span>{webCreateMode ? 'Creación web · Editable' : webReadOnly ? 'Vista web · Solo lectura' : playerName || 'Jugador'}</span></nav>{/if}
+    {#if obrRole === 'GM' && masterViewingEntry}<nav><span>{masterViewingEntry.playerName || 'Jugador'}</span><button type="button" class="primary" on:click={closeMasterCharacter}>Salir de hoja del jugador</button></nav>{:else if obrRole === 'GM'}<nav><span>Director de juego</span></nav>{:else}<nav><span>{playerName || 'Jugador local'}</span></nav>{/if}
   </header>
 
   {#if libraryView}
