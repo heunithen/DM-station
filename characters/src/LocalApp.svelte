@@ -17,8 +17,9 @@
 import { onMount } from 'svelte';
 import { fetchWithTimeout } from './fetchWithTimeout';
 import { createRetryScheduler } from './retryScheduler';
-  const OBR: any = { isAvailable: false };
   import { CharacterStorage } from '../../src/character-storage.js';
+  const OBR = Object.create(null);
+  OBR.isAvailable = false;
   
   import { GithubCharacterStorage, type GithubConfig, type GithubCharacterRecord } from './githubCharacterStorage';
   import { ELF_BONUS_SKILLS, getAllowedWeaponMasteries, getStandardArrayAssignments, isOriginFeatDistinct, isSpeciesSkillAllowed, isValidAbilityIncreases, isValidUniqueSelection } from './builderRules.mjs';
