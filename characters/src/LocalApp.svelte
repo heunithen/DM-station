@@ -18,19 +18,15 @@
   import './styles/character-spells.css';
   import { expandEncounterForCombat } from './encounterRules.mjs';
   import { CharacterStorage } from '../../src/character-storage.js';
-  const OBR: any = { isAvailable: false };
   
     import { ELF_BONUS_SKILLS, getAllowedWeaponMasteries, getStandardArrayAssignments, isOriginFeatDistinct, isSpeciesSkillAllowed, isValidAbilityIncreases, isValidUniqueSelection } from './builderRules.mjs';
   import { getBackgroundCharacteristics } from './backgroundCharacteristics.mjs';
 
-  const KEY = 'com.heunithen.dnd2024-character-builder/character';
-  const CHANNEL = 'com.heunithen.dnd2024-character-builder/character-sync';
-  const GITHUB_ROOM_KEY = 'com.heunithen.dnd2024-character-builder/github-storage';
 
   type RawStat = { id?: number; name?: string; value?: unknown; [key: string]: unknown };
   type RawSection = { id?: number; name?: string; stats?: RawStat[]; [key: string]: unknown };
   type RawSheet = { id?: number; name?: string; notes?: string; sections?: RawSection[]; [key: string]: unknown };
-  type RoomEntry = { playerId: string; playerName: string; sheet: RawSheet; source?: 'web' | 'owlbear'; roomId?: string; globalPool?: boolean; saved?: boolean; live?: boolean };
+  type LevelUpEntry = { playerId: string; playerName: string; sheet: RawSheet };
 
   let sheet: RawSheet | null = null;
 
@@ -51,15 +47,9 @@
     await CharacterStorage.remove(character.id); await refreshCharacterLibrary();
   }
 
-  let roomSheets: RoomEntry[] = [];
-  let liveRoomSheets: RoomEntry[] = [];
-  let publicWebSheets: RoomEntry[] = [];
-  const PUBLIC_WEB_ROOM_ID = '__PUBLIC_WEB_CREATION__';
   let characterStorageReady = false;
   let importOpen = false;
   let notice = '';
-  let obrReady = false;
-  let obrRole = '';
   let playerName = '';
   let activeTab = 'Todas';
   let monsterCrFilter = '';
@@ -99,8 +89,6 @@
   let autoSyncTimer: ReturnType<typeof setTimeout>;
   let syncInProgress = false;
   let syncPending = false;
-  let masterViewingEntry: RoomEntry | null = null;
-  let supabaseSaveTimer: ReturnType<typeof setTimeout> | undefined;
   let supabaseSaving = false;
   const autoSyncRetry = createRetryScheduler(() => { void flushAutoSync(); });
   let webReadOnly = false;
@@ -815,7 +803,7 @@
   import LEVEL_UP_CHOICE_DEFINITIONS from './levelUpChoiceDefinitions.json';
   import { findLevelUpChoice, getLevelUpChoiceOptions, validateSingleLevelUpChoice, validateMultipleLevelUpChoice, type LevelUpChoiceDefinition } from './levelUpChoiceEngine';
   function levelUpChoice(id:string):LevelUpChoiceDefinition|undefined { return findLevelUpChoice((LEVEL_UP_CHOICE_DEFINITIONS as any).choices as LevelUpChoiceDefinition[],id); }
-  let levelUpEntry: RoomEntry | null = null;
+  let levelUpEntry: LevelUpEntry | null = null;
   let levelUpIsPlayer = false;
   let levelUpDecision = '';
   let levelUpClassCantrips = '';
@@ -3024,15 +3012,12 @@ import ITEMS from './items.json';
     try { const value = JSON.parse(getCharacterStat(target, section, field) || '{}'); return value && typeof value === 'object' ? value : {}; }
     catch { return {}; }
   }
-  async function saveCharacterLocal(snapshot: RawSheet, _playerId?: string, _playerNameValue?: string) {
+  async function saveCharacterLocal(snapshot: RawSheet) {
     if (demoPreview) return;
     const saved = await CharacterStorage.save(snapshot);
     syncStatus = 'Ficha guardada en este dispositivo.';
     return saved;
   }
-
-  async function loadSupabaseRoomCharacters() { return; }
-  async function loadOwnCharacterFromSupabase(): Promise<RawSheet | null> { return null; }
 
   function saveSheetMutation() {
     if (!sheet || webReadOnly || demoPreview) return;
@@ -3811,12 +3796,12 @@ import ITEMS from './items.json';
     const key = Object.keys(options).find(item => normalizeLevelText(item) === normalizeLevelText(value));
     return key ? { key, ...options[key] } : null;
   }
-  function getSelectedSubclassData(entry: RoomEntry): any {
+  function getSelectedSubclassData(entry: LevelUpEntry): any {
     const className = getCharacterStat(entry.sheet,'PERSONAJE','Clase');
     const value = levelUpSubclass || getCharacterStat(entry.sheet,'PERSONAJE','Subclase');
     return getSubclassData(className,value);
   }
-  function getSubclassFeaturesForNextLevel(entry: RoomEntry): any[] {
+  function getSubclassFeaturesForNextLevel(entry: LevelUpEntry): any[] {
     const data = getSelectedSubclassData(entry);
     const level = Number(getCharacterStat(entry.sheet,'PERSONAJE','Nivel')) + 1;
     return data?.features?.filter((feature:any) => feature.level === level) || [];
@@ -3828,7 +3813,7 @@ import ITEMS from './items.json';
   function getSubclassCastingTable(className: string, subclassName: string): any {
     return getSubclassSpellTables(className,subclassName).find((table:any) => table.columns?.some((column:string) => normalizeLevelText(column) === 'conjuros preparados')) || null;
   }
-  function getLevelUpSubclassSpellTable(entry: RoomEntry): any {
+  function getLevelUpSubclassSpellTable(entry: LevelUpEntry): any {
     const className = getCharacterStat(entry.sheet,'PERSONAJE','Clase');
     const data = getSelectedSubclassData(entry);
     const tables = getSubclassSpellTables(className,data?.key || '');
@@ -3848,13 +3833,13 @@ import ITEMS from './items.json';
     if (!sheet || level !== sheetLevel(sheet) + 1) return;
     requestPlayerLevelUp();
   }
-  function getNextLevelRowSafe(entry: RoomEntry | null): any { return entry ? getNextLevelRow(entry) : null; }
-  function getNextLevelRow(entry: RoomEntry): any {
+  function getNextLevelRowSafe(entry: LevelUpEntry | null): any { return entry ? getNextLevelRow(entry) : null; }
+  function getNextLevelRow(entry: LevelUpEntry): any {
     const className=getCharacterStat(entry.sheet,'PERSONAJE','Clase');
     const current=Number(getCharacterStat(entry.sheet,'PERSONAJE','Nivel')) || 1;
     return (LEVEL_PROGRESSION as any).classes?.[className]?.rows?.find((r:any)=>r.level===current+1);
   }
-  function getNextLevelFeatures(entry: RoomEntry) { return getNextLevelRow(entry)?.features || 'Sin rasgos nuevos registrados'; }
+  function getNextLevelFeatures(entry: LevelUpEntry) { return getNextLevelRow(entry)?.features || 'Sin rasgos nuevos registrados'; }
   function getSpeciesLevelUnlock(sheet:RawSheet, level:number): {features:{name:string;description:string}[];spells:string[]} {
     const species=getCharacterStat(sheet,'PERSONAJE','Especie');
     const choiceParts=String(getCharacterStat(sheet,'DETALLES DE ESPECIE','Elección de especie')||'').split(/[·,]/).map(x=>x.trim()).filter(Boolean);
@@ -3928,7 +3913,7 @@ import ITEMS from './items.json';
     openLevelUp({ playerId: 'local-player', playerName: playerName || 'Jugador', sheet });
   }
 
-  function openLevelUp(entry: RoomEntry) {
+  function openLevelUp(entry: LevelUpEntry) {
     levelUpEntry = entry; levelUpDecision = '';
     levelUpClassCantrips=getCharacterStat(entry.sheet,'CONJUROS','Trucos de clase') || (getCharacterStat(entry.sheet,'PERSONAJE','Clase')==='Bardo'?getCharacterStat(entry.sheet,'CONJUROS','Trucos'):'');
     levelUpBardCantripSearch=''; levelUpBardSpellSearch='';
@@ -4660,8 +4645,7 @@ import ITEMS from './items.json';
       syncPending = false;
       void saveCharacterLocal(updated).then(() => { syncStatus = 'Ficha guardada en Supabase.'; }).catch(error => { syncStatus = 'Error al guardar en Supabase: ' + String(error); });
     } else {
-      const playerId=levelUpEntry.playerId;
-      void saveCharacterLocal(updated, playerId, levelUpEntry.playerName).then(() => loadSupabaseRoomCharacters()).catch(error => { syncStatus = 'Error al guardar en Supabase: ' + String(error); notice = 'No se pudo guardar el cambio de nivel en la base de datos.'; });
+      void saveCharacterLocal(updated).then(() => { syncStatus = 'Ficha guardada en este dispositivo.'; }).catch(error => { syncStatus = 'Error al guardar localmente: ' + String(error); notice = 'No se pudo guardar el cambio de nivel.'; });
     }
     levelUpEntry=null;
     levelUpIsPlayer=false;
@@ -5138,127 +5122,6 @@ import ITEMS from './items.json';
     return String(value).trim() === '' ? '' : String(value);
   }
 
-  function refreshRoomSheetList() {
-    roomSheets = [...liveRoomSheets, ...publicWebSheets].sort((a,b) => (a.sheet?.name || '').localeCompare(b.sheet?.name || '', 'es'));
-  }
-
-  async function deleteRoomCharacter(_entry: RoomEntry) { return; }
-  async function incorporatePublicCharacter(_entry: RoomEntry) { return; }
-
-  let roomStatPending = new Map<string, RawSheet>();
-  let roomStatSending = new Set<string>();
-
-  function adjustRoomCharacterStat(entry: RoomEntry, statName: string, delta: number) {
-    // Los botones solo modifican el borrador local; no escriben ni sincronizan con Owlbear.
-    const latestEntry = liveRoomSheets.find(item => item.playerId === entry.playerId) || entry;
-    const updated = JSON.parse(JSON.stringify(latestEntry.sheet)) as RawSheet;
-    const current = getCharacterNumber(updated, 'COMBATE', statName,
-      statName === 'Armor Class' ? 10 : 0);
-    setCharacterStat(updated, 'COMBATE', statName, Math.max(0, current + delta));
-
-    liveRoomSheets = liveRoomSheets.map(item =>
-      item.playerId === entry.playerId ? { ...item, sheet: updated } : item
-    );
-    refreshRoomSheetList();
-    roomStatPending.set(entry.playerId, updated);
-    roomStatPending = new Map(roomStatPending);
-    if (masterViewingEntry?.playerId === entry.playerId) {
-      masterViewingEntry = { ...masterViewingEntry, sheet: updated };
-      if (!document.querySelector('.nautical-sheet')?.contains(document.activeElement)) {
-        sheet = JSON.parse(JSON.stringify(updated)) as RawSheet;
-      }
-    }
-  }
-
-  async function sendRoomCharacterStatChanges(entry: RoomEntry) {
-    const pending = roomStatPending.get(entry.playerId);
-    if (!pending || roomStatSending.has(entry.playerId)) return;
-    roomStatSending.add(entry.playerId);
-    roomStatSending = new Set(roomStatSending);
-    try {
-      await saveCharacterLocal(pending, entry.playerId, entry.playerName);
-      if (roomStatPending.get(entry.playerId) === pending) {
-        roomStatPending.delete(entry.playerId);
-        roomStatPending = new Map(roomStatPending);
-      }
-      syncStatus = 'Cambios de ' + (pending.name || entry.playerName) + ' enviados.';
-    } catch (error) {
-      syncStatus = 'No se pudieron enviar los cambios: ' + (error instanceof Error ? error.message : String(error));
-    } finally {
-      roomStatSending.delete(entry.playerId);
-      roomStatSending = new Set(roomStatSending);
-    }
-  }
-
-  function openMasterCharacter(entry: RoomEntry) {
-    if (supabaseSaveTimer) clearTimeout(supabaseSaveTimer);
-    masterViewingEntry = { ...entry, sheet: JSON.parse(JSON.stringify(entry.sheet)) as RawSheet };
-    sheet = JSON.parse(JSON.stringify(entry.sheet)) as RawSheet;
-    playerCreating = false;
-    demoPreview = false;
-    syncPending = false;
-    playerSheetTab = 'Acciones';
-    notice = '';
-  }
-
-  async function closeMasterCharacter() {
-    if (supabaseSaveTimer) clearTimeout(supabaseSaveTimer);
-    while (supabaseSaving) await new Promise(resolve => setTimeout(resolve, 50));
-    if (syncPending) await flushAutoSync();
-    masterViewingEntry = null;
-    sheet = null;
-    playerCreating = false;
-    syncPending = false;
-    playerSheetTab = 'Acciones';
-  }
-
-  function exportMasterCopy(entry: RoomEntry) {
-    const json = JSON.stringify(entry.sheet, null, 2);
-    const safeName = (entry.sheet?.name || entry.playerName || 'personaje')
-      .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
-      .replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'personaje';
-    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = safeName + '.json';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notice = 'Copia exportada como ' + safeName + '.json';
-  }
-
-  function receiveLiveCharacter(_entry: RoomEntry) {
-    if (obrRole === 'GM') void loadSupabaseRoomCharacters();
-  }
-
-  function readPlayers(players: any[]) {
-    const rosterIds=new Set(players.map((player:any)=>'player:'+player.id));
-    initiativeOrder=initiativeOrder.filter(entry=>!entry.id.startsWith('player:')||rosterIds.has(entry.id));
-    if(activeInitiativeIndex>=initiativeOrder.length)activeInitiativeIndex=Math.max(0,initiativeOrder.length-1);
-  }
-
-  async function refreshPlayers() {
-    try { readPlayers(await OBR.party.getPlayers()); } catch {}
-    if (obrRole === 'GM') await loadSupabaseRoomCharacters();
-  }
-
-
-  async function restoreOwnSheet() {
-    if (obrRole !== 'PLAYER') return;
-    try {
-      sheet = await loadOwnCharacterFromSupabase();
-      syncStatus = sheet ? 'Personaje cargado desde Supabase.' : 'No hay un personaje registrado para este jugador en esta sala.';
-    } catch (error) {
-      sheet = null;
-      syncStatus = 'No se pudo consultar Supabase. No se utilizará una copia local.';
-      console.error(error);
-    } finally {
-      characterStorageReady = true;
-    }
-  }
-
   async function deleteSheet() {
     if (!sheet?.id || !window.confirm('¿Eliminar este personaje de la biblioteca local?')) return;
     await CharacterStorage.remove(String(sheet.id));
@@ -5300,7 +5163,7 @@ import './styles/character-portrait-picker.css';
   <header class="topbar">
     <a class="brand" href="#inicio"><img class="brand-icon" src="https://heunithen.github.io/-creacion-personaje-dnd-2024./icono.webp" alt="" /><span><strong>FORJA DE AVENTUREROS</strong><small>D&D · 2024</small></span></a>
     <button class="secondary" type="button" on:click={returnToLibrary}>Biblioteca</button>
-    {#if obrRole === 'GM' && masterViewingEntry}<nav><span>{masterViewingEntry.playerName || 'Jugador'}</span><button type="button" class="primary" on:click={closeMasterCharacter}>Salir de hoja del jugador</button></nav>{:else if obrRole === 'GM'}<nav><span>Director de juego</span></nav>{:else}<nav><span>{playerName || 'Jugador local'}</span></nav>{/if}
+    <nav><span>{playerName || 'Jugador local'}</span></nav>
   </header>
 
   {#if libraryView}
@@ -5329,13 +5192,11 @@ import './styles/character-portrait-picker.css';
       {/if}
     </main>
   {:else}
-  <main class="main" class:gm-layout={obrRole === 'GM' && !masterViewingEntry}>
+  <main class="main">
           {#if webReadOnly && !characterStorageReady}
         <section class="panel"><p class="muted">Cargando ficha compartida…</p></section>
       {:else if webReadOnly && !sheet}
         <section class="panel"><h2>No se pudo abrir la ficha</h2><p class="muted">{syncStatus}</p></section>
-      {:else if obrReady && obrRole === 'PLAYER' && !characterStorageReady}
-        <section class="panel"><p class="muted">Cargando personaje desde Supabase…</p></section>
       {:else if !sheet || playerCreating}
         <section class="panel import-character-panel">
           <div class="section-heading"><h2>{sheet ? 'Crear otro personaje' : 'Crear personaje'}</h2><span class="count">Nivel 1</span></div>
@@ -5818,7 +5679,7 @@ import './styles/character-portrait-picker.css';
         </section>
 
       {/if}
-      {#if sheet && !playerCreating && !masterViewingEntry}
+      {#if sheet && !playerCreating}
         <section class="panel player-character-actions">
           {#if webReadOnly}<p class="muted">Ficha compartida para consulta. No se pueden modificar sus datos desde este enlace.</p>
           {:else if demoPreview}
