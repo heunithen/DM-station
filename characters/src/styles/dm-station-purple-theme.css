@@ -837,3 +837,31 @@ footer{border-color:#393a49!important;color:#9995ad!important}
   .builder-choice-wrapper .builder-checkbox{transition:none}
   .builder-choice-wrapper .builder-checkbox:not(.builder-choice-blocked):hover{transform:none}
 }
+
+
+/* Validación del creador: identifica visualmente las elecciones incompatibles. */
+.builder-choice-wrapper.builder-field-invalid {
+  border: 1px solid rgba(255, 105, 125, .9) !important;
+  outline: 2px solid rgba(255, 105, 125, .22);
+  outline-offset: 3px;
+  background: linear-gradient(135deg, rgba(105, 28, 48, .24), rgba(34, 20, 35, .94)) !important;
+  box-shadow: 0 0 0 1px rgba(255, 105, 125, .18), 0 10px 28px rgba(0, 0, 0, .2) !important;
+  scroll-margin-top: 110px;
+}
+.builder-choice-wrapper.builder-field-invalid > strong:first-child,
+.builder-choice-wrapper.builder-field-invalid .builder-competency-heading {
+  color: #ffb5c0 !important;
+}
+.builder-step-error {
+  white-space: pre-line;
+  border: 1px solid rgba(255, 105, 125, .72) !important;
+  border-left: 4px solid #ff697d !important;
+  background: rgba(91, 25, 43, .34) !important;
+  color: #ffe2e7 !important;
+  padding: 14px 16px !important;
+  border-radius: 10px;
+  line-height: 1.55;
+}
+.builder-choice-wrapper.builder-field-invalid .builder-checkbox:has(input:checked) {
+  border-color: rgba(255, 105, 125, .75) !important;
+}
