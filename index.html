@@ -28,7 +28,7 @@
 @media(max-width:850px){.right{width:210px}.stage-wrap{padding:9px}.bottom{height:70px}.scene-card{width:125px;min-width:125px}}
 @media(max-width:650px){body{overflow:auto}.app{height:100dvh}.topbar{padding:0 9px}.topgroup .crumb,.status{display:none}.rail{width:46px}.rail button{width:36px;height:36px;font-size:20px}.right{width:170px}.stage-caption{left:13px;top:13px}.stage-caption p{display:none}.bottom{padding:7px}.scene-card{width:112px;min-width:112px}.stage-tools{bottom:8px}.righthead{padding:0 8px}.layers{padding:7px}.layer{padding:7px 3px;gap:4px}.layer-thumb{width:20px;height:21px}.layer-name{font-size:9px}}
 
-.character-app-overlay{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#171821;color:#e8e5f1}.character-app-overlay.hidden{display:none}.character-app-overlay>header{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#20212c;border-bottom:1px solid #393a49;font-size:11px;letter-spacing:.4px}.character-app-overlay>header span{color:#a49db7;font-weight:400}.character-app-overlay>header button{border:1px solid #514467;background:#30283f;color:#e8e5f1;border-radius:5px;padding:7px 11px;font-size:10px;cursor:pointer}.character-app-overlay iframe{border:0;display:block;width:100%;height:calc(100% - 48px);flex:1;background:#171821}
+.character-app-overlay{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#171821;color:#e8e5f1}.character-app-overlay.hidden{display:none}.character-app-overlay>header{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#20212c;border-bottom:1px solid #393a49;font-size:11px;letter-spacing:.4px}.character-app-overlay>header span{color:#a49db7;font-weight:400}.character-app-overlay>header button{border:1px solid #514467;background:#30283f;color:#e8e5f1;border-radius:5px;padding:7px 11px;font-size:10px;cursor:pointer}.character-app-overlay iframe{border:0;display:block;width:100%;height:calc(100% - 48px);flex:1;background:#171821}.character-app-overlay.minimized{inset:auto 18px 18px auto;width:min(360px,calc(100vw - 36px));height:50px;border:1px solid #8064bd;border-radius:10px;box-shadow:0 12px 36px #0009;overflow:hidden}.character-app-overlay.minimized>header{height:50px;border:0;padding:0 10px 0 14px}.character-app-overlay.minimized>header strong{font-size:10px}.character-app-overlay.minimized>header span{display:none}.character-app-overlay.minimized>header button{font-size:11px;padding:8px 12px}.character-app-overlay.minimized iframe{display:none}
 :root{color-scheme:dark;--app:#171821;--surface:#20212c;--white:#252633;--line:#373848;--ink:#e6e5ef;--muted:#9999ad;--accent:#a78bfa;--accent-soft:#352b50;--green:#9bdbb0;--shadow:0 10px 32px #08081066}
 body{background:var(--app);color:var(--ink)}
 .topbar{background:#20212c;border-color:#373848}
@@ -260,12 +260,14 @@ const modules={
 'Ayuda':()=>'<p>DM Station es un espacio de trabajo local para el DM.</p><div class="module-row">Campaña → Carpetas → Escenas</div><div class="module-row">Las carpetas agrupan escenas relacionadas y pueden tener una música asociada.</div><div class="module-row">Los cambios de esta maqueta se guardan en el almacenamiento local del navegador.</div>',
 'Ajustes':()=>'<p>Preferencias generales de la aplicación.</p><div class="module-row">Almacenamiento<small>Local en este navegador</small></div><div class="module-row">Modo de trabajo<small>DM individual · D&D</small></div>'
 };
-$('#closeCharacterApp').onclick=()=>$('#characterAppOverlay').classList.add('hidden');
+function restoreCharacterApp(){ $('#characterAppOverlay').classList.remove('minimized'); $('#closeCharacterApp').textContent='← Volver a DM Station'; closeModule(); }
+$('#closeCharacterApp').onclick=()=>{ if($('#characterAppOverlay').classList.contains('minimized')){restoreCharacterApp();return;} $('#characterAppOverlay').classList.add('hidden'); };
 window.addEventListener('message',event=>{
  if(event.origin!==window.location.origin || event.source!==$('#characterAppOverlay iframe')?.contentWindow) return;
  const data=event.data;
  if(data?.type==='dm-station:roll' && typeof data.notation==='string'){
-  $('#characterAppOverlay').classList.add('hidden');
+  $('#characterAppOverlay').classList.add('minimized');
+  $('#closeCharacterApp').textContent='↗ Volver al personaje';
   openModule('Dados');
   window.setTimeout(()=>{
    const formula=$('#diceFormula');
