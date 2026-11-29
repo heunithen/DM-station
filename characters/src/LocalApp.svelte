@@ -2504,7 +2504,7 @@ import ITEMS from './items.json';
 
   function startsWithLetter(name: string, letter: string) {
     const initial = String(letter || '').trim().toLocaleUpperCase('en');
-    const normalizedName = String(name || '').trimStart().normalize('NFD').replace(/\\p{M}/gu, '').toLocaleUpperCase('en');
+    const normalizedName = String(name || '').trimStart().normalize('NFD').replace(/\p{M}/gu, '').toLocaleUpperCase('en');
     return !initial || normalizedName.startsWith(initial);
   }
   const MONSTER_CR_FILTERS = ['Todos', ...Array.from(new Set(MONSTERS.map(monster => monster.cr.split(' ')[0]))).sort((a, b) => { const value = (cr: string) => { const [n, d] = cr.split('/').map(Number); return d ? n / d : n; }; return value(a) - value(b); })];
