@@ -42,6 +42,11 @@ import { createRetryScheduler } from './retryScheduler';
     playerCreating = false; demoPreview = false; builderPreview = null; libraryView = false;
   }
   async function refreshCharacterLibrary() { characterLibrary = await CharacterStorage.list() as RawSheet[]; }
+  async function returnToLibrary() {
+    if (sheet && !demoPreview) await CharacterStorage.save(sheet);
+    sheet = null; playerCreating = false; libraryView = true;
+    await refreshCharacterLibrary();
+  }
   async function removeCharacterFromLibrary(character: RawSheet) {
     if (!character.id || !window.confirm('¿Eliminar «' + (character.name || 'Personaje') + '» de este dispositivo?')) return;
     await CharacterStorage.remove(String(character.id)); await refreshCharacterLibrary();
@@ -6550,7 +6555,7 @@ import './styles/character-portrait-picker.css';
 <div class="app-shell" class:web-readonly={webReadOnly}>
   <header class="topbar">
     <a class="brand" href="#inicio"><img class="brand-icon" src="/-creacion-personaje-dnd-2024./icono.webp" alt="" /><span><strong>FORJA DE AVENTUREROS</strong><small>D&D · 2024</small></span></a>
-    <button class="secondary" type="button" on:click={() => { libraryView = true; sheet = null; playerCreating = false; void refreshCharacterLibrary(); }}>Biblioteca</button>
+    <button class="secondary" type="button" on:click={returnToLibrary}>Biblioteca</button>
     {#if obrRole === 'GM' && masterViewingEntry}<nav><span>{masterViewingEntry.playerName || 'Jugador'}</span><button type="button" class="primary" on:click={closeMasterCharacter}>Salir de hoja del jugador</button></nav>{:else if obrRole === 'GM'}<nav><span>Director de juego</span></nav>{:else}<nav><span>{webCreateMode ? 'Creación web · Editable' : webReadOnly ? 'Vista web · Solo lectura' : playerName || 'Jugador'}</span></nav>{/if}
   </header>
 
@@ -7081,7 +7086,7 @@ import './styles/character-portrait-picker.css';
             <button class="secondary" type="button" on:click={() => { sheet = null; builderPreview = null; builderStep = 11; playerCreating = true; }}>Volver a editar</button>
             <button class="secondary" type="button" on:click={startBuilder}>Descartar y crear otro</button>
           {:else}
-            <button class="secondary" on:click={() => { libraryView = true; sheet = null; void refreshCharacterLibrary(); }}>Volver a la biblioteca</button>
+            <button class="secondary" on:click={returnToLibrary}>Volver a la biblioteca</button>
           {/if}
         </section>
       {/if}
