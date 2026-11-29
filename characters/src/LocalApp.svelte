@@ -5414,7 +5414,9 @@ import './styles/character-portrait-picker.css';
                       </button>
                     {/each}
                   </div>
-                }             <p class="hint">No necesitas completar todos los detalles narrativos ahora.</p>
+                {/if}
+              </section>
+              <p class="hint">No necesitas completar todos los detalles narrativos ahora.</p>
             {:else if builderStep===1}
               <h3>02. Elige tu clase</h3>
               <p class="muted">Explora las clases y revisa qué tipo de aventurero quieres interpretar.</p>
