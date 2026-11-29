@@ -1,4 +1,5 @@
 <script lang="ts">
+  import './styles/character-library.css';
   import './styles/creator-and-sheet-polish.css';
   import './styles/character-sheet-core.css';
   import './styles/character-progression-controls.css';
@@ -7263,10 +7264,10 @@ import './styles/character-portrait-picker.css';
             {#if builderStep===0}
               <h3>01. Concepto del personaje</h3>
               <p class="muted">Imagina cómo es visualmente tu personaje y elige una imagen que más se parezca a lo que tienes en mente.</p>
-              <div class="builder-info"><strong>Jugador</strong><p>{playerName || 'Nombre disponible al abrir la Forja desde Owlbear Rodeo'}</p></div>
+              <div class="builder-info"><strong>Jugador</strong><p>{playerName || 'Jugador local (opcional)'}</p></div>
               <section class="builder-portrait-picker" aria-label="Retrato del personaje">
                 <div class="builder-portrait-heading">
-                  <strong>Retrato del personaje</strong>
+                  <strong>Retrato del personaje</strong><label class="local-portrait-upload">＋ Subir imagen<input type="file" accept="image/*" on:change={chooseUploadedPortrait} /></label>
                 </div>
                 {#if portraitPickerError}<p class="portrait-picker-error">{portraitPickerError}</p>{/if}
                 {#if portraitLoading}<p class="muted">Cargando retratos…</p>{/if}
@@ -8268,7 +8269,7 @@ import './styles/character-portrait-picker.css';
         {#if sheetPortraitPickerOpen}
           <div class="portrait-modal-backdrop" role="presentation" on:click={(event)=>{if(event.target===event.currentTarget)sheetPortraitPickerOpen=false;}}>
             <section class="portrait-modal" role="dialog" aria-modal="true" aria-label="Elegir imagen del personaje">
-              <header><div><h3>Elegir imagen del personaje</h3><p class="muted">Selecciona un retrato de la galería.</p></div><button type="button" class="secondary" on:click={()=>sheetPortraitPickerOpen=false}>Cerrar</button></header>
+              <header><div><h3>Elegir imagen del personaje</h3><p class="muted">Sube una imagen desde este dispositivo.</p><label class="local-portrait-upload">＋ Subir imagen<input type="file" accept="image/*" on:change={chooseUploadedPortrait} /></label></div><button type="button" class="secondary" on:click={()=>sheetPortraitPickerOpen=false}>Cerrar</button></header>
               {#if portraitPickerError}<p class="portrait-picker-error">{portraitPickerError}</p>{/if}
               {#if portraitLoading}<p class="muted">Cargando retrato…</p>{:else}<div class="portrait-modal-grid">{#each [...communityPortraits, ...BUILDER_PORTRAITS] as portrait}<button type="button" class="portrait-modal-option" on:click={()=>chooseBundledPortrait(portrait)} aria-label="Seleccionar {portrait.split('/').pop()}"><img src={portrait} alt="Retrato disponible" /></button>{/each}</div>{/if}
             </section>
