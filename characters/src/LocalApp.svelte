@@ -7015,7 +7015,7 @@ import './styles/character-portrait-picker.css';
               <div class="builder-info"><strong>Jugador</strong><p>{playerName || 'Jugador local (opcional)'}</p></div>
               <section class="builder-portrait-picker" aria-label="Retrato del personaje">
                 <div class="builder-portrait-heading">
-                  <strong>Retrato del personaje</strong><label class="local-portrait-upload">＋ Subir imagen<input type="file" accept="image/*" on:change={chooseUploadedPortrait} /></label>
+                  <strong>Retrato del personaje</strong><label class="local-portrait-upload">＋ Subir imagen<input type="file" accept="image/*" on:change={chooseUploadedPortrait} /></label><label class="local-portrait-upload">＋ Subir imagen<input type="file" accept="image/*" on:change={chooseUploadedPortrait} /></label>
                 </div>
                 {#if portraitPickerError}<p class="portrait-picker-error">{portraitPickerError}</p>{/if}
                 {#if portraitLoading}<p class="muted">Cargando retratos…</p>{/if}
