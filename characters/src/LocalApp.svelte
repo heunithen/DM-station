@@ -16,7 +16,6 @@
   import './styles/character-editorial-cards.css';
   import './styles/director-layers.css';
   import './styles/character-spells.css';
-  import { expandEncounterForCombat } from './encounterRules.mjs';
   import { CharacterStorage } from '../../src/character-storage.js';
   
     import { ELF_BONUS_SKILLS, getAllowedWeaponMasteries, getStandardArrayAssignments, isOriginFeatDistinct, isSpeciesSkillAllowed, isValidAbilityIncreases, isValidUniqueSelection } from './builderRules.mjs';
@@ -89,7 +88,7 @@
   let autoSyncTimer: ReturnType<typeof setTimeout>;
   let syncInProgress = false;
   let syncPending = false;
-  let supabaseSaving = false;
+  let localSaveInProgress = false;
   const autoSyncRetry = createRetryScheduler(() => { void flushAutoSync(); });
   let webReadOnly = false;
   let fileInput: HTMLInputElement;
@@ -2511,32 +2510,6 @@ import ITEMS from './items.json';
   import { currencyToCopper, copperToCurrency, parsePriceToCopper, parseInventoryLine, formatInventoryLine } from './shopRules.mjs';
 
 
-  function monsterQuickLabel(label: string): string {
-    return ({'Armor Class':'AC','Hit Points':'HP','Speed':'Speed','Initiative':'Init'} as Record<string,string>)[label] || label;
-  }
-  function monsterAbilityLabel(label: string): string {
-    return ({'Strength':'STR','Dexterity':'DEX','Constitution':'CON','Intelligence':'INT','Wisdom':'WIS','Charisma':'CHA'} as Record<string,string>)[label] || label;
-  }
-  function itemDescription(item: any): string {
-    if (item.description || item.effect) return String(item.description || item.effect);
-    const name = String(item.name || '');
-    const type = String(item.type || '');
-    if (type === 'Arma') return 'Arma para realizar ataques. Sus propiedades y el daño dependen de su ficha de equipo.';
-    if (type === 'Armadura' || type === 'Escudo') return 'Equipo defensivo que modifica la Clase de Armadura según sus reglas.';
-    if (type === 'Herramienta') return 'Herramienta utilizada para realizar pruebas de característica y tareas relacionadas con su oficio.';
-    if (type === 'Montura') return 'Criatura entrenada para transportar a una o más criaturas.';
-    if (type === 'Vehículo y transporte') return 'Medio de transporte; su uso depende del terreno y de las reglas del vehículo.';
-    if (type === 'Equipo' && /poción de curación/i.test(name)) return 'Al beberla, recuperas 2d4 + 2 puntos de golpe.';
-    if (type === 'Equipo') return 'Equipo de aventura utilizado para la actividad indicada por su nombre.';
-    return 'Objeto mágico. Su nombre identifica el efecto principal; consulta la descripción completa de este objeto en la Guía del Dungeon Master. El catálogo todavía no contiene el texto de sus propiedades.';
-  }
-
-  const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-  function startsWithLetter(name: string, letter: string) {
-    const initial = String(letter || '').trim().toLocaleUpperCase('en');
-    const normalizedName = String(name || '').trimStart().normalize('NFD').replace(/\p{M}/gu, '').toLocaleUpperCase('en');
-    return !initial || normalizedName.startsWith(initial);
-  }
   const MONSTER_CR_FILTERS = ['Todos', ...Array.from(new Set(MONSTERS.map(monster => monster.cr.split(' ')[0]))).sort((a, b) => { const value = (cr: string) => { const [n, d] = cr.split('/').map(Number); return d ? n / d : n; }; return value(a) - value(b); })];
   $: filteredMonsters = (monsterSearch.trim() || monsterCrFilter || monsterLetterFilter) ? MONSTERS.filter(monster => (!monsterCrFilter || monster.cr.startsWith(monsterCrFilter + ' ')) && startsWithLetter(monster.name, monsterLetterFilter) && (!monsterSearch.trim() || monster.name.toLowerCase().includes(monsterSearch.trim().toLowerCase()))).sort((a,b) => a.name.localeCompare(b.name,'en',{sensitivity:'base'})) : [];
   const itemTypes = ['Todos', ...Array.from(new Set(ITEMS.map(item => item.type))).sort((a,b) => a.localeCompare(b,'es'))];
@@ -2667,11 +2640,11 @@ import ITEMS from './items.json';
   async function flushAutoSync() {
     if (!sheet) return;
     autoSyncRetry.clear();
-    if (supabaseSaving) {
+    if (localSaveInProgress) {
       autoSyncRetry.schedule(500);
       return;
     }
-    supabaseSaving = true;
+    localSaveInProgress = true;
     try {
       const snapshot = JSON.parse(JSON.stringify(sheet)) as RawSheet;
       await saveCharacterLocal(snapshot);
@@ -2681,7 +2654,7 @@ import ITEMS from './items.json';
       syncStatus = 'No se pudieron sincronizar los cambios. Se conservarán en esta sesión y se volverá a intentar automáticamente: ' + (error instanceof Error ? error.message : String(error));
       syncPending = true;
     } finally {
-      supabaseSaving = false;
+      localSaveInProgress = false;
       if (syncPending && !autoSyncRetry.isPending()) autoSyncRetry.schedule(5000);
     }
   }
@@ -4643,7 +4616,7 @@ import ITEMS from './items.json';
     if (levelUpIsPlayer) {
       sheet = updated;
       syncPending = false;
-      void saveCharacterLocal(updated).then(() => { syncStatus = 'Ficha guardada en Supabase.'; }).catch(error => { syncStatus = 'Error al guardar en Supabase: ' + String(error); });
+      void saveCharacterLocal(updated).then(() => { syncStatus = 'Ficha guardada en este dispositivo.'; }).catch(error => { syncStatus = 'Error al guardar localmente: ' + String(error); });
     } else {
       void saveCharacterLocal(updated).then(() => { syncStatus = 'Ficha guardada en este dispositivo.'; }).catch(error => { syncStatus = 'Error al guardar localmente: ' + String(error); notice = 'No se pudo guardar el cambio de nivel.'; });
     }
