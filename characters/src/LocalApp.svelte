@@ -1,0 +1,8518 @@
+<script lang="ts">
+  import './styles/creator-and-sheet-polish.css';
+  import './styles/character-sheet-core.css';
+  import './styles/character-progression-controls.css';
+  import './styles/character-sheet-nautical-layout.css';
+  import './styles/director-combat-tracker.css';
+  import './styles/director-item-catalog.css';
+  import './styles/monster-statblock.css';
+  import './styles/rules-reference.css';
+  import './styles/character-spell-slots.css';
+  import './styles/character-sheet-stats.css';
+  import './styles/character-editorial-cards.css';
+  import './styles/director-layers.css';
+  import './styles/character-spells.css';
+  import { expandEncounterForCombat } from './encounterRules.mjs';
+import { onMount } from 'svelte';
+import { fetchWithTimeout } from './fetchWithTimeout';
+import { createRetryScheduler } from './retryScheduler';
+  const OBR: any = { isAvailable: false };
+  import { CharacterStorage } from '../../src/character-storage.js';
+  
+  import { GithubCharacterStorage, type GithubConfig, type GithubCharacterRecord } from './githubCharacterStorage';
+  import { ELF_BONUS_SKILLS, getAllowedWeaponMasteries, getStandardArrayAssignments, isOriginFeatDistinct, isSpeciesSkillAllowed, isValidAbilityIncreases, isValidUniqueSelection } from './builderRules.mjs';
+  import { getBackgroundCharacteristics } from './backgroundCharacteristics.mjs';
+
+  const KEY = 'com.heunithen.dnd2024-character-builder/character';
+  const CHANNEL = 'com.heunithen.dnd2024-character-builder/character-sync';
+  const GITHUB_ROOM_KEY = 'com.heunithen.dnd2024-character-builder/github-storage';
+
+  type RawStat = { id?: number; name?: string; value?: unknown; [key: string]: unknown };
+  type RawSection = { id?: number; name?: string; stats?: RawStat[]; [key: string]: unknown };
+  type RawSheet = { id?: number; name?: string; notes?: string; sections?: RawSection[]; [key: string]: unknown };
+  type RoomEntry = { playerId: string; playerName: string; sheet: RawSheet; source?: 'web' | 'owlbear'; roomId?: string; globalPool?: boolean; saved?: boolean; live?: boolean };
+
+  let sheet: RawSheet | null = null;
+
+  let libraryView = true;
+  let characterLibrary: RawSheet[] = [];
+  async function openCharacterFromLibrary(character: RawSheet) {
+    sheet = JSON.parse(JSON.stringify(character)) as RawSheet;
+    playerCreating = false; demoPreview = false; builderPreview = null; libraryView = false;
+  }
+  async function refreshCharacterLibrary() { characterLibrary = await CharacterStorage.list() as RawSheet[]; }
+  async function removeCharacterFromLibrary(character: RawSheet) {
+    if (!character.id || !window.confirm('¿Eliminar «' + (character.name || 'Personaje') + '» de este dispositivo?')) return;
+    await CharacterStorage.remove(String(character.id)); await refreshCharacterLibrary();
+  }
+
+  let roomSheets: RoomEntry[] = [];
+  let liveRoomSheets: RoomEntry[] = [];
+  let publicWebSheets: RoomEntry[] = [];
+  const PUBLIC_WEB_ROOM_ID = '__PUBLIC_WEB_CREATION__';
+  let characterStorageReady = false;
+  let importOpen = false;
+  let notice = '';
+  let obrReady = false;
+  let obrRole = '';
+  let playerName = '';
+  let activeTab = 'Todas';
+  let monsterCrFilter = '';
+  let monsterLetterFilter = '';
+  let monsterSearch = '';
+  let itemSearch = '';
+  let itemLetterFilter = '';
+  let itemTypeFilter = '';
+  let itemPriceMin = '';
+  let itemPriceMax = '';
+  let itemWeightMin = '';
+  let itemWeightMax = '';
+  let spellSearch = '';
+  let spellLearnSearch = '';
+  let spellLearnOptions: any[] = [];
+  let spellLearnOpen = false;
+  let inventoryAddOpen = false;
+  let inventoryItemSearch = '';
+  let inventorySelectedName = '';
+  let spellLetterFilter = '';
+  let rulesSearch = '';
+  let rulesCategoryFilter = '';
+  let spellLevelFilter = '';
+  let spellClassFilter = '';
+  let spellSchoolFilter = '';
+  let spellChangeOpen = false;
+  let spellChangeStage: 'prompt' | 'select' = 'prompt';
+  let spellChangeMode: 'long-rest' | 'level-up' = 'long-rest';
+  let spellChangeRule = '';
+  let spellChangeLimit = 0;
+  let spellChangeSearch = '';
+  let spellChangeSelected: string[] = [];
+  let spellChangeOriginal: string[] = [];
+
+
+  let syncStatus = 'Owlbear Rodeo no está conectado.';
+  let autoSyncTimer: ReturnType<typeof setTimeout>;
+  let syncInProgress = false;
+  let syncPending = false;
+  const SUPABASE_URL = 'https://akbvedwkpjokphzridla.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_BOiPUrLlhogEadY_phsFMw_s6JrIzcP';
+  let supabaseRoomId = '';
+  let supabasePlayerId = '';
+  let supabasePlayerName = '';
+  let masterViewingEntry: RoomEntry | null = null;
+  let supabaseSaveTimer: ReturnType<typeof setTimeout> | undefined;
+  let supabaseSaving = false;
+  const autoSyncRetry = createRetryScheduler(() => { void flushAutoSync(); });
+  let webReadOnly = false;
+  let webCreateMode = false;
+  let fileInput: HTMLInputElement;
+  type RollPart = { id: string; name: string; die: number; bonus: number };
+  type CustomRoll = { id: string; name: string; parts: RollPart[] };
+  const CHEST_LOOT = [
+  {
+    "number": 1,
+    "category": "Poción",
+    "name": "Poción de curación suprema",
+    "price": 20000,
+    "priceLabel": "20.000 po"
+  },
+  {
+    "number": 2,
+    "category": "Poción",
+    "name": "Poción de velocidad",
+    "price": 20000,
+    "priceLabel": "20.000 po"
+  },
+  {
+    "number": 3,
+    "category": "Poción",
+    "name": "Poción de vuelo",
+    "price": 20000,
+    "priceLabel": "20.000 po"
+  },
+  {
+    "number": 4,
+    "category": "Poción",
+    "name": "Poción de curación superior",
+    "price": 2000,
+    "priceLabel": "2.000 po"
+  },
+  {
+    "number": 5,
+    "category": "Poción",
+    "name": "Poción de invisibilidad",
+    "price": 2000,
+    "priceLabel": "2.000 po"
+  },
+  {
+    "number": 6,
+    "category": "Armadura",
+    "name": "Armadura de placas",
+    "price": 1500,
+    "priceLabel": "1.500 po"
+  },
+  {
+    "number": 7,
+    "category": "Armadura",
+    "name": "Media armadura",
+    "price": 750,
+    "priceLabel": "750 po"
+  },
+  {
+    "number": 8,
+    "category": "Armadura",
+    "name": "Coraza",
+    "price": 400,
+    "priceLabel": "400 po"
+  },
+  {
+    "number": 9,
+    "category": "Pergamino",
+    "name": "Pergamino de conjuro de nivel 3",
+    "price": 300,
+    "priceLabel": "300 po"
+  },
+  {
+    "number": 10,
+    "category": "Monedas",
+    "name": "Montículo de 200 monedas de oro",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 11,
+    "category": "Pergamino",
+    "name": "Pergamino de conjuro de nivel 2",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 12,
+    "category": "Poción",
+    "name": "Poción de curación mayor",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 13,
+    "category": "Poción",
+    "name": "Poción de fuerza de gigante de las colinas",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 14,
+    "category": "Poción",
+    "name": "Poción de resistencia al ácido",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 15,
+    "category": "Poción",
+    "name": "Poción de resistencia al rayo",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 16,
+    "category": "Poción",
+    "name": "Poción de resistencia al daño necrótico",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 17,
+    "category": "Poción",
+    "name": "Poción de resistencia al daño radiante",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 18,
+    "category": "Poción",
+    "name": "Poción de resistencia al frío",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 19,
+    "category": "Poción",
+    "name": "Poción de resistencia al fuego",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 20,
+    "category": "Poción",
+    "name": "Poción de resistencia al trueno",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 21,
+    "category": "Poción",
+    "name": "Poción de resistencia al veneno",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 22,
+    "category": "Poción",
+    "name": "Poción de respiración acuática",
+    "price": 200,
+    "priceLabel": "200 po"
+  },
+  {
+    "number": 23,
+    "category": "Monedas",
+    "name": "Montículo de 150 monedas de oro",
+    "price": 150,
+    "priceLabel": "150 po"
+  },
+  {
+    "number": 24,
+    "category": "Monedas",
+    "name": "Montículo de 125 monedas de oro",
+    "price": 125,
+    "priceLabel": "125 po"
+  },
+  {
+    "number": 25,
+    "category": "Monedas",
+    "name": "Montículo de 100 monedas de oro",
+    "price": 100,
+    "priceLabel": "100 po"
+  },
+  {
+    "number": 26,
+    "category": "Consumible",
+    "name": "Veneno básico (vial)",
+    "price": 100,
+    "priceLabel": "100 po"
+  },
+  {
+    "number": 27,
+    "category": "Armadura",
+    "name": "Cota de malla",
+    "price": 75,
+    "priceLabel": "75 po"
+  },
+  {
+    "number": 28,
+    "category": "Monedas",
+    "name": "Montículo de 75 monedas de oro",
+    "price": 75,
+    "priceLabel": "75 po"
+  },
+  {
+    "number": 29,
+    "category": "Monedas",
+    "name": "Montículo de 60 monedas de oro",
+    "price": 60,
+    "priceLabel": "60 po"
+  },
+  {
+    "number": 30,
+    "category": "Armadura",
+    "name": "Camisote de malla",
+    "price": 50,
+    "priceLabel": "50 po"
+  },
+  {
+    "number": 31,
+    "category": "Armadura",
+    "name": "Cota de escamas",
+    "price": 50,
+    "priceLabel": "50 po"
+  },
+  {
+    "number": 32,
+    "category": "Consumible",
+    "name": "Fuego de alquimista (frasco)",
+    "price": 50,
+    "priceLabel": "50 po"
+  },
+  {
+    "number": 33,
+    "category": "Monedas",
+    "name": "Montículo de 50 monedas de oro",
+    "price": 50,
+    "priceLabel": "50 po"
+  },
+  {
+    "number": 34,
+    "category": "Pergamino",
+    "name": "Pergamino de conjuro de nivel 1",
+    "price": 50,
+    "priceLabel": "50 po"
+  },
+  {
+    "number": 35,
+    "category": "Poción",
+    "name": "Poción de curación",
+    "price": 50,
+    "priceLabel": "50 po"
+  },
+  {
+    "number": 36,
+    "category": "Poción",
+    "name": "Poción de escalada",
+    "price": 50,
+    "priceLabel": "50 po"
+  },
+  {
+    "number": 37,
+    "category": "Herramienta",
+    "name": "Suministros de alquimista",
+    "price": 50,
+    "priceLabel": "50 po"
+  },
+  {
+    "number": 38,
+    "category": "Armadura",
+    "name": "Armadura de cuero tachonado",
+    "price": 45,
+    "priceLabel": "45 po"
+  },
+  {
+    "number": 39,
+    "category": "Monedas",
+    "name": "Montículo de 40 monedas de oro",
+    "price": 40,
+    "priceLabel": "40 po"
+  },
+  {
+    "number": 40,
+    "category": "Monedas",
+    "name": "Montículo de 30 monedas de oro",
+    "price": 30,
+    "priceLabel": "30 po"
+  },
+  {
+    "number": 41,
+    "category": "Arma",
+    "name": "Arco corto",
+    "price": 25,
+    "priceLabel": "25 po"
+  },
+  {
+    "number": 42,
+    "category": "Arma",
+    "name": "Ballesta ligera",
+    "price": 25,
+    "priceLabel": "25 po"
+  },
+  {
+    "number": 43,
+    "category": "Consumible",
+    "name": "Frasco de ácido",
+    "price": 25,
+    "priceLabel": "25 po"
+  },
+  {
+    "number": 44,
+    "category": "Consumible",
+    "name": "Frasco de agua bendita",
+    "price": 25,
+    "priceLabel": "25 po"
+  },
+  {
+    "number": 45,
+    "category": "Herramienta",
+    "name": "Herramientas de ladrón",
+    "price": 25,
+    "priceLabel": "25 po"
+  },
+  {
+    "number": 46,
+    "category": "Equipo",
+    "name": "Kit de disfraz",
+    "price": 25,
+    "priceLabel": "25 po"
+  },
+  {
+    "number": 47,
+    "category": "Equipo",
+    "name": "Kit de escalada",
+    "price": 25,
+    "priceLabel": "25 po"
+  },
+  {
+    "number": 48,
+    "category": "Monedas",
+    "name": "Montículo de 25 monedas de oro",
+    "price": 25,
+    "priceLabel": "25 po"
+  },
+  {
+    "number": 49,
+    "category": "Monedas",
+    "name": "Montículo de 20 monedas de oro",
+    "price": 20,
+    "priceLabel": "20 po"
+  },
+  {
+    "number": 50,
+    "category": "Arma",
+    "name": "Espada larga",
+    "price": 15,
+    "priceLabel": "15 po"
+  },
+  {
+    "number": 51,
+    "category": "Consumible",
+    "name": "Antorcha",
+    "price": 0.01,
+    "priceLabel": "1 pc"
+  },
+  {
+    "number": 52,
+    "category": "Munición",
+    "name": "20 balas de honda",
+    "price": 0.04,
+    "priceLabel": "4 pc"
+  },
+  {
+    "number": 53,
+    "category": "Consumible",
+    "name": "Aceite (frasco)",
+    "price": 0.1,
+    "priceLabel": "10 pc"
+  },
+  {
+    "number": 54,
+    "category": "Equipo",
+    "name": "Escalera (3 m)",
+    "price": 0.1,
+    "priceLabel": "10 pc"
+  },
+  {
+    "number": 55,
+    "category": "Arma",
+    "name": "Honda",
+    "price": 0.1,
+    "priceLabel": "10 pc"
+  },
+  {
+    "number": 56,
+    "category": "Arma",
+    "name": "Bastón",
+    "price": 0.2,
+    "priceLabel": "20 pc"
+  },
+  {
+    "number": 57,
+    "category": "Arma",
+    "name": "Garrote grande",
+    "price": 0.2,
+    "priceLabel": "20 pc"
+  },
+  {
+    "number": 58,
+    "category": "Equipo",
+    "name": "Frasco de aceite x5",
+    "price": 0.5,
+    "priceLabel": "50 pc"
+  },
+  {
+    "number": 59,
+    "category": "Arma",
+    "name": "Jabalina",
+    "price": 0.5,
+    "priceLabel": "50 pc"
+  },
+  {
+    "number": 60,
+    "category": "Equipo",
+    "name": "Lámpara",
+    "price": 0.5,
+    "priceLabel": "50 pc"
+  },
+  {
+    "number": 61,
+    "category": "Equipo",
+    "name": "Manta",
+    "price": 0.5,
+    "priceLabel": "50 pc"
+  },
+  {
+    "number": 62,
+    "category": "Equipo",
+    "name": "Yesquero",
+    "price": 0.5,
+    "priceLabel": "50 pc"
+  },
+  {
+    "number": 63,
+    "category": "Munición",
+    "name": "20 flechas",
+    "price": 1,
+    "priceLabel": "1 po"
+  },
+  {
+    "number": 64,
+    "category": "Munición",
+    "name": "20 virotes",
+    "price": 1,
+    "priceLabel": "1 po"
+  },
+  {
+    "number": 65,
+    "category": "Equipo",
+    "name": "Abrojos (bolsa)",
+    "price": 1,
+    "priceLabel": "1 po"
+  },
+  {
+    "number": 66,
+    "category": "Equipo",
+    "name": "Bolas de metal (bolsa)",
+    "price": 1,
+    "priceLabel": "1 po"
+  },
+  {
+    "number": 67,
+    "category": "Equipo",
+    "name": "Campana de alarma",
+    "price": 1,
+    "priceLabel": "1 po"
+  },
+  {
+    "number": 68,
+    "category": "Equipo",
+    "name": "Capa",
+    "price": 1,
+    "priceLabel": "1 po"
+  },
+  {
+    "number": 69,
+    "category": "Equipo",
+    "name": "Cuerda de cáñamo (15 m)",
+    "price": 1,
+    "priceLabel": "1 po"
+  },
+  {
+    "number": 70,
+    "category": "Arma",
+    "name": "Lanza",
+    "price": 1,
+    "priceLabel": "1 po"
+  },
+  {
+    "number": 71,
+    "category": "Equipo",
+    "name": "Martillo",
+    "price": 1,
+    "priceLabel": "1 po"
+  },
+  {
+    "number": 72,
+    "category": "Equipo",
+    "name": "Red",
+    "price": 1,
+    "priceLabel": "1 po"
+  },
+  {
+    "number": 73,
+    "category": "Arma",
+    "name": "Daga",
+    "price": 2,
+    "priceLabel": "2 po"
+  },
+  {
+    "number": 74,
+    "category": "Equipo",
+    "name": "Garfio",
+    "price": 2,
+    "priceLabel": "2 po"
+  },
+  {
+    "number": 75,
+    "category": "Equipo",
+    "name": "Grilletes",
+    "price": 2,
+    "priceLabel": "2 po"
+  },
+  {
+    "number": 76,
+    "category": "Equipo",
+    "name": "Pala",
+    "price": 2,
+    "priceLabel": "2 po"
+  },
+  {
+    "number": 77,
+    "category": "Equipo",
+    "name": "Palanqueta",
+    "price": 2,
+    "priceLabel": "2 po"
+  },
+  {
+    "number": 78,
+    "category": "Equipo",
+    "name": "Pico de minero",
+    "price": 2,
+    "priceLabel": "2 po"
+  },
+  {
+    "number": 79,
+    "category": "Equipo",
+    "name": "Cuerno",
+    "price": 3,
+    "priceLabel": "3 po"
+  },
+  {
+    "number": 80,
+    "category": "Armadura",
+    "name": "Armadura acolchada",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 81,
+    "category": "Equipo",
+    "name": "Bolsa de abrojos reforzada",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 82,
+    "category": "Equipo",
+    "name": "Cadena (3 m)",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 83,
+    "category": "Equipo",
+    "name": "Espejo de acero",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 84,
+    "category": "Arma",
+    "name": "Hacha de mano",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 85,
+    "category": "Equipo",
+    "name": "Kit de sanador",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 86,
+    "category": "Equipo",
+    "name": "Linterna sorda",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 87,
+    "category": "Arma",
+    "name": "Maza",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 88,
+    "category": "Monedas",
+    "name": "Puñado de 5 monedas de oro",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 89,
+    "category": "Herramienta",
+    "name": "Suministros de herborista",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 90,
+    "category": "Equipo",
+    "name": "Trampa de caza",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 91,
+    "category": "Arma",
+    "name": "Tridente",
+    "price": 5,
+    "priceLabel": "5 po"
+  },
+  {
+    "number": 92,
+    "category": "Armadura",
+    "name": "Armadura de cuero",
+    "price": 10,
+    "priceLabel": "10 po"
+  },
+  {
+    "number": 93,
+    "category": "Equipo",
+    "name": "Cuerda de seda (15 m)",
+    "price": 10,
+    "priceLabel": "10 po"
+  },
+  {
+    "number": 94,
+    "category": "Armadura",
+    "name": "Escudo",
+    "price": 10,
+    "priceLabel": "10 po"
+  },
+  {
+    "number": 95,
+    "category": "Arma",
+    "name": "Espada corta",
+    "price": 10,
+    "priceLabel": "10 po"
+  },
+  {
+    "number": 96,
+    "category": "Arma",
+    "name": "Hacha de batalla",
+    "price": 10,
+    "priceLabel": "10 po"
+  },
+  {
+    "number": 97,
+    "category": "Equipo",
+    "name": "Linterna de ojo de buey",
+    "price": 10,
+    "priceLabel": "10 po"
+  },
+  {
+    "number": 98,
+    "category": "Monedas",
+    "name": "Pequeño montículo de 10 monedas de oro",
+    "price": 10,
+    "priceLabel": "10 po"
+  },
+  {
+    "number": 99,
+    "category": "Arma",
+    "name": "Martillo de guerra",
+    "price": 15,
+    "priceLabel": "15 po"
+  },
+  {
+    "number": 100,
+    "category": "Monedas",
+    "name": "Montículo de 15 monedas de oro",
+    "price": 15,
+    "priceLabel": "15 po"
+  }
+];
+  import LEVEL_PROGRESSION from './levelProgression.json';
+  import SUBCLASS_PROGRESSION from './subclassProgression.json';
+  import CLASS_FEATURES from './classFeatures.json';
+  import LEVEL_UP_CHOICE_DEFINITIONS from './levelUpChoiceDefinitions.json';
+  import { findLevelUpChoice, getLevelUpChoiceOptions, validateSingleLevelUpChoice, validateMultipleLevelUpChoice, type LevelUpChoiceDefinition } from './levelUpChoiceEngine';
+  function levelUpChoice(id:string):LevelUpChoiceDefinition|undefined { return findLevelUpChoice((LEVEL_UP_CHOICE_DEFINITIONS as any).choices as LevelUpChoiceDefinition[],id); }
+  let levelUpEntry: RoomEntry | null = null;
+  let levelUpIsPlayer = false;
+  let levelUpDecision = '';
+  let levelUpClassCantrips = '';
+  let levelUpClassSpells = '';
+  let levelUpBardCantripSearch = '';
+  let levelUpBardSpellSearch = '';
+  let levelUpWizardBookAdditions = '';
+  let levelUpExpertise = '';
+  let levelUpBardExpertise1 = '';
+  let levelUpBardExpertise2 = '';
+  let levelUpNewSkill = '';
+  let levelUpLanguages = '';
+  let levelUpMetamagic = '';
+  let levelUpInvocations = '';
+  let levelUpInvocationSlots: string[] = [];
+  let levelUpMysticArcanum = '';
+  let levelUpMysticArcanum1 = '';
+  let levelUpMysticArcanum2 = '';
+  let levelUpMysticArcanum3 = '';
+  let levelUpMysticArcanum4 = '';
+  let levelUpWarlockTomeCantrips: string[] = [];
+  let levelUpWarlockTomeRituals: string[] = [];
+  let levelUpElementalFury = '';
+  let levelUpSorcererAffinity = '';
+  let levelUpBlessedStrikes = '';
+  let levelUpWizardMastery1 = '';
+  let levelUpWizardMastery2 = '';
+  let levelUpWizardSignatureSpells = '';
+  let levelUpSubclassSkill = '';
+  let levelUpCollegeKnowledgeSkill1 = '';
+  let levelUpCollegeKnowledgeSkill2 = '';
+  let levelUpCollegeKnowledgeSkill3 = '';
+  let levelUpBardDiscovery1 = '';
+  let levelUpBardDiscovery2 = '';
+  let levelUpSubclassTool = '';
+  let levelUpManeuvers = '';
+  let levelUpWizardSchoolSpells = '';
+  let levelUpWizardIllusionCantrip = '';
+  let levelUpWildShapeForms = '';
+  let levelUpWeaponMasteries = '';
+  let levelUpSubclass = '';
+  let levelUpSubclassVariant = '';
+  let levelUpBarbarianAspect = '';
+  let levelUpRangerStyle = '';
+  let levelUpPaladinStyle = '';
+  let levelUpFighterStyles = '';
+  let levelUpRangerCantrips = '';
+  let levelUpRangerHunterPrey = '';
+  let levelUpRangerHunterDefense = '';
+  let levelUpRangerFeyGift = '';
+  let levelUpRangerBeastProfile = '';
+  let levelUpRangerBeastAnimal = '';
+  let levelUpSubclassCantrips = '';
+  let levelUpSubclassSpells = '';
+  let levelUpAsiMode = 'asi';
+  let levelUpAbility1 = 'Fuerza';
+  let levelUpAbility2 = 'Destreza';
+  let levelUpIncrease1 = '2';
+  let levelUpIncrease2 = '0';
+  let levelUpFeat = '';
+  let levelUpGeneralFeatAbility = '';
+  let levelUpBarbarianFeatSkill = '';
+  let levelUpBarbarianFeatExpertise = '';
+  let levelUpBarbarianFeatSpell = '';
+  let levelUpBarbarianFeatRituals = '';
+  let levelUpBarbarianFeatWeaponMastery = '';
+  let levelUpEpicFeatAbility = 'Fuerza';
+  let levelUpHpMode = 'average';
+  let levelUpHpRoll = '';
+  let progressionFeatChoice = '';
+  let progressionSkillChoice = '';
+  let progressionToolChoice = '';
+  let progressionArmorChoice = '';
+  let progressionWeaponChoice = '';
+  let progressionLanguageChoice = '';
+  let progressionTraitChoice = '';
+  let progressionSubclassChoice = '';
+  $: progressionSubclassChoice = sheet ? (getCharacterStat(sheet,'PERSONAJE','Subclase') || '') : '';
+  let progressionBardDieChoice = '';
+  let progressionRewardSearch = '';
+  let progressionRewardType = '';
+  let progressionRewardQuantity = 1;
+  let progressionCurrencyAmount = 1;
+  let progressionEditSection = 'PERSONAJE';
+  let progressionEditField = 'Nombre';
+  let progressionEditValue = '';
+  let lastChestRoll: { total: number; dice: number[]; lootNumber: number; category: string; name: string; priceLabel: string } | null = null;
+  function rollChestLoot() {
+    const dice = Array.from({ length: 10 }, () => Math.floor(Math.random() * 10) + 1);
+    const total = dice.reduce((sum, value) => sum + value, 0);
+    // Los extremos (10 y 100) apuntan a los extremos de la tabla.
+    // El centro (55) apunta a los objetos más baratos del centro.
+    const lootNumber = Math.min(100, Math.max(1, Math.round(((total - 10) / 90) * 99) + 1));
+    const loot = CHEST_LOOT[lootNumber - 1];
+    lastChestRoll = { total, dice, lootNumber, category: loot.category, name: loot.name, priceLabel: loot.priceLabel };
+  }
+
+  let visualStyle = { background:'#0b171d', panel:'#13262e', card:'#1b2a33', border:'#3a6870', text:'#ffffff', muted:'#b5bec3', accent:'#5fe6e0', fontSize:14, headingSize:18, panelPadding:12, panelGap:10, radius:8 };
+  function applyVisualStyle() {
+    const root = document.documentElement;
+    const vars: Record<string,string> = {'--gm-bg':visualStyle.background,'--gm-panel':visualStyle.panel,'--gm-card':visualStyle.card,'--gm-border':visualStyle.border,'--gm-text':visualStyle.text,'--gm-muted':visualStyle.muted,'--gm-accent':visualStyle.accent,'--gm-font-size':visualStyle.fontSize+'px','--gm-heading-size':visualStyle.headingSize+'px','--gm-panel-padding':visualStyle.panelPadding+'px','--gm-panel-gap':visualStyle.panelGap+'px','--gm-radius':visualStyle.radius+'px'};
+    Object.entries(vars).forEach(([key,value])=>root.style.setProperty(key,value));
+    try { localStorage.setItem('forja-visual-style',JSON.stringify(visualStyle)); } catch {}
+  }
+  function resetVisualStyle() {
+    visualStyle = { background:'#0b171d', panel:'#13262e', card:'#1b2a33', border:'#3a6870', text:'#ffffff', muted:'#b5bec3', accent:'#5fe6e0', fontSize:14, headingSize:18, panelPadding:12, panelGap:10, radius:8 };
+    applyVisualStyle();
+  }
+  let masterTab = 'Personajes';
+  const masterTabs = ['Personajes', 'Layers', 'Combate', 'Encuentros', 'Iniciativa', 'Cofres', 'Objetos', 'Monstruos', 'Conjuros', 'Reglas'];
+  const OWLBEAR_LAYERS = [
+    { id: 'MAP', label: 'Mapas' }, { id: 'GRID', label: 'Cuadrícula' },
+    { id: 'DRAWING', label: 'Dibujos' }, { id: 'PROP', label: 'Objetos' },
+    { id: 'MOUNT', label: 'Monturas' }, { id: 'CHARACTER', label: 'Personajes' },
+    { id: 'ATTACHMENT', label: 'Adjuntos' }, { id: 'NOTE', label: 'Notas' },
+    { id: 'TEXT', label: 'Textos' }, { id: 'RULER', label: 'Reglas de medición' },
+    { id: 'FOG', label: 'Niebla' }, { id: 'POINTER', label: 'Punteros' },
+    { id: 'POST_PROCESS', label: 'Postprocesado' }, { id: 'CONTROL', label: 'Controles' },
+    { id: 'POPOVER', label: 'Ventanas emergentes' }
+  ];
+  let layerItems: any[] = [];
+  let layerFilter = 'ALL';
+  let layerLoading = false;
+
+  const TOKEN_METADATA_KEY = 'com.heunithen.forja/character-token';
+  const MONSTER_TOKEN_METADATA_KEY = 'com.heunithen.forja/monster-token';
+
+
+  const STAT_BUBBLES_METADATA_KEY = 'com.owlbear-rodeo-bubbles-extension/metadata';
+  const statBubbleSyncQueues = new Map<string, Promise<void>>();
+  const roomStatSaveQueues = new Map<string, Promise<void>>();
+
+  async function syncCharacterBubbles(targetSheet: RawSheet, characterId: string) {
+    if (!OBR.isAvailable || !(await OBR.scene.isReady())) return;
+    const currentHp = getCharacterNumber(targetSheet, 'COMBATE', 'Puntos de golpe actuales', 0);
+    const maxHp = getCharacterNumber(targetSheet, 'COMBATE', 'Puntos de golpe máximos', currentHp);
+    const tempHp = getCharacterNumber(targetSheet, 'COMBATE', 'Puntos de golpe temporales', 0);
+    const armorClass = getCharacterNumber(targetSheet, 'COMBATE', 'Armor Class', 10);
+    const sceneItems = await OBR.scene.items.getItems();
+    const linkedTokens = sceneItems.filter((item: any) =>
+      item.layer === 'CHARACTER' &&
+      (item.metadata as any)?.[TOKEN_METADATA_KEY]?.characterId === characterId
+    );
+
+    for (const token of linkedTokens as any[]) {
+      const tokenData = { ...(token.metadata as any)[TOKEN_METADATA_KEY] };
+      const oldIds = [
+        tokenData.hpBubbleId, tokenData.acBubbleId, tokenData.hpBarBackgroundId,
+        tokenData.hpBarFillId, tokenData.acShapeId, tokenData.acTextId, tokenData.hpTextId
+      ].filter(Boolean);
+      const legacyIds = [
+        token.id + '-health-background', token.id + '-health-fill',
+        token.id + '-health-text', token.id + '-ac-background', token.id + '-ac-text'
+      ];
+      const idsToDelete = [...new Set([...oldIds, ...legacyIds])].filter((id: string) =>
+        sceneItems.some((item: any) => item.id === id)
+      );
+      if (idsToDelete.length) await OBR.scene.items.deleteItems(idsToDelete);
+
+      for (const key of ['hpBubbleId','acBubbleId','hpBarBackgroundId','hpBarFillId','acShapeId','acTextId','hpTextId']) {
+        delete tokenData[key];
+      }
+      const previousStats = (token.metadata as any)?.[STAT_BUBBLES_METADATA_KEY] || {};
+      const statsUnchanged =
+        Number(previousStats.health) === currentHp &&
+        Number(previousStats['max health']) === maxHp &&
+        Number(previousStats['temporary health']) === tempHp &&
+        Number(previousStats['armor class']) === armorClass;
+      const tokenLinkUnchanged = JSON.stringify((token.metadata as any)?.[TOKEN_METADATA_KEY] || {}) === JSON.stringify(tokenData);
+      if (statsUnchanged && tokenLinkUnchanged) continue;
+
+      await OBR.scene.items.updateItems([token.id], (items: any[]) => {
+        for (const item of items) {
+          item.metadata[TOKEN_METADATA_KEY] = tokenData;
+          const previous = item.metadata[STAT_BUBBLES_METADATA_KEY];
+          item.metadata[STAT_BUBBLES_METADATA_KEY] = {
+            ...(previous && typeof previous === 'object' ? previous : {}),
+            health: currentHp,
+            'max health': maxHp,
+            'temporary health': tempHp,
+            'armor class': armorClass
+          };
+        }
+      });
+    }
+  }
+
+  const statBubblePending = new Map<string, { playerName: string; stats: any }>();
+  const statBubbleTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  const statBubbleProcessing = new Set<string>();
+
+  function syncSheetStatsFromStatBubbles(characterId: string, playerNameValue: string, stats: any) {
+    if (!supabaseRoomId || !characterId || !stats || typeof stats !== 'object') return;
+    if (obrRole !== 'GM' && characterId !== supabasePlayerId) return;
+
+    // Conservar solo la última lectura recibida durante una ráfaga de cambios.
+    statBubblePending.set(characterId, {
+      playerName: playerNameValue,
+      stats: {
+        health: Number(stats.health),
+        'max health': Number(stats['max health']),
+        'temporary health': Number(stats['temporary health']),
+        'armor class': Number(stats['armor class'])
+      }
+    });
+
+    const previousTimer = statBubbleTimers.get(characterId);
+    if (previousTimer) clearTimeout(previousTimer);
+    statBubbleTimers.set(characterId, setTimeout(() => {
+      statBubbleTimers.delete(characterId);
+      void flushStatBubbleChanges(characterId);
+    }, 180));
+  }
+
+  async function flushStatBubbleChanges(characterId: string) {
+    if (statBubbleProcessing.has(characterId)) return;
+    const pending = statBubblePending.get(characterId);
+    if (!pending) return;
+
+    const stats = pending.stats;
+    const values: Array<[string, number]> = [
+      ['Puntos de golpe actuales', stats.health],
+      ['Puntos de golpe máximos', stats['max health']],
+      ['Puntos de golpe temporales', stats['temporary health']],
+      ['Armor Class', stats['armor class']]
+    ];
+    if (!values.every(([, value]) => Number.isFinite(value))) {
+      statBubblePending.delete(characterId);
+      return;
+    }
+
+    statBubbleProcessing.add(characterId);
+    statBubblePending.delete(characterId);
+    try {
+      const query = '?select=sheet,player_name&room_id=eq.' + encodeURIComponent(supabaseRoomId) +
+        '&player_id=eq.' + encodeURIComponent(characterId) + '&deleted_at=is.null&limit=1';
+      const response = await fetchWithTimeout(SUPABASE_URL + '/rest/v1/characters' + query, {
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+      }, 12000);
+      if (!response.ok) throw new Error('No se pudo recuperar la ficha para sincronizar Stat Bubbles.');
+      const rows = await response.json();
+      const stored = rows?.[0]?.sheet;
+      if (!stored || !Array.isArray(stored.sections)) return;
+
+      const updated = JSON.parse(JSON.stringify(stored)) as RawSheet;
+      let changed = false;
+      for (const [name, value] of values) {
+        if (getCharacterNumber(updated, 'COMBATE', name, Number.NaN) !== value) {
+          setCharacterStat(updated, 'COMBATE', name, value);
+          changed = true;
+        }
+      }
+      if (!changed) return;
+
+      await saveCharacterToSupabase(updated, characterId, rows[0].player_name || pending.playerName || 'Jugador');
+      if (characterId === supabasePlayerId) sheet = updated;
+      if (masterViewingEntry?.playerId === characterId) {
+        masterViewingEntry = { ...masterViewingEntry, sheet: updated };
+        if (!document.querySelector('.nautical-sheet')?.contains(document.activeElement)) sheet = updated;
+      }
+      liveRoomSheets = liveRoomSheets.map(entry => entry.playerId === characterId ? { ...entry, sheet: updated } : entry);
+      refreshRoomSheetList();
+    } catch (error) {
+      console.error('Error sincronizando Stat Bubbles con la ficha:', error);
+    } finally {
+      statBubbleProcessing.delete(characterId);
+      // Si llegaron nuevos cambios mientras se guardaba, procesar únicamente el último.
+      if (statBubblePending.has(characterId) && !statBubbleTimers.has(characterId)) {
+        statBubbleTimers.set(characterId, setTimeout(() => {
+          statBubbleTimers.delete(characterId);
+          void flushStatBubbleChanges(characterId);
+        }, 180));
+      }
+    }
+  }
+
+  function registerStatBubblesSync() {
+    OBR.scene.items.onChange((changedItems: any[]) => {
+      for (const item of changedItems || []) {
+        if (item.layer !== 'CHARACTER') continue;
+        const tokenData = item.metadata?.[TOKEN_METADATA_KEY];
+        const bubbleStats = item.metadata?.[STAT_BUBBLES_METADATA_KEY];
+        if (!tokenData?.characterId || !bubbleStats) continue;
+        syncSheetStatsFromStatBubbles(String(tokenData.characterId), String(tokenData.playerName || ''), bubbleStats);
+      }
+    });
+  }
+
+  async function assignMonsterToken(combatant: Combatant) {
+    try {
+      if (obrRole !== 'GM') throw new Error('Solo el director puede asignar tokens.');
+      if (!(await OBR.scene.isReady())) throw new Error('Abre una escena de Owlbear Rodeo antes de asignar un token.');
+
+      const selectedIds = await OBR.player.getSelection();
+      if (!selectedIds || selectedIds.length === 0) {
+        throw new Error('Selecciona primero un único token en el tablero de Owlbear.');
+      }
+      if (selectedIds.length !== 1) {
+        throw new Error('Selecciona solamente un token.');
+      }
+
+      const selectedItems = await OBR.scene.items.getItems(selectedIds);
+      const token = selectedItems[0];
+      if (!token) throw new Error('No se pudo encontrar el elemento seleccionado en la escena.');
+      if (token.layer !== 'CHARACTER') {
+        throw new Error('El elemento seleccionado no está en la capa Personajes. Mueve el token a esa capa e inténtalo nuevamente.');
+      }
+
+      const previousMonster = (token.metadata as any)?.[MONSTER_TOKEN_METADATA_KEY];
+      const previousCharacter = (token.metadata as any)?.[TOKEN_METADATA_KEY];
+      if (previousCharacter?.characterId || (previousMonster?.monsterId && previousMonster.monsterId !== combatant.id)) {
+        const previousName = previousCharacter?.characterName || previousMonster?.monsterName || 'otro elemento';
+        if (!window.confirm('Este token ya está vinculado a ' + previousName + '. ¿Quieres asignarlo a ' + combatant.name + '?')) return;
+      }
+
+      await OBR.scene.items.updateItems(selectedIds, (items: any[]) => {
+        for (const item of items) {
+          item.name = combatant.name;
+          item.metadata[MONSTER_TOKEN_METADATA_KEY] = {
+            version: 1,
+            monsterId: combatant.id,
+            monsterName: combatant.name
+          };
+          item.metadata[STAT_BUBBLES_METADATA_KEY] = {
+            ...(item.metadata[STAT_BUBBLES_METADATA_KEY] || {}),
+            health: Math.max(0, Number(combatant.hp) || 0),
+            'max health': Math.max(1, Number(combatant.maxHp) || 1),
+            'temporary health': Math.max(0, Number(combatant.tempHp) || 0),
+            'armor class': Math.max(0, Number(combatant.ac + combatant.acMod) || 0)
+          };
+          if (previousCharacter?.characterId) delete item.metadata[TOKEN_METADATA_KEY];
+        }
+      });
+
+      notice = 'Token asignado a ' + combatant.name + '. Ya puedes usar los controles de Stat Bubbles sobre el token.';
+    } catch (error) {
+      console.error('Error al asignar token de monstruo:', error);
+      const detail = error instanceof Error ? error.message : String(error);
+      notice = 'No se pudo asignar el token del monstruo: ' + detail;
+    }
+  }
+
+  async function syncAllMonsterTokens() {
+    try {
+      if (obrRole !== 'GM') throw new Error('Solo el director puede enviar los datos de los monstruos.');
+      if (!(await OBR.scene.isReady())) throw new Error('Abre una escena de Owlbear Rodeo antes de sincronizar los tokens.');
+
+      const sceneItems = await OBR.scene.items.getItems();
+      const linkedTokens = (sceneItems || []).filter((item: any) =>
+        item.layer === 'CHARACTER' &&
+        (item.metadata as any)?.[MONSTER_TOKEN_METADATA_KEY]?.monsterId
+      );
+      if (!linkedTokens.length) {
+        notice = 'No hay tokens de monstruos asignados en esta escena.';
+        return;
+      }
+
+      const combatantsById = new Map(combatants.map(c => [c.id, c]));
+      const tokensToUpdate = linkedTokens.filter((item: any) =>
+        combatantsById.has(String((item.metadata as any)[MONSTER_TOKEN_METADATA_KEY].monsterId))
+      );
+      if (!tokensToUpdate.length) {
+        notice = 'No se encontraron monstruos asignados que estén en el combate actual.';
+        return;
+      }
+
+      const ids = tokensToUpdate.map((item: any) => item.id);
+      await OBR.scene.items.updateItems(ids, (items: any[]) => {
+        for (const item of items) {
+          const link = item.metadata?.[MONSTER_TOKEN_METADATA_KEY];
+          const monster = link?.monsterId ? combatantsById.get(String(link.monsterId)) : undefined;
+          if (!monster) continue;
+          item.name = monster.name;
+          item.metadata = item.metadata || {};
+          item.metadata[MONSTER_TOKEN_METADATA_KEY] = { ...link, monsterName: monster.name };
+          item.metadata[STAT_BUBBLES_METADATA_KEY] = {
+            ...(item.metadata[STAT_BUBBLES_METADATA_KEY] || {}),
+            health: Math.max(0, Number(monster.hp) || 0),
+            'max health': Math.max(1, Number(monster.maxHp) || 1),
+            'temporary health': Math.max(0, Number(monster.tempHp) || 0),
+            'armor class': Math.max(0, Number(monster.ac + monster.acMod) || 0)
+          };
+        }
+      });
+
+      const monsterCount = new Set(tokensToUpdate.map((item: any) =>
+        String((item.metadata as any)[MONSTER_TOKEN_METADATA_KEY].monsterId)
+      )).size;
+      notice = 'Datos enviados a ' + tokensToUpdate.length + ' token(s) de ' + monsterCount + ' monstruo(s) asignado(s).';
+    } catch (error) {
+      console.error('Error al sincronizar tokens de monstruos:', error);
+      const detail = error instanceof Error ? error.message : String(error);
+      notice = 'No se pudieron enviar los datos de los monstruos: ' + detail;
+    }
+  }
+
+  async function assignSelectedToken(entry: RoomEntry) {
+    try {
+      if (obrRole !== 'GM') throw new Error('Solo el director puede asignar tokens.');
+      if (!(await OBR.scene.isReady())) throw new Error('Abre una escena de Owlbear Rodeo antes de asignar un token.');
+
+      const selectedIds = await OBR.player.getSelection();
+      if (!selectedIds || selectedIds.length === 0) {
+        throw new Error('Selecciona primero un único token en el tablero de Owlbear.');
+      }
+      if (selectedIds.length !== 1) {
+        throw new Error('Selecciona solamente un token. Hay ' + selectedIds.length + ' elementos seleccionados.');
+      }
+
+      const selectedItems = await OBR.scene.items.getItems(selectedIds);
+      const token = selectedItems[0];
+      if (!token) throw new Error('No se pudo encontrar el elemento seleccionado en la escena.');
+      if (token.layer !== 'CHARACTER') {
+        throw new Error('El elemento seleccionado no está en la capa Personajes. Mueve el token a esa capa e inténtalo nuevamente.');
+      }
+
+      const characterName = String(entry.sheet?.name || entry.playerName || 'Personaje');
+      const currentHp = getCharacterNumber(entry.sheet, 'COMBATE', 'Puntos de golpe actuales', 0);
+      const maxHp = getCharacterNumber(entry.sheet, 'COMBATE', 'Puntos de golpe máximos', currentHp);
+      const armorClass = getCharacterNumber(entry.sheet, 'COMBATE', 'Armor Class', 10);
+      const previousLink = (token.metadata as any)?.[TOKEN_METADATA_KEY];
+
+      if (previousLink?.characterId && previousLink.characterId !== entry.playerId) {
+        const previousName = previousLink.characterName || 'otro personaje';
+        if (!window.confirm('Este token ya está vinculado a ' + previousName + '. ¿Quieres reemplazar esa vinculación por ' + characterName + '?')) return;
+      }
+
+      const tokenData = {
+        version: 1,
+        characterId: entry.playerId,
+        playerName: entry.playerName,
+        characterName,
+        hitPoints: { current: currentHp, maximum: maxHp },
+        armorClass,
+        sheetSync: true
+      };
+
+      await OBR.scene.items.updateItems(selectedIds, (items) => {
+        for (const item of items) {
+          item.name = characterName;
+          item.metadata[TOKEN_METADATA_KEY] = tokenData;
+        }
+      });
+      await syncCharacterBubbles(entry.sheet, entry.playerId);
+      await OBR.scene.items.updateItems(selectedIds, (items: any[]) => {
+        for (const item of items) {
+          item.metadata[TOKEN_METADATA_KEY] = { ...item.metadata[TOKEN_METADATA_KEY], playerName: entry.playerName };
+        }
+      });
+
+      notice = 'Token asignado a ' + characterName + '. La apariencia del token se ha conservado.';
+    } catch (error) {
+      console.error('Error al asignar token de personaje:', error);
+      const detail = error instanceof Error ? error.message : String(error);
+      notice = 'No se pudo asignar el token: ' + detail;
+    }
+  }
+
+  async function refreshLayerItems() {
+    if (!OBR.isAvailable || !(await OBR.scene.isReady())) {
+      layerItems = [];
+      return;
+    }
+    layerLoading = true;
+    try {
+      layerItems = await OBR.scene.items.getItems() as any[];
+    } catch (error) {
+      console.error('No se pudieron cargar los elementos de la escena:', error);
+      notice = 'No se pudieron cargar los elementos de la escena.';
+    } finally {
+      layerLoading = false;
+    }
+  }
+
+  function getLayerItems(layerId: string) {
+    return layerItems.filter(item => item.layer === layerId);
+  }
+
+  function getLayerLabel(layerId: string) {
+    return OWLBEAR_LAYERS.find(layer => layer.id === layerId)?.label || layerId;
+  }
+
+  async function locateLayerItem(item: any) {
+    try {
+      const bounds = await OBR.scene.items.getItemBounds([item.id]);
+      await OBR.viewport.animateToBounds(bounds);
+    } catch (error) {
+      console.error('No se pudo localizar el elemento:', error);
+      notice = 'No se pudo localizar este elemento en la escena.';
+    }
+  }
+
+  async function deleteLayerItem(item: any) {
+    const itemName = String(item.name || item.type || 'este elemento');
+    if (!window.confirm('¿Eliminar "' + itemName + '" de la escena? Esta acción no se puede deshacer.')) return;
+    try {
+      await OBR.scene.items.deleteItems([item.id]);
+      await refreshLayerItems();
+      notice = 'Elemento eliminado de la escena.';
+    } catch (error) {
+      console.error('No se pudo eliminar el elemento:', error);
+      notice = 'No se pudo eliminar el elemento.';
+    }
+  }
+
+  function openMasterTab(tab: string) {
+    if (tab === 'Layers') {
+      layerFilter = 'ALL';
+      void refreshLayerItems();
+    }
+    // Cada entrada a un catálogo comienza sin búsquedas ni filtros anteriores.
+    if (tab === 'Monstruos') {
+      monsterSearch = '';
+      monsterCrFilter = '';
+      monsterLetterFilter = '';
+    } else if (tab === 'Objetos') {
+      itemSearch = '';
+      itemLetterFilter = '';
+      itemTypeFilter = '';
+      itemPriceMin = '';
+      itemPriceMax = '';
+      itemWeightMin = '';
+      itemWeightMax = '';
+    } else if (tab === 'Conjuros') {
+      spellSearch = '';
+      spellLetterFilter = '';
+      spellLevelFilter = '';
+      spellClassFilter = '';
+      spellSchoolFilter = '';
+    } else if (tab === 'Reglas') {
+      rulesSearch = '';
+      rulesCategoryFilter = '';
+    }
+    masterTab = tab;
+  }
+  let githubConfig: GithubConfig | null = null;
+  let githubStore: GithubCharacterStorage | null = null;
+  let githubTokenDraft = '';
+  let githubOwnerDraft = 'heunithen';
+  let githubRepoDraft = '-creacion-personaje-dnd-2024.';
+  let githubBranchDraft = 'main';
+  let cloudRecords: GithubCharacterRecord[] = [];
+  let cloudLoading = false;
+  let cloudStatus = 'Almacenamiento GitHub sin configurar.';
+
+  type BuilderData = {
+    name: string; player: string; portrait: string; age: string; height: string; appearance: string; personality: string; ideals: string; bonds: string; flaws: string; className: string; species: string; background: string;
+    alignment: string; method: string; abilities: Record<string, number>; feat: string;
+    abilityIncreaseMode: 'two' | 'three'; abilityIncrease2: string; abilityIncrease1: string;
+    abilityIncrease3: string; backgroundEquipment: 'A' | 'B'; backgroundToolChoice: string; classEquipmentChoice: string;
+    classSkillChoices: string[]; classToolsChoices: string[]; classSpecialChoice: string; classSpellSelectionMode: 'manual' | 'suggested'; classExpertise: string[];
+    weaponMasteries: string[]; selectedCantrips: string[]; selectedSpells: string[];
+    wizardSpellbook: string[]; speciesChoice: string; speciesMagicAbility: string;
+    speciesSkill: string; speciesExtraFeat: string; speciesSize: string; speciesBreathShape: string;
+    backgroundFeatChoices: string[]; speciesFeatChoices: string[]; languages: string[]; rogueLanguage: string;
+    backgroundMagicCantrips: string[]; backgroundMagicSpell: string; backgroundMagicAbility: string;
+    warlockTomeCantrips: string[]; warlockTomeRituals: string[];
+    speciesMagicCantrips: string[]; speciesMagicSpell: string; speciesFeatMagicAbility: string; skills: string; tools: string; equipment: string; traits: string; spells: string; notes: string;
+  };
+
+  // Los nombres se obtienen de Cuename; no se mantienen listas locales.
+  const CUENAME_SPECIES_SEARCH: Record<string,string[]> = {
+    'Aasimar':['aasimar','celestial'],
+    'Dracónido':['dragonborn','draconic'],
+    'Enano':['dwarf'],
+    'Elfo':['elf'],
+    'Gnomo':['gnome'],
+    'Goliat':['goliath','giant'],
+    'Mediano':['halfling'],
+    'Humano':['human'],
+    'Orco':['orc'],
+    'Tiefling':['tiefling','demon']
+  };
+  let nameGender = 'Hombre';
+  let lastGeneratedName = '';
+  let nameSuggestionGenerated = false;
+  let nameGenerating = false;
+  let nameGenerationRequest = 0;
+  async function generateCharacterName() {
+    const names=['Aldren','Brina','Caelan','Darian','Elira','Faelan','Galen','Ilyra','Kael','Liora','Maeron','Neris','Orin','Sylva','Thalen','Vaela'];
+    const surnames=['Valdoria','Piedra Gris','Viento Norte','de la Aurora','Hojaplata','Umbría','del Roble','Río Claro'];
+    builderData={...builderData,name:names[Math.floor(Math.random()*names.length)]+' '+surnames[Math.floor(Math.random()*surnames.length)]};
+    nameSuggestionGenerated=true; nameGenerating=false;
+  }
+
+  let builderStep = 0;
+  let builderClassSlideIndex = 0;
+  let builderBackgroundSlideIndex = 14;
+  let builderBackgroundSetup = false;
+  let builderSpeciesSlideIndex = 7;
+  let builderSpeciesSetup = false;
+  let builderClassChosen = false;
+  let builderSpeciesChosen = false;
+  let builderBackgroundChosen = false;
+  let builderRolledScores: number[] = [];
+  let builderRolledScoresByAbility: Record<string,number> = {};
+  let builderRollingAbility = '';
+  let builderCurrentPointCost = 0;
+  let builderPreview: RawSheet | null = null;
+
+  let playerCreating = false;
+  let demoPreview = false;
+  let builderSaving = false;
+  const createInitialBuilderData = (): BuilderData => ({
+    name: '', player: '', portrait: '', age: '', height: '', appearance: '', personality: '', ideals: '', bonds: '', flaws: '', className: 'Guerrero', species: 'Humano', background: 'Soldado',
+    alignment: 'Neutral', method: 'standard',
+    abilities: { Fuerza: 15, Destreza: 14, Constitución: 13, Inteligencia: 12, Sabiduría: 10, Carisma: 8 },
+    feat: 'Atacante salvaje', abilityIncreaseMode: 'two', abilityIncrease2: 'Fuerza', abilityIncrease1: 'Destreza', abilityIncrease3: 'Constitución', backgroundEquipment: 'A', backgroundToolChoice: '', classEquipmentChoice: 'A', classSkillChoices: [], classToolsChoices: [], classSpecialChoice: '', classSpellSelectionMode: 'manual', classExpertise: [], weaponMasteries: [], selectedCantrips: [], selectedSpells: [], wizardSpellbook: [], speciesChoice: '', speciesMagicAbility: '', speciesSkill: '', speciesExtraFeat: 'Habilidoso', speciesSize: '', speciesBreathShape: 'Cono', backgroundFeatChoices: [], speciesFeatChoices: [], languages: [], rogueLanguage: '', backgroundMagicCantrips: [], backgroundMagicSpell: '', backgroundMagicAbility: 'Inteligencia', warlockTomeCantrips: [], warlockTomeRituals: [], speciesMagicCantrips: [], speciesMagicSpell: '', speciesFeatMagicAbility: 'Inteligencia', skills: '', tools: '', equipment: '', traits: '', spells: '', notes: ''
+  });
+  let builderData: BuilderData = createInitialBuilderData();
+  const BUILDER_DRAFT_STORAGE_KEY = 'dnd2024-builder-draft-v1';
+  let builderDraftSaveTimer: ReturnType<typeof setTimeout> | undefined;
+  function builderDraftKey() {
+    const scope = webCreateMode ? 'web' : (supabaseRoomId && supabasePlayerId ? supabaseRoomId + ':' + supabasePlayerId : 'local');
+    return BUILDER_DRAFT_STORAGE_KEY + ':' + scope;
+  }
+  function builderDraftSnapshot() {
+    return {
+      version: 1,
+      savedAt: new Date().toISOString(),
+      data: builderData,
+      step: builderStep,
+      classChosen: builderClassChosen,
+      speciesChosen: builderSpeciesChosen,
+      backgroundChosen: builderBackgroundChosen,
+      backgroundSetup: builderBackgroundSetup,
+      speciesSetup: builderSpeciesSetup,
+      classSlide: builderClassSlideIndex,
+      backgroundSlide: builderBackgroundSlideIndex,
+      speciesSlide: builderSpeciesSlideIndex,
+      rolledScores: builderRolledScores,
+      rolledScoresByAbility: builderRolledScoresByAbility
+    };
+  }
+  function persistBuilderDraftNow() {
+    if (!playerCreating || demoPreview) return;
+    try { localStorage.setItem(builderDraftKey(), JSON.stringify(builderDraftSnapshot())); }
+    catch (error) { console.warn('No se pudo guardar el borrador local del creador', error); }
+  }
+  function scheduleBuilderDraftSave() {
+    if (builderDraftSaveTimer) clearTimeout(builderDraftSaveTimer);
+    builderDraftSaveTimer = setTimeout(() => {
+      builderDraftSaveTimer = undefined;
+      persistBuilderDraftNow();
+    }, 350);
+  }
+  function clearBuilderDraft() {
+    if (builderDraftSaveTimer) clearTimeout(builderDraftSaveTimer);
+    builderDraftSaveTimer = undefined;
+    try { localStorage.removeItem(builderDraftKey()); } catch {}
+  }
+  function restoreBuilderDraft(): boolean {
+    try {
+      const raw = localStorage.getItem(builderDraftKey());
+      if (!raw) return false;
+      const draft = JSON.parse(raw);
+      if (draft?.version !== 1 || !draft.data || typeof draft.data !== 'object') return false;
+      builderData = { ...createInitialBuilderData(), ...draft.data };
+      builderStep = Math.max(0, Math.min(11, Number(draft.step) || 0));
+      builderClassChosen = Boolean(draft.classChosen);
+      builderSpeciesChosen = Boolean(draft.speciesChosen);
+      builderBackgroundChosen = Boolean(draft.backgroundChosen);
+      builderBackgroundSetup = Boolean(draft.backgroundSetup);
+      builderSpeciesSetup = Boolean(draft.speciesSetup);
+      builderClassSlideIndex = Math.max(0, Number(draft.classSlide) || 0);
+      builderBackgroundSlideIndex = Math.max(0, Number(draft.backgroundSlide) || 0);
+      builderSpeciesSlideIndex = Math.max(0, Number(draft.speciesSlide) || 0);
+      builderRolledScores = Array.isArray(draft.rolledScores) ? draft.rolledScores : [];
+      builderRolledScoresByAbility = draft.rolledScoresByAbility && typeof draft.rolledScoresByAbility === 'object' ? draft.rolledScoresByAbility : {};
+      builderPreview = null;
+      builderStepError = '';
+      return true;
+    } catch (error) {
+      console.warn('El borrador local del creador no se pudo recuperar', error);
+      return false;
+    }
+  }
+  $: if (playerCreating && !demoPreview) {
+    builderData; builderStep; builderClassChosen; builderSpeciesChosen; builderBackgroundChosen;
+    builderBackgroundSetup; builderSpeciesSetup; builderClassSlideIndex; builderBackgroundSlideIndex;
+    builderSpeciesSlideIndex; builderRolledScores; builderRolledScoresByAbility;
+    scheduleBuilderDraftSave();
+  }
+  function resetBuilder() {
+    builderData = createInitialBuilderData();
+    builderData.player = playerName || '';
+    builderStep = 0; builderClassChosen = false; builderSpeciesChosen = false; builderBackgroundChosen = false; builderBackgroundSetup = false; builderSpeciesSlideIndex = 7; builderSpeciesSetup = false; builderRolledScores = []; builderRolledScoresByAbility = {}; builderRollingAbility = ''; builderPreview = null; builderStepError = ''; lastGeneratedName = ''; nameSuggestionGenerated = false;
+  }
+  let BUILDER_PORTRAITS: string[] = [];
+  const BUILDER_PORTRAIT_FILES: string[] = [];
+  let portraitPickerOpen = false;
+  let sheetPortraitPickerOpen = false;
+  let portraitLoading = false;
+  let portraitPickerError = '';
+  let portraitFileInput: HTMLInputElement;
+  let communityPortraits: string[] = [];
+  function applySheetPortrait(path:string) {
+    if (!sheet) return;
+    sheet = {...sheet, portrait:path};
+    scheduleAutoSync();
+  }
+  function chooseBundledPortrait(path:string){
+    if (sheetPortraitPickerOpen) {
+      applySheetPortrait(path);
+      sheetPortraitPickerOpen=false;
+    } else {
+      builderData={...builderData,portrait:path};
+      portraitPickerOpen=false;
+    }
+  }
+
+  async function loadCommunityPortraits() {
+    const response = await fetch(SUPABASE_URL + '/rest/v1/community_portraits?select=object_path&order=created_at.desc', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    if (!response.ok) throw new Error('No se pudo cargar la biblioteca comunitaria.');
+    const rows = await response.json();
+    communityPortraits = rows.map((row:any) => SUPABASE_URL + '/storage/v1/object/public/community-portraits/' + row.object_path);
+  }
+
+  async function imageToSquareWebp(sourceUrl:string):Promise<Blob> {
+    const response=await fetch(sourceUrl);
+    if(!response.ok)throw new Error('No se pudo leer la imagen ('+response.status+').');
+    const sourceBlob=await response.blob();
+    const bitmap=await createImageBitmap(sourceBlob);
+    const side=Math.min(bitmap.width,bitmap.height);
+    const canvas=document.createElement('canvas');
+    canvas.width=512; canvas.height=512;
+    const ctx=canvas.getContext('2d');
+    if(!ctx){bitmap.close();throw new Error('No se pudo procesar la imagen.');}
+    // Recorte anclado arriba: conserva la parte superior y elimina el excedente inferior.
+    ctx.drawImage(bitmap,0,0,side,side,0,0,512,512);
+    bitmap.close();
+    return await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('No se pudo generar WebP.')),'image/webp',0.9));
+  }
+
+  async function loadBundledPortraitCatalog() {
+    const response=await fetch(SUPABASE_URL+'/rest/v1/character_portraits?select=object_path&order=source_filename.asc',{
+      headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}
+    });
+    if(!response.ok)throw new Error('No se pudo cargar el catálogo de retratos ('+response.status+').');
+    const rows=await response.json();
+    BUILDER_PORTRAITS=rows.map((row:any)=>SUPABASE_URL+'/storage/v1/object/public/character-portraits/square/'+row.object_path);
+  }
+
+  async function migrateBundledPortraitsToSupabase() {
+    const marker='forja-portraits-square-webp-v2';
+    if(localStorage.getItem(marker)==='yes') { await loadBundledPortraitCatalog(); return; }
+    const catalogResponse=await fetch(SUPABASE_URL+'/rest/v1/character_portraits?select=object_path',{
+      headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}
+    });
+    if(!catalogResponse.ok)throw new Error('No se pudo consultar el catálogo de retratos ('+catalogResponse.status+').');
+    const catalogRows=await catalogResponse.json();
+    const known=new Set(catalogRows.map((row:any)=>row.object_path));
+    let migrated=0;
+    let failed=0;
+    const records:any[]=[];
+    const jobs=[
+      ...BUILDER_PORTRAITS.map(url=>({source:url,filename:url.split('/').pop()||'',sourceFilename:url.split('/').pop()||''})),
+      ...BUILDER_PORTRAIT_FILES.map(filename=>({source:'/-creacion-personaje-dnd-2024./images/character-creation/portraits/'+filename,filename:filename.replace(/\.[^.]+$/,'')+'.webp',sourceFilename:filename}))
+    ];
+    for(const job of jobs) {
+      if(!job.filename||known.has(job.filename))continue;
+      try {
+        const blob=await imageToSquareWebp(job.source);
+        const target=SUPABASE_URL+'/storage/v1/object/public/character-portraits/square/'+job.filename;
+        const exists=await fetch(target,{method:'HEAD'});
+        if(!exists.ok) {
+          const uploaded=await fetch(SUPABASE_URL+'/storage/v1/object/character-portraits/square/'+job.filename,{
+            method:'POST',
+            headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'image/webp'},
+            body:blob
+          });
+          if(!uploaded.ok)throw new Error('Supabase rechazó '+job.filename+': '+await uploaded.text());
+        }
+        records.push({object_path:job.filename,source_filename:job.sourceFilename});
+        known.add(job.filename);
+        migrated++;
+      } catch(error) {
+        failed++;
+        console.error('No se pudo convertir o migrar el retrato '+job.sourceFilename,error);
+      }
+    }
+    if(records.length) {
+      const registered=await fetch(SUPABASE_URL+'/rest/v1/character_portraits',{
+        method:'POST',
+        headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+        body:JSON.stringify(records)
+      });
+      if(!registered.ok)throw new Error('No se pudieron registrar los retratos en la base de datos: '+await registered.text());
+    }
+
+    await loadBundledPortraitCatalog();
+    if(failed===0)localStorage.setItem(marker,'yes');
+    console.info('Retratos cuadrados migrados a Supabase:',migrated,'fallidos:',failed,'catálogo:',BUILDER_PORTRAITS.length);
+  }
+  async function chooseUploadedPortrait(event:Event) {
+    const input=event.currentTarget as HTMLInputElement; const file=input.files?.[0]; if(!file)return;
+    portraitPickerError='';
+    try {
+      if(!file.type.startsWith('image/')) throw new Error('Selecciona un archivo de imagen.');
+      if(file.size>8*1024*1024) throw new Error('La imagen debe pesar menos de 8 MB.');
+      const dataUrl=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('No se pudo leer la imagen.'));reader.readAsDataURL(file);});
+      if(sheetPortraitPickerOpen && sheet){sheet.portrait=dataUrl;sheet={...sheet};scheduleAutoSync();sheetPortraitPickerOpen=false;}
+      else {builderData={...builderData,portrait:dataUrl};portraitPickerOpen=false;}
+    } catch(error){portraitPickerError=error instanceof Error?error.message:'No se pudo cargar el retrato.';}
+    finally{input.value='';}
+  }
+
+  const BUILDER_CLASSES = ['Bárbaro','Bardo','Brujo','Clérigo','Druida','Explorador','Guerrero','Hechicero','Mago','Monje','Paladín','Pícaro'];
+  const BUILDER_CLASS_COLORS: Record<string,string> = {
+    'Bárbaro':'#e87945','Bardo':'#e7bd62','Brujo':'#a78bfa','Clérigo':'#f2d27a','Druida':'#83b779','Explorador':'#8fae70',
+    'Guerrero':'#d76b5d','Hechicero':'#65b9dc','Mago':'#8eb9e8','Monje':'#d6a06b','Paladín':'#f0d889','Pícaro':'#b5a0c9'
+  };
+  const BUILDER_BACKGROUND_COLORS: Record<string,string> = {
+    'Acólito':'#e6cf8b','Animador':'#e7a65f','Artesano':'#c99b70','Campesino':'#91b878','Charlatán':'#c58ad6','Comerciante':'#d7b65e',
+    'Criminal':'#b58b91','Ermitaño':'#91b7a8','Erudito':'#8eb9e8','Escriba':'#9caed0','Guardia':'#a6b2bd','Guía':'#a6bd7c',
+    'Marinero':'#70b8ce','Noble':'#e1c18b','Soldado':'#d77b6c','Vagabundo':'#b3a18c'
+  };
+  const BUILDER_CLASS_GUIDANCE: Record<string,string> = {
+    'Bárbaro':'Guerrero feroz que recurre a una furia primitiva para superar sus límites. Combate en primera línea, soporta castigos que derribarían a otros aventureros y convierte su fuerza y resistencia en sus mayores ventajas. Es ideal para quien quiere enfrentarse directamente a los peligros y proteger al grupo mediante pura determinación.',
+    'Bardo':'Artista, narrador y portador de magia que encuentra poder en las palabras, la música y la creatividad. Puede inspirar a sus aliados, confundir a sus enemigos y adaptarse a muchas situaciones gracias a una combinación de conjuros, conocimientos y habilidades. Es una clase versátil, especialmente útil cuando el grupo necesita soluciones distintas al combate.',
+    'Brujo':'Ha obtenido poderes mágicos mediante un pacto con una entidad sobrenatural, aunque la naturaleza de ese vínculo y sus condiciones pueden variar. Sus dones le permiten lanzar magia singular y desarrollar capacidades vinculadas a su patrón. Es una clase para quien busca un personaje marcado por un acuerdo misterioso y poderes que tienen un origen extraordinario.',
+    'Clérigo':'Sirve a una deidad, filosofía o fuerza divina y canaliza ese vínculo en forma de magia sagrada. Puede sanar heridas, proteger a sus compañeros y enfrentarse a sus enemigos con energía divina, además de desempeñar distintos papeles según sus elecciones. Es mucho más que un sanador: puede convertirse en un defensor resistente o en una poderosa figura ofensiva.',
+    'Druida':'Guardián de los ciclos naturales que obtiene su magia de la conexión con la naturaleza. Puede invocar fuerzas elementales, controlar el terreno, sanar y, mediante su vínculo con el mundo vivo, adoptar formas animales. Su repertorio le permite adaptarse a los desafíos y actuar como protector, explorador o lanzador de conjuros.',
+    'Explorador':'Rastreador y viajero acostumbrado a sobrevivir en territorios salvajes y peligrosos. Combina conocimiento del entorno, percepción, sigilo y técnicas de combate para perseguir amenazas y mantener a salvo a sus compañeros. Puede especializarse en luchar a distancia o cuerpo a cuerpo, y destaca cuando el grupo necesita orientación, vigilancia y supervivencia.',
+    'Guerrero':'Combatiente entrenado para dominar una amplia variedad de armas, armaduras y técnicas de combate. Su preparación le permite mantenerse firme en primera línea, proteger espacios importantes y responder con eficacia a distintos enemigos. Es una de las clases más adaptables en batalla y puede orientarse hacia la defensa, la fuerza bruta o la precisión marcial.',
+    'Hechicero':'La magia forma parte de su propio ser: puede proceder de un linaje extraordinario, una influencia sobrenatural o un acontecimiento que transformó su esencia. No depende del estudio ni de un pacto para conjurar; aprende a controlar un poder innato que puede alterar y potenciar mediante su talento mágico. Es ideal para quien quiere interpretar a un lanzador de conjuros cuyo poder nace de su interior.',
+    'Mago':'Estudioso de los secretos arcanos que obtiene su poder mediante años de investigación, práctica y aprendizaje. Su libro de conjuros le permite reunir una gran variedad de opciones y prepararse para afrontar amenazas muy diferentes. Aunque suele depender del conocimiento y la planificación más que de la resistencia física, su dominio de la magia le ofrece respuestas para casi cualquier desafío.',
+    'Monje':'Combatiente ascético que entrena cuerpo y mente hasta convertirlos en instrumentos extraordinarios. Su disciplina le permite moverse con rapidez, golpear con técnicas marciales y canalizar una energía interior para superar sus límites. Destaca por su movilidad y capacidad para entrar y salir del peligro, controlando el ritmo del enfrentamiento.',
+    'Paladín':'Guerrero que ha asumido un juramento sagrado y obtiene de él la fuerza para defender sus ideales. Une habilidad con armas y armaduras, resistencia y magia divina, pudiendo proteger a sus aliados y castigar a quienes considera una amenaza. Sus decisiones y su juramento definen tanto sus poderes como el compromiso que guía al personaje.',
+    'Pícaro':'Especialista en sigilo, precisión y aprovechamiento de cualquier ventaja. Confía en su astucia, reflejos y amplio repertorio de habilidades para infiltrarse, descubrir secretos, desactivar peligros y atacar en el momento oportuno. No necesita imponerse por fuerza: observa, prepara el terreno y convierte una pequeña oportunidad en un golpe decisivo.'
+  };
+  // Correspondencia de los emblemas recortados con las doce clases del set Pinfinity.
+  const BUILDER_CLASS_EMBLEMS: Record<string,string> = {
+    'Bárbaro':'06','Bardo':'03','Brujo':'02','Clérigo':'07','Druida':'08','Explorador':'12',
+    'Guerrero':'09','Hechicero':'01','Mago':'04','Monje':'10','Paladín':'11','Pícaro':'05'
+  };
+  const BUILDER_CLASS_PLAYSTYLE: Record<string,string> = {
+    'Bárbaro':'Fuerza bruta · Resistencia · Combate cuerpo a cuerpo',
+    'Bardo':'Apoyo · Versatilidad · Magia e inspiración',
+    'Brujo':'Magia de pacto · Poder sobrenatural · Recursos limitados',
+    'Clérigo':'Magia divina · Curación y apoyo · Combate',
+    'Druida':'Magia natural · Transformación · Adaptabilidad',
+    'Explorador':'Exploración · Rastreo · Combate a distancia',
+    'Guerrero':'Dominio de armas · Defensa · Adaptabilidad táctica',
+    'Hechicero':'Magia innata · Poder concentrado · Metamagia',
+    'Mago':'Estudio arcano · Variedad de conjuros · Preparación',
+    'Monje':'Movilidad · Artes marciales · Disciplina',
+    'Paladín':'Defensa · Juramentos · Poder sagrado',
+    'Pícaro':'Sigilo · Precisión · Habilidades y pericia'
+  };
+  $: builderDisplayedClass = BUILDER_CLASSES[builderClassSlideIndex] || BUILDER_CLASSES[0];
+  function builderMoveClass(direction:number) {
+    builderClassSlideIndex = (builderClassSlideIndex + direction + BUILDER_CLASSES.length) % BUILDER_CLASSES.length;
+  }
+  function builderMoveBackground(direction:number) {
+    builderBackgroundSlideIndex = (builderBackgroundSlideIndex + direction + BUILDER_BACKGROUNDS.length) % BUILDER_BACKGROUNDS.length;
+  }
+  function builderChooseBackgroundCard() {
+    builderChooseBackground(BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]);
+  }
+  function builderGenerateBackgroundCharacteristics() {
+    const generated = getBackgroundCharacteristics(builderData.background, builderData.alignment);
+    if (!generated) return;
+    builderData.personality = generated.personality;
+    builderData.ideals = generated.ideals;
+    builderData.bonds = generated.bonds;
+    builderData.flaws = generated.flaws;
+  }
+  function builderMoveSpecies(direction:number) {
+    builderSpeciesSlideIndex = (builderSpeciesSlideIndex + direction + BUILDER_SPECIES.length) % BUILDER_SPECIES.length;
+  }
+  function builderChooseBackground(event:Event|string) {
+    const value=typeof event === 'string' ? event : (event.currentTarget as HTMLSelectElement).value;
+    if(!value) return;
+    builderBackgroundChosen=true;
+    builderData.background=value;
+    if (builderData.species === 'Humano' && builderData.speciesExtraFeat === BUILDER_BACKGROUND_DATA[value].feat) {
+      builderData.speciesExtraFeat = BUILDER_FEATS.find(feat => feat !== BUILDER_BACKGROUND_DATA[value].feat) || '';
+      builderData.speciesFeatChoices = [];
+      builderData.speciesMagicCantrips = [];
+      builderData.speciesMagicSpell = '';
+    }
+    builderData.classSkillChoices=[];
+    builderData.classToolsChoices=[];
+    builderData.classExpertise=[];
+    builderData.backgroundToolChoice=(BUILDER_BACKGROUND_TOOL_OPTIONS[value]?.length===1?BUILDER_BACKGROUND_TOOL_OPTIONS[value][0]:'');
+    builderData.backgroundFeatChoices=[];
+    builderData.backgroundMagicCantrips=[];
+    builderData.backgroundMagicSpell='';
+    builderData.feat=BUILDER_BACKGROUND_DATA[value].feat;
+    builderData.abilityIncrease2=BUILDER_BACKGROUND_DATA[value].abilities[0];
+    builderData.abilityIncrease1=BUILDER_BACKGROUND_DATA[value].abilities[1];
+    builderData.abilityIncrease3=BUILDER_BACKGROUND_DATA[value].abilities[2];
+  }
+  function builderChooseSpecies(event:Event|string) {
+    const value=typeof event === 'string' ? event : (event.currentTarget as HTMLSelectElement).value;
+    if(!value) return;
+    builderSpeciesChosen=true;
+    builderData.species=value;
+    builderData.speciesChoice=(BUILDER_SPECIES_CHOICES[value].length===1?BUILDER_SPECIES_CHOICES[value][0]:'');
+    builderData.speciesSkill='';
+    builderData.speciesMagicAbility='';
+    builderData.speciesSize=(['Aasimar','Humano','Tiefling'].includes(value)?'Mediano':'');
+    builderData.speciesBreathShape='Cono';
+    builderData.speciesFeatChoices=[];
+    builderData.speciesMagicCantrips=[];
+    builderData.speciesMagicSpell='';
+    builderData.classSkillChoices=[];
+    builderData.classToolsChoices=[];
+    builderData.classExpertise=[];
+  }
+  function builderSpellInfo(name:string):any {
+    return (SPELLS as any[]).find(spell=>normalizeLevelText(spell.name)===normalizeLevelText(name)) || null;
+  }
+  function builderSelectClass(className:string) {
+    if (builderData.className === className) {
+      if (builderData.method === 'standard') builderApplyStandardArray();
+      builderClassChosen = true;
+      return;
+    }
+    builderClassChosen = true;
+    builderData.className = className;
+    if (builderData.method === 'standard') builderApplyStandardArray();
+    builderData.classSkillChoices = [];
+    builderData.classToolsChoices = [];
+    builderData.classSpecialChoice = BUILDER_CLASS_DATA[className].specialOptions.length === 1 ? BUILDER_CLASS_DATA[className].specialOptions[0] : '';
+    builderData.classSpellSelectionMode = 'manual';
+    builderData.warlockTomeCantrips = [];
+    builderData.warlockTomeRituals = [];
+    builderData.classExpertise = [];
+    builderData.weaponMasteries = [];
+    builderData.selectedCantrips = [];
+    builderData.selectedSpells = [];
+    builderData.wizardSpellbook = [];
+    builderData.classEquipmentChoice = 'A';
+  }
+  function builderChooseClass(className:string) {
+    builderSelectClass(className);
+    builderStepError='';
+  }
+  const BUILDER_SPECIES = ['Aasimar','Dracónido','Enano','Elfo','Gnomo','Goliat','Mediano','Humano','Orco','Tiefling'];
+  const BUILDER_BACKGROUNDS = ['Acólito','Animador','Artesano','Campesino','Charlatán','Comerciante','Criminal','Ermitaño','Erudito','Escriba','Guardia','Guía','Marinero','Noble','Soldado','Vagabundo'];
+  const BUILDER_BACKGROUND_GUIDANCE: Record<string,string> = {
+    'Acólito':'Creciste al servicio de un templo, santuario o comunidad religiosa. Aprendiste sus ritos, estudiaste sus enseñanzas y atendiste a quienes buscaban orientación o consuelo. Tu experiencia te ha dado una conexión profunda con las creencias y tradiciones de tu fe.',
+    'Animador':'Te ganabas la vida actuando ante públicos: cantando, tocando música, contando historias o realizando proezas. Sabes captar la atención, adaptarte a distintas audiencias y abrirte camino gracias a tu talento escénico. Estás acostumbrado a viajar y a vivir del ingenio.',
+    'Artesano':'Aprendiste un oficio y dedicaste años a crear, reparar o perfeccionar objetos. Conoces el valor del trabajo bien hecho, las herramientas y los materiales, y sabes tratar con clientes y otros profesionales. Tu habilidad práctica te permite encontrar soluciones donde otros solo ven problemas.',
+    'Campesino':'Tu vida transcurrió entre cultivos, animales y tareas que exigían constancia. Conoces el esfuerzo físico, los ciclos de la naturaleza y la importancia de una comunidad que trabaja unida. Has aprendido a resistir las dificultades y a aprovechar lo que ofrece la tierra.',
+    'Charlatán':'Sobreviviste gracias a la labia, el engaño y una identidad cuidadosamente construida. Sabes leer a las personas, improvisar historias convincentes y cambiar de apariencia o actitud cuando la situación lo exige. Para ti, casi cualquier obstáculo puede superarse con una buena mentira.',
+    'Comerciante':'Recorriste caminos y mercados negociando mercancías, estableciendo contactos y buscando oportunidades. Sabes reconocer el valor de los bienes, tratar con clientes y evaluar riesgos antes de cerrar un trato. Tu experiencia te ha enseñado que la información y las relaciones pueden valer tanto como el oro.',
+    'Criminal':'Te moviste en los bajos fondos, donde la discreción, la rapidez y la confianza se ganan con dificultad. Conoces los códigos de las calles, los métodos para evitar problemas y las personas a las que acudir cuando necesitas algo fuera de la ley. Has aprendido a detectar peligros antes de que sea demasiado tarde.',
+    'Ermitaño':'Pasaste largos periodos apartado de la sociedad, dedicado a la contemplación, el estudio o una búsqueda personal. La soledad te enseñó a depender de tus propios recursos y a observar el mundo con otra perspectiva. Regresas a la vida aventurera llevando contigo conocimientos y convicciones poco comunes.',
+    'Erudito':'Dedicabas tus días al estudio de textos, teorías y conocimientos transmitidos por generaciones. Te especializaste en comprender el pasado, investigar fenómenos y relacionar ideas que otros consideran inconexas. Tu curiosidad te impulsa a buscar respuestas incluso cuando hacerlo resulta peligroso.',
+    'Escriba':'Trabajaste registrando información, copiando documentos y organizando conocimientos para otros. La precisión, la paciencia y la atención al detalle son parte de tu oficio. Sabes encontrar información útil en archivos y reconocer la importancia de una palabra escrita.',
+    'Guardia':'Tu trabajo consistía en vigilar personas, edificios o lugares importantes y responder ante cualquier amenaza. Aprendiste a mantener la atención, reconocer comportamientos sospechosos y actuar con rapidez cuando surgía un peligro. La disciplina y la observación forman parte de tu rutina.',
+    'Guía':'Conoces rutas, terrenos y señales que pasan inadvertidas para quienes no están acostumbrados a viajar. Has conducido a otros a través de regiones salvajes, encontrando agua, refugio y caminos seguros. Sabes que sobrevivir depende tanto de la preparación como de entender el entorno.',
+    'Marinero':'Pasaste buena parte de tu vida a bordo de embarcaciones, enfrentando tormentas, largas travesías y trabajos exigentes. Conoces las tareas de cubierta, la vida en puerto y la camaradería necesaria para mantener una tripulación unida. El mar te enseñó a adaptarte cuando no tienes control sobre las circunstancias.',
+    'Noble':'Naciste o fuiste incorporado a una familia de posición e influencia. Recibiste educación, conociste las normas de etiqueta y aprendiste cómo funcionan las alianzas, las herencias y las disputas de poder. Estás familiarizado con los privilegios de tu posición, pero también con las obligaciones y rivalidades que conlleva.',
+    'Soldado':'Recibiste entrenamiento militar y formaste parte de una fuerza organizada. Conoces la disciplina, las órdenes, la vida en campaña y la cooperación necesaria para sobrevivir en combate. La experiencia te enseñó a mantenerte firme bajo presión y a confiar en quienes luchan a tu lado.',
+    'Vagabundo':'Creciste viajando o viviendo en los márgenes de la sociedad, dependiendo de tu ingenio para encontrar comida y refugio. Aprendiste a pasar desapercibido, reconocer oportunidades y desconfiar de los caminos fáciles. La libertad tiene un precio, y sabes cómo sobrevivir cuando nadie espera ayudarte.'
+  };
+  const BUILDER_FEATS = ['Alerta','Afortunado','Atacante salvaje','Duro','Fabricante','Habilidoso','Iniciado en la magia (Clérigo)','Iniciado en la magia (Druida)','Iniciado en la magia (Mago)','Matón de taberna','Músico','Sanador'];
+  const BUILDER_EPIC_FEATS = ['Don de la fortaleza','Don de la habilidad','Don de la pericia en combate','Don de la recuperación','Don de la resistencia a energías','Don de la velocidad','Don de la visión verdadera','Don del ataque imparable','Don del destino','Don del espíritu de la noche','Don del recuerdo de conjuros','Don del viaje dimensional'];
+  function builderEpicFeatAbilities(feat:string):string[] {
+    const key=normalizeLevelText(feat);
+    if(key==='don del ataque imparable') return ['Fuerza','Destreza'];
+    if(key==='don del recuerdo de conjuros') return ['Inteligencia','Sabiduría','Carisma'];
+    return BUILDER_ABILITY_NAMES;
+  }
+  const BUILDER_BACKGROUND_TOOL_OPTIONS: Record<string,string[]> = {
+    'Animador':['Chirimía','Cuerno','Dulcémele','Flauta','Flauta de pan','Gaita','Laúd','Lira','Tambor','Viola'],
+    'Artesano':['Herramientas de albañil','Herramientas de alfarero','Herramientas de carpintero','Herramientas de cartógrafo','Herramientas de curtidor','Herramientas de ebanista','Herramientas de herrero','Herramientas de joyero','Herramientas de manitas','Herramientas de soplador de vidrio','Herramientas de tejedor','Herramientas de zapatero'],
+    'Guardia':['Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes'],
+    'Noble':['Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes'],
+    'Soldado':['Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes']
+  };
+  const BUILDER_CLASS_SKILLS: Record<string,{count:number;options:string[]}> = {
+    'Bárbaro':{count:2,options:['Atletismo','Intimidación','Naturaleza','Percepción','Supervivencia','Trato con animales']},
+    'Bardo':{count:3,options:['Acrobacias','Atletismo','Conocimiento arcano','Engaño','Historia','Interpretación','Intimidación','Investigación','Juego de manos','Medicina','Naturaleza','Perspicacia','Persuasión','Percepción','Religión','Sigilo','Supervivencia','Trato con animales']},
+    'Brujo':{count:2,options:['Conocimiento arcano','Engaño','Historia','Intimidación','Investigación','Naturaleza','Religión']},
+    'Clérigo':{count:2,options:['Historia','Medicina','Perspicacia','Persuasión','Religión']},
+    'Druida':{count:2,options:['Conocimiento arcano','Medicina','Naturaleza','Percepción','Perspicacia','Religión','Supervivencia','Trato con animales']},
+    'Explorador':{count:3,options:['Atletismo','Investigación','Naturaleza','Percepción','Perspicacia','Sigilo','Supervivencia','Trato con animales']},
+    'Guerrero':{count:2,options:['Acrobacias','Atletismo','Historia','Intimidación','Percepción','Perspicacia','Persuasión','Supervivencia','Trato con animales']},
+    'Hechicero':{count:2,options:['Conocimiento arcano','Engaño','Intimidación','Persuasión','Perspicacia','Religión']},
+    'Mago':{count:2,options:['Conocimiento arcano','Historia','Investigación','Medicina','Naturaleza','Perspicacia','Religión']},
+    'Monje':{count:2,options:['Acrobacias','Atletismo','Historia','Perspicacia','Religión','Sigilo']},
+    'Paladín':{count:2,options:['Atletismo','Intimidación','Medicina','Perspicacia','Persuasión','Religión']},
+    'Pícaro':{count:4,options:['Acrobacias','Atletismo','Engaño','Intimidación','Investigación','Juego de manos','Percepción','Perspicacia','Persuasión','Sigilo']}
+  };
+  const BUILDER_BACKGROUND_DATA: Record<string,{abilities:string[];feat:string;skills:string[];tool:string;equipmentA:string}> = {
+    'Acólito':{abilities:['Inteligencia','Sabiduría','Carisma'],feat:'Iniciado en la magia (Clérigo)',skills:['Perspicacia','Religión'],tool:'Suministros de calígrafo',equipmentA:'Suministros de calígrafo, libro de oraciones, 10 hojas de pergamino, símbolo sagrado, túnica y 8 po.'},
+    'Animador':{abilities:['Fuerza','Destreza','Carisma'],feat:'Músico',skills:['Acrobacias','Interpretación'],tool:'Un instrumento musical a elección',equipmentA:'Un instrumento musical, 2 disfraces, espejo, perfume, ropas de viaje y 11 po.'},
+    'Artesano':{abilities:['Fuerza','Destreza','Inteligencia'],feat:'Fabricante',skills:['Investigación','Persuasión'],tool:'Un tipo de herramientas de artesano a elección',equipmentA:'Herramientas de artesano elegidas, 2 bolsas, ropas de viaje y 32 po.'},
+    'Campesino':{abilities:['Fuerza','Constitución','Sabiduría'],feat:'Duro',skills:['Naturaleza','Trato con animales'],tool:'Herramientas de carpintero',equipmentA:'Hoz, herramientas de carpintero, útiles de sanador, olla de hierro, pala, ropas de viaje y 30 po.'},
+    'Charlatán':{abilities:['Destreza','Constitución','Carisma'],feat:'Habilidoso',skills:['Engaño','Juego de manos'],tool:'Útiles para falsificar',equipmentA:'Útiles para falsificar, disfraz, ropas de calidad y 15 po.'},
+    'Comerciante':{abilities:['Constitución','Inteligencia','Carisma'],feat:'Afortunado',skills:['Persuasión','Trato con animales'],tool:'Herramientas de navegante',equipmentA:'Herramientas de navegante, 2 bolsas, ropas de viaje y 22 po.'},
+    'Criminal':{abilities:['Destreza','Constitución','Inteligencia'],feat:'Alerta',skills:['Juego de manos','Sigilo'],tool:'Herramientas de ladrón',equipmentA:'2 dagas, herramientas de ladrón, 2 bolsas, palanqueta, ropas de viaje y 16 po.'},
+    'Ermitaño':{abilities:['Constitución','Sabiduría','Carisma'],feat:'Sanador',skills:['Medicina','Religión'],tool:'Útiles de herborista',equipmentA:'Bastón, útiles de herborista, 3 frascos de aceite, lámpara, libro de filosofía, petate, ropas de viaje y 16 po.'},
+    'Erudito':{abilities:['Constitución','Inteligencia','Sabiduría'],feat:'Iniciado en la magia (Mago)',skills:['Conocimiento arcano','Historia'],tool:'Suministros de calígrafo',equipmentA:'Bastón, suministros de calígrafo, libro de historia, 8 hojas de pergamino, túnica y 8 po.'},
+    'Escriba':{abilities:['Destreza','Inteligencia','Sabiduría'],feat:'Habilidoso',skills:['Investigación','Percepción'],tool:'Suministros de calígrafo',equipmentA:'Suministros de calígrafo, 3 frascos de aceite, lámpara, 12 hojas de pergamino, ropas de calidad y 23 po.'},
+    'Guardia':{abilities:['Fuerza','Inteligencia','Sabiduría'],feat:'Alerta',skills:['Atletismo','Percepción'],tool:'Un tipo de juego a elección',equipmentA:'Lanza, ballesta ligera, 20 virotes, un juego elegido, aljaba, esposas, linterna sorda, ropas de viaje y 12 po.'},
+    'Guía':{abilities:['Destreza','Constitución','Sabiduría'],feat:'Iniciado en la magia (Druida)',skills:['Sigilo','Supervivencia'],tool:'Herramientas de cartógrafo',equipmentA:'Arco corto, 20 flechas, herramientas de cartógrafo, aljaba, petate, tienda, ropas de viaje y 3 po.'},
+    'Marinero':{abilities:['Fuerza','Destreza','Sabiduría'],feat:'Matón de taberna',skills:['Acrobacias','Percepción'],tool:'Herramientas de navegante',equipmentA:'Daga, herramientas de navegante, cuerda, ropas de viaje y 20 po.'},
+    'Noble':{abilities:['Fuerza','Inteligencia','Carisma'],feat:'Habilidoso',skills:['Historia','Persuasión'],tool:'Un tipo de juego a elección',equipmentA:'Un juego elegido, perfume, ropas de calidad y 29 po.'},
+    'Soldado':{abilities:['Fuerza','Destreza','Constitución'],feat:'Atacante salvaje',skills:['Atletismo','Intimidación'],tool:'Un tipo de juego a elección',equipmentA:'Lanza, arco corto, 20 flechas, aljaba, un juego elegido, útiles de sanador, ropas de viaje y 14 po.'},
+    'Vagabundo':{abilities:['Destreza','Sabiduría','Carisma'],feat:'Afortunado',skills:['Perspicacia','Sigilo'],tool:'Herramientas de ladrón',equipmentA:'2 dagas, herramientas de ladrón, un juego a elección, 2 bolsas, petate, ropas de viaje y 16 po.'}
+  };
+
+  const BUILDER_CLASS_FEATURES: Record<string,string> = {
+    'Bárbaro':'Defensa sin armadura; Furia; Maestría con armas (elige 2 tipos de armas cuerpo a cuerpo sencillas o marciales)',
+    'Bardo':'Inspiración bárdica; Lanzamiento de conjuros',
+    'Brujo':'Invocaciones sobrenaturales; Magia del pacto',
+    'Clérigo':'Lanzamiento de conjuros; Orden divina',
+    'Druida':'Druídico (siempre tienes Hablar con los animales preparado); Orden primigenia; Lanzamiento de conjuros',
+    'Explorador':'Enemigo predilecto; Maestría con armas; Lanzamiento de conjuros',
+    'Guerrero':'Estilo de combate; Tomar aliento; Maestría con armas',
+    'Hechicero':'Lanzamiento de conjuros; Hechicería innata',
+    'Mago':'Lanzamiento de conjuros; Adepto en rituales; Recuperación arcana',
+    'Monje':'Artes marciales; Defensa sin armadura',
+    'Paladín':'Imponer las manos; Lanzamiento de conjuros; Maestría con armas',
+    'Pícaro':'Pericia; Ataque furtivo; Maestría con armas; Jerga de ladrones'
+  };
+  const BUILDER_SPECIES_CHOICES: Record<string,string[]> = {
+    'Aasimar':[], 'Dracónido':['Azul','Blanco','Bronce','Cobre','Negro','Oro','Oropel','Plata','Rojo','Verde'],
+    'Enano':[], 'Elfo':['Alto elfo','Drow','Elfo de los bosques'], 'Gnomo':['Gnomo de las rocas','Gnomo de los bosques'],
+    'Goliat':['Abrasión del fuego','Caída de las colinas','Excursión de las nubes','Frío de la escarcha','Resistencia de la piedra','Trueno de la tormenta'], 'Mediano':[], 'Humano':[], 'Orco':[],
+    'Tiefling':['Abisal','Ctónico','Infernal']
+  }; 
+  const BUILDER_SPECIES_LINEAGE_DETAILS: Record<string,string> = {
+    'Azul':'Ancestro de dragón azul. Tu herencia está ligada al relámpago: obtienes resistencia al daño de relámpago y tu arma de aliento inflige ese mismo tipo de daño.',
+    'Blanco':'Ancestro de dragón blanco. Tu herencia está ligada al frío: obtienes resistencia al daño de frío y tu arma de aliento inflige daño de frío.',
+    'Bronce':'Ancestro de dragón de bronce. Tu herencia está ligada al relámpago: obtienes resistencia al daño de relámpago y tu arma de aliento inflige ese mismo tipo de daño.',
+    'Cobre':'Ancestro de dragón de cobre. Tu herencia está ligada al ácido: obtienes resistencia al daño de ácido y tu arma de aliento inflige ese mismo tipo de daño.',
+    'Negro':'Ancestro de dragón negro. Tu herencia está ligada al ácido: obtienes resistencia al daño de ácido y tu arma de aliento inflige ese mismo tipo de daño.',
+    'Oro':'Ancestro de dragón dorado. Tu herencia está ligada al fuego: obtienes resistencia al daño de fuego y tu arma de aliento inflige ese mismo tipo de daño.',
+    'Oropel':'Ancestro de dragón de oropel. Tu herencia está ligada al fuego: obtienes resistencia al daño de fuego y tu arma de aliento inflige ese mismo tipo de daño.',
+    'Plata':'Ancestro de dragón plateado. Tu herencia está ligada al frío: obtienes resistencia al daño de frío y tu arma de aliento inflige daño de frío.',
+    'Rojo':'Ancestro de dragón rojo. Tu herencia está ligada al fuego: obtienes resistencia al daño de fuego y tu arma de aliento inflige ese mismo tipo de daño.',
+    'Verde':'Ancestro de dragón verde. Tu herencia está ligada al veneno: obtienes resistencia al daño de veneno y tu arma de aliento inflige ese mismo tipo de daño.',
+    'Alto elfo':'Los altos elfos conservan una tradición de estudio y práctica arcana. Aprendes un truco adicional de la lista de mago y recibes magia élfica que amplía tus opciones: Detectar magia y Paso brumoso. La aptitud mágica elegida determina cómo utilizas esos conjuros.',
+    'Drow':'Los drow descienden de una tradición élfica adaptada a la penumbra del mundo subterráneo. Su linaje amplía tu visión en la oscuridad y te concede magia asociada a la luz feérica y las sombras: Luces danzantes, Fuego feérico y Oscuridad. La aptitud mágica elegida determina cómo utilizas esos conjuros.',
+    'Elfo de los bosques':'Los elfos de los bosques están vinculados a territorios salvajes y se desplazan con facilidad entre vegetación y sombras. Tu velocidad aumenta y recibes magia relacionada con la naturaleza y el movimiento: Saber druídico, Zancada prodigiosa y Pasar sin rastro. La aptitud mágica elegida determina cómo utilizas esos conjuros.',
+    'Gnomo de las rocas':'Los gnomos de las rocas combinan curiosidad, magia e inventiva. Aprendes Prestidigitación y Reparar, y puedes construir un pequeño mecanismo que reproduce un efecto de Prestidigitación. Es una expresión práctica de tu talento para crear artefactos diminutos.',
+    'Gnomo de los bosques':'Los gnomos de los bosques mantienen una relación estrecha con criaturas y sonidos del entorno natural. Aprendes Ilusión menor y puedes comunicarte mágicamente con animales pequeños mediante Hablar con los animales.',
+    'Abrasión del fuego':'Herencia de gigantes del fuego. Cuando impactas con un ataque, puedes añadir daño de fuego al objetivo; representa la fuerza abrasadora de una forja o una llamarada.',
+    'Caída de las colinas':'Herencia de gigantes de las colinas. Puedes derribar a una criatura grande o más pequeña después de golpearla, haciendo que pierda el equilibrio y caiga al suelo.',
+    'Excursión de las nubes':'Herencia de gigantes de las nubes. Puedes desplazarte mediante un breve paso mágico, desapareciendo de un lugar y reapareciendo en otro espacio que puedas ver.',
+    'Frío de la escarcha':'Herencia de gigantes de la escarcha. Tus golpes pueden envolver al objetivo en frío sobrenatural y reducir su velocidad, dificultando que se aleje o alcance a tus aliados.',
+    'Resistencia de la piedra':'Herencia de gigantes de la piedra. Puedes usar tu resistencia sobrenatural para reducir el daño de un ataque que te alcance, como si tu cuerpo se endureciera por un instante.',
+    'Trueno de la tormenta':'Herencia de gigantes de la tormenta. Cuando una criatura cercana te daña, puedes responder con energía atronadora y causarle daño de trueno.',
+    'Abisal':'El legado abisal está asociado a las fuerzas demoníacas del Abismo. Te concede resistencia al daño de veneno y una tradición de magia innata propia de ese legado. Los conjuros que recibes al avanzar de nivel se añaden a tus opciones de especie; la aptitud mágica que elijas determina cómo los lanzas.',
+    'Ctónico':'El legado ctónico está ligado a fuerzas sombrías y a la muerte. Te concede resistencia al daño necrótico y magia innata relacionada con ese poder, además de los conjuros que se desbloquean al alcanzar los niveles indicados.',
+    'Infernal':'El legado infernal procede de fuerzas diabólicas. Te concede resistencia al daño de fuego y magia innata asociada a ese legado, además de los conjuros que se desbloquean al alcanzar los niveles indicados.'
+  };
+  const BUILDER_SPECIES_TRAITS: Record<string,string> = {
+    'Aasimar':'Los aasimar son humanoides vinculados a fuerzas celestiales. Su herencia se manifiesta en una resistencia natural al daño necrótico y radiante, visión en la oscuridad y la capacidad de sanar a otra criatura mediante el contacto. Conocen el truco Luz gracias a su naturaleza luminosa. Desde el nivel 3 pueden revelar su poder celestial de tres maneras: desplegar alas espectrales para volar, irradiar una luz abrasadora que daña a quienes están cerca o envolverse en una mortaja necrótica que intimida y perjudica a sus enemigos. Esta transformación también potencia el daño que infligen.',
+    'Dracónido':'Los dracónidos descienden de dragones y su herencia determina tanto su aspecto como su poder. Elige un ancestro cromático o metálico: azul o bronce (relámpago), blanco o plata (frío), cobre o negro (ácido), oro o rojo (fuego), oropel (fuego) o verde (veneno). Esa elección concede resistencia al tipo de daño correspondiente y determina el elemento de su aliento. Durante la acción de Atacar pueden sustituir uno de sus ataques por una exhalación mágica en forma de cono o línea. El daño aumenta con el nivel. Desde el nivel 5 pueden desplegar alas espectrales y volar temporalmente.',
+    'Enano':'Los enanos son humanoides de complexión robusta y profunda conexión con la piedra. Pueden percibir vibraciones a corta distancia durante un tiempo limitado cuando están en contacto con una superficie pétrea, ya sea natural o trabajada. Su constitución resistente aumenta sus puntos de golpe máximos en uno por cada nivel de personaje y les concede resistencia al daño de veneno, además de ventaja para evitar o terminar el estado Envenenado. También poseen visión en la oscuridad de hasta 36 metros.',
+    'Elfo':'Los elfos son humanoides de linaje feérico, conocidos por sus sentidos agudos y su vínculo con la magia. Tienen ventaja para resistir o terminar el estado Hechizado, competencia en Percepción, Perspicacia o Supervivencia y visión en la oscuridad. No necesitan dormir: pueden completar un descanso largo meditando durante cuatro horas, siempre conscientes de su entorno. Su linaje determina sus dones mágicos: los altos elfos dominan trucos arcanos y aprenden Detectar magia y Paso brumoso; los drow ven más lejos en la oscuridad y aprenden Luces danzantes, Fuego feérico y Oscuridad; los elfos de los bosques son más veloces, conocen Saber druídico y aprenden Zancada prodigiosa y Pasar sin rastro.',
+    'Gnomo':'Los gnomos son humanoides pequeños con una afinidad natural por la magia y el ingenio. Su astucia les permite afrontar con ventaja las tiradas de salvación de Inteligencia, Sabiduría y Carisma. Su linaje define sus capacidades sobrenaturales y la aptitud mágica que utilizan. Los gnomos de las rocas conocen Prestidigitación y Reparar, y pueden construir pequeños dispositivos mecánicos que reproducen un efecto de Prestidigitación. Los gnomos de los bosques conocen Ilusión menor y pueden comunicarse mágicamente con los animales mediante Hablar con los animales. Todos poseen visión en la oscuridad.',
+    'Goliat':'Los goliats son humanoides de gran estatura, descendientes de gigantes. Su poderosa constitución les facilita liberarse de presas y les permite cargar como si fueran una categoría de tamaño mayores. Desde el nivel 5 pueden crecer temporalmente hasta tamaño Grande, ganando ventaja en pruebas de Fuerza y mayor velocidad. Además, elige un linaje gigante que concede un poder sobrenatural: fuego adicional, derribar enemigos, teletransportarse, ralentizar con frío, reducir daño recibido o responder con trueno. Pueden utilizar ese poder un número de veces determinado por su bonificador por competencia.',
+    'Mediano':'Los medianos son humanoides pequeños, ágiles y difíciles de atrapar. Pueden atravesar el espacio ocupado por criaturas de mayor tamaño, aunque no terminar allí su movimiento. Su fortuna les permite repetir un resultado de 1 en una prueba con d20, y deben aceptar el nuevo resultado. También pueden esconderse detrás de criaturas más grandes que ellos y muestran un valor excepcional ante el miedo, con ventaja para evitar o terminar el estado Asustado.',
+    'Humano':'Los humanos destacan por su versatilidad y capacidad para adaptarse a distintas circunstancias. Al crear el personaje, obtienen competencia en una habilidad a elección y una dote de origen adicional, que representa un talento o entrenamiento particular. Además, su ingenio les permite recuperar Inspiración heroica al finalizar cada descanso largo.',
+    'Orco':'Los orcos son humanoides poderosos y resistentes, capaces de seguir en pie cuando otros caerían. Una vez por descanso largo, cuando sus puntos de golpe llegan a cero sin que eso los mate inmediatamente, pueden recuperar un punto de golpe y continuar luchando. También pueden realizar la acción de Correr como acción adicional; al hacerlo, obtienen puntos de golpe temporales. Pueden recurrir a esta descarga de adrenalina un número de veces igual a su bonificador por competencia y poseen visión en la oscuridad de hasta 36 metros.',
+    'Tiefling':'Los tieflings son humanoides marcados por un legado infernal que les concede poderes sobrenaturales. Elige un legado abisal, ctónico o infernal: cada uno proporciona resistencia a un tipo de daño y un truco distinto. Al alcanzar los niveles 3 y 5 aprenden conjuros adicionales relacionados con ese legado, que siempre tienen preparados y pueden lanzar gratuitamente una vez por descanso largo. También conocen Taumaturgia y pueden lanzarla usando la misma aptitud mágica elegida para su legado. Poseen visión en la oscuridad.'
+  };
+  const BUILDER_SPECIES_FEATURE_SUMMARY: Record<string,string> = {
+    'Aasimar':'Resistencia al daño necrótico y radiante, visión en la oscuridad, curación mediante el contacto y una transformación celestial que puede otorgar vuelo o liberar energía luminosa o necrótica.',
+    'Dracónido':'Tu ancestro dracónico determina tu resistencia elemental y tu arma de aliento. A partir del nivel 5 puedes manifestar alas espectrales para volar temporalmente.',
+    'Enano':'Tu resistencia aumenta tus puntos de golpe máximos con cada nivel. Además, resistes el veneno, tienes visión en la oscuridad y puedes percibir vibraciones a través de la piedra.',
+    'Elfo':'Tus sentidos agudos y tu herencia feérica te ayudan a percibir peligros y resistir el encantamiento. No necesitas dormir y tu linaje —alto elfo, drow o elfo del bosque— determina tus dones mágicos.',
+    'Gnomo':'Tu astucia te protege frente a efectos que ponen a prueba la mente y la voluntad. Tu linaje —gnomo de las rocas o de los bosques— define tus trucos, magia e ingenios especiales.',
+    'Goliat':'Tu herencia gigante te concede una capacidad sobrenatural vinculada a un linaje elemental, además de una constitución poderosa. Puedes crecer temporalmente y aprovechar la fuerza de los gigantes.',
+    'Mediano':'La fortuna te permite repetir los resultados de 1 en pruebas con d20. Tu agilidad te ayuda a moverte entre criaturas más grandes, esconderte tras ellas y resistir el miedo.',
+    'Humano':'Tu versatilidad se expresa en una competencia adicional a tu elección y una dote de origen extra. También recuperas Inspiración heroica al terminar un descanso largo.',
+    'Orco':'Tu resistencia te permite aferrarte a la vida cuando un golpe debería derribarte. También puedes acelerar el paso como acción adicional, ganar puntos de golpe temporales y ver en la oscuridad.',
+    'Tiefling':'Tu legado infernal determina una resistencia y parte de tu magia. Aprendes conjuros adicionales a medida que avanzas de nivel, además de conocer Taumaturgia y ver en la oscuridad.'
+  };
+  const BUILDER_SPECIES_LORE: Record<string,string> = {
+    'Aasimar':'La herencia de un aasimar puede remontarse a una bendición, un pacto o el contacto de un antepasado con una fuerza de los Planos Superiores. Esa señal puede aparecer como un brillo en los ojos, una voz inusual o una presencia que otros perciben antes de conocerlo. Algunos crecen bajo la tutela de templos que esperan de ellos grandes obras; otros son criados por familias comunes y descubren su origen tarde. No existe una obligación celestial: cada aasimar decide qué hacer con el legado que lleva.',
+    'Dracónido':'Los dracónidos nacen con rasgos que recuerdan a los dragones: escamas, cuernos, garras y una presencia marcada por su linaje elemental. Sus comunidades pueden organizarse alrededor de familias, juramentos, tradiciones guerreras o vínculos comerciales, pero no existe una única cultura dracónida. La ascendencia suele despertar orgullo, rivalidad o expectativas ajenas; muchos emprenden viajes para demostrar que sus actos les pertenecen y no son una repetición de la historia de sus ancestros.',
+    'Enano':'La vida enana suele estar entretejida con la historia de un clan, el oficio aprendido y los compromisos que pasan de una generación a otra. Sus fortalezas pueden extenderse por túneles, salones tallados y ciudades construidas alrededor de minas, talleres o antiguas rutas subterráneas. La piedra conserva memoria: inscripciones, tumbas y obras artesanales cuentan quiénes estuvieron allí antes. No todos los enanos permanecen en sus hogares; algunos parten para comerciar, buscar nuevas vetas, saldar juramentos o crear un legado propio.',
+    'Elfo':'Los elfos viven mucho más que la mayoría de los pueblos y su memoria abarca cambios que otras generaciones solo conocen por relatos. Su herencia feérica se expresa de formas distintas: los altos elfos suelen cultivar el estudio y las artes arcanas; los drow han desarrollado sociedades y tradiciones propias, muy diversas entre sí; y los elfos de los bosques mantienen vínculos profundos con territorios salvajes y sus ciclos. Ninguna de estas costumbres determina el carácter de un individuo: un elfo puede conservar sus tradiciones, cuestionarlas o construir una vida lejos de ellas.',
+    'Gnomo':'Los gnomos suelen acercarse al mundo con curiosidad persistente. En sus hogares es común encontrar talleres, colecciones, jardines experimentales, mecanismos diminutos o conversaciones que saltan de una pregunta a otra. Los gnomos de las rocas tienden a disfrutar de la construcción y la experimentación práctica; los de los bosques mantienen una relación más íntima con los animales y los secretos del entorno natural. Aun así, la inventiva no es una obligación: hay gnomos contemplativos, comerciantes, viajeros y aventureros que prefieren descubrir antes que fabricar.',
+    'Goliat':'Los goliats llevan la influencia de los gigantes en su estatura y en los dones que heredan de sus linajes. Muchos crecen en comunidades donde se admira la resistencia, la destreza y la capacidad de afrontar desafíos, aunque las pruebas y sus significados cambian de un pueblo a otro. La competencia puede servir para fortalecer la comunidad, no necesariamente para humillar al derrotado. Un goliat que abandona su hogar puede buscar rivales, respuestas sobre sus antepasados o un lugar donde su fuerza tenga un propósito distinto.',
+    'Mediano':'En muchas comunidades medianas, la hospitalidad es una forma de cuidado: compartir comida, ofrecer refugio y recordar los pequeños detalles que hacen sentir a alguien en casa. Sus asentamientos suelen valorar la cooperación y la continuidad de la vida cotidiana, pero esa tranquilidad no equivale a cobardía ni falta de ambición. Algunos medianos viajan por curiosidad, otros para proteger a los suyos o porque el hogar que conocían ya no existe. Su tamaño rara vez limita la determinación con la que defienden aquello que consideran importante.',
+    'Humano':'Los humanos forman sociedades extraordinariamente variadas: ciudades comerciales, reinos antiguos, comunidades nómadas, pueblos fronterizos y culturas nacidas de la mezcla entre muchas tradiciones. Su vida más breve que la de otros pueblos puede impulsarles a cambiar de oficio, recorrer grandes distancias o perseguir metas que parecen imposibles. No tienen una cultura ni una apariencia comunes; sus costumbres dependen del lugar, la historia y las personas que los rodean. Esa diversidad permite que un humano encuentre su lugar en casi cualquier región del mundo.',
+    'Orco':'Los pueblos orcos no comparten una única forma de vida. Algunos conservan tradiciones ancestrales ligadas a la memoria de sus antepasados, la supervivencia y la fuerza de la comunidad; otros viven en ciudades, fortalezas, caravanas o asentamientos compartidos con pueblos distintos. La resistencia física que caracteriza a los orcos no determina su temperamento ni sus valores. Un orco puede ser estudioso, pacífico, devoto, ambicioso o temerario, y decidir por sí mismo qué significa honrar su herencia.',
+    'Tiefling':'Los tieflings manifiestan en su cuerpo una conexión con los Planos Inferiores: cuernos, cola, ojos inusuales o rasgos que varían de una persona a otra. Su legado puede proceder de un antepasado, una influencia planar o un vínculo cuya historia la familia ya no recuerda. En algunos lugares despiertan desconfianza; en otros son parte habitual de la comunidad. Las reacciones ajenas pueden marcar su infancia, pero no establecen su moralidad ni su destino: cada tiefling decide qué significado dar a esa herencia.'
+  };
+  function builderSpeciesChoiceDescription(species:string,choice:string,magicAbility=''): string {
+    const dragonDamage:Record<string,string>={Azul:'relámpago',Blanco:'frío',Bronce:'relámpago',Cobre:'ácido',Negro:'ácido',Oro:'fuego',Oropel:'fuego',Plata:'frío',Rojo:'fuego',Verde:'veneno'};
+    if(species==='Dracónido' && dragonDamage[choice]) return 'Linaje dracónico · '+choice+': resistencia al daño de '+dragonDamage[choice]+'. Ataque de aliento: al realizar Atacar sustituyes uno de tus ataques por 1d10 de '+dragonDamage[choice]+'; cono de 4,5 m o línea de 9 m × 1,5 m, eliges forma en cada uso; salvación de Destreza CD 8 + modificador de Constitución + competencia, mitad de daño si se supera. Usos iguales a competencia por descanso largo. Daño: 2d10 en nivel 5, 3d10 en nivel 11 y 4d10 en nivel 17.';
+    const giant:Record<string,string>={
+      'Abrasión del fuego':'Cuando aciertas con un ataque, puedes causar 1d10 de daño de fuego adicional.',
+      'Caída de las colinas':'Cuando aciertas con un ataque a una criatura Grande o menor, puedes imponerle el estado derribado.',
+      'Excursión de las nubes':'Como acción adicional, te teletransportas hasta 9 m a un espacio desocupado que puedas ver.',
+      'Frío de la escarcha':'Cuando aciertas con un ataque, puedes causar 1d6 de daño de frío adicional y reducir la velocidad del objetivo en 3 m hasta el inicio de tu siguiente turno.',
+      'Resistencia de la piedra':'Cuando recibes daño, puedes usar una reacción para reducirlo en 1d12 + tu modificador por Constitución.',
+      'Trueno de la tormenta':'Cuando una criatura a 18 m o menos te causa daño, puedes usar una reacción para infligirle 1d8 de daño de trueno.'
+    };
+    if(species==='Goliat' && giant[choice]) return 'Linaje gigante · '+choice+': '+giant[choice]+' Usos iguales al bonificador por competencia; recuperas todos tras un descanso largo.';
+    if(species==='Elfo') {
+      if(choice==='Alto elfo') return 'Linaje élfico · Alto elfo: conoces Prestidigitación; tras un descanso largo puedes sustituirlo por otro truco de la lista de mago. En nivel 3 aprendes Detectar magia y en nivel 5 Paso brumoso. Siempre preparados; puedes lanzar cada uno una vez sin espacio por descanso largo o usando un espacio apropiado. Aptitud mágica: '+(magicAbility||'por elegir')+'.';
+      if(choice==='Drow') return 'Linaje élfico · Drow: visión en la oscuridad de 36 m y conoces Luces danzantes. En nivel 3 aprendes Fuego feérico y en nivel 5 Oscuridad. Siempre preparados; puedes lanzar cada uno una vez sin espacio por descanso largo o usando un espacio apropiado. Aptitud mágica: '+(magicAbility||'por elegir')+'.';
+      return 'Linaje élfico · Elfo de los bosques: velocidad 10,5 m y conoces Saber druídico. En nivel 3 aprendes Zancada prodigiosa y en nivel 5 Pasar sin rastro. Siempre preparados; puedes lanzar cada uno una vez sin espacio por descanso largo o usando un espacio apropiado. Aptitud mágica: '+(magicAbility||'por elegir')+'.';
+    }
+    if(species==='Gnomo') {
+      if(choice==='Gnomo de las rocas') return 'Linaje gnomo · Gnomo de las rocas: conoces Prestidigitación y Reparar. Tras 10 minutos lanzando Prestidigitación creas un dispositivo Diminuto (CA 5, 1 PG) que reproduce un efecto elegido de Prestidigitación cuando tú u otra criatura lo activa con una acción adicional y un toque. Si el efecto tiene opciones, eliges una al crearlo. Puedes mantener tres dispositivos activos; se desarman a las 8 horas o cuando los desmontas con un toque como acción de Utilizar. Aptitud mágica: '+(magicAbility||'por elegir')+'.';
+      return 'Linaje gnomo · Gnomo de los bosques: conoces Ilusión menor y siempre tienes Hablar con los animales preparado. Puedes lanzarlo sin espacio tantas veces como tu bonificador por competencia por descanso largo, o usando cualquier espacio de conjuro. Aptitud mágica: '+(magicAbility||'por elegir')+'.';
+    }
+    if(species==='Tiefling') {
+      if(choice==='Abisal') return 'Legado infernal · Abisal: resistencia al daño de veneno y conoces Rociada venenosa. En nivel 3 aprendes Rayo nauseabundo y en nivel 5 Inmovilizar persona. Siempre preparados; puedes lanzar cada uno una vez sin espacio por descanso largo o usando un espacio apropiado. Aptitud mágica: '+(magicAbility||'por elegir')+'.';
+      if(choice==='Ctónico') return 'Legado infernal · Ctónico: resistencia al daño necrótico y conoces Toque helado. En nivel 3 aprendes Falsa vida y en nivel 5 Rayo debilitador. Siempre preparados; puedes lanzar cada uno una vez sin espacio por descanso largo o usando un espacio apropiado. Aptitud mágica: '+(magicAbility||'por elegir')+'.';
+      return 'Legado infernal · Infernal: resistencia al daño de fuego y conoces Descarga de fuego. En nivel 3 aprendes Reprensión infernal y en nivel 5 Oscuridad. Siempre preparados; puedes lanzar cada uno una vez sin espacio por descanso largo o usando un espacio apropiado. Aptitud mágica: '+(magicAbility||'por elegir')+'.';
+    }
+    return '';
+  }
+  const BUILDER_CLASS_DATA: Record<string,{equipmentA:string;equipmentB:string;features:string;tool:string;weaponCount:number;cantrips:number;spells:number;slots:number;spellbook:number;specialLabel:string;specialOptions:string[]}> = {
+    'Bárbaro':{equipmentA:'Hacha a dos manos, 4 hachas de mano, paquete de explorador y 15 po.',equipmentB:'75 po.',features:'Defensa sin armadura; Furia (2 usos, daño +2 y resistencia a daño contundente, cortante y perforante); Maestría con armas (elige 2 tipos de armas).',tool:'Ninguna competencia con herramientas de clase.',weaponCount:2,cantrips:0,spells:0,slots:0,spellbook:0,specialLabel:'',specialOptions:[]},
+    'Bardo':{equipmentA:'Armadura de cuero, 2 dagas, un instrumento musical, paquete de artista y 19 po.',equipmentB:'90 po.',features:'Inspiración bárdica (d6; usos iguales al modificador de Carisma, mínimo 1); Lanzamiento de conjuros.',tool:'Elige 3 instrumentos musicales.',weaponCount:0,cantrips:2,spells:4,slots:2,spellbook:0,specialLabel:'Instrumentos musicales',specialOptions:[]},
+    'Brujo':{equipmentA:'Armadura de cuero, hoz, 2 dagas, canalizador arcano (orbe), libro de conocimiento oculto, paquete de erudito y 15 po.',equipmentB:'100 po.',features:'Invocaciones sobrenaturales (elige 1); Magia del pacto (2 trucos, 2 conjuros preparados y 1 espacio de nivel 1).',tool:'Ninguna competencia con herramientas de clase.',weaponCount:0,cantrips:2,spells:2,slots:1,spellbook:0,specialLabel:'Invocación sobrenatural',specialOptions:['Armadura de sombras','Mente sobrenatural','Pacto de la cadena','Pacto del filo','Pacto del grimorio']},
+    'Clérigo':{equipmentA:'Camisa de malla, escudo, maza, paquete de sacerdote, símbolo sagrado y 7 po.',equipmentB:'110 po.',features:'Lanzamiento de conjuros (3 trucos, 4 conjuros preparados y 2 espacios de nivel 1); Orden divina.',tool:'Ninguna competencia con herramientas de clase.',weaponCount:0,cantrips:3,spells:4,slots:2,spellbook:0,specialLabel:'Orden divina',specialOptions:['Protector','Taumaturgo']},
+    'Druida':{equipmentA:'Armadura de cuero, escudo, hoz, canalizador druídico (bastón), paquete de explorador, útiles de herborista y 9 po.',equipmentB:'50 po.',features:'Lanzamiento de conjuros (2 trucos, 4 conjuros preparados y 2 espacios de nivel 1); Druídico (Hablar con los animales siempre preparado); Orden primigenia.',tool:'Útiles de herborista.',weaponCount:0,cantrips:2,spells:4,slots:2,spellbook:0,specialLabel:'Orden primigenia',specialOptions:['Guardián','Naturalista']},
+    'Explorador':{equipmentA:'Armadura de cuero tachonado, cimitarra, espada corta, arco largo, 20 flechas, aljaba, canalizador druídico (rama de muérdago), paquete de explorador y 7 po.',equipmentB:'150 po.',features:'Lanzamiento de conjuros (2 conjuros preparados y 2 espacios de nivel 1); Enemigo predilecto (Marca del cazador siempre preparada); Maestría con armas (2 tipos).',tool:'Ninguna competencia con herramientas de clase.',weaponCount:2,cantrips:0,spells:2,slots:2,spellbook:0,specialLabel:'',specialOptions:[]},
+    'Guerrero':{equipmentA:'Cota de malla, espadón, mangual, 8 jabalinas, paquete de explorador de mazmorras y 4 po.',equipmentB:'Armadura de cuero tachonado, cimitarra, espada corta, arco largo, 20 flechas, aljaba, paquete de explorador de mazmorras y 11 po.',features:'Estilo de combate (elige una dote de estilo de combate); Maestría con armas (3 tipos); Tomar aliento (2 usos).',tool:'Ninguna competencia con herramientas de clase.',weaponCount:3,cantrips:0,spells:0,slots:0,spellbook:0,specialLabel:'Estilo de combate',specialOptions:['Combate con armas a dos manos','Combate con armas arrojadizas','Diestro con dos armas','Combate sin armas','Defensa','Duelo','Intercepción','Lucha a ciegas','Protección','Tiro con arco']},
+    'Hechicero':{equipmentA:'Lanza, 2 dagas, canalizador arcano (cristal), paquete de explorador de mazmorras y 28 po.',equipmentB:'50 po.',features:'Lanzamiento de conjuros (4 trucos, 2 conjuros preparados y 2 espacios de nivel 1); Hechicería innata.',tool:'Ninguna competencia con herramientas de clase.',weaponCount:0,cantrips:4,spells:2,slots:2,spellbook:0,specialLabel:'',specialOptions:[]},
+    'Mago':{equipmentA:'2 dagas, canalizador arcano (bastón), libro de conjuros, paquete de erudito, túnica y 5 po.',equipmentB:'55 po.',features:'Lanzamiento de conjuros (3 trucos, libro con 6 conjuros de nivel 1, 4 preparados y 2 espacios); Adepto en rituales; Recuperación arcana.',tool:'Ninguna competencia con herramientas de clase.',weaponCount:0,cantrips:3,spells:4,slots:2,spellbook:6,specialLabel:'',specialOptions:[]},
+    'Monje':{equipmentA:'Lanza, 5 dagas, herramientas de artesano o instrumento musical elegido, paquete de explorador y 11 po.',equipmentB:'50 po.',features:'Artes marciales; Defensa sin armadura.',tool:'Elige herramientas de artesano o un instrumento musical.',weaponCount:0,cantrips:0,spells:0,slots:0,spellbook:0,specialLabel:'',specialOptions:[]},
+    'Paladín':{equipmentA:'Cota de malla, escudo, espada larga, 6 jabalinas, símbolo sagrado, paquete de sacerdote y 9 po.',equipmentB:'150 po.',features:'Imponer las manos (reserva de 5 PG); Lanzamiento de conjuros (2 conjuros preparados y 2 espacios de nivel 1); Maestría con armas (2 tipos).',tool:'Ninguna competencia con herramientas de clase.',weaponCount:2,cantrips:0,spells:2,slots:2,spellbook:0,specialLabel:'',specialOptions:[]},
+    'Pícaro':{equipmentA:'Armadura de cuero, 2 dagas, espada corta, arco corto, 20 flechas, aljaba, herramientas de ladrón, paquete de ladrón y 8 po.',equipmentB:'100 po.',features:'Ataque furtivo (1d6); Jerga de ladrones y otro idioma; Maestría con armas (2 tipos); Pericia en 2 habilidades competentes.',tool:'Herramientas de ladrón.',weaponCount:2,cantrips:0,spells:0,slots:0,spellbook:0,specialLabel:'',specialOptions:[]}
+  };
+  const BUILDER_MUSICAL_INSTRUMENTS = ['Chirimía','Cuerno','Dulcémele','Flauta','Flauta de pan','Gaita','Laúd','Lira','Tambor','Viola'];
+  const BUILDER_ARTISAN_TOOLS = ['Herramientas de albañil','Herramientas de alfarero','Herramientas de carpintero','Herramientas de cartógrafo','Herramientas de curtidor','Herramientas de ebanista','Herramientas de herrero','Herramientas de joyero','Herramientas de manitas','Herramientas de soplador de vidrio','Herramientas de tejedor','Herramientas de zapatero','Suministros de alquimista','Suministros de cervecero','Suministros de calígrafo','Suministros de pintor','Útiles de cocinero'];
+  const BUILDER_LANGUAGES = ['Abisal','Celestial','Dracónico','Druídico','Elfo','Enano','Gigante','Gnomo','Goblin','Habla de las profundidades','Infernal','Infracomún','Jerga de ladrones','Lenguaje de signos común','Mediano','Orco','Primordial','Silvano'];
+  const BUILDER_RANGER_FEY_GIFTS = ['Unas mariposas ilusorias revolotean a tu alrededor mientras haces un descanso corto o largo.','Te brotan flores en el pelo cada amanecer.','Emanas un ligero olor a canela, lavanda, nuez moscada u otra hierba o especia agradable.','Tu sombra baila cuando nadie la mira directamente.','De tu cabeza brotan cuernos o astas.','Tu piel y tu cabello cambian de color cada amanecer.'];
+  const BUILDER_RANGER_BEAST_PROFILES: Record<string,string> = {
+    'Bestia de los mares':'Bestia Mediana. CA 13 + modificador de Sabiduría. PG 5 + cinco veces tu nivel de Explorador; dados de golpe d8 iguales a tu nivel. Velocidad 1,5 m; nadar 18 m. Características: FUE 14 (+2), DES 14 (+2), CON 15 (+2), INT 8 (-1), SAB 14 (+2), CAR 11 (+0). Visión en la oscuridad 27 m; Percepción pasiva 12; entiende los idiomas que conoces. Anfibia: respira dentro y fuera del agua. Vínculo primigenio: suma tu bonificador por competencia a sus pruebas de característica y salvaciones. Golpe de bestia: ataque cuerpo a cuerpo con tu modificador de ataque de conjuros, alcance 1,5 m; daño 1d6 + 2 + tu modificador de Sabiduría contundente o perforante; el objetivo queda agarrado (CD para escapar igual a tu CD de salvación de conjuros).',
+    'Bestia de tierra firme':'Bestia Mediana. CA 13 + modificador de Sabiduría. PG 5 + cinco veces tu nivel de Explorador; dados de golpe d8 iguales a tu nivel. Velocidad 12 m; trepar 12 m. Características: FUE 14 (+2), DES 14 (+2), CON 15 (+2), INT 8 (-1), SAB 14 (+2), CAR 11 (+0). Visión en la oscuridad 18 m; Percepción pasiva 12; entiende los idiomas que conoces. Vínculo primigenio: suma tu bonificador por competencia a sus pruebas de característica y salvaciones. Golpe de bestia: ataque cuerpo a cuerpo con tu modificador de ataque de conjuros, alcance 1,5 m; daño 1d8 + 2 + tu modificador de Sabiduría contundente, cortante o perforante. Si recorrió al menos 6 m en línea recta hacia el objetivo antes de acertar, inflige 1d6 adicional y derriba al objetivo si es Grande o más pequeño.',
+    'Bestia del cielo':'Bestia Pequeña. CA 13 + modificador de Sabiduría. PG 4 + cuatro veces tu nivel de Explorador; dados de golpe d6 iguales a tu nivel. Velocidad 3 m; volar 18 m. Características: FUE 6 (-2), DES 16 (+3), CON 13 (+1), INT 8 (-1), SAB 14 (+2), CAR 11 (+0). Visión en la oscuridad 18 m; Percepción pasiva 12; entiende los idiomas que conoces. Pasar volando: no provoca ataques de oportunidad cuando vuela para salir del alcance de un enemigo. Vínculo primigenio: suma tu bonificador por competencia a sus pruebas de característica y salvaciones. Golpe de bestia: ataque cuerpo a cuerpo con tu modificador de ataque de conjuros, alcance 1,5 m; daño 1d4 + 3 + tu modificador de Sabiduría cortante.'
+  };
+  const BUILDER_STANDARD_LANGUAGES = ['Dracónico','Elfo','Enano','Gigante','Gnomo','Goblin','Lenguaje de signos común','Mediano','Orco'];
+  const BUILDER_SKILL_DESCRIPTIONS: Record<string,string> = {
+    'Acrobacias':'Mantener el equilibrio, realizar saltos, volteretas y movimientos ágiles.',
+    'Atletismo':'Trepar, nadar, saltar y realizar esfuerzos físicos exigentes.',
+    'Conocimiento arcano':'Recordar conocimientos sobre conjuros, objetos mágicos, símbolos y tradiciones arcanas.',
+    'Engaño':'Ocultar la verdad, mentir, fingir o inducir a otros a creer algo falso.',
+    'Historia':'Recordar acontecimientos históricos, linajes, civilizaciones y culturas.',
+    'Interpretación':'Entretener a otros mediante música, actuación, danza o narración.',
+    'Intimidación':'Influir mediante amenazas, presión o una demostración de fuerza.',
+    'Investigación':'Encontrar pistas, deducir información y sacar conclusiones a partir de indicios.',
+    'Juego de manos':'Realizar trucos manuales, esconder objetos o manipular mecanismos pequeños con destreza.',
+    'Medicina':'Estabilizar a criaturas heridas y reconocer enfermedades o lesiones.',
+    'Naturaleza':'Recordar información sobre terrenos, plantas, animales, clima y ciclos naturales.',
+    'Perspicacia':'Detectar estados de ánimo, intenciones y posibles engaños observando a otros.',
+    'Persuasión':'Convencer o influir mediante argumentos, diplomacia y tacto.',
+    'Percepción':'Advertir detalles del entorno usando los sentidos.',
+    'Religión':'Recordar conocimientos sobre deidades, ritos, símbolos y prácticas religiosas.',
+    'Sigilo':'Moverse sin ser detectado y ocultar la propia presencia.',
+    'Supervivencia':'Seguir rastros, orientarse, encontrar alimento y desenvolverse en la naturaleza.',
+    'Trato con animales':'Calmar, comprender, controlar o adiestrar animales.'
+  };
+  function builderSkillDescription(skill:string):string {
+    return BUILDER_SKILL_DESCRIPTIONS[skill] || '';
+  }
+  const BUILDER_SKILL_OPTIONS = ['Acrobacias','Atletismo','Conocimiento arcano','Engaño','Historia','Interpretación','Intimidación','Investigación','Juego de manos','Medicina','Naturaleza','Perspicacia','Persuasión','Percepción','Religión','Sigilo','Supervivencia','Trato con animales'];
+  const BUILDER_BATTLE_MANEUVER_OPTIONS = ['Arremetida','Ataque amenazador','Ataque de barrido','Ataque preciso','Ataque provocador','Ataque y derribo','Ataque y desarme','Ataque y distracción','Ataque y empujón','Ataque y maniobra','Cambio de posición ventajoso','Contraataque','Emboscada','Evaluación táctica','Finta','Juego de pies evasivo','Orden de ataque','Parada','Presencia imponente','Reagrupar'];
+  const BUILDER_METAMAGIC_OPTIONS = ['Conjuro acelerado','Conjuro buscador','Conjuro cuidadoso','Conjuro distante','Conjuro extendido','Conjuro gemelo','Conjuro intensificado','Conjuro potenciado','Conjuro sutil','Conjuro transmutado'];
+  const BUILDER_WARLOCK_INVOCATIONS = [
+    {name:'Armadura de sombras',level:1},
+    {name:'Castigo arcano',level:5,pact:'Pacto del filo'},
+    {name:'Descarga agónica',level:2,repeatable:true,cantrip:'damage'},
+    {name:'Descarga ahuyentadora',level:2,repeatable:true,cantrip:'attack'},
+    {name:'Devorador de vida',level:9,pact:'Pacto del filo'},
+    {name:'Don de las profundidades',level:5},
+    {name:'Don de los protectores',level:9,pact:'Pacto del grimorio'},
+    {name:'Filo sediento',level:5,pact:'Pacto del filo'},
+    {name:'Hoja devoradora',level:12,pact:'Filo sediento'},
+    {name:'Inversión del amo de las cadenas',level:5,pact:'Pacto de la cadena'},
+    {name:'Lanza sobrenatural',level:2,repeatable:true,cantrip:'range'},
+    {name:'Lecciones de los primeros',level:2,repeatable:true,choice:'feat'},
+    {name:'Maestro de las formas innumerables',level:5},
+    {name:'Máscara de los mil rostros',level:2},
+    {name:'Mente sobrenatural',level:1},
+    {name:'Mirada de las dos mentes',level:5},
+    {name:'Pacto de la cadena',level:1},
+    {name:'Pacto del filo',level:1},
+    {name:'Pacto del grimorio',level:1},
+    {name:'Paso ascendente',level:5},
+    {name:'Salto sobrenatural',level:2},
+    {name:'Susurros del sepulcro',level:7},
+    {name:'Uno con las sombras',level:5},
+    {name:'Vigor infernal',level:2},
+    {name:'Visión bruja',level:15},
+    {name:'Visiones brumosas',level:2},
+    {name:'Visiones de reinos remotos',level:9},
+    {name:'Vista del diablo',level:2}
+  ];
+  function getWarlockInvocationData(name:string) {
+    return BUILDER_WARLOCK_INVOCATIONS.find(item=>normalizeLevelText(item.name)===normalizeLevelText(name));
+  }
+  function getWarlockInvocationSlotName(entry:string) { return String(entry||'').split(':')[0].trim(); }
+  function getWarlockInvocationSlotChoice(entry:string) { return String(entry||'').split(':').slice(1).join(':').trim(); }
+  function getWarlockCantripQualifies(name:string,kind:string,target:RawSheet) {
+    const spell=getSpellRecord(name);
+    if(!spell || spell.level!==0 || !spell.classes?.some((value:string)=>normalizeLevelText(value)==='brujo')) return false;
+    const description=String(spell.description||'');
+    const damage=/\d+d\d+/.test(description)&&normalizeLevelText(description).includes('dano');
+    const attack=normalizeLevelText(description).includes('ataque de conjuro');
+    const range=String(spell.range||'').match(/(\d+(?:[.,]\d+)?)\s*m/i);
+    const meters=range?Number(range[1].replace(',','.')):0;
+    return kind==='damage'?damage:kind==='attack'?damage&&attack:damage&&meters>=3;
+  }
+  function getWarlockInvocationOptions(targetLevel:number,slotIndex:number) {
+    const selected=levelUpInvocationSlots.map((entry,index)=>index===slotIndex?'':normalizeLevelText(getWarlockInvocationSlotName(entry)));
+    return BUILDER_WARLOCK_INVOCATIONS.filter(item=>{
+      if(item.level>targetLevel) return false;
+      if(!item.repeatable && selected.includes(normalizeLevelText(item.name))) return false;
+      if(item.pact && !selected.includes(normalizeLevelText(item.pact))) return false;
+      if(item.cantrip && !splitChoiceList(levelUpClassCantrips).some(name=>getWarlockCantripQualifies(name,item.cantrip!,levelUpEntry?.sheet||{}))) return false;
+      if(item.choice==='feat' && !BUILDER_FEATS.some(feat=>!splitChoiceList(getCharacterStat(levelUpEntry?.sheet||{},'RASGOS Y DOTES','Dotes de origen')).some(old=>normalizeLevelText(old)===normalizeLevelText(feat)))) return false;
+      return true;
+    });
+  }
+  function getWarlockInvocationChoiceOptions(name:string,slotIndex:number) {
+    const item=getWarlockInvocationData(name);
+    if(!item) return [];
+    const otherChoices=levelUpInvocationSlots.filter((entry,index)=>index!==slotIndex && normalizeLevelText(getWarlockInvocationSlotName(entry))===normalizeLevelText(name)).map(getWarlockInvocationSlotChoice).map(normalizeLevelText);
+    if(item.choice==='feat') return BUILDER_FEATS.filter(feat=>!otherChoices.includes(normalizeLevelText(feat)) && !splitChoiceList(getCharacterStat(levelUpEntry?.sheet||{},'RASGOS Y DOTES','Dotes de origen')).some(old=>normalizeLevelText(old)===normalizeLevelText(feat)));
+    if(item.cantrip) return splitChoiceList(levelUpClassCantrips || getCharacterStat(levelUpEntry?.sheet||{},'CONJUROS','Trucos de clase') || getCharacterStat(levelUpEntry?.sheet||{},'CONJUROS','Trucos')).filter(cantrip=>getWarlockCantripQualifies(cantrip,item.cantrip!,levelUpEntry?.sheet||{}) && !otherChoices.includes(normalizeLevelText(cantrip)));
+    return [];
+  }
+  function setWarlockInvocationName(index:number,name:string) {
+    const next=[...levelUpInvocationSlots];
+    next[index]=name;
+    levelUpInvocationSlots=next;
+    levelUpInvocations=next.filter(Boolean).join(', ');
+  }
+  function setWarlockInvocationChoice(index:number,choice:string) {
+    const next=[...levelUpInvocationSlots];
+    const name=getWarlockInvocationSlotName(next[index]||'');
+    next[index]=choice?name+': '+choice:name;
+    levelUpInvocationSlots=next;
+    levelUpInvocations=next.filter(Boolean).join(', ');
+  }
+  function getWarlockTomeCantripOptions(target:RawSheet,index:number) {
+    const oldPact=splitChoiceList(getCharacterStat(target,'CONJUROS','Trucos de pacto'));
+    const known=splitChoiceList(getCharacterStat(target,'CONJUROS','Trucos')).filter(name=>!oldPact.some(old=>normalizeLevelText(old)===normalizeLevelText(name)));
+    const classKnown=splitChoiceList(levelUpClassCantrips || getCharacterStat(target,'CONJUROS','Trucos de clase'));
+    const selected=levelUpWarlockTomeCantrips.filter((_,i)=>i!==index);
+    return BUILDER_TOME_CANTRIPS.filter(name=>!known.some(old=>normalizeLevelText(old)===normalizeLevelText(name)) && !classKnown.some(old=>normalizeLevelText(old)===normalizeLevelText(name)) && !selected.some(old=>normalizeLevelText(old)===normalizeLevelText(name)));
+  }
+  function getWarlockTomeRitualOptions(target:RawSheet,index:number) {
+    const oldPact=splitChoiceList(getCharacterStat(target,'CONJUROS','Conjuros rituales de pacto'));
+    const known=[...splitChoiceList(levelUpClassSpells || getCharacterStat(target,'CONJUROS','Conjuros preparados de clase')),...splitChoiceList(getCharacterStat(target,'CONJUROS','Conjuros siempre preparados de subclase'))].filter(name=>!oldPact.some(old=>normalizeLevelText(old)===normalizeLevelText(name)));
+    const selected=levelUpWarlockTomeRituals.filter((_,i)=>i!==index);
+    return BUILDER_TOME_RITUALS.filter(name=>!known.some(old=>normalizeLevelText(old)===normalizeLevelText(name)) && !selected.some(old=>normalizeLevelText(old)===normalizeLevelText(name)));
+  }
+  function setWarlockTomeCantrip(index:number,name:string) { const next=[...levelUpWarlockTomeCantrips]; next[index]=name; levelUpWarlockTomeCantrips=next; }
+  function setWarlockTomeRitual(index:number,name:string) { const next=[...levelUpWarlockTomeRituals]; next[index]=name; levelUpWarlockTomeRituals=next; }
+  function getWarlockArcanumOptions(level:number):string[] {
+    return [...new Set((SPELLS as any[]).filter(spell=>spell.level===level && spell.classes?.some((name:string)=>normalizeLevelText(name)==='brujo')).map(spell=>spell.name))].sort((a,b)=>a.localeCompare(b,'es'));
+  }
+  const BUILDER_GAMING_SETS = ['Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes'];
+  const BUILDER_FEAT_TOOL_OPTIONS = [...new Set([...BUILDER_ARTISAN_TOOLS,...BUILDER_MUSICAL_INSTRUMENTS,...BUILDER_GAMING_SETS,'Herramientas de ladrón','Herramientas de navegante','Útiles de envenenador','Útiles de herborista','Útiles para disfrazarse','Útiles para falsificar'])];
+  function builderFeatChoiceOptions(feat:string) {
+    if (feat === 'Habilidoso') return [...BUILDER_SKILL_OPTIONS,...BUILDER_FEAT_TOOL_OPTIONS];
+    if (feat === 'Fabricante') return BUILDER_ARTISAN_TOOLS;
+    if (feat === 'Músico') return BUILDER_MUSICAL_INSTRUMENTS;
+    return [];
+  }
+  function builderFeatChoiceBlocked(feat:string, source:'background'|'species') {
+    const background=BUILDER_BACKGROUND_DATA[builderData.background];
+    const backgroundTool=builderBackgroundToolDisplay();
+    const classTool=(BUILDER_CLASS_DATA[builderData.className]?.tool||'').replace(/\.$/,'');
+    return source==='background'
+      ? [...background.skills,builderData.speciesSkill,...builderData.speciesFeatChoices,backgroundTool,classTool,...builderData.classSkillChoices,...builderData.classToolsChoices].filter(Boolean)
+      : [...background.skills,builderData.speciesSkill,backgroundTool,classTool,...builderData.backgroundFeatChoices,...builderData.classSkillChoices,...builderData.classToolsChoices].filter(Boolean);
+  }
+  function builderSkillChoiceBlocked(skill:string, _source:'species'|'class') {
+    const background=BUILDER_BACKGROUND_DATA[builderData.background];
+    const featSkills=[...builderData.backgroundFeatChoices,...builderData.speciesFeatChoices].filter(choice=>BUILDER_SKILL_OPTIONS.includes(choice));
+    const blocked=[...background.skills,...featSkills];
+    blocked.push(builderData.speciesSkill);
+    return blocked.includes(skill);
+  }
+  function builderAvailableSpeciesSkills() {
+    return builderData.species==='Elfo'?ELF_BONUS_SKILLS:BUILDER_SKILL_OPTIONS;
+  }
+  function builderAvailableFeatChoices(feat:string, _source:'background'|'species') {
+    return builderFeatChoiceOptions(feat);
+  }
+  function builderValidFeatChoices(feat:string, choices:string[], source:'background'|'species') {
+    const options=builderFeatChoiceOptions(feat);
+    if(options.length===0) return choices.length===0;
+    const blocked=builderFeatChoiceBlocked(feat,source);
+    return choices.length===3 && new Set(choices).size===3 && choices.every(choice=>options.includes(choice)&&!blocked.includes(choice));
+  }
+  function builderBackgroundToolDisplay() {
+    const tool=BUILDER_BACKGROUND_DATA[builderData.background]?.tool||'';
+    return /a elección|a elegir/i.test(tool) ? builderData.backgroundToolChoice : tool;
+  }
+  function builderBackgroundEquipmentA() {
+    const background=BUILDER_BACKGROUND_DATA[builderData.background];
+    const tool=builderBackgroundToolDisplay();
+    return String(background?.equipmentA||'')
+      .replace(/Un instrumento musical/gi,tool||'Un instrumento musical')
+      .replace(/Herramientas de artesano elegidas/gi,tool||'Herramientas de artesano elegidas')
+      .replace(/Un juego elegido/gi,tool||'Un juego elegido');
+  }
+  function builderUniqueToolProficiencies() {
+    const classTool=(BUILDER_CLASS_DATA[builderData.className]?.tool||'').replace(/\.$/,'');
+    const backgroundTool=builderBackgroundToolDisplay();
+    return [...new Set([classTool,backgroundTool,builderData.backgroundToolChoice,...builderData.classToolsChoices,...builderData.backgroundFeatChoices,...(builderData.species==='Humano'?builderData.speciesFeatChoices:[])].filter(tool=>tool&&BUILDER_FEAT_TOOL_OPTIONS.includes(tool)))];
+  }
+  function builderMagicInitiateClass(feat:string) {
+    return feat.includes('(Clérigo)') ? 'Clérigo' : feat.includes('(Druida)') ? 'Druida' : feat.includes('(Mago)') ? 'Mago' : '';
+  }
+  function builderWarlockInvocationDescription(entry:string): string {
+    const [nameRaw,choiceRaw='']=entry.split(':');
+    const name=nameRaw.trim(),choice=choiceRaw.trim();
+    const descriptions:Record<string,string>={
+      'Armadura de sombras':'Puedes lanzar Armadura de mago sobre ti sin gastar un espacio de conjuro; el conjuro solo te protege mientras no lleves armadura.',
+      'Castigo arcano':'Una vez por turno, cuando aciertas con tu arma de pacto, puedes gastar un espacio de Magia del pacto para infligir 1d8 de daño de fuerza adicional por nivel del espacio y derribar a un objetivo Enorme o menor.',
+      'Descarga agónica':'Añades tu modificador por Carisma a las tiradas de daño del truco de brujo elegido: '+choice+'.',
+      'Descarga ahuyentadora':'Cuando aciertas con el truco de brujo elegido ('+choice+') a una criatura Grande o menor, puedes empujarla hasta 3 m en línea recta alejándola de ti.',
+      'Devorador de vida':'Una vez por turno, cuando aciertas con tu arma de pacto, infliges 1d6 de daño necrótico, psíquico o radiante adicional y puedes gastar un dado de golpe para recuperar PG iguales al resultado más tu modificador por Constitución (mínimo 1).',
+      'Don de las profundidades':'Puedes respirar bajo el agua, obtienes velocidad nadando igual a tu velocidad y puedes lanzar Respirar bajo el agua una vez por descanso largo sin gastar espacio.',
+      'Don de los protectores':'Tu Libro de las sombras puede contener nombres; cuando una criatura inscrita llega a 0 PG sin morir, pasa a tener 1 PG. El efecto se recupera tras un descanso largo.',
+      'Filo sediento':'Obtienes Ataque adicional, pero solo para tu arma de pacto.',
+      'Hoja devoradora':'El Ataque adicional de Filo sediento te permite realizar dos ataques adicionales en lugar de uno.',
+      'Inversión del amo de las cadenas':'Tu familiar obtiene velocidad volando o nadando de 12 m, puede atacar como acción adicional, puede infligir daño necrótico o radiante, usa tu CD de conjuros y puede recibir resistencia al daño mediante tu reacción.',
+      'Lanza sobrenatural':'El alcance del truco de brujo elegido ('+choice+') aumenta en 10 veces tu nivel de brujo.',
+      'Lecciones de los primeros':'Obtienes la dote de origen '+choice+'. Esta invocación puede elegirse varias veces, con una dote distinta cada vez.',
+      'Maestro de las formas innumerables':'Puedes lanzar Alterar el propio aspecto sin gastar un espacio de conjuro.',
+      'Máscara de los mil rostros':'Puedes lanzar Disfrazarse sin gastar un espacio de conjuro.',
+      'Mente sobrenatural':'Tienes ventaja en las tiradas de salvación de Constitución que realices para mantener la concentración.',
+      'Mirada de las dos mentes':'Como acción adicional, tocas a una criatura voluntaria y percibes el mundo a través de sus sentidos; puedes mantener la conexión con acciones adicionales y lanzar conjuros desde tu espacio o el suyo si está a 18 m o menos.',
+      'Pacto de la cadena':'Aprendes Encontrar familiar y puedes lanzarlo como acción de magia sin gastar espacio; puedes elegir una forma especial y renunciar a uno de tus ataques para que el familiar ataque con su reacción.',
+      'Pacto del filo':'Como acción adicional conjuras o vinculas un arma cuerpo a cuerpo sencilla o marcial; tienes competencia, puedes usarla como canalizador y emplear Carisma para ataque y daño. Puedes elegir daño necrótico, psíquico o radiante.',
+      'Pacto del grimorio':'Conjuras tu Libro de las sombras. Eliges tres trucos y dos conjuros de nivel 1 con etiqueta Ritual de cualquier lista; mientras lleves el libro, están preparados y cuentan como conjuros de brujo. Puedes usar el libro como canalizador.',
+      'Paso ascendente':'Puedes lanzar Levitar sobre ti sin gastar un espacio de conjuro.',
+      'Salto sobrenatural':'Puedes lanzar Salto sobre ti sin gastar un espacio de conjuro.',
+      'Susurros del sepulcro':'Puedes lanzar Hablar con los muertos sin gastar un espacio de conjuro.',
+      'Uno con las sombras':'Mientras estés en luz tenue u oscuridad, puedes lanzar Invisibilidad sobre ti sin gastar un espacio de conjuro.',
+      'Vigor infernal':'Puedes lanzar Falsa vida sobre ti sin gastar un espacio de conjuro y obtienes automáticamente el resultado máximo del dado de PG temporales.',
+      'Visión bruja':'Tienes visión verdadera hasta 9 m.',
+      'Visiones brumosas':'Puedes lanzar Imagen silenciosa sin gastar un espacio de conjuro.',
+      'Visiones de reinos remotos':'Puedes lanzar Ojo arcano sin gastar un espacio de conjuro.',
+      'Vista del diablo':'Puedes ver con normalidad en luz tenue y oscuridad, mágicas o no, hasta 36 m.'
+    };
+    return name+': '+(descriptions[name]||'Consulta la descripción de esta invocación en el Manual del Jugador 2024.');
+  }
+  function builderClassChoiceDescription(className:string,choice:string): string {
+    const fightingStyles:Record<string,string>={
+      'Combate con armas a dos manos':'Dote de estilo de combate: cuando tires el daño de un ataque cuerpo a cuerpo con un arma que empuñes con ambas manos, puedes tratar cualquier 1 o 2 de los dados de daño como un 3. El arma debe tener la propiedad a dos manos o versátil.',
+      'Combate con armas arrojadizas':'Dote de estilo de combate: cuando aciertes con un ataque a distancia usando un arma arrojadiza, obtienes +2 al daño.',
+      'Combate con dos armas':'Dote de estilo de combate: cuando realizas el ataque adicional por usar un arma ligera, puedes sumar tu modificador por característica al daño si todavía no lo sumas.',
+      'Combate sin armas':'Dote de estilo de combate: tus ataques sin armas causan 1d6 + Fuerza de daño contundente, o 1d8 + Fuerza si no empuñas armas ni embrazas escudo. Al principio de cada turno puedes causar 1d4 de daño contundente a una criatura que tengas agarrada.',
+      'Defensa':'Dote de estilo de combate: mientras lleves armadura ligera, media o pesada, obtienes +1 a la CA.',
+      'Duelo':'Dote de estilo de combate: cuando empuñas un arma cuerpo a cuerpo con una mano y ninguna otra arma en la otra, obtienes +2 al daño con esa arma.',
+      'Intercepción':'Dote de estilo de combate: cuando una criatura que puedas ver acierta a otra criatura a 1,5 m o menos de ti, puedes usar una reacción para reducir el daño en 1d10 + tu bonificador por competencia. Debes embrazar un escudo o empuñar un arma sencilla o marcial.',
+      'Lucha a ciegas':'Dote de estilo de combate: tienes visión ciega hasta 3 m.',
+      'Protección':'Dote de estilo de combate: si una criatura que puedas ver ataca a un objetivo distinto de ti a 1,5 m o menos, puedes usar una reacción mientras embrazas un escudo para imponer desventaja a ese ataque y a los ataques posteriores contra ese objetivo hasta el principio de tu siguiente turno, mientras permanezcas a 1,5 m.',
+      'Tiro con arco':'Dote de estilo de combate: obtienes +2 a las tiradas de ataque con armas a distancia.'
+    };
+    if(className==='Guerrero' && fightingStyles[choice]) return fightingStyles[choice];
+    if(className==='Clérigo' && choice==='Protector') return 'Orden divina · Protector: obtienes competencia con armas marciales y entrenamiento con armaduras pesadas.';
+    if(className==='Clérigo' && choice==='Taumaturgo') return 'Orden divina · Taumaturgo: conoces un truco adicional de la lista de clérigo y sumas tu modificador de Sabiduría (mínimo +1) a las pruebas de Inteligencia (Conocimiento arcano y Religión).';
+    if(className==='Druida' && choice==='Guardián') return 'Orden primigenia · Guardián: obtienes competencia con armas marciales y entrenamiento con armaduras medias.';
+    if(className==='Druida' && choice==='Naturalista') return 'Orden primigenia · Naturalista: conoces un truco adicional de la lista de druida y sumas tu modificador de Sabiduría (mínimo +1) a las pruebas de Inteligencia (Conocimiento arcano y Naturaleza).';
+    if(className==='Brujo') {
+      const invocations:Record<string,string>={
+        'Armadura de sombras':'Invocación sobrenatural: puedes lanzar Armadura de mago sobre ti sin gastar un espacio de conjuro. El conjuro solo te protege mientras no lleves armadura.',
+        'Mente sobrenatural':'Invocación sobrenatural: tienes ventaja en las tiradas de salvación de Constitución que realices para mantener la concentración.',
+        'Pacto de la cadena':'Invocación sobrenatural: aprendes Encontrar familiar y puedes lanzarlo como acción de magia sin gastar espacio. Puedes elegir una forma habitual o una forma especial: diablillo, duende, esfinge de las maravillas, esqueleto, pseudodragón, quasit, renacuajo slaad o serpiente venenosa. Cuando realizas Atacar, puedes renunciar a uno de tus ataques para que tu familiar ataque con su reacción.',
+        'Pacto del filo':'Invocación sobrenatural: como acción adicional conjuras un arma cuerpo a cuerpo sencilla o marcial y te vinculas a ella, o te vinculas a un arma mágica que toques. Tienes competencia con ella, puedes usarla como canalizador mágico y usar Carisma para ataque y daño. Puedes elegir que cause daño necrótico, psíquico o radiante en vez de su tipo normal. El vínculo termina si lo sustituyes, el arma permanece a más de 1,5 m durante 1 minuto o mueres.',
+        'Pacto del grimorio':'Invocación sobrenatural: al terminar un descanso corto o largo conjuras tu Libro de las sombras. Al aparecer, eliges tres trucos y dos conjuros de nivel 1 con la etiqueta Ritual de cualquier lista de clase, que no tengas ya preparados; mientras lleves el libro, están preparados para ti y cuentan como conjuros de brujo. Puedes usar el libro como canalizador mágico. Trucos elegidos: '+(builderData.warlockTomeCantrips||[]).join(', ')+'. Rituales elegidos: '+(builderData.warlockTomeRituals||[]).join(', ')+'.'
+      };
+      return invocations[choice]||'';
+    }
+    return '';
+  }
+
+  const BUILDER_WEAPON_MASTERY_OPTIONS = ['Alabarda','Arco corto','Arco largo','Ballesta de mano','Ballesta pesada','Ballesta ligera','Bastón','Cerbatana','Cimitarra','Daga','Dardo','Espada corta','Espada larga','Espadón','Estoque','Garrote','Garrote grande','Guja','Honda','Hacha a dos manos','Hacha de mano','Hacha de guerra','Hoz','Jabalina','Lanza','Lanza de caballería','Látigo','Lucero del alba','Mangual','Martillo de guerra','Martillo ligero','Maza','Maza a dos manos','Mosquete','Pica','Pico de guerra','Pistola','Tridente'];
+  const BUILDER_SPELL_LISTS: Record<string,{cantrips:string[];level1:string[]}> = {"Bardo":{"cantrips":["Amistad","Burla dañina","Guardia de cuchillas","Ilusión menor","Impacto certero","Luces danzantes","Luz","Mano de mago","Mensaje","Prestidigitación","Reparar","Tronar","Voluta estelar"],"level1":["Caída de pluma","Curar heridas","Detectar magia","Disfrazarse","Dormir","Encantar animal","Entender idiomas","Fuego feérico","Hablar con los animales","Hechizar persona","Heroísmo","Identificar","Imagen silenciosa","Ola atronadora","Orden imperiosa","Palabra de curación","Perdición","Risa horrible de Tasha","Rociada de color","Sirviente invisible","Susurros discordantes","Texto ilusorio","Zancada prodigiosa"]},"Brujo":{"cantrips":["Amistad","Descarga sobrenatural","Fragmento mental","Guardia de cuchillas","Ilusión menor","Impacto certero","Mano de mago","Prestidigitación","Rociada venenosa","Tañido por los muertos","Toque helado","Tronar"],"level1":["Armadura de Agathys","Brazos de Hadar","Detectar magia","Entender idiomas","Hablar con los animales","Hechizar persona","Maleficio","Perdición","Protección contra el bien y el mal","Rayo de hechicería","Reprensión infernal","Retirada expeditiva","Risa horrible de Tasha","Sirviente invisible","Texto ilusorio"]},"Clérigo":{"cantrips":["Guía","Llama sagrada","Luz","Palabra de resplandor","Piedad con los moribundos","Reparar","Resistencia","Tañido por los muertos","Taumaturgia"],"level1":["Bendición","Crear o destruir agua","Curar heridas","Detectar el bien y el mal","Detectar magia","Detectar venenos y enfermedades","Escudo de fe","Infligir heridas","Orden imperiosa","Palabra de curación","Perdición","Protección contra el bien y el mal","Purificar comida y bebida","Saeta guía","Santuario"]},"Druida":{"cantrips":["Crear llama","Elementalismo","Guía","Látigo de espinas","Mensaje","Piedad con los moribundos","Reparar","Resistencia","Rociada venenosa","Saber druídico","Shillelagh","Tronar","Voluta estelar"],"level1":["Buenas bayas","Crear o destruir agua","Cuchillo de hielo","Curar heridas","Detectar magia","Detectar venenos y enfermedades","Encantar animal","Enmarañar","Fuego feérico","Hechizar persona","Nube de oscurecimiento","Ola atronadora","Palabra de curación","Protección contra el bien y el mal","Purificar comida y bebida","Salto","Zancada prodigiosa"]},"Explorador":{"cantrips":[],"level1":["Alarma","Buenas bayas","Curar heridas","Detectar magia","Detectar venenos y enfermedades","Encantar animal","Enmarañar","Golpe apresador","Hablar con los animales","Nube de oscurecimiento","Salto","Tormenta de espinas","Zancada prodigiosa"]},"Hechicero":{"cantrips":["Agarre electrizante","Amistad","Descarga de fuego","Elementalismo","Estallido mágico","Fragmento mental","Guardia de cuchillas","Ilusión menor","Impacto certero","Luces danzantes","Luz","Mano de mago","Mensaje","Prestidigitación","Rayo de escarcha","Reparar","Rociada venenosa","Salpicadura ácida","Toque helado","Tronar"],"level1":["Armadura de mago","Caída de pluma","Cuchillo de hielo","Detectar magia","Disfrazarse","Dormir","Entender idiomas","Escudo","Falsa vida","Grasa","Hechizar persona","Imagen silenciosa","Manos ardientes","Nube de oscurecimiento","Ola atronadora","Orbe cromático","Proyectil mágico","Rayo de hechicería","Rayo nauseabundo","Retirada expeditiva","Rociada de color","Salto"]},"Mago":{"cantrips":["Agarre electrizante","Amistad","Descarga de fuego","Elementalismo","Fragmento mental","Guardia de cuchillas","Ilusión menor","Impacto certero","Luces danzantes","Luz","Mano de mago","Mensaje","Prestidigitación","Rayo de escarcha","Reparar","Rociada venenosa","Salpicadura ácida","Tañido por los muertos","Toque helado","Tronar"],"level1":["Alarma","Armadura de mago","Caída de pluma","Cuchillo de hielo","Detectar magia","Disco flotante de Tenser","Disfrazarse","Dormir","Encontrar familiar","Entender idiomas","Escudo","Falsa vida","Grasa","Hechizar persona","Identificar","Imagen silenciosa","Manos ardientes","Nube de oscurecimiento","Ola atronadora","Orbe cromático","Protección contra el bien y el mal","Proyectil mágico","Rayo de hechicería","Rayo nauseabundo","Retirada expeditiva","Risa horrible de Tasha","Rociada de color","Salto","Sirviente invisible","Texto ilusorio","Zancada prodigiosa"]},"Paladín":{"cantrips":[],"level1":["Bendición","Castigo abrasador","Castigo atronador","Castigo divino","Castigo furioso","Curar heridas","Detectar el bien y el mal","Detectar magia","Detectar venenos y enfermedades","Duelo forzado","Escudo de fe","Favor divino","Heroísmo","Orden imperiosa","Protección contra el bien y el mal","Purificar comida y bebida"]}};
+  const BUILDER_SUGGESTED_SPELLS: Record<string,{cantrips:string[];extraCantrip?:string;spells:string[];spellbook?:string[]}> = {
+    'Bardo':{cantrips:['Burla dañina','Mano de mago'],spells:['Curar heridas','Fuego feérico','Palabra de curación','Susurros discordantes']},
+    'Brujo':{cantrips:['Descarga sobrenatural','Fragmento mental'],spells:['Armadura de Agathys','Maleficio']},
+    'Clérigo':{cantrips:['Guía','Llama sagrada','Taumaturgia'],extraCantrip:'Resistencia',spells:['Bendición','Curar heridas','Saeta guía','Escudo de fe']},
+    'Druida':{cantrips:['Guía','Látigo de espinas'],extraCantrip:'Saber druídico',spells:['Buenas bayas','Curar heridas','Enmarañar','Fuego feérico']},
+    'Explorador':{cantrips:[],spells:['Curar heridas','Enmarañar']},
+    'Hechicero':{cantrips:['Descarga de fuego','Guardia de cuchillas','Mano de mago','Rayo de escarcha'],spells:['Escudo','Proyectil mágico']},
+    'Mago':{cantrips:['Descarga de fuego','Ilusión menor','Mano de mago'],spellbook:['Alarma','Armadura de mago','Detectar magia','Escudo','Encontrar familiar','Proyectil mágico'],spells:['Armadura de mago','Escudo','Encontrar familiar','Proyectil mágico']},
+    'Paladín':{cantrips:[],spells:['Bendición','Escudo de fe']}
+  };
+  function builderSetClassSpellSelectionMode(mode:'manual'|'suggested') {
+    if(mode==='manual') {
+      builderData={...builderData,classSpellSelectionMode:'manual'};
+      builderStepError='';
+      return;
+    }
+    const suggested=BUILDER_SUGGESTED_SPELLS[builderData.className];
+    if(!suggested) return;
+    const bonusCantrip=(builderData.className==='Clérigo'&&builderData.classSpecialChoice==='Taumaturgo')||(builderData.className==='Druida'&&builderData.classSpecialChoice==='Naturalista');
+    const selectedCantrips=[...suggested.cantrips];
+    if(bonusCantrip&&suggested.extraCantrip) selectedCantrips.push(suggested.extraCantrip);
+    const wizardSpellbook=builderData.className==='Mago'?[...(suggested.spellbook||[])]:[];
+    builderData={
+      ...builderData,
+      classSpellSelectionMode:'suggested',
+      selectedCantrips,
+      selectedSpells:[...suggested.spells],
+      wizardSpellbook
+    };
+    builderStepError='';
+  }
+  const BUILDER_TOME_CANTRIPS = [...new Set(Object.values(BUILDER_SPELL_LISTS).flatMap(list => list.cantrips))].sort();
+  const BUILDER_TOME_RITUALS = ['Alarma','Detectar magia','Detectar venenos y enfermedades','Disco flotante de Tenser','Encontrar familiar','Entender idiomas','Hablar con los animales','Identificar','Purificar comida y bebida','Sirviente invisible','Texto ilusorio'];
+  const BUILDER_HIT_DIE: Record<string,number> = {'Bárbaro':12,'Guerrero':10,'Paladín':10,'Explorador':10,'Bardo':8,'Brujo':8,'Clérigo':8,'Druida':8,'Hechicero':6,'Mago':6,'Monje':8,'Pícaro':8};
+  const BUILDER_SAVES: Record<string,string> = {
+    'Bárbaro':'Fuerza y Constitución','Bardo':'Destreza y Carisma','Brujo':'Sabiduría y Carisma',
+    'Clérigo':'Sabiduría y Carisma','Druida':'Inteligencia y Sabiduría','Explorador':'Fuerza y Destreza',
+    'Guerrero':'Fuerza y Constitución','Hechicero':'Constitución y Carisma','Mago':'Inteligencia y Sabiduría',
+    'Monje':'Fuerza y Destreza','Paladín':'Sabiduría y Carisma','Pícaro':'Destreza e Inteligencia'
+  };
+  const BUILDER_WEAPON_PROFICIENCIES: Record<string,string> = {
+    'Bárbaro':'Armas sencillas y marciales',
+    'Bardo':'Armas sencillas',
+    'Brujo':'Armas sencillas',
+    'Clérigo':'Armas sencillas',
+    'Druida':'Armas sencillas',
+    'Explorador':'Armas sencillas y marciales',
+    'Guerrero':'Armas sencillas y marciales',
+    'Hechicero':'Armas sencillas',
+    'Mago':'Armas sencillas',
+    'Monje':'Armas sencillas y armas marciales cuerpo a cuerpo ligeras',
+    'Paladín':'Armas sencillas y marciales',
+    'Pícaro':'Armas sencillas; armas marciales con propiedad ligera o sutil'
+  };
+  const BUILDER_ARMOR: Record<string,string> = {
+    'Bárbaro':'Armaduras ligeras y medias; escudos','Bardo':'Armaduras ligeras',
+    'Brujo':'Armaduras ligeras','Clérigo':'Armaduras ligeras y medias; escudos (Protector obtiene armaduras pesadas)',
+    'Druida':'Armaduras ligeras y escudos (Guardián obtiene armaduras medias)','Explorador':'Armaduras ligeras y medias; escudos',
+    'Guerrero':'Todas las armaduras y escudos','Hechicero':'Ninguna','Mago':'Ninguna',
+    'Monje':'Ninguna','Paladín':'Todas las armaduras y escudos','Pícaro':'Armaduras ligeras'
+  };
+  const BUILDER_MAGIC_ABILITY: Record<string,string> = {
+    'Bardo':'Carisma','Brujo':'Carisma','Clérigo':'Sabiduría','Druida':'Sabiduría',
+    'Explorador':'Sabiduría','Hechicero':'Carisma','Mago':'Inteligencia','Paladín':'Carisma'
+  };
+  const BUILDER_PRIMARY: Record<string,string> = {'Bárbaro':'Fuerza','Bardo':'Carisma','Brujo':'Carisma','Clérigo':'Sabiduría','Druida':'Sabiduría','Explorador':'Destreza o Sabiduría','Guerrero':'Fuerza o Destreza','Hechicero':'Carisma','Mago':'Inteligencia','Monje':'Destreza y Sabiduría','Paladín':'Fuerza y Carisma','Pícaro':'Destreza'};
+  const BUILDER_STANDARD = [15,14,13,12,10,8];
+  const BUILDER_ABILITY_NAMES = ['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'];
+  const BUILDER_STANDARD_PRIORITY: Record<string,string[]> = {
+    'Bárbaro':['Fuerza','Constitución','Destreza','Sabiduría','Carisma','Inteligencia'],
+    'Bardo':['Carisma','Destreza','Constitución','Sabiduría','Inteligencia','Fuerza'],
+    'Brujo':['Carisma','Constitución','Sabiduría','Destreza','Inteligencia','Fuerza'],
+    'Clérigo':['Sabiduría','Constitución','Fuerza','Carisma','Destreza','Inteligencia'],
+    'Druida':['Sabiduría','Constitución','Destreza','Inteligencia','Carisma','Fuerza'],
+    'Explorador':['Destreza','Sabiduría','Constitución','Fuerza','Inteligencia','Carisma'],
+    'Guerrero':['Fuerza','Constitución','Destreza','Sabiduría','Carisma','Inteligencia'],
+    'Hechicero':['Carisma','Constitución','Destreza','Sabiduría','Inteligencia','Fuerza'],
+    'Mago':['Inteligencia','Sabiduría','Constitución','Destreza','Carisma','Fuerza'],
+    'Monje':['Destreza','Sabiduría','Constitución','Fuerza','Inteligencia','Carisma'],
+    'Paladín':['Fuerza','Carisma','Constitución','Sabiduría','Destreza','Inteligencia'],
+    'Pícaro':['Destreza','Inteligencia','Carisma','Constitución','Sabiduría','Fuerza']
+  };
+  const BUILDER_POINT_COST: Record<number,number> = {8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
+  function builderPointCost() { return Object.values(builderData.abilities).reduce((sum,value)=>sum+(BUILDER_POINT_COST[Number(value)] ?? 99),0); }
+  $: builderCurrentPointCost = builderData.method === 'pointBuy' ? BUILDER_ABILITY_NAMES.reduce((sum,name)=>sum+(BUILDER_POINT_COST[Number(builderData.abilities[name])] ?? 99),0) : 0;
+  function builderApplyStandardArray() {
+    builderData.abilities=getStandardArrayAssignments(builderData.className,BUILDER_STANDARD_PRIORITY,BUILDER_STANDARD);
+  }
+  function builderSetStandardAbility(ability:string,value:number) {
+    const current=Number(builderData.abilities[ability]);
+    const other=BUILDER_ABILITY_NAMES.find(name=>name!==ability&&Number(builderData.abilities[name])===value);
+    if(!other||!BUILDER_STANDARD.includes(value)) return;
+    builderData.abilities={...builderData.abilities,[ability]:value,[other]:current};
+  }
+  function builderAdjustPointBuy(ability:string,delta:number) {
+    const current=Number(builderData.abilities[ability]), next=current+delta;
+    if(next<8||next>15) return;
+    if(delta>0 && builderPointCost()-BUILDER_POINT_COST[current]+BUILDER_POINT_COST[next]>27) return;
+    builderData.abilities={...builderData.abilities,[ability]:next};
+  }
+  function builderResetRolledScores() {
+    builderRolledScores = [];
+    builderRolledScoresByAbility = {};
+    builderRollingAbility = '';
+    builderData.abilities = Object.fromEntries(BUILDER_ABILITY_NAMES.map(name=>[name,0]));
+  }
+  async function builderRollAbility(ability:string) {
+    if (builderRolledScoresByAbility[ability] !== undefined || builderRollingAbility) return;
+    builderRollingAbility = ability;
+    notice = 'Esperando resultado de Dice+ para '+ability+'…';
+    try {
+      const resultText = await rollQuickDicePlus('4d6kh3','Característica '+ability);
+      const match = resultText.match(/(?:Total:\s*)?(-?\d+)\s*$/);
+      const value = match ? Number(match[1]) : NaN;
+      if (!Number.isInteger(value) || value < 3 || value > 18) throw new Error('Dice+ no devolvió un total válido para '+ability+'. Resultado: '+resultText);
+      builderRolledScoresByAbility = {...builderRolledScoresByAbility,[ability]:value};
+      builderData.abilities = {...builderData.abilities,[ability]:value};
+      builderRolledScores = Object.values(builderRolledScoresByAbility);
+      notice = ability+': '+value+'. Tiradas completadas: '+builderRolledScores.length+'/6.';
+    } catch(error) {
+      notice = error instanceof Error ? error.message : 'No se pudo obtener el resultado de Dice+.';
+    } finally {
+      builderRollingAbility = '';
+    }
+  }
+  function builderSetAbilityMethod(event?:Event) {
+    if (event) builderData.method = (event.currentTarget as HTMLSelectElement).value;
+    builderRolledScores = [];
+    builderRolledScoresByAbility = {};
+    builderRollingAbility = '';
+    if (builderData.method === 'standard') builderApplyStandardArray();
+    else if (builderData.method === 'pointBuy') builderData.abilities = Object.fromEntries(BUILDER_ABILITY_NAMES.map(name=>[name,8]));
+    else if (builderData.method === 'rolled') builderResetRolledScores();
+  }
+  function builderRawAdjustedAbilities() {
+    const result = {...builderData.abilities};
+    const add = (name:string,amount:number) => { if(name && Object.prototype.hasOwnProperty.call(result,name)) result[name] = Number(result[name] || 8)+amount; };
+    if(builderData.abilityIncreaseMode === 'two') { add(builderData.abilityIncrease2,2); add(builderData.abilityIncrease1,1); }
+    else { add(builderData.abilityIncrease2,1); add(builderData.abilityIncrease1,1); add(builderData.abilityIncrease3,1); }
+    return result;
+  }
+  function builderAdjustedAbilities() {
+    const result=builderRawAdjustedAbilities();
+    for(const name of BUILDER_ABILITY_NAMES) result[name]=Math.min(20,Number(result[name]));
+    return result;
+  }
+  function builderStartingAC() {
+    const dex = builderModifier(Number(builderAdjustedAbilities().Destreza));
+    const wis = builderModifier(Number(builderAdjustedAbilities().Sabiduría));
+    const cls = builderData.className;
+    if (cls === 'Brujo' && builderData.classSpecialChoice === 'Armadura de sombras') return 13 + dex;
+    if (builderData.classEquipmentChoice !== 'A' && !(cls === 'Guerrero' && builderData.classEquipmentChoice === 'B')) {
+      return cls === 'Bárbaro' ? 10 + dex + builderModifier(Number(builderAdjustedAbilities().Constitución))
+        : cls === 'Monje' ? 10 + dex + wis : 10 + dex;
+    }
+    if (cls === 'Bárbaro') return 10 + dex + builderModifier(Number(builderAdjustedAbilities().Constitución));
+    if (cls === 'Brujo' && builderData.classSpecialChoice === 'Armadura de sombras') return 13 + dex;
+    if (cls === 'Monje') return 10 + dex + wis;
+    if (cls === 'Clérigo') return 15 + Math.min(2,dex);
+    if (cls === 'Druida') return 13 + dex;
+    if (cls === 'Paladín') return 18;
+    if (cls === 'Guerrero' && builderData.classEquipmentChoice === 'A') return 16;
+    if (cls === 'Guerrero' && builderData.classEquipmentChoice === 'B') return 12 + dex;
+    if (cls === 'Explorador') return 12 + dex;
+    if (cls === 'Bardo' || cls === 'Brujo' || cls === 'Pícaro') return 11 + dex;
+    return 10 + dex;
+  }
+  function builderStartingACFormula(): string {
+    const cls=builderData.className, dex=builderData.classEquipmentChoice;
+    if(cls==='Bárbaro') return '10 + DES + CON (Defensa sin armadura)';
+    if(cls==='Monje') return '10 + DES + SAB (Defensa sin armadura)';
+    if(cls==='Brujo' && builderData.classSpecialChoice==='Armadura de sombras') return '13 + DES (Armadura de mago)';
+    if(builderData.classEquipmentChoice!=='A' && !(cls==='Guerrero' && dex==='B')) return '10 + DES (sin armadura)';
+    if(cls==='Clérigo') return '13 + DES (máx. +2) + escudo (camisa de malla)';
+    if(cls==='Druida') return '11 + DES + escudo (armadura de cuero)';
+    if(cls==='Paladín') return '16 + escudo (cota de malla)';
+    if(cls==='Guerrero' && dex==='A') return '16 (cota de malla)';
+    if(cls==='Guerrero' && dex==='B') return '12 + DES (cuero tachonado)';
+    if(cls==='Explorador') return '12 + DES (cuero tachonado)';
+    if(cls==='Bardo' || cls==='Brujo' || cls==='Pícaro') return '11 + DES (armadura de cuero)';
+    return '10 + DES (sin armadura)';
+  }
+  function builderModifier(score:number) { return Math.floor((score - 10) / 2); }
+  function builderOriginFeatChoicesOk(feat:string,choices:string[],cantrips:string[],spell:string) {
+    if (['Habilidoso','Fabricante','Músico'].includes(feat)) {
+      const options=builderFeatChoiceOptions(feat);
+      return choices.length===3 && new Set(choices).size===3 && choices.every(choice=>options.includes(choice));
+    }
+    const magicClass=builderMagicInitiateClass(feat);
+    if (magicClass) return cantrips.length===2 && new Set(cantrips).size===2 && cantrips.every(name=>BUILDER_SPELL_LISTS[magicClass].cantrips.includes(name)) && BUILDER_SPELL_LISTS[magicClass].level1.includes(spell);
+    return true;
+  }
+  function builderStepMissingFields(step:number): string[] {
+    const missing:string[]=[];
+    const cls=BUILDER_CLASS_DATA[builderData.className];
+    const background=BUILDER_BACKGROUND_DATA[builderData.background];
+    const backgroundFeat=background.feat;
+    const featSkills=[...builderData.backgroundFeatChoices,...builderData.speciesFeatChoices].filter(choice=>BUILDER_SKILL_OPTIONS.includes(choice));
+    const add=(condition:boolean,message:string)=>{if(condition) missing.push(message);};
+
+    if(step===2) {
+      const toolOptions=BUILDER_BACKGROUND_TOOL_OPTIONS[builderData.background]||[];
+      add(toolOptions.length>0&&!toolOptions.includes(builderData.backgroundToolChoice),'Competencia con herramienta del trasfondo.');
+      add(!builderOriginFeatChoicesOk(backgroundFeat,builderData.backgroundFeatChoices,builderData.backgroundMagicCantrips,builderData.backgroundMagicSpell),'Elecciones de la dote del trasfondo.');
+      add(!builderValidFeatChoices(backgroundFeat,builderData.backgroundFeatChoices,'background'),'La dote del trasfondo contiene una elección incompatible o repetida con otra competencia.');
+    }
+
+    if(step===3) {
+      const speciesChoices=BUILDER_SPECIES_CHOICES[builderData.species]||[];
+      add(!builderData.name.trim(),'Nombre del personaje.');
+      add(speciesChoices.length>0&&!speciesChoices.includes(builderData.speciesChoice),'Linaje o variante de especie.');
+      add(['Aasimar','Humano','Tiefling'].includes(builderData.species)&&!['Pequeño','Mediano'].includes(builderData.speciesSize),'Tamaño de la especie.');
+      add(['Elfo','Gnomo','Tiefling'].includes(builderData.species)&&!['Inteligencia','Sabiduría','Carisma'].includes(builderData.speciesMagicAbility),'Aptitud mágica de linaje.');
+      add(['Elfo','Humano'].includes(builderData.species)&&(!isSpeciesSkillAllowed(builderData.species,builderData.speciesSkill,BUILDER_SKILL_OPTIONS)||background.skills.includes(builderData.speciesSkill)||featSkills.includes(builderData.speciesSkill)),'Habilidad adicional de especie: debe pertenecer a las opciones de la especie y no repetir una competencia del trasfondo o de una dote.');
+      if(builderData.species==='Humano') {
+        add(!isOriginFeatDistinct(builderData.species,backgroundFeat,builderData.speciesExtraFeat,BUILDER_FEATS),'La dote adicional humana debe ser válida y distinta de la dote del trasfondo.');
+        add(!builderOriginFeatChoicesOk(builderData.speciesExtraFeat,builderData.speciesFeatChoices,builderData.speciesMagicCantrips,builderData.speciesMagicSpell),'Elecciones de la dote de origen adicional humana.');
+        add(!builderValidFeatChoices(builderData.speciesExtraFeat,builderData.speciesFeatChoices,'species'),'La dote adicional humana contiene una elección incompatible o repetida con otra competencia.');
+      }
+    }
+
+    if(step===4) {
+      const values=Object.values(builderData.abilities).map(Number);
+      const sorted=[...values].sort((a,b)=>b-a);
+      const ok=builderData.method==='standard'?JSON.stringify(sorted)===JSON.stringify([15,14,13,12,10,8]):builderData.method==='pointBuy'?values.every(value=>value>=8&&value<=15)&&builderPointCost()===27:builderData.method==='rolled'?builderRolledScores.length===6&&JSON.stringify(sorted)===JSON.stringify([...builderRolledScores].sort((a,b)=>b-a)):builderData.method==='free'&&BUILDER_ABILITY_NAMES.every(name=>Number.isInteger(Number(builderData.abilities[name]))&&Number(builderData.abilities[name])>=1&&Number(builderData.abilities[name])<=20);
+      add(!ok,'Puntuaciones de característica: revisa el método elegido y sus seis valores.');
+    }
+
+    if(step===5) {
+      const allowed=background.abilities;
+      const choices=builderData.abilityIncreaseMode==='two'
+        ? [builderData.abilityIncrease2,builderData.abilityIncrease1]
+        : [builderData.abilityIncrease1,builderData.abilityIncrease2,builderData.abilityIncrease3];
+      const valid=isValidAbilityIncreases({mode:builderData.abilityIncreaseMode,choices,allowed,baseAbilities:builderData.abilities,abilityNames:BUILDER_ABILITY_NAMES,max:20});
+      add(!valid,'Distribución de aumentos de característica: revisa las opciones permitidas, evita repetir y no superes 20.');
+    }
+
+    if(step===6) {
+      const selected=builderData.classSkillChoices.filter(Boolean);
+      const validSkills=isValidUniqueSelection(selected,BUILDER_CLASS_SKILLS[builderData.className].options,BUILDER_CLASS_SKILLS[builderData.className].count,[...background.skills,builderData.speciesSkill,...featSkills]);
+      add(!validSkills,'Competencias de habilidad de clase: revisa la cantidad, las opciones y que no se repitan competencias.');
+      add(cls.weaponCount>0&&!isValidUniqueSelection(builderData.weaponMasteries,getAllowedWeaponMasteries(builderData.className,BUILDER_WEAPON_MASTERY_OPTIONS),cls.weaponCount),'Maestrías con armas: revisa la cantidad y elige únicamente armas permitidas para tu clase, sin repetir.');
+      const allSkillChoices=[...background.skills,...selected,builderData.speciesSkill,...featSkills].filter(Boolean);
+      add(new Set(allSkillChoices).size!==allSkillChoices.length,'Competencias de habilidad: hay una habilidad repetida entre el trasfondo, la especie, la clase o las dotes.');
+      const expectedTools=builderData.className==='Bardo'?3:builderData.className==='Monje'?1:0;
+      const validTools=builderData.className==='Bardo'?BUILDER_MUSICAL_INSTRUMENTS:builderData.className==='Monje'?[...BUILDER_ARTISAN_TOOLS,...BUILDER_MUSICAL_INSTRUMENTS]:[];
+      const featTools=[...builderData.backgroundFeatChoices,...builderData.speciesFeatChoices].filter(choice=>BUILDER_FEAT_TOOL_OPTIONS.includes(choice));
+      const backgroundTool=builderBackgroundToolDisplay();
+      const classTool=(cls.tool||'').replace(/\.$/,'');
+      const selectedToolChoices=[...featTools,...builderData.classToolsChoices].filter(Boolean);
+      add(!isValidUniqueSelection(builderData.classToolsChoices,validTools,expectedTools,[classTool,backgroundTool,...featTools])||new Set(selectedToolChoices).size!==selectedToolChoices.length,'Competencias con herramientas de clase: revisa la cantidad y evita repetir herramientas de clase, del trasfondo o de las dotes.');
+      add(cls.specialOptions.length>0&&!cls.specialOptions.includes(builderData.classSpecialChoice),(cls.specialLabel||'Elección especial de clase')+'.');
+      const eligibleExpertise=[...background.skills,...selected,builderData.speciesSkill,...featSkills].filter(Boolean);
+      add(builderData.className==='Pícaro'&&(builderData.classExpertise.length!==2||new Set(builderData.classExpertise).size!==2||!builderData.classExpertise.every(skill=>eligibleExpertise.includes(skill))),'Pericias de Pícaro: elige dos habilidades en las que ya tengas competencia.');
+    }
+
+    if(step===7) {
+      add(!['A','B'].includes(builderData.backgroundEquipment),'Opción de equipo del trasfondo.');
+      add(!['A','B',...(builderData.className==='Guerrero'?['C']:[])].includes(builderData.classEquipmentChoice),'Opción de equipo de clase.');
+    }
+
+    if(step===8) {
+      const bonus=(builderData.className==='Clérigo'&&builderData.classSpecialChoice==='Taumaturgo')||(builderData.className==='Druida'&&builderData.classSpecialChoice==='Naturalista')?1:0;
+      const cantripCount=cls.cantrips+bonus;
+      const cantripOptions=BUILDER_SPELL_LISTS[builderData.className]?.cantrips||[];
+      add(builderData.selectedCantrips.length!==cantripCount||new Set(builderData.selectedCantrips).size!==cantripCount||!builderData.selectedCantrips.every(name=>cantripOptions.includes(name)),'Trucos de clase: revisa la cantidad y las opciones seleccionadas.');
+      const spellOptions=BUILDER_SPELL_LISTS[builderData.className]?.level1||[];
+      add(builderData.selectedSpells.length!==cls.spells||new Set(builderData.selectedSpells).size!==cls.spells||!builderData.selectedSpells.every(name=>spellOptions.includes(name)),'Conjuros de nivel 1: revisa la cantidad y las opciones seleccionadas.');
+      add(cls.spellbook>0&&(builderData.wizardSpellbook.length!==cls.spellbook||new Set(builderData.wizardSpellbook).size!==cls.spellbook||!builderData.wizardSpellbook.every(name=>BUILDER_SPELL_LISTS.Mago.level1.includes(name))||!builderData.selectedSpells.every(name=>builderData.wizardSpellbook.includes(name))),'Libro de conjuros del Mago: debe contener los conjuros preparados y no repetir opciones.');
+      if(builderData.className==='Brujo'&&builderData.classSpecialChoice==='Pacto del grimorio') {
+        add(builderData.warlockTomeCantrips.length!==3||new Set(builderData.warlockTomeCantrips).size!==3||!builderData.warlockTomeCantrips.every(name=>BUILDER_TOME_CANTRIPS.includes(name)&&!builderData.selectedCantrips.includes(name)),'Trucos del Pacto del grimorio: elige tres opciones distintas de tus trucos de clase.');
+        add(builderData.warlockTomeRituals.length!==2||new Set(builderData.warlockTomeRituals).size!==2||!builderData.warlockTomeRituals.every(name=>BUILDER_TOME_RITUALS.includes(name)&&!builderData.selectedSpells.includes(name)),'Conjuros rituales del Pacto del grimorio: elige dos opciones distintas de tus conjuros de clase.');
+      }
+    }
+
+    if(step===9) {
+      add(builderData.languages.length!==2||new Set(builderData.languages).size!==2||!builderData.languages.every(language=>BUILDER_STANDARD_LANGUAGES.includes(language)),'Idiomas adicionales: selecciona exactamente dos idiomas distintos.');
+      add(builderData.className==='Pícaro'&&(!builderData.rogueLanguage||!BUILDER_LANGUAGES.includes(builderData.rogueLanguage)||builderData.rogueLanguage==='Jerga de ladrones'||builderData.languages.includes(builderData.rogueLanguage)),'Idioma adicional de Pícaro: elige un idioma válido que no esté repetido.');
+    }
+
+    if(step===10) add(!['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'].includes(builderData.alignment),'Alineamiento.');
+    return missing;
+  }
+
+  function builderMissingFields(): string[] {
+    return [2,3,4,5,6,7,8,9,10].flatMap(step=>builderStepMissingFields(step));
+  }
+
+  function builderCanFinish():boolean {
+    return builderMissingFields().length===0;
+  }
+  function builderStepIsComplete(index:number):boolean {
+    if(index===0) return builderStep>0;
+    if(index===1) return builderClassChosen && builderStep>1;
+    if(index===2) return builderBackgroundChosen && builderBackgroundSetup && builderStep>2 && builderStepMissingFields(2).length===0;
+    if(index===3) return builderSpeciesChosen && builderSpeciesSetup && builderStep>3 && builderStepMissingFields(3).length===0;
+    if(index>=4 && index<=10) return builderStep>index && builderStepMissingFields(index).length===0;
+    if(index===11) return builderStep===11 && builderCanFinish();
+    return false;
+  }
+  type BuilderChoiceField = 'backgroundFeatChoices'|'backgroundMagicCantrips'|'speciesFeatChoices'|'speciesMagicCantrips'|'languages'|'classExpertise'|'weaponMasteries'|'classToolsChoices'|'classSkillChoices'|'warlockTomeCantrips'|'warlockTomeRituals'|'selectedCantrips'|'wizardSpellbook'|'selectedSpells';
+  let builderStepError = '';
+  let choiceCursorProgress: {x:number;y:number;count:number;max:number} | null = null;
+  let choiceCursorPosition = {x:0,y:0};
+  function trackChoiceCursor(event:PointerEvent) {
+    choiceCursorPosition = {x:event.clientX,y:event.clientY};
+    const target = event.target as HTMLElement | null;
+    const option = target?.closest('label.builder-checkbox, label.builder-choice-option, .builder-choice-option');
+    const checkbox = option?.querySelector('input[type="checkbox"]') as HTMLInputElement | null;
+    if(!checkbox || checkbox.disabled) { choiceCursorProgress = null; return; }
+    const field = checkbox.closest('.builder-choice-field') || option?.closest('.builder-choice-field');
+    const heading = field?.querySelector('.builder-choice-heading span');
+    const match = (heading?.textContent || '').match(/(\d+)\s*\/\s*(\d+)/);
+    choiceCursorProgress = match
+      ? {x:event.clientX,y:event.clientY,count:Number(match[1]),max:Number(match[2])}
+      : null;
+  }
+  function builderToggleChoice(field:BuilderChoiceField, choice:string, max:number, event:Event) {
+    const current=[...(builderData[field] as string[])];
+    const checkbox=event.currentTarget as HTMLInputElement;
+    const checked=checkbox.checked;
+    let updated:string[];
+    if(checked) {
+      if(current.includes(choice)) return;
+      if(current.length>=max) { checkbox.checked=false; return; }
+      updated=[...current,choice];
+    } else {
+      updated=current.filter(value=>value!==choice);
+    }
+    const nextData:any={...builderData,[field]:updated};
+    if(field==='wizardSpellbook'&&!checked) {
+      nextData.selectedSpells=builderData.selectedSpells.filter(value=>value!==choice);
+    }
+    builderData=nextData;
+    choiceCursorProgress = {...choiceCursorPosition,count:updated.length,max};
+    builderStepError='';
+  }
+  function builderStepCanAdvance():boolean {
+    if(builderStep===0||builderStep===1) return true;
+    if(builderStep===2) return builderBackgroundChosen&&builderBackgroundSetup&&builderStepMissingFields(2).length===0;
+    if(builderStep===3) return builderSpeciesChosen&&builderSpeciesSetup&&builderStepMissingFields(3).length===0;
+    if(builderStep>=4&&builderStep<=10) return builderStepMissingFields(builderStep).length===0;
+    if(builderStep===11) return builderCanFinish();
+    return false;
+  }
+  function keepBuilderAtTop() {
+    requestAnimationFrame(() => document.querySelector('.builder-panel')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  }
+  function builderGoToStep(index:number) {
+    if(index<0 || index>=builderStep) return;
+    if(index===2) {
+      builderBackgroundSetup=false;
+      if(builderBackgroundChosen) builderBackgroundSlideIndex=Math.max(0,BUILDER_BACKGROUNDS.indexOf(builderData.background));
+    }
+    builderStep=index;
+    builderStepError='';
+    keepBuilderAtTop();
+  }
+  function builderChoosePortrait(portrait:string) {
+    builderData={...builderData,portrait};
+    builderStepError='';
+  }
+  function builderNext() {
+    if(builderStep<11) {
+      if(builderStep===1) {
+        builderSelectClass(builderDisplayedClass);
+        builderClassChosen=true;
+      }
+      if(builderStep===2 && !builderBackgroundSetup) {
+        if(!builderBackgroundChosen || builderData.background!==BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]) builderChooseBackground(BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]);
+        builderBackgroundSetup=true; builderStepError=''; keepBuilderAtTop(); return;
+      }
+      if(builderStep===3 && !builderSpeciesSetup) {
+        if(!builderSpeciesChosen || builderData.species!==BUILDER_SPECIES[builderSpeciesSlideIndex]) builderChooseSpecies(BUILDER_SPECIES[builderSpeciesSlideIndex]);
+        builderSpeciesSetup=true;
+        if(!nameSuggestionGenerated && !builderData.name.trim()) generateCharacterName();
+        builderStepError=''; keepBuilderAtTop(); return;
+      }
+      if(!builderStepCanAdvance()) {
+        const stepFields=builderStepMissingFields(builderStep);
+        builderStepError=stepFields.length
+          ? 'Falta completar lo siguiente para avanzar:\\n• '+stepFields.join('\\n• ')
+          : 'Hay una elección obligatoria incompleta en este paso. Revisa los campos visibles y vuelve a intentarlo.';
+        requestAnimationFrame(()=>document.querySelector('.builder-step-error')?.scrollIntoView({block:'center',behavior:'smooth'}));
+        return;
+      }
+      builderStepError=''; builderStep+=1; keepBuilderAtTop();
+    }
+  }
+  function builderBack() { if(builderStep===2&&builderBackgroundSetup){builderBackgroundSetup=false;builderStepError='';keepBuilderAtTop();return;} if(builderStep===3&&builderSpeciesSetup){builderSpeciesSetup=false;builderStepError='';keepBuilderAtTop();return;} if(builderStep>0){if(builderStep===2&&builderClassChosen){builderClassSlideIndex=Math.max(0,BUILDER_CLASSES.indexOf(builderData.className));}if(builderStep===3&&builderBackgroundChosen){builderBackgroundSlideIndex=Math.max(0,BUILDER_BACKGROUNDS.indexOf(builderData.background));}if(builderStep===4&&builderSpeciesChosen){builderSpeciesSlideIndex=Math.max(0,BUILDER_SPECIES.indexOf(builderData.species));}builderStep-=1;builderStepError='';keepBuilderAtTop();} }
+  const WEAPON_PROFILES: Record<string,{damage:string;damageType:string;category:'simple'|'martial';ability:'strength'|'dexterity'|'finesse';properties:string}> = {
+    'Garrote':{damage:'1d4',damageType:'contundente',category:'simple',ability:'strength',properties:'Ligera'},
+    'Daga':{damage:'1d4',damageType:'perforante',category:'simple',ability:'finesse',properties:'Sutil, ligera, arrojadiza (6/18 m)'},
+    'Garrote grande':{damage:'1d8',damageType:'contundente',category:'simple',ability:'strength',properties:'A dos manos'},
+    'Hacha de mano':{damage:'1d6',damageType:'cortante',category:'simple',ability:'strength',properties:'Ligera, arrojadiza (6/18 m)'},
+    'Jabalina':{damage:'1d6',damageType:'perforante',category:'simple',ability:'strength',properties:'Arrojadiza (9/36 m)'},
+    'Martillo ligero':{damage:'1d4',damageType:'contundente',category:'simple',ability:'strength',properties:'Ligera, arrojadiza (6/18 m)'},
+    'Maza':{damage:'1d6',damageType:'contundente',category:'simple',ability:'strength',properties:'—'},
+    'Bastón':{damage:'1d6',damageType:'contundente',category:'simple',ability:'strength',properties:'Versátil (1d8)'},
+    'Hoz':{damage:'1d4',damageType:'cortante',category:'simple',ability:'strength',properties:'Ligera'},
+    'Lanza':{damage:'1d6',damageType:'perforante',category:'simple',ability:'strength',properties:'Arrojadiza (6/18 m), versátil (1d8)'},
+    'Dardo':{damage:'1d4',damageType:'perforante',category:'simple',ability:'finesse',properties:'Arrojadiza (6/18 m)'},
+    'Arco corto':{damage:'1d6',damageType:'perforante',category:'simple',ability:'dexterity',properties:'Munición (24/96 m), a dos manos'},
+    'Ballesta ligera':{damage:'1d8',damageType:'perforante',category:'simple',ability:'dexterity',properties:'Munición (24/96 m), carga, a dos manos'},
+    'Honda':{damage:'1d4',damageType:'contundente',category:'simple',ability:'dexterity',properties:'Munición (9/36 m)'},
+    'Hacha de guerra':{damage:'1d8',damageType:'cortante',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
+    'Mangual':{damage:'1d8',damageType:'contundente',category:'martial',ability:'strength',properties:'—'},
+    'Alabarda':{damage:'1d10',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, alcance, a dos manos'},
+    'Hacha a dos manos':{damage:'1d12',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, a dos manos'},
+    'Espadón':{damage:'2d6',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, a dos manos'},
+    'Guja':{damage:'1d10',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, alcance, a dos manos'},
+    'Lanza de caballería':{damage:'1d10',damageType:'perforante',category:'martial',ability:'strength',properties:'Alcance, especial'},
+    'Espada larga':{damage:'1d8',damageType:'cortante',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
+    'Maza a dos manos':{damage:'2d6',damageType:'contundente',category:'martial',ability:'strength',properties:'Pesada, a dos manos'},
+    'Lucero del alba':{damage:'1d8',damageType:'perforante',category:'martial',ability:'strength',properties:'—'},
+    'Pica':{damage:'1d10',damageType:'perforante',category:'martial',ability:'strength',properties:'Pesada, alcance, a dos manos'},
+    'Estoque':{damage:'1d8',damageType:'perforante',category:'martial',ability:'finesse',properties:'Sutil'},
+    'Cimitarra':{damage:'1d6',damageType:'cortante',category:'martial',ability:'finesse',properties:'Sutil, ligera'},
+    'Espada corta':{damage:'1d6',damageType:'perforante',category:'martial',ability:'finesse',properties:'Sutil, ligera'},
+    'Tridente':{damage:'1d8',damageType:'perforante',category:'martial',ability:'strength',properties:'Arrojadiza (6/18 m), versátil (1d10)'},
+    'Pico de guerra':{damage:'1d8',damageType:'perforante',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
+    'Martillo de guerra':{damage:'1d8',damageType:'contundente',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
+    'Látigo':{damage:'1d4',damageType:'cortante',category:'martial',ability:'finesse',properties:'Sutil, alcance'},
+    'Arco largo':{damage:'1d8',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (45/180 m), pesada, a dos manos'},
+    'Ballesta de mano':{damage:'1d6',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (9/36 m), ligera, carga'},
+    'Ballesta pesada':{damage:'1d10',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (30/120 m), pesada, carga, a dos manos'},
+    'Cerbatana':{damage:'1',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (7,5/30 m), carga'},
+    'Mosquete':{damage:'1d12',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (12/36 m), carga, a dos manos'},
+    'Pistola':{damage:'1d10',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (9/27 m), carga'}
+  };
+  function weaponAttackDetails(target:RawSheet,names:string): string {
+    const proficiency=getCharacterNumber(target,'COMBATE','Bonificador por competencia',2);
+    const strength=getCharacterNumber(target,'ATRIBUTOS','Fuerza',10);
+    const dexterity=getCharacterNumber(target,'ATRIBUTOS','Destreza',10);
+    const strengthMod=Math.floor((strength-10)/2), dexterityMod=Math.floor((dexterity-10)/2);
+    const profText=normalizeLevelText(getCharacterStat(target,'COMPETENCIAS','Armas'));
+    const masteryText=normalizeLevelText(getCharacterStat(target,'ATAQUES','Maestrías con armas'));
+    return names.split(/[,;\n]+/).map(name=>name.trim()).filter(Boolean).map(name=>{
+      const profile=WEAPON_PROFILES[name];
+      if(!profile) return name+': perfil de daño no disponible en los datos de armas.';
+      const abilityMod=profile.ability==='finesse'?Math.max(strengthMod,dexterityMod):profile.ability==='dexterity'?dexterityMod:strengthMod;
+      const normalizedName=normalizeLevelText(name);
+      const proficient=(profile.category==='simple'&&profText.includes('sencillas'))||
+        (profile.category==='martial'&&profText.includes('marciales'))||
+        profText.includes(normalizedName)||
+        (classWeaponSpecialProficiency(profText,profile,name));
+      const attackBonus=abilityMod+(proficient?proficiency:0);
+      const damageBonus=abilityMod===0?'':(abilityMod>0?'+':'')+abilityMod;
+      const mastery=masteryText.includes(normalizedName)?' · Maestría elegida':'';
+      return name+': ataque '+signedBonus(attackBonus)+' · '+profile.damage+damageBonus+' '+profile.damageType+
+        ' · '+profile.properties+(proficient?'':' · Sin competencia')+mastery;
+    }).join('\n');
+  }
+  function classWeaponSpecialProficiency(profText:string,profile:any,name:string):boolean {
+    const n=normalizeLevelText(name);
+    if(profText.includes('armas marciales con propiedad ligera o sutil')) return profile.category==='martial'&&/sutil|ligera/i.test(profile.properties);
+    if(profText.includes('armas marciales cuerpo a cuerpo ligeras')) return profile.category==='martial'&&/ligera/i.test(profile.properties);
+    return false;
+  }
+  const BUILDER_FIXED_SPECIES_SIZE: Record<string,string> = {
+    'Dracónido':'Mediano','Enano':'Mediano','Elfo':'Mediano','Gnomo':'Pequeño',
+    'Goliat':'Mediano','Mediano':'Pequeño','Orco':'Mediano'
+  };
+  const SKILL_ABILITY_MAP: Record<string,string> = {
+    'Acrobacias':'Destreza','Atletismo':'Fuerza','Conocimiento arcano':'Inteligencia','Engaño':'Carisma',
+    'Historia':'Inteligencia','Interpretación':'Carisma','Intimidación':'Carisma','Investigación':'Inteligencia',
+    'Juego de manos':'Destreza','Medicina':'Sabiduría','Naturaleza':'Inteligencia','Perspicacia':'Sabiduría',
+    'Persuasión':'Carisma','Percepción':'Sabiduría','Religión':'Inteligencia','Sigilo':'Destreza',
+    'Supervivencia':'Sabiduría','Trato con animales':'Sabiduría'
+  };
+  function signedBonus(value:number): string { return (value>=0?'+':'')+value; }
+  function getSpellRecord(name:string): any {
+    const clean=String(name||'').replace(/\s*\([^)]*\)\s*$/,'').replace(/^Libro:\s*/i,'').trim();
+    return (SPELLS as any[]).find(spell=>normalizeLevelText(spell.name)===normalizeLevelText(clean)) || null;
+  }
+  function describeSpells(names:string[]): string {
+    const unique=[...new Set(names.map(name=>String(name||'').trim()).filter(Boolean))];
+    return unique.map(name=>{
+      const spell=getSpellRecord(name);
+      if(!spell) return name+'\nDatos descriptivos no disponibles en el catálogo de conjuros.';
+      return spell.name+' · '+(spell.level===0?'Truco':'Nivel '+spell.level)+' · '+spell.school+
+        '\nTiempo: '+(spell.castingTime||'—')+' · Alcance: '+(spell.range||'—')+
+        '\nComponentes: '+(spell.components||'—')+' · Duración: '+(spell.duration||'—')+
+        '\n'+(spell.description||'Descripción no disponible.');
+    }).join('\n\n');
+  }
+  function equipmentLines(value:string): string {
+    return String(value||'')
+      .replace(/\b\d+\s*po\b/gi,'')
+      .replace(/\s+y\s*\.?\s*$/i,'')
+      .replace(/\s*\.\s*/g,', ')
+      .split(',')
+      .map(item=>item.trim().replace(/^y\s+/i,'').replace(/\s+y$/i,'').replace(/\s*\.$/,''))
+      .filter(item=>item && !/^\d+\s*po$/i.test(item))
+      .map(item=>'• '+item).join('\n') || '—';
+  }
+  function refreshDerivedCharacterSheet(target:RawSheet) {
+    const proficiency=Math.max(2,getCharacterNumber(target,'COMBATE','Bonificador por competencia',2));
+    const scores:Record<string,number>={};
+    for(const ability of BUILDER_ABILITY_NAMES) scores[ability]=getCharacterNumber(target,'ATRIBUTOS',ability,10);
+    const armorFormula=getCharacterStat(target,'COMBATE','Fórmula de clase de armadura');
+    if(armorFormula) {
+      const dexMod=Math.floor((scores.Destreza-10)/2),conMod=Math.floor((scores.Constitución-10)/2),wisMod=Math.floor((scores.Sabiduría-10)/2),chaMod=Math.floor((scores.Carisma-10)/2);
+      let ac:number|null=null;
+      const shopArmorMatch=armorFormula.match(/^SHOP_ARMOR:(\d+):(-?\d+):(\d+)$/);
+      if(shopArmorMatch) ac=Number(shopArmorMatch[1])+(Number(shopArmorMatch[2])<0?0:Math.min(Number(shopArmorMatch[2]),dexMod))+Number(shopArmorMatch[3]);
+      else if(armorFormula.startsWith('10 + DES + CON')) ac=10+dexMod+conMod;
+      else if(armorFormula.startsWith('10 + DES + CAR')) ac=10+dexMod+chaMod;
+      else if(armorFormula.startsWith('10 + DES + SAB')) ac=10+dexMod+wisMod;
+      else if(armorFormula.startsWith('13 + DES (máx. +2)')) ac=13+Math.min(2,dexMod)+2;
+      else if(armorFormula.startsWith('11 + DES + escudo')) ac=11+dexMod+2;
+      else if(armorFormula.startsWith('16 + escudo')) ac=18;
+      else if(armorFormula.startsWith('16 (cota de malla)')) ac=16;
+      else if(armorFormula.startsWith('12 + DES')) ac=12+dexMod;
+      else if(armorFormula.startsWith('13 + DES')) ac=13+dexMod;
+      else if(armorFormula.startsWith('11 + DES')) ac=11+dexMod;
+      else if(armorFormula.startsWith('10 + DES')) ac=10+dexMod;
+      if(ac!==null) setCharacterStat(target,'COMBATE','Armor Class',String(ac));
+    }
+    const skillRaw=getCharacterStat(target,'COMPETENCIAS','Skills');
+    const skillText=normalizeLevelText(skillRaw);
+    const expertiseMatch=String(skillRaw).match(/pericia\s*:\s*([^\n;]+)/i);
+    const expertise=normalizeLevelText(expertiseMatch?.[1]||'');
+    const classFeatureText=normalizeLevelText(getCharacterStat(target,'RASGOS Y DOTES','Rasgos de clase'));
+    const featureSkillBonuses:Record<string,number>={};
+    if(classFeatureText.includes('orden primigenia') && classFeatureText.includes('naturalista')) {
+      const bonus=Math.max(1,Math.floor((scores.Sabiduría-10)/2));
+      featureSkillBonuses['Conocimiento arcano']=bonus;
+      featureSkillBonuses['Naturaleza']=bonus;
+    }
+    if(classFeatureText.includes('orden divina') && classFeatureText.includes('taumaturgo')) {
+      const bonus=Math.max(1,Math.floor((scores.Sabiduría-10)/2));
+      featureSkillBonuses['Conocimiento arcano']=bonus;
+      featureSkillBonuses['Religión']=bonus;
+    }
+    for(const [skill,ability] of Object.entries(SKILL_ABILITY_MAP)) {
+      const normalized=normalizeLevelText(skill);
+      const proficient=skillText.includes(normalized);
+      const expert=proficient && expertise.includes(normalized);
+      const modifier=Math.floor((scores[ability]-10)/2)+(proficient?proficiency:0)+(expert?proficiency:0)+(featureSkillBonuses[skill]||0);
+      setCharacterStat(target,'HABILIDADES',skill,signedBonus(modifier)+(expert?' · Pericia':proficient?' · Competente':''));
+    }
+    const savesText=normalizeLevelText(getCharacterStat(target,'COMBATE','Salvaciones'));
+    for(const ability of BUILDER_ABILITY_NAMES) {
+      const proficient=savesText.includes(normalizeLevelText(ability));
+      const modifier=Math.floor((scores[ability]-10)/2)+(proficient?proficiency:0);
+      setCharacterStat(target,'SALVACIONES',ability,signedBonus(modifier)+(proficient?' · Competente':''));
+    }
+    const featText=normalizeLevelText([
+      getCharacterStat(target,'RASGOS Y DOTES','Dote de origen'),
+      getCharacterStat(target,'RASGOS Y DOTES','Dotes adicionales'),
+      getCharacterStat(target,'DOTE Y OPCIONES','Dote de origen')
+    ].join(' '));
+    const initiative=Math.floor((scores.Destreza-10)/2)+(featText.includes('alerta')?proficiency:0);
+    setCharacterStat(target,'COMBATE','Initiative',signedBonus(initiative));
+    const perception=Math.floor((scores.Sabiduría-10)/2)+(skillText.includes('percepcion')?proficiency:0)+
+      (expertise.includes('percepcion')&&skillText.includes('percepcion')?proficiency:0);
+    setCharacterStat(target,'COMBATE','Percepción pasiva',10+perception);
+    const spellAbility=getCharacterStat(target,'CONJUROS','Aptitud mágica');
+    if(BUILDER_ABILITY_NAMES.includes(spellAbility)) {
+      const spellMod=Math.floor((scores[spellAbility]-10)/2);
+      setCharacterStat(target,'CONJUROS','CD de salvación',8+spellMod+proficiency);
+      setCharacterStat(target,'CONJUROS','Ataque de conjuro',signedBonus(spellMod+proficiency));
+    }
+    const speciesSpellAbility=getCharacterStat(target,'CONJUROS','Aptitud mágica de especie');
+    if(BUILDER_ABILITY_NAMES.includes(speciesSpellAbility)) {
+      const speciesSpellMod=Math.floor((scores[speciesSpellAbility]-10)/2);
+      setCharacterStat(target,'CONJUROS','CD de especie',8+speciesSpellMod+proficiency);
+      setCharacterStat(target,'CONJUROS','Ataque de conjuro de especie',signedBonus(speciesSpellMod+proficiency));
+    }
+    for(const [abilityField,dcField,attackField] of [['Aptitud mágica de trasfondo','CD de trasfondo','Ataque de conjuro de trasfondo'],['Aptitud mágica de dote','CD de dote','Ataque de conjuro de dote']]) {
+      const ability=getCharacterStat(target,'CONJUROS',abilityField);
+      if(BUILDER_ABILITY_NAMES.includes(ability)) {
+        const abilityMod=Math.floor((scores[ability]-10)/2);
+        setCharacterStat(target,'CONJUROS',dcField,8+abilityMod+proficiency);
+        setCharacterStat(target,'CONJUROS',attackField,signedBonus(abilityMod+proficiency));
+      }
+    }
+    const subclassSpellAbility=getCharacterStat(target,'CONJUROS','Aptitud mágica de subclase');
+    if(BUILDER_ABILITY_NAMES.includes(subclassSpellAbility)) {
+      const subclassSpellMod=Math.floor((scores[subclassSpellAbility]-10)/2);
+      setCharacterStat(target,'CONJUROS','CD de subclase',8+subclassSpellMod+proficiency);
+      setCharacterStat(target,'CONJUROS','Ataque de conjuro de subclase',signedBonus(subclassSpellMod+proficiency));
+    }
+    const rangerStyleSpellAbility=getCharacterStat(target,'CONJUROS','Aptitud mágica de estilo de combate');
+    if(BUILDER_ABILITY_NAMES.includes(rangerStyleSpellAbility)) {
+      const rangerStyleSpellMod=Math.floor((scores[rangerStyleSpellAbility]-10)/2);
+      setCharacterStat(target,'CONJUROS','CD de estilo de combate',8+rangerStyleSpellMod+proficiency);
+      setCharacterStat(target,'CONJUROS','Ataque de conjuro de estilo de combate',signedBonus(rangerStyleSpellMod+proficiency));
+    }
+    const spellText=[
+      getCharacterStat(target,'CONJUROS','Trucos'),
+      getCharacterStat(target,'CONJUROS','Trucos de clase'),
+      getCharacterStat(target,'CONJUROS','Conjuros preparados de clase'),
+      getCharacterStat(target,'CONJUROS','Libro de conjuros'),
+      getCharacterStat(target,'CONJUROS','Conjuros de especie'),
+      getCharacterStat(target,'CONJUROS','Conjuros de trasfondo'),
+      getCharacterStat(target,'CONJUROS','Conjuros de dote'),
+      getCharacterStat(target,'CONJUROS','Arcanum místico'),
+      getCharacterStat(target,'CONJUROS','Conjuros de escuela'),
+      getCharacterStat(target,'CONJUROS','Maestría sobre conjuros nivel 1'),
+      getCharacterStat(target,'CONJUROS','Maestría sobre conjuros nivel 2'),
+      getCharacterStat(target,'CONJUROS','Conjuros característicos'),
+      getCharacterStat(target,'CONJUROS','Conjuros de nivel 1'),
+      getCharacterStat(target,'CONJUROS','Trucos de subclase'),
+      getCharacterStat(target,'CONJUROS','Conjuros preparados de subclase'),
+      getCharacterStat(target,'CONJUROS','Conjuros adicionales de subclase')
+    ].join(',');
+    const spellNames=spellText.replace(/Libro:\s*/gi,'').replace(/Preparados:\s*/gi,'')
+      .split(/[,;\n]+/).map(value=>value.replace(/\s*\([^)]*\)\s*$/,'').trim())
+      .filter(value=>value && !/^(libro:|preparados:)/i.test(value));
+    if(spellNames.length) setCharacterStat(target,'DETALLE DE CONJUROS','Conjuros y descripciones',describeSpells(spellNames));
+    const weaponNames=getCharacterStat(target,'ATAQUES','Armas incluidas en el equipo');
+    if(weaponNames) setCharacterStat(target,'ATAQUES','Perfiles de ataque',weaponAttackDetails(target,weaponNames));
+  }
+  function buildLevelOneSheet() {
+    const b = builderData;
+    const mod = (n:number) => (builderModifier(n) >= 0 ? '+' : '') + builderModifier(n);
+    const finalAbilities = builderAdjustedAbilities();
+    const con = Number(finalAbilities.Constitución) || 10;
+    const hp = (BUILDER_HIT_DIE[b.className] || 8) + builderModifier(con) + (b.species === 'Enano' ? 1 : 0) + ([b.feat,b.species === 'Humano' ? b.speciesExtraFeat : ''].includes('Duro') ? 2 : 0);
+    const proficiency = '+2';
+    const classData = BUILDER_CLASS_DATA[b.className];
+    const classEquipment = b.classEquipmentChoice === 'B' ? classData.equipmentB : b.classEquipmentChoice === 'C' && b.className === 'Guerrero' ? '155 po.' : classData.equipmentA;
+    const classEquipmentDetail = b.className === 'Bardo' && b.classEquipmentChoice === 'A' && b.classToolsChoices.length ? 'Instrumento incluido: ' + b.classToolsChoices[0] + '.' : '';
+    const classChoices = [b.classSpecialChoice ? classData.specialLabel + ': ' + b.classSpecialChoice : '',builderClassChoiceDescription(b.className,b.classSpecialChoice), b.weaponMasteries.length ? 'Maestrías con armas: ' + b.weaponMasteries.join(', ') : '', b.classToolsChoices.length ? 'Competencias de herramientas: ' + b.classToolsChoices.join(', ') : '', b.className === 'Brujo' && b.classSpecialChoice === 'Pacto del grimorio' ? 'Trucos del grimorio: ' + b.warlockTomeCantrips.join(', ') + '; rituales: ' + b.warlockTomeRituals.join(', ') : ''].filter(Boolean).join('\n');
+    const speciesChoices = [b.speciesChoice ? 'Elección de especie: ' + b.speciesChoice : '',builderSpeciesChoiceDescription(b.species,b.speciesChoice,b.speciesMagicAbility), ['Elfo','Gnomo','Tiefling'].includes(b.species) ? 'Aptitud mágica de linaje: ' + b.speciesMagicAbility : '', ['Aasimar','Humano','Tiefling'].includes(b.species) ? 'Tamaño: ' + b.speciesSize : ''].filter(Boolean).join('; ');
+    const speciesCantrips = b.species === 'Aasimar' ? ['Luz'] : b.species === 'Elfo' ? (b.speciesChoice === 'Alto elfo' ? ['Prestidigitación'] : b.speciesChoice === 'Drow' ? ['Luces danzantes'] : ['Saber druídico']) : b.species === 'Gnomo' ? (b.speciesChoice === 'Gnomo de las rocas' ? ['Prestidigitación','Reparar'] : ['Ilusión menor']) : b.species === 'Tiefling' ? ['Taumaturgia', b.speciesChoice === 'Abisal' ? 'Rociada venenosa' : b.speciesChoice === 'Ctónico' ? 'Toque helado' : 'Descarga de fuego'] : [];
+    const features = [classData.features, classChoices, BUILDER_SPECIES_TRAITS[b.species] || '', speciesChoices, b.traits].filter(Boolean).join('\n');
+    const general = (name:string, values:string[]) => ({
+      heading: { id: 1, name, stats: values.map((label,i)=>({id:i+1,name:label,value:''})) },
+      values: { id: 2, name:'VALORES', stats: values.map((_,i)=>({id:i+1,name:'✎',value:''})) }
+    });
+    const pairs = [
+      general('PERSONAJE',['Nombre','Clase','Subclase','Nivel','Especie','Trasfondo','Alineamiento','Experiencia','Jugador','Edad','Altura']),
+      general('ATRIBUTOS',BUILDER_ABILITY_NAMES),
+      general('COMBATE',['Puntos de golpe actuales','Puntos de golpe máximos','Dados de golpe','Armor Class','Initiative','Speed','Bonificador por competencia','Salvaciones','Fórmula de clase de armadura']),
+      general('SALVACIONES',BUILDER_ABILITY_NAMES),
+      general('HABILIDADES',BUILDER_SKILL_OPTIONS),
+      general('COMPETENCIAS',['Skills','Herramientas','Armaduras','Armas','Languages']),
+      general('RASGOS Y DOTES',['Rasgos de clase','Rasgos de especie','Dote de origen','Otros rasgos','Formas salvajes conocidas','Opciones de metamagia','Invocaciones sobrenaturales','Detalles de invocaciones','Maniobras de maestro del combate','Estilos de combate','Opciones de dote']),
+      general('CONJUROS',['Aptitud mágica','CD de salvación','Ataque de conjuro','Trucos','Conjuros de nivel 1','Espacios de conjuro','Trucos máximos','Conjuros preparados máximos','Espacios por nivel','Trucos de clase','Conjuros preparados de clase','Libro de conjuros','Conjuros de especie','Aptitud mágica de especie','CD de especie','Ataque de conjuro de especie','Conjuros de trasfondo','Aptitud mágica de trasfondo','CD de trasfondo','Ataque de conjuro de trasfondo','Conjuros de dote','Aptitud mágica de dote','CD de dote','Ataque de conjuro de dote','Trucos de subclase','Conjuros preparados de subclase','Aptitud mágica de subclase','CD de subclase','Ataque de conjuro de subclase','Trucos de estilo de combate','Aptitud mágica de estilo de combate','CD de estilo de combate','Ataque de conjuro de estilo de combate','Lista de conjuros de estilo de combate','Arcanum místico','Conjuros de escuela','Opción de Furia elemental','Opción de Golpes benditos','Maestría sobre conjuros nivel 1','Maestría sobre conjuros nivel 2','Conjuros característicos']),
+      general('EQUIPO',['Equipo inicial','Monedas']),
+      general('HISTORIA',['Apariencia','Rasgos de personalidad','Ideal','Vínculo','Defecto','Historia','Notas']),
+      general('PROGRESIÓN',['Nivel de clase','Rasgos de clase obtenidos']),
+      general('DETALLES DEL TRASFONDO',['Aumentos de característica permitidos','Skills','Herramienta','Dote de origen','Equipo del trasfondo']),
+      general('INVENTARIO',['Equipo de clase','Equipo de trasfondo','Equipo adicional']),
+      general('ATAQUES',['Armas incluidas en el equipo','Maestrías con armas','Competencia con armas','Perfiles de ataque']),
+      general('DETALLE DE CONJUROS',['Conjuros y descripciones']),
+      general('DETALLES DE ESPECIE',['Elección de especie','Rasgos de especie','Competencia adicional','Elecciones mágicas','Tamaño'])
+    ];
+    const put = (pair:number,index:number,value:string) => {
+      const target = pairs[pair];
+      if (!target || index < 0) throw new Error('No se encontró la sección o el campo de ficha solicitado (sección ' + pair + ', campo ' + index + ').');
+      const headingStats = target.heading.stats || (target.heading.stats = []);
+      if (index >= headingStats.length) throw new Error('La sección «' + target.heading.name + '» no contiene el campo esperado en la posición ' + (index + 1) + '.');
+      const valueSection = target.values || (target.values = { id: Date.now() + pair, name: 'VALORES', stats: [] });
+      const valueStats = valueSection.stats || (valueSection.stats = []);
+      if (index >= valueStats.length) throw new Error('La sección de valores «' + target.heading.name + '» no coincide con sus etiquetas.');
+      valueStats[index].value = value;
+    };
+    put(0,0,b.name || 'Personaje sin nombre'); put(0,1,b.className); put(0,2,'No disponible (se elige en nivel 3)'); put(0,3,'1'); put(0,4,b.species); put(0,5,b.background); put(0,6,b.alignment); put(0,7,'0 PX'); put(0,8,b.player || '—'); put(0,9,b.age || '—'); put(0,10,b.height || '—');
+    BUILDER_ABILITY_NAMES.forEach((a,i)=>put(1,i,String(finalAbilities[a])+' ('+mod(Number(finalAbilities[a]))+')'));
+    put(2,0,String(Math.max(1,hp))+' PG'); put(2,1,String(Math.max(1,hp))+' PG'); put(2,2,'1d'+(BUILDER_HIT_DIE[b.className] || 8)); put(2,3,String(builderStartingAC())); put(2,8,builderStartingACFormula()); put(2,4,(builderModifier(Number(finalAbilities.Destreza)) + ([b.feat,b.species === 'Humano' ? b.speciesExtraFeat : ''].includes('Alerta') ? 2 : 0) >= 0 ? '+' : '') + (builderModifier(Number(finalAbilities.Destreza)) + ([b.feat,b.species === 'Humano' ? b.speciesExtraFeat : ''].includes('Alerta') ? 2 : 0))); put(2,5,(b.species === 'Goliat' || (b.species === 'Elfo' && b.speciesChoice === 'Elfo de los bosques') ? '10,5 m' : '9 m')); put(2,6,proficiency); put(2,7,BUILDER_SAVES[b.className] || '—');
+    const allFeatChoices = [...b.backgroundFeatChoices, ...(b.species === 'Humano' ? b.speciesFeatChoices : [])];
+    const featSkills = allFeatChoices.filter(choice => BUILDER_SKILL_OPTIONS.includes(choice));
+    const featTools = allFeatChoices.filter(choice => !BUILDER_SKILL_OPTIONS.includes(choice));
+    const classArmorProficiency=b.className==='Clérigo' && b.classSpecialChoice==='Protector'?'Armaduras ligeras, medias y pesadas; escudos':b.className==='Druida' && b.classSpecialChoice==='Guardián'?'Armaduras ligeras y medias; escudos':BUILDER_ARMOR[b.className] || 'Según clase'; const classWeaponProficiency=b.className==='Clérigo' && b.classSpecialChoice==='Protector'?'Armas sencillas y marciales':b.className==='Druida' && b.classSpecialChoice==='Guardián'?'Armas sencillas y marciales':BUILDER_WEAPON_PROFICIENCIES[b.className] || 'Consultar clase';
+    put(5,0,[...BUILDER_BACKGROUND_DATA[b.background].skills, ...b.classSkillChoices.filter(Boolean), b.speciesSkill, ...featSkills, b.skills, b.classExpertise.length ? 'Pericia: ' + b.classExpertise.join(', ') : ''].filter(Boolean).join('; ')); put(5,1,[...builderUniqueToolProficiencies(), b.tools].filter(x=>x && x !== 'Ninguna competencia con herramientas de clase.').join('; ') || '—'); put(5,2,classArmorProficiency); put(5,3,classWeaponProficiency); put(5,4,['Común',...b.languages,b.className === 'Pícaro' ? 'Jerga de ladrones' : '',b.className === 'Pícaro' ? b.rogueLanguage : '', b.className === 'Druida' ? 'Druídico' : ''].filter(Boolean).join('; '));
+    put(6,0,features); put(6,9,b.className==='Guerrero'?b.classSpecialChoice:''); put(6,1,[BUILDER_SPECIES_TRAITS[b.species] || '',builderSpeciesChoiceDescription(b.species,b.speciesChoice,b.speciesMagicAbility)].filter(Boolean).join('\n\n'));
+    put(6,2,[b.feat,b.species==='Humano'?b.speciesExtraFeat:''].filter(Boolean).join('; ')||'—');
+    const featOptionDetails=[
+      b.backgroundFeatChoices.length ? b.feat+': '+b.backgroundFeatChoices.join(', ') : '',
+      builderMagicInitiateClass(b.feat) ? b.feat+': aptitud '+b.backgroundMagicAbility+'; trucos '+b.backgroundMagicCantrips.join(', ')+'; conjuro '+b.backgroundMagicSpell : '',
+      b.species==='Humano' && b.speciesFeatChoices.length ? b.speciesExtraFeat+': '+b.speciesFeatChoices.join(', ') : '',
+      b.species==='Humano' && builderMagicInitiateClass(b.speciesExtraFeat) ? b.speciesExtraFeat+': aptitud '+b.speciesFeatMagicAbility+'; trucos '+b.speciesMagicCantrips.join(', ')+'; conjuro '+b.speciesMagicSpell : ''
+    ].filter(Boolean);
+    put(6,10,featOptionDetails.join('; ')||'—'); put(6,3,b.traits || '—');
+    const magicAbility = BUILDER_MAGIC_ABILITY[b.className]; const magicMod = magicAbility ? builderModifier(Number(finalAbilities[magicAbility])) : 0; const classLevelOne = (LEVEL_PROGRESSION as any).classes?.[b.className]?.rows?.[0]; const classResources = classLevelOne?.resources || {}; const classSlots = Object.entries(classResources).filter(([key,value]:any)=>/^Espacios nivel|^Espacios de conjuro$|^Nivel de los espacios$/.test(key) && value && value!=='—').map(([key,value]:any)=>key+': '+value).join(' · '); put(7,0,magicAbility || 'No tiene lanzamiento de conjuros a nivel 1'); put(7,1,magicAbility ? String(8 + magicMod + 2) : '—'); put(7,2,magicAbility ? (magicMod >= 0 ? '+' : '') + (magicMod + 2) : '—'); put(7,3,[...b.selectedCantrips, ...speciesCantrips, ...b.backgroundMagicCantrips, ...(b.species === 'Humano' ? b.speciesMagicCantrips : []), ...b.warlockTomeCantrips].join(', ') || (classData.cantrips ? 'Faltan por elegir ' + classData.cantrips + ' trucos' : 'No obtiene trucos de clase a nivel 1')); put(7,4,(b.className === 'Mago' ? 'Libro: ' + b.wizardSpellbook.join(', ') + '. Preparados: ' : '') + ([...b.selectedSpells, b.backgroundMagicSpell, ...(b.species === 'Humano' ? [b.speciesMagicSpell] : []), ...(b.className === 'Explorador' ? ['Marca del cazador (siempre preparado)'] : []), ...(b.className === 'Druida' ? ['Hablar con los animales (siempre preparado por Druídico)'] : []), ...(b.species === 'Gnomo' && b.speciesChoice === 'Gnomo de los bosques' ? ['Hablar con los animales (siempre preparado)'] : []), ...(b.className === 'Brujo' && b.classSpecialChoice === 'Pacto del grimorio' ? b.warlockTomeRituals : []), ...(b.className === 'Brujo' && b.classSpecialChoice === 'Pacto de la cadena' ? ['Encontrar familiar (Pacto de la cadena)'] : [])].filter(Boolean).join(', ') || (classData.spells ? 'Faltan por elegir ' + classData.spells + ' conjuros' : 'No tiene conjuros de clase a nivel 1'))); put(7,5,classSlots || '—'); put(7,6,classResources['Trucos'] || '—'); put(7,7,classResources['Conjuros preparados'] || '—'); put(7,8,classSlots || '—');
+    put(7,9,b.selectedCantrips.join(', ')); put(7,10,b.selectedSpells.join(', ')); put(7,11,b.className==='Mago'?b.wizardSpellbook.join(', '):''); put(7,12,b.species==='Gnomo'&&b.speciesChoice==='Gnomo de los bosques'?'Hablar con los animales':''); put(7,13,b.species==='Aasimar'?'Carisma':(['Elfo','Gnomo','Tiefling'].includes(b.species)?b.speciesMagicAbility:''));
+    put(7,16,[...b.backgroundMagicCantrips,b.backgroundMagicSpell].filter(Boolean).join(', ')); put(7,17,builderMagicInitiateClass(b.feat)?b.backgroundMagicAbility:'');
+    put(7,20,b.species==='Humano'?[...b.speciesMagicCantrips,b.speciesMagicSpell].filter(Boolean).join(', '):''); put(7,21,b.species==='Humano'&&builderMagicInitiateClass(b.speciesExtraFeat)?b.speciesFeatMagicAbility:'');
+    const backgroundEquipmentText=b.backgroundEquipment==='B'?'50 po':builderBackgroundEquipmentA();
+    put(8,0,[classEquipment, classEquipmentDetail, b.backgroundEquipment === 'B' ? 'Trasfondo: 50 po en lugar del paquete A.' : builderBackgroundEquipmentA(), b.equipment].filter(Boolean).join(' '));
+    const goldTotal=[classEquipment,backgroundEquipmentText].join(' ').match(/\d+\s*po/gi)?.reduce((sum:number,coin:string)=>sum+Number(coin.match(/\d+/)?.[0]||0),0) || 0;
+    put(8,1,goldTotal+' po (monedas iniciales de ambos paquetes)');
+    put(9,0,b.appearance || '—'); put(9,1,b.personality || '—'); put(9,2,b.ideals || '—'); put(9,3,b.bonds || '—'); put(9,4,b.flaws || '—'); put(9,5,''); put(9,6,b.notes || '—');
+    const backgroundData=BUILDER_BACKGROUND_DATA[b.background];
+    const detailIndex=(name:string)=>pairs.findIndex(pair=>normalizeLevelText(pair.heading.name)===normalizeLevelText(name));
+    const backgroundIndex=detailIndex('DETALLES DEL TRASFONDO');
+    put(backgroundIndex,0,backgroundData.abilities.join(' / '));
+    put(backgroundIndex,1,backgroundData.skills.join(', '));
+    put(backgroundIndex,2,builderBackgroundToolDisplay()||'—');
+    put(backgroundIndex,3,backgroundData.feat);
+    put(backgroundIndex,4,b.backgroundEquipment==='B'?'50 po en lugar del paquete de equipo A':builderBackgroundEquipmentA());
+    const speciesIndex=detailIndex('DETALLES DE ESPECIE');
+    put(speciesIndex,0,[b.species,b.speciesChoice].filter(Boolean).join(' · '));
+    put(speciesIndex,1,[BUILDER_SPECIES_TRAITS[b.species]||'',builderSpeciesChoiceDescription(b.species,b.speciesChoice,b.speciesMagicAbility)].filter(Boolean).join('\n\n')||'—');
+    put(speciesIndex,2,b.speciesSkill||'—');
+    put(speciesIndex,3,[b.speciesMagicAbility,b.speciesMagicCantrips.join(', '),b.speciesMagicSpell,b.speciesFeatMagicAbility].filter(Boolean).join(' · ')||'—');
+    put(speciesIndex,4,b.speciesSize||BUILDER_FIXED_SPECIES_SIZE[b.species]||'No indicado');
+    const inventoryIndex=detailIndex('INVENTARIO');
+    put(inventoryIndex,0,equipmentLines(classEquipment+' '+classEquipmentDetail));
+    put(inventoryIndex,1,equipmentLines(b.backgroundEquipment==='B'?'50 po':builderBackgroundEquipmentA()));
+    put(inventoryIndex,2,equipmentLines(b.equipment));
+    const attacksIndex=detailIndex('ATAQUES');
+    const backgroundItemsText=b.backgroundEquipment==='B'?'':builderBackgroundEquipmentA();
+    const equipmentText=[classEquipment,backgroundItemsText,b.equipment].join(' ').toLocaleLowerCase('es');
+    const weaponNames=BUILDER_WEAPON_MASTERY_OPTIONS.filter(weapon=>equipmentText.includes(weapon.toLocaleLowerCase('es')));
+    put(attacksIndex,0,weaponNames.join(', '));
+    put(attacksIndex,1,b.weaponMasteries.join(', ')||'—');
+    put(attacksIndex,2,'Bonificador por competencia: '+proficiency);
+    put(attacksIndex,3,'');
+    const detailSpellsIndex=detailIndex('DETALLE DE CONJUROS');
+    const progressionIndex = detailIndex('PROGRESIÓN');
+    put(progressionIndex,0,'1');
+    const levelOneFeatureDetails=getClassFeaturesAtLevel(b.className,1).map((feature:any)=>feature.name).filter(Boolean).join(', ');
+    put(progressionIndex,1,levelOneFeatureDetails || classLevelOne?.features || classData.features || '—');
+    put(6,0,[levelOneFeatureDetails,classChoices,BUILDER_SPECIES_TRAITS[b.species]||'',speciesChoices,b.traits].filter(Boolean).join('\n\n'));
+    put(6,6,b.className==='Brujo'?b.classSpecialChoice:''); put(6,7,b.className==='Brujo'?builderClassChoiceDescription('Brujo',b.classSpecialChoice):'');
+
+    const spellNames=[...b.selectedCantrips,...speciesCantrips,...(b.species==='Gnomo'&&b.speciesChoice==='Gnomo de los bosques'?['Hablar con los animales']:[]),...b.backgroundMagicCantrips,...(b.species==='Humano'?b.speciesMagicCantrips:[]),...b.warlockTomeCantrips,...b.selectedSpells,...b.wizardSpellbook,b.backgroundMagicSpell,...(b.species==='Humano'?[b.speciesMagicSpell]:[]),...(b.className==='Explorador'?['Marca del cazador']:[]),...(b.className==='Brujo'&&b.classSpecialChoice==='Pacto del grimorio'?b.warlockTomeRituals:[])].filter(Boolean);
+    put(detailSpellsIndex,0,describeSpells(spellNames));
+    const result={id:Date.now(),name:b.name || 'Personaje sin nombre',portrait:b.portrait || '',notes:'Personaje de nivel 1 creado desde el asistente de creación del jugador. La ficha conserva elecciones, progresión y descripciones disponibles en los datos del Manual del Jugador 2024.',sections:pairs.flatMap(p=>[p.heading,p.values])} as RawSheet;
+    if(b.className==='Paladín') setCharacterStat(result,'RASGOS Y DOTES','Reserva de Imposición de manos','5 PG');
+    refreshDerivedCharacterSheet(result);
+    return result;
+  }
+  async function finishBuilder() {
+    builderStepError = '';
+    try {
+      const missing = builderMissingFields();
+      if (missing.length) {
+        const firstInvalidStep = [2,3,4,5,6,7,8,9,10].find(step => builderStepMissingFields(step).length > 0);
+        if (firstInvalidStep !== undefined) {
+          builderStep = firstInvalidStep;
+          if (firstInvalidStep === 2) builderBackgroundSetup = true;
+          if (firstInvalidStep === 3) builderSpeciesSetup = true;
+          const stepNames:Record<number,string> = {
+            2:'Elecciones del trasfondo',3:'Elecciones de especie',4:'Distribución de características',
+            5:'Aumentos de características',6:'Competencias',7:'Equipo inicial',
+            8:'Magia y conjuros',9:'Idiomas',10:'Detalles del personaje'
+          };
+          const issues = builderStepMissingFields(firstInvalidStep);
+          builderStepError = 'No se puede generar la ficha. Revisa estos campos:\nHe vuelto al paso «' + (stepNames[firstInvalidStep] || 'Creación del personaje') + '» porque hay una elección incompleta o incompatible.\n\nRevisa exactamente lo siguiente:\n• ' + issues.join('\n• ') + '\n\nCorrige estos campos y continúa. Si hay otro problema en un paso posterior, el asistente volverá a señalarlo antes de guardar.';
+        } else {
+          builderStepError = 'No se puede generar la ficha. Revisa estos campos: hay elecciones incompatibles en la creación del personaje. Revisa los pasos anteriores.';
+        }
+        requestAnimationFrame(() => {
+          document.querySelector('.builder-step-error')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          document.querySelector('.builder-panel')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        });
+        return;
+      }
+      builderData.player = playerName || builderData.player || '';
+      const generated = buildLevelOneSheet();
+      if (!generated || !Array.isArray(generated.sections) || !generated.sections.length) {
+        throw new Error('La ficha se generó sin secciones. Revisa las elecciones y vuelve a intentarlo.');
+      }
+      // La ficha se abre solo después de confirmar su guardado en el registro compartido.
+      const characterToSave = JSON.parse(JSON.stringify(generated)) as RawSheet;
+      if (webCreateMode) characterToSave._creationSource = 'web';
+      if (webCreateMode) supabasePlayerName = builderData.player || supabasePlayerName || 'Jugador';
+      await saveCharacterToSupabase(characterToSave);
+      clearBuilderDraft();
+      builderPreview = null;
+      sheet = characterToSave;
+      playerCreating = false;
+      demoPreview = false;
+      activeTab = 'Datos';
+      builderStep = 0;
+      notice = 'Personaje creado y guardado en la base de datos.';
+      if (webCreateMode) {
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.searchParams.set('web', '1');
+        url.searchParams.set('room', supabaseRoomId);
+        url.searchParams.set('player', supabasePlayerId);
+        window.history.replaceState({}, '', url.toString());
+        webReadOnly = false;
+      }
+      keepBuilderAtTop();
+    } catch (error) {
+      console.error('Error al generar la ficha:', error);
+      builderStepError = 'No se pudo generar la ficha: ' + (error instanceof Error ? error.message : String(error));
+      requestAnimationFrame(() => document.querySelector('.builder-step-error')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    }
+  }
+  async function saveBuilderCharacter() {
+    if (!builderPreview || builderSaving) return;
+    builderSaving = true;
+    try {
+      const characterToSave = JSON.parse(JSON.stringify(builderPreview)) as RawSheet;
+      const saved = await CharacterStorage.save(characterToSave);
+      clearBuilderDraft(); sheet = saved as RawSheet; builderPreview = null;
+      playerCreating = false; libraryView = false;
+      characterLibrary = await CharacterStorage.list() as RawSheet[];
+      notice = 'Personaje guardado en este dispositivo.';
+    } catch (error) {
+      notice = 'No se pudo guardar el personaje: ' + (error instanceof Error ? error.message : String(error));
+    } finally { builderSaving = false; }
+  }
+  function startBuilder() {
+    demoPreview = false; importOpen = false; sheet = null; libraryView = false;
+    const hasDraft = (() => { try { return Boolean(localStorage.getItem(builderDraftKey())); } catch { return false; } })();
+    if (hasDraft && window.confirm('Hay un borrador de creación guardado en este dispositivo. ¿Quieres continuar donde lo dejaste?')) {
+      if (!restoreBuilderDraft()) { clearBuilderDraft(); resetBuilder(); notice = 'El borrador no era válido y se inició una creación nueva.'; }
+    } else { if (hasDraft) clearBuilderDraft(); resetBuilder(); }
+    playerCreating = true;
+  }
+  function openDemoPreview() {
+    const sample = createInitialBuilderData();
+    sample.name = 'Aldric Valdemar';
+    sample.player = 'Vista de ejemplo';
+    sample.className = 'Guerrero';
+    sample.species = 'Humano';
+    sample.background = 'Soldado';
+    sample.alignment = 'Legal bueno';
+    sample.classSkillChoices = ['Atletismo', 'Percepción'];
+    sample.weaponMasteries = ['Espada larga', 'Jabalina'];
+    sample.languages = ['Enano', 'Élfico'];
+    sample.equipment = '';
+    builderData = sample;
+    sheet = buildLevelOneSheet();
+    demoPreview = true;
+    playerCreating = false;
+    playerSheetTab = 'Acciones';
+    importOpen = false;
+    notice = '';
+  }
+  function closeDemoPreview() {
+    demoPreview = false;
+    sheet = null;
+    playerCreating = false;
+  }
+  function downloadBuilderSheet() {
+    if (!builderPreview) return;
+    const json = JSON.stringify(builderPreview,null,2);
+    const blob = new Blob([json],{type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=(builderPreview.name || 'personaje').replace(/[^a-z0-9_-]+/gi,'-')+'.json'; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  import MONSTERS from './monsters.json';
+  import EncounterBuilder from './EncounterBuilder.svelte';
+  import RULES from './rules.json';
+import SPELLS from './spells.json';
+import ITEMS from './items.json';
+  import SHOP_CATALOG from './shopItems.json';
+  import { currencyToCopper, copperToCurrency, parsePriceToCopper, parseInventoryLine, formatInventoryLine } from './shopRules.mjs';
+
+
+  type Combatant = { id:string; monster:any; name:string; ac:number; hp:number; maxHp:number; tempHp:number; initiative:number; damageInput:number; compact:boolean; dead:boolean; acMod:number; participating:boolean };
+  type InitiativeParticipant = { id:string; name:string; bonus:number; roll:number; total:number; surprised?:boolean; discardedRoll?:number; tieRoll?:number; tieDiscardedRoll?:number };
+  const COMBATANTS_STORAGE_KEY = 'forja-combatants-v1';
+  const INITIATIVE_STORAGE_KEY = 'forja-initiative-v1';
+  let combatants: Combatant[] = [];
+  let combatantsStorageReady = false;
+  let initiativeStorageReady = false;
+  let showAllCombatants = false;
+  let initiativeOrder: InitiativeParticipant[] = [];
+  let surprisedParticipantIds: string[] = [];
+  let activeInitiativeIndex = 0;
+  let initiativeRound = 1;
+  const INITIATIVE_STATE_CHANNEL = 'com.heunithen.forja/initiative-state';
+  const INITIATIVE_STATE_REQUEST_CHANNEL = 'com.heunithen.forja/initiative-state-request';
+  let sharedInitiativeOrder: InitiativeParticipant[] = [];
+  let sharedActiveInitiativeIndex = 0;
+  let sharedInitiativeRound = 1;
+
+  // Publicar el estado completo del tracker para las fichas de los jugadores.
+  function broadcastInitiativeState(): void {
+    if (!obrReady || obrRole !== 'GM') return;
+    const sharedState = {
+      order: initiativeOrder.map(participant => ({...participant})),
+      activeIndex: activeInitiativeIndex,
+      round: initiativeRound
+    };
+    void OBR.broadcast.sendMessage(INITIATIVE_STATE_CHANNEL, sharedState, {destination:'REMOTE'})
+      .catch(error => console.error('No se pudo sincronizar la iniciativa con los jugadores', error));
+  }
+  $: if (obrReady && obrRole === 'GM') {
+    initiativeOrder;
+    activeInitiativeIndex;
+    initiativeRound;
+    broadcastInitiativeState();
+  }
+
+  // Persistir los encuentros y la ronda en este dispositivo entre recargas.
+  $: if (combatantsStorageReady) {
+    try { localStorage.setItem(COMBATANTS_STORAGE_KEY, JSON.stringify(combatants)); } catch (error) { console.error('No se pudieron guardar los monstruos del combate', error); }
+  }
+  $: if (initiativeStorageReady) {
+    try {
+      localStorage.setItem(INITIATIVE_STORAGE_KEY, JSON.stringify({
+        order: initiativeOrder,
+        surprisedIds: surprisedParticipantIds,
+        activeIndex: activeInitiativeIndex,
+        round: initiativeRound
+      }));
+    } catch (error) { console.error('No se pudo guardar el tracker de iniciativa', error); }
+  }
+    let combatRollMode: 'normal'|'advantage'|'disadvantage' = 'normal';
+  let combatSort = true;
+  function monsterNumber(monster:any,label:string): number {
+    const raw=String(monster.statBlock||'');
+    if(label==='Armor Class'){const m=raw.match(/^AC\s*(\d+)/im);return m?Number(m[1]):0;}
+    if(label==='Initiative'){const m=raw.match(/Initiative\s*([+-]\d+)/i);return m?Number(m[1]):0;}
+    if(label==='Hit Points'){const m=raw.match(/^HP\s*(\d+)/im);return m?Number(m[1]):0;}
+    const row=parseMonsterProfile(monster).info.find(x=>x.label===label);
+    const value=String(row?.value||'').match(/-?\d+/);
+    return value ? Number(value[0]) : 0;
+  }
+  function monsterMaxHp(monster:any): number {
+    const row=parseMonsterProfile(monster).info.find(x=>x.label==='Hit Points');
+    return Number(String(row?.value||'').match(/^\s*(\d+)/)?.[1] || 1);
+  }
+  function addCombatant(monster:any) {
+    const maxHp=monsterMaxHp(monster);
+    combatants=[...combatants,{id:String(Date.now())+Math.random().toString(36).slice(2),monster,name:monster.name,ac:monsterNumber(monster,'Armor Class'),hp:maxHp,maxHp,tempHp:0,initiative:monsterNumber(monster,'Initiative'),damageInput:0,compact:true,dead:false,acMod:0,participating:true}];
+    masterTab='Combate';
+    showAllCombatants=false;
+    notice=monster.name+' añadido y marcado como participante.';
+  }
+  function addEncounterToCombat(selection:any[]) {
+    for (const monster of expandEncounterForCombat(selection)) addCombatant(monster);
+    masterTab='Combate';
+    showAllCombatants=false;
+    notice='Encuentro añadido al combate: '+selection.reduce((sum,item)=>sum+item.quantity,0)+' monstruos.';
+  }
+  function duplicateCombatant(id:string) {
+    const original=combatants.find(x=>x.id===id); if(!original)return;
+    combatants=[...combatants,{...original,id:String(Date.now())+Math.random().toString(36).slice(2),name:original.name+' 2',hp:original.maxHp,tempHp:0,damageInput:0,dead:false}];
+  }
+  function removeCombatant(id:string) {
+    combatants=combatants.filter(x=>x.id!==id);
+    initiativeOrder=initiativeOrder.filter(x=>x.id!=='monster:'+id);
+    if(activeInitiativeIndex>=initiativeOrder.length) activeInitiativeIndex=Math.max(0,initiativeOrder.length-1);
+  }
+  function playerInitiative(entry:RoomEntry):number {
+    const raw=getCharacterStat(entry.sheet,'COMBATE','Initiative') || getCharacterStat(entry.sheet,'COMBATE','Iniciativa') || '0';
+    const match=String(raw).replace(/−/g,'-').match(/[+-]?\d+/);
+    return match ? Number(match[0]) : 0;
+  }
+  function getInitiativeParticipants():InitiativeParticipant[] {
+    // La lista del director ya combina personajes conectados y fichas guardadas en esta sala.
+    // Se incluyen todos los personajes del roster, sin exigir que tengan el indicador live activo.
+    const players=roomSheets.map(entry=>({id:'player:'+entry.playerId,name:String(entry.sheet?.name || entry.playerName || 'Personaje'),bonus:playerInitiative(entry),roll:0,total:0,surprised:surprisedParticipantIds.includes('player:'+entry.playerId)}));
+    const monsters=combatants.filter(c=>c.participating!==false).map(c=>({id:'monster:'+c.id,name:c.name,bonus:Number(c.initiative)||0,roll:0,total:0,surprised:surprisedParticipantIds.includes('monster:'+c.id)}));
+    return [...players,...monsters];
+  }
+
+  function rollInitiativeDie():number { return Math.floor(Math.random()*20)+1; }
+  function rollParticipantInitiative(participant: InitiativeParticipant): void {
+    const first = rollInitiativeDie();
+    if (participant.surprised) {
+      const second = rollInitiativeDie();
+      participant.roll = Math.min(first, second);
+      participant.discardedRoll = Math.max(first, second);
+    } else {
+      participant.roll = first;
+      delete participant.discardedRoll;
+    }
+    participant.total = participant.roll + participant.bonus;
+    delete participant.tieRoll;
+    delete participant.tieDiscardedRoll;
+  }
+  function isParticipantSurprised(id: string): boolean {
+    return surprisedParticipantIds.includes(id);
+  }
+  function toggleParticipantSurprised(id: string, event: Event): void {
+    const checked = (event.currentTarget as HTMLInputElement).checked;
+    surprisedParticipantIds = checked
+      ? [...new Set([...surprisedParticipantIds, id])]
+      : surprisedParticipantIds.filter(value => value !== id);
+    initiativeOrder = initiativeOrder.map(participant => {
+      if (participant.id !== id) return participant;
+      const updated = {...participant, surprised: checked};
+      if (checked && participant.discardedRoll === undefined && participant.roll > 0) {
+        const other = rollInitiativeDie();
+        updated.discardedRoll = Math.max(participant.roll, other);
+        updated.roll = Math.min(participant.roll, other);
+        updated.total = updated.roll + updated.bonus;
+      } else if (!checked) {
+        delete updated.discardedRoll;
+      }
+      return updated;
+    });
+    if (initiativeOrder.length) initiativeOrder = [...initiativeOrder].sort((a,b)=>b.total-a.total);
+    broadcastInitiativeState();
+  }
+  function rollInitiative():void {
+    const participants=getInitiativeParticipants();
+    if(!participants.length){initiativeOrder=[];notice='No hay participantes en el combate.';return;}
+    participants.forEach(p=>rollParticipantInitiative(p));
+    participants.sort((a,b)=>b.total-a.total);
+    let start=0;
+    while(start<participants.length){
+      let end=start+1;
+      while(end<participants.length&&participants[end].total===participants[start].total)end++;
+      if(end-start>1){
+        const tied=participants.slice(start,end);
+        let attempts=0;
+        while(tied.length>1&&attempts<100){
+          attempts++;
+          tied.forEach(p=>{
+            const first=rollInitiativeDie();
+            if(p.surprised){const second=rollInitiativeDie();p.tieRoll=Math.min(first,second)+p.bonus;p.tieDiscardedRoll=Math.max(first,second)+p.bonus;}
+            else {p.tieRoll=first+p.bonus;delete p.tieDiscardedRoll;}
+          });
+          tied.sort((a,b)=>(b.tieRoll||0)-(a.tieRoll||0));
+          for(let i=tied.length-1;i>0;i--)if(tied[i].tieRoll===tied[i-1].tieRoll){tied.splice(i-1,2,...tied.slice(i-1,i+1));}
+          const unique=tied.every((p,i)=>i===0||p.tieRoll!==tied[i-1].tieRoll);
+          if(unique)break;
+        }
+        participants.splice(start,end-start,...tied);
+      }
+      start=end;
+    }
+    initiativeOrder=participants;
+    activeInitiativeIndex=0;
+    initiativeRound=1;
+    void publishInitiativeOrder(participants);
+    broadcastInitiativeState();
+  }
+  function startInitiativeAtZero():void {
+    const participants=getInitiativeParticipants();
+    if(!participants.length){initiativeOrder=[];notice='No hay participantes en el combate.';return;}
+    participants.forEach(p=>{p.roll=0;p.total=0;delete p.tieRoll;});
+    initiativeOrder=participants;
+    activeInitiativeIndex=0;
+    initiativeRound=1;
+    notice='Tracker iniciado con todos los participantes en iniciativa 0.';
+    broadcastInitiativeState();
+  }
+  const INITIATIVE_NOTICE_CHANNEL='com.heunithen.forja/initiative-order-notice';
+  async function publishInitiativeOrder(participants:InitiativeParticipant[]):Promise<void> {
+    const lines=participants.map((p,i)=>(i+1)+') '+p.name+' — '+p.total);
+    const message='Orden de iniciativa\n'+lines.join('\n');
+    try {
+      await OBR.notification.show(message,'INFO');
+      await OBR.broadcast.sendMessage(INITIATIVE_NOTICE_CHANNEL,{message},{destination:'REMOTE'});
+    } catch(error) { console.error('No se pudo mostrar el orden de iniciativa',error); }
+  }
+  function moveInitiativeTurn(direction:number):void {
+    if(!initiativeOrder.length)return;
+    const next=activeInitiativeIndex+direction;
+    if(next>=initiativeOrder.length){activeInitiativeIndex=0;initiativeRound++;}
+    else if(next<0){activeInitiativeIndex=initiativeOrder.length-1;initiativeRound=Math.max(1,initiativeRound-1);}
+    else activeInitiativeIndex=next;
+    broadcastInitiativeState();
+  }
+  function toggleCombatantParticipation(id:string,event:Event):void {
+    const checked=(event.currentTarget as HTMLInputElement).checked;
+    updateCombatant(id,{participating:checked});
+    if(!checked){
+      const removedIndex=initiativeOrder.findIndex(p=>p.id==='monster:'+id);
+      initiativeOrder=initiativeOrder.filter(p=>p.id!=='monster:'+id);
+      if(removedIndex>=0&&removedIndex<activeInitiativeIndex)activeInitiativeIndex--;
+      if(activeInitiativeIndex>=initiativeOrder.length)activeInitiativeIndex=Math.max(0,initiativeOrder.length-1);
+    }
+  }
+  function setCombatantField(id:string,field:'name'|'ac'|'hp'|'initiative'|'damageInput',event:Event) {
+    const value=(event.target as HTMLInputElement).value;
+    if(field==='name') updateCombatant(id,{name:value});
+    else if(field==='ac') updateCombatant(id,{acMod:Number(value)- (combatants.find(c=>c.id===id)?.ac||0)});
+    else if(field==='hp'){const c=combatants.find(x=>x.id===id);if(c){const hp=Math.min(c.maxHp,Math.max(0,Number(value)||0));updateCombatant(id,{hp,dead:hp===0});}}
+    else if(field==='initiative') updateCombatant(id,{initiative:Number(value)||0});
+    else updateCombatant(id,{damageInput:Number(value)||0});
+  }
+  function updateCombatant(id:string,patch:Partial<Combatant>) {
+    combatants=combatants.map(c=>c.id===id?{...c,...patch}:c);
+  }
+  function adjustCombatHp(id:string,amount:number) {
+    const c=combatants.find(x=>x.id===id); if(!c)return;
+    if(amount<0){
+      const damage=Math.abs(amount),absorbed=Math.min(c.tempHp,damage),remaining=damage-absorbed;
+      updateCombatant(id,{tempHp:c.tempHp-absorbed,hp:Math.max(0,c.hp-remaining),dead:c.hp-remaining<=0});
+    } else updateCombatant(id,{hp:Math.min(c.maxHp,c.hp+amount),dead:false});
+  }
+  function setCombatTempHp(id:string,value:number) {
+    const c=combatants.find(x=>x.id===id); if(!c)return;
+    updateCombatant(id,{tempHp:Math.max(c.tempHp,Math.max(0,Number(value)||0))});
+  }
+  function applyCombatDamage(id:string,kind:'damage'|'heal') {
+    const c=combatants.find(x=>x.id===id); if(!c)return;
+    const amount=Math.max(0,Math.floor(Number(c.damageInput)||0));
+    if(!amount)return;
+    adjustCombatHp(id,kind==='damage'?-amount:amount);
+    updateCombatant(id,{damageInput:0});
+  }
+  function combatInitiative(id:string) {
+    const c=combatants.find(x=>x.id===id); if(!c)return;
+    const bonus=Number(c.initiative)||0;
+    sendCombatRoll('1d20'+(bonus>=0?'+':'')+bonus,c.name+' · Iniciativa',true);
+  }
+  async function sendCombatRoll(notation:string,label:string,initiative=false) {
+    if(combatRollMode!=='normal' && /^1d20[+-]?\d*$/.test(notation) && !initiative){
+      const match=notation.match(/^1d20([+-]\d+)?$/); if(match){
+        const bonus=Number(match[1]||0);
+        await performCustomRoll({id:'combat',name:label,parts:[]},{id:'combat',name:label,die:20,bonus},combatRollMode);
+        return;
+      }
+    }
+    await sendSheetRoll(notation,label);
+  }
+  function getMonsterCombatActions(monster:any) {
+    const sections=parseMonsterProfile(monster).sections;
+    return sections.flatMap(section=>section.entries.map(entry=>{
+      const text=entry.description;
+      const attack=text.match(/Attack Roll:\s*([+-]\d+)/i);
+      const damage=text.match(/Hit:\s*[\d,]+\s*\(([^)]+)\)/i);
+      const dc=text.match(/(?:save|saving throw)[^\n]{0,50}?DC\s*(\d+)/i) || text.match(/DC\s*(\d+)/i);
+      const damageNotation=damage?.[1]?.replace(/\s+/g,'').replace(/×/g,'*') || '';
+      return {...entry,attackNotation:attack?'1d20'+attack[1]:'',damageNotation:/^\d*d(?:4|6|8|10|12|20)(?:[+-]\d+)?$/i.test(damageNotation)?damageNotation:'',dc:dc?.[1]||''};
+    })).filter(x=>x.attackNotation||x.damageNotation||x.dc);
+  }
+  let lastRollId = '';
+  const DICE_PLUS_SOURCE = 'com.heunithen.dnd2024-character-builder';
+
+  function parseMonsterProfile(monster: any) {
+    const raw = String(monster.statBlock || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const sections: { title: string; entries: { name: string; description: string }[] }[] = [];
+    const info: { label: string; value: string }[] = [];
+    let current: { title: string; entries: { name: string; description: string }[] } | null = null;
+    const sectionNames: Record<string,string> = {'TRAITS':'Traits','ACTIONS':'Actions','BONUS ACTIONS':'Bonus Actions','REACTIONS':'Reactions','LEGENDARY ACTIONS':'Legendary Actions','MYTHIC ACTIONS':'Mythic Actions','LAIR ACTIONS':'Lair Actions'};
+    const labelMap: [RegExp,string][] = [
+      [/^AC\s*/i,'Armor Class'],[/^HP\s*/i,'Hit Points'],[/^Speed\s*/i,'Speed'],[/^Skills\s*/i,'Skills'],[/^Resistances\s*/i,'Resistances'],[/^Immunities\s*/i,'Immunities'],[/^Condition Immunities\s*/i,'Condition Immunities'],[/^Vulnerabilities\s*/i,'Vulnerabilities'],[/^Gear\s*/i,'Gear'],[/^Senses\s*/i,'Senses'],[/^Languages\s*/i,'Languages'],[/^Initiative\s*/i,'Initiative']
+    ];
+    for (const line of raw) {
+      if (/^CONTEXTO COMPARTIDO:/i.test(line) || line.toUpperCase() === String(monster.name).toUpperCase()) continue;
+      const header = line.toUpperCase().replace(/[^A-Z ]/g,'').trim();
+      if (sectionNames[header]) { current = {title:sectionNames[header],entries:[]}; sections.push(current); continue; }
+      const ability = line.match(/^(STR|DEX|CON|INT|WIS|CHA)\s+(.*)$/i);
+      if (ability) {
+        const names: Record<string,string> = {STR:'Strength',DEX:'Dexterity',CON:'Constitution',INT:'Intelligence',WIS:'Wisdom',CHA:'Charisma'};
+        info.push({label:names[ability[1].toUpperCase()],value:ability[2].replace(/Save/gi,'Save')}); continue;
+      }
+      let matched = false;
+      for (const [regex,label] of labelMap) {
+        const m = line.match(regex);
+        if (m) { info.push({label,value:line.slice(m[0].length)}); matched=true; break; }
+      }
+      if (matched) continue;
+      if (/^(Tiny|Small|Medium|Large|Huge|Gargantuan)\b/.test(line)) { info.unshift({label:'Type and Alignment',value:line}); continue; }
+      if (/^CR\s/i.test(line)) { info.push({label:'Challenge Rating',value:line.replace(/^CR\s*/i,'')}); continue; }
+      if (current) {
+        const split = line.match(/^([^.!?]{2,90})\.\s+(.+)$/);
+        if (split) current.entries.push({name:split[1],description:split[2]});
+        else if (current.entries.length) current.entries[current.entries.length-1].description += ' ' + line;
+        else current.entries.push({name:'',description:line});
+      } else info.push({label:'Other Details',value:line});
+    }
+    return {info,sections};
+  }
+
+  function monsterQuickLabel(label: string): string {
+    return ({'Armor Class':'AC','Hit Points':'HP','Speed':'Speed','Initiative':'Init'} as Record<string,string>)[label] || label;
+  }
+  function monsterAbilityLabel(label: string): string {
+    return ({'Strength':'STR','Dexterity':'DEX','Constitution':'CON','Intelligence':'INT','Wisdom':'WIS','Charisma':'CHA'} as Record<string,string>)[label] || label;
+  }
+  function itemDescription(item: any): string {
+    if (item.description || item.effect) return String(item.description || item.effect);
+    const name = String(item.name || '');
+    const type = String(item.type || '');
+    if (type === 'Arma') return 'Arma para realizar ataques. Sus propiedades y el daño dependen de su ficha de equipo.';
+    if (type === 'Armadura' || type === 'Escudo') return 'Equipo defensivo que modifica la Clase de Armadura según sus reglas.';
+    if (type === 'Herramienta') return 'Herramienta utilizada para realizar pruebas de característica y tareas relacionadas con su oficio.';
+    if (type === 'Montura') return 'Criatura entrenada para transportar a una o más criaturas.';
+    if (type === 'Vehículo y transporte') return 'Medio de transporte; su uso depende del terreno y de las reglas del vehículo.';
+    if (type === 'Equipo' && /poción de curación/i.test(name)) return 'Al beberla, recuperas 2d4 + 2 puntos de golpe.';
+    if (type === 'Equipo') return 'Equipo de aventura utilizado para la actividad indicada por su nombre.';
+    return 'Objeto mágico. Su nombre identifica el efecto principal; consulta la descripción completa de este objeto en la Guía del Dungeon Master. El catálogo todavía no contiene el texto de sus propiedades.';
+  }
+
+  const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  function startsWithLetter(name: string, letter: string) {
+    const initial = String(letter || '').trim().toLocaleUpperCase('en');
+    const normalizedName = String(name || '').trimStart().normalize('NFD').replace(/\p{M}/gu, '').toLocaleUpperCase('en');
+    return !initial || normalizedName.startsWith(initial);
+  }
+  const MONSTER_CR_FILTERS = ['Todos', ...Array.from(new Set(MONSTERS.map(monster => monster.cr.split(' ')[0]))).sort((a, b) => { const value = (cr: string) => { const [n, d] = cr.split('/').map(Number); return d ? n / d : n; }; return value(a) - value(b); })];
+  $: filteredMonsters = (monsterSearch.trim() || monsterCrFilter || monsterLetterFilter) ? MONSTERS.filter(monster => (!monsterCrFilter || monster.cr.startsWith(monsterCrFilter + ' ')) && startsWithLetter(monster.name, monsterLetterFilter) && (!monsterSearch.trim() || monster.name.toLowerCase().includes(monsterSearch.trim().toLowerCase()))).sort((a,b) => a.name.localeCompare(b.name,'en',{sensitivity:'base'})) : [];
+  const itemTypes = ['Todos', ...Array.from(new Set(ITEMS.map(item => item.type))).sort((a,b) => a.localeCompare(b,'es'))];
+  function itemPriceGold(price: string): number | null {
+    const match = price.match(/^([\d.,]+)\s*(po|pp|pc|ppt)$/i);
+    if (!match) return null;
+    const amount = Number(match[1].replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(amount) ? amount * ({ po: 1, pp: 0.1, pc: 0.01, ppt: 10 } as Record<string, number>)[match[2].toLowerCase()] : null;
+  }
+  function itemWeightKg(weight: string): number | null {
+    const match = weight.match(/^([\d.,]+)\s*(kg|g)$/i);
+    if (!match) return null;
+    const amount = Number(match[1].replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(amount) ? amount * (match[2].toLowerCase() === 'g' ? 0.001 : 1) : null;
+  }
+  $: progressionRewardItems = ITEMS.filter(item =>
+    (!progressionRewardType || item.type === progressionRewardType) &&
+    (!progressionRewardSearch.trim() || (item.name+' '+item.type+' '+item.source).toLocaleLowerCase('es').includes(progressionRewardSearch.trim().toLocaleLowerCase('es')))
+  ).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'})).slice(0,24);
+  $: filteredItems = (itemSearch.trim() || itemLetterFilter || itemTypeFilter || itemPriceMin !== '' || itemPriceMax !== '' || itemWeightMin !== '' || itemWeightMax !== '') ? ITEMS.filter(item => {
+    const query = itemSearch.trim().toLocaleLowerCase('es');
+    const price = itemPriceGold(item.price);
+    const weight = itemWeightKg(item.weight);
+    return (!itemTypeFilter || item.type === itemTypeFilter) && startsWithLetter(item.name, itemLetterFilter) &&
+      (!query || (item.name + ' ' + item.type + ' ' + item.source).toLocaleLowerCase('es').includes(query)) &&
+      (itemPriceMin === '' || (price !== null && price >= Number(itemPriceMin))) &&
+      (itemPriceMax === '' || (price !== null && price <= Number(itemPriceMax))) &&
+      (itemWeightMin === '' || (weight !== null && weight >= Number(itemWeightMin))) &&
+      (itemWeightMax === '' || (weight !== null && weight <= Number(itemWeightMax)));
+  }).sort((a,b) => a.name.localeCompare(b.name,'en',{sensitivity:'base'})) : [];
+  const SPELL_CLASSES = ['Bardo', 'Brujo', 'Clérigo', 'Druida', 'Explorador', 'Hechicero', 'Mago', 'Paladín'];
+  const SPELL_SCHOOLS = ['Abjuración', 'Adivinación', 'Conjuración', 'Encantamiento', 'Evocación', 'Ilusionismo', 'Nigromancia', 'Transmutación'];
+  $: filteredSpells = (spellSearch.trim() || spellLetterFilter || spellLevelFilter || spellClassFilter || spellSchoolFilter) ? SPELLS.filter(spell =>
+    (!spellLevelFilter || String(spell.level) === spellLevelFilter) &&
+    (!spellClassFilter || spell.classes.includes(spellClassFilter.toLocaleLowerCase('es'))) &&
+    (!spellSchoolFilter || spell.school === spellSchoolFilter) && startsWithLetter(spell.name, spellLetterFilter) &&
+    (!spellSearch.trim() || (spell.name + ' ' + spell.description).toLocaleLowerCase('es').includes(spellSearch.trim().toLocaleLowerCase('es')))
+  ).sort((a,b) => a.name.localeCompare(b.name,'en',{sensitivity:'base'})) : [];
+  const RULE_CATEGORIES = ['General', 'Acción', 'Estado', 'Área de efecto', 'Actitud', 'Peligro', 'Abreviatura'];
+  let openRuleName = '';
+  const normalizeRuleText = (value: string) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
+  const ruleNameCase = (value: string) => value ? value.charAt(0).toLocaleUpperCase('es') + value.slice(1).toLocaleLowerCase('es') : '';
+  const escapeRuleHtml = (value: string) => value.replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char] || char));
+  function highlightedRuleName(value: string) {
+    const query = rulesSearch.trim(), original = ruleNameCase(value), normalized = normalizeRuleText(value);
+    if (query.length < 2) return escapeRuleHtml(original);
+    const index = normalized.indexOf(normalizeRuleText(query));
+    return index < 0 ? escapeRuleHtml(original) : escapeRuleHtml(original.slice(0,index)) + '<mark>' + escapeRuleHtml(original.slice(index,index+query.length)) + '</mark>' + escapeRuleHtml(original.slice(index+query.length));
+  }
+  function ruleRelatedNames(rule: any): string[] {
+    const matches = [...String(rule.description || '').matchAll(/[“"«]([^”"»]+)[”"»]/g)].map(match => match[1].trim());
+    return [...new Set(matches)].filter(name => RULES.some((candidate:any) => normalizeRuleText(candidate.name) === normalizeRuleText(name) && normalizeRuleText(candidate.name) !== normalizeRuleText(rule.name))).slice(0,8);
+  }
+  function ruleTextParagraphs(value: string): string[] {
+    return String(value || '').replace(/\r/g,'').split(/\n\s*\n+/).map(block => block.replace(/\n/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  }
+  function jumpToRule(name: string) {
+    rulesSearch = ''; rulesCategoryFilter = ''; openRuleName = name;
+    setTimeout(() => document.getElementById('rule-' + encodeURIComponent(name))?.scrollIntoView({behavior:'smooth',block:'center'}), 80);
+  }
+  function handleRuleToggle(event: Event, name: string) {
+    if ((event.currentTarget as HTMLDetailsElement).open && openRuleName !== '*') openRuleName = name;
+  }
+  $: normalizedRuleQuery = normalizeRuleText(rulesSearch);
+  $: filteredRules = RULES.filter((rule:any) => (!rulesCategoryFilter || rule.category === rulesCategoryFilter) && (normalizedRuleQuery.length < 2 || normalizeRuleText(rule.name + ' ' + rule.description + ' ' + rule.category).includes(normalizedRuleQuery))).sort((a:any,b:any) => {
+    if (normalizedRuleQuery.length >= 2) { const aa = normalizeRuleText(a.name).startsWith(normalizedRuleQuery) ? 0 : 1; const bb = normalizeRuleText(b.name).startsWith(normalizedRuleQuery) ? 0 : 1; if (aa !== bb) return aa - bb; }
+    return a.name.localeCompare(b.name,'es',{sensitivity:'base'});
+  });
+  $: ruleLetters = [...new Set(filteredRules.map((rule:any) => rule.name.charAt(0).toLocaleUpperCase('es')))].sort((a,b)=>a.localeCompare(b,'es'));
+  $: groupedRules = ruleLetters.map(letter => ({letter, rules: filteredRules.filter((rule:any) => rule.name.charAt(0).toLocaleUpperCase('es') === letter)}));
+
+  function rollableParts(value: string): { text: string; rollable: boolean; notation: string }[] {
+    const parts: { text: string; rollable: boolean; notation: string }[] = [];
+    // Detecta dados (incluido d20 sin cantidad) y modificadores aislados como +1/-2.
+    // El modificador aislado se interpreta como una prueba d20 con ese bonificador.
+    const pattern = /(?<![\w])(?:[+-]?\s*\d+\s*)?d\s*(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\s*\d+)?(?:\s*[+-]\s*\d+(?!\s*d))?|[+\-−]\s*\d+/gi;
+    let last = 0;
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(value)) !== null) {
+      if (match.index > last) parts.push({ text: value.slice(last, match.index), rollable: false, notation: '' });
+      const token = match[0].replace(/\s+/g, '').replace(/−/g, '-');
+      let notation = token;
+      if (/^[+\-]\d+$/.test(token)) notation = '1d20' + token;
+      else {
+        notation = notation.replace(/^\+/, '');
+        if (/^d/i.test(notation)) notation = '1' + notation;
+      }
+      parts.push({ text: match[0], rollable: true, notation });
+      last = match.index + match[0].length;
+    }
+    if (last < value.length) parts.push({ text: value.slice(last), rollable: false, notation: '' });
+    return parts.length ? parts : [{ text: value, rollable: false, notation: '' }];
+  }
+
+  async function sendSheetRoll(notation: string, label: string) {
+    if (!obrReady || (obrRole !== 'PLAYER' && obrRole !== 'GM')) {
+      notice = 'Las tiradas solo pueden enviarse desde Owlbear Rodeo.';
+      return;
+    }
+    if (!/^[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?(?:[+-]\d+)?$/i.test(notation)) {
+      notice = 'La notación de dados no es válida: ' + notation;
+      return;
+    }
+    try {
+      const ready = await checkDicePlusReady();
+      if (!ready) {
+        notice = 'Dice+ no está disponible en esta sala. Activa la extensión Dice+ para tirar.';
+        return;
+      }
+      const playerId = await OBR.player.getId();
+      const currentPlayerName = await OBR.player.getName();
+      const cleanLabel = label.replace(/[#+\-*/(),\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
+      const rollId = 'forja_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+      lastRollId = rollId;
+      await OBR.broadcast.sendMessage('dice-plus/roll-request', {
+        rollId, playerId, playerName: currentPlayerName, rollTarget: 'everyone',
+        diceNotation: notation + (cleanLabel ? '#' + cleanLabel : ''),
+        showResults: true, timestamp: Date.now(), source: DICE_PLUS_SOURCE
+      }, { destination: 'ALL' });
+      notice = 'Tirada enviada a Dice+: ' + notation;
+    } catch {
+      notice = 'No se pudo enviar la tirada a Dice+.';
+    }
+  }
+
+  async function checkDicePlusReady(): Promise<boolean> {
+    const requestId = String(Date.now()) + Math.random().toString(36).slice(2);
+    return new Promise((resolve) => {
+      const unsubscribe = OBR.broadcast.onMessage('dice-plus/isReady', (event: any) => {
+        if (event.data?.ready === true && event.data.requestId === requestId) {
+          unsubscribe();
+          resolve(true);
+        }
+      });
+      OBR.broadcast.sendMessage('dice-plus/isReady', { requestId, timestamp: Date.now() }, { destination: 'ALL' });
+      setTimeout(() => { unsubscribe(); resolve(false); }, 1200);
+    });
+  }
+
+  async function performCustomRoll(group: CustomRoll, roll: RollPart, mode: 'normal' | 'advantage' | 'disadvantage') {
+    if (!obrReady || (obrRole !== 'PLAYER' && obrRole !== 'GM')) {
+      notice = 'Las tiradas solo pueden enviarse desde Owlbear Rodeo.';
+      return;
+    }
+    try {
+      const ready = await checkDicePlusReady();
+      if (!ready) {
+        notice = 'Dice+ no está disponible en esta sala. Activa la extensión Dice+ para tirar.';
+        return;
+      }
+      const playerId = await OBR.player.getId();
+      const currentPlayerName = await OBR.player.getName();
+      const die = Number(roll.die);
+      const bonus = Number(roll.bonus);
+      if (![4, 6, 8, 10, 12, 20, 100].includes(die) || !Number.isFinite(bonus) || !Number.isInteger(bonus)) {
+        notice = 'La tirada tiene un dado o bonificador no válido. Revisa su configuración.';
+        return;
+      }
+      const dice = mode === 'normal' ? '1d' + die : '2d' + die + (mode === 'advantage' ? 'kh1' : 'kl1');
+      const modifier = bonus === 0 ? '' : (bonus > 0 ? '+' : '') + bonus;
+      const label = (group.name + ' ' + roll.name).replace(/[#+\-*/(),\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
+      const notation = dice + modifier + (label ? '#' + label : '');
+      const rollId = 'forja_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+      lastRollId = rollId;
+      await OBR.broadcast.sendMessage('dice-plus/roll-request', {
+        rollId,
+        playerId,
+        playerName: currentPlayerName,
+        rollTarget: 'everyone',
+        diceNotation: notation,
+        showResults: true,
+        timestamp: Date.now(),
+        source: DICE_PLUS_SOURCE
+      }, { destination: 'ALL' });
+      notice = 'Tirada enviada a Dice+.';
+    } catch {
+      notice = 'No se pudo enviar la tirada a Dice+.';
+    }
+  }
+
+  function editField(target: Record<string, unknown>, key: string, event: Event) {
+    target[key] = (event.currentTarget as HTMLInputElement | HTMLTextAreaElement).value;
+    if (sheet) {
+      sheet = { ...sheet };
+      scheduleAutoSync();
+    }
+  }
+
+  function scheduleAutoSync() {
+    if (!sheet || webReadOnly) return;
+    syncPending = true;
+    autoSyncRetry.schedule(450);
+  }
+
+  async function flushAutoSync() {
+    if (!sheet) return;
+    autoSyncRetry.clear();
+    if (supabaseSaving) {
+      autoSyncRetry.schedule(500);
+      return;
+    }
+    supabaseSaving = true;
+    try {
+      const snapshot = JSON.parse(JSON.stringify(sheet)) as RawSheet;
+      await saveCharacterToSupabase(snapshot);
+      syncPending = JSON.stringify(sheet) !== JSON.stringify(snapshot);
+      if (syncPending) autoSyncRetry.schedule(350);
+    } catch (error) {
+      syncStatus = 'No se pudieron sincronizar los cambios. Se conservarán en esta sesión y se volverá a intentar automáticamente: ' + (error instanceof Error ? error.message : String(error));
+      syncPending = true;
+    } finally {
+      supabaseSaving = false;
+      if (syncPending && !autoSyncRetry.isPending()) autoSyncRetry.schedule(5000);
+    }
+  }
+
+  function editSheetField(key: string, event: Event) {
+    if (sheet) editField(sheet, key, event);
+  }
+
+  function editStatValue(pair: { heading: RawSection; values?: RawSection }, stat: RawStat, index: number, event: Event) {
+    const valueStat = pair.values?.stats?.[index];
+    editField(valueStat || stat, 'value', event);
+  }
+
+  function editCharacterName(event: Event) {
+    if (!sheet) return;
+    sheet.name = (event.currentTarget as HTMLElement).innerText.trim();
+    sheet = { ...sheet }; scheduleAutoSync();
+  }
+
+  function editInlineStat(pair: { heading: RawSection; values?: RawSection }, stat: RawStat, index: number, event: Event) {
+    const valueStat = pair.values?.stats?.[index];
+    const target = valueStat || stat;
+    target.value = (event.currentTarget as HTMLElement).innerText.trim();
+    if (sheet) { sheet = { ...sheet }; scheduleAutoSync(); }
+  }
+
+  function editNamedSheetValue(names: string[], event: Event) {
+    if (!sheet) return;
+    const wanted = names.map(normalizeLevelText);
+    for (const pair of sectionPairs(sheet.sections || [])) {
+      const index = (pair.heading.stats || []).findIndex(stat => wanted.includes(normalizeLevelText(String(stat.name || ''))));
+      if (index < 0) continue;
+      const target = pair.values?.stats?.[index] || pair.heading.stats![index];
+      target.value = (event.currentTarget as HTMLElement).innerText.trim();
+      sheet = { ...sheet }; scheduleAutoSync(); return;
+    }
+  }
+
+  function editSavingThrow(ability: string, event: Event) {
+    if (!sheet) return;
+    const pair = sectionPairs(sheet.sections || []).find(item => normalizeLevelText(item.heading.name) === 'salvaciones');
+    const index = (pair?.heading.stats || []).findIndex(stat => normalizeLevelText(String(stat.name || '')) === normalizeLevelText(ability));
+    if (!pair || index < 0) return;
+    const target = pair.values?.stats?.[index] || pair.heading.stats![index];
+    target.value = (event.currentTarget as HTMLElement).innerText.trim();
+    sheet = { ...sheet }; scheduleAutoSync();
+  }
+
+  function displayOverride(key: string, fallback: string) {
+    const overrides = (sheet as any)?.displayOverrides || {};
+    return String(overrides[key] ?? fallback);
+  }
+
+  function editDisplayOverride(key: string, event: Event) {
+    if (!sheet) return;
+    const overrides = { ...((sheet as any).displayOverrides || {}) };
+    overrides[key] = (event.currentTarget as HTMLElement).innerText.trim();
+    (sheet as any).displayOverrides = overrides;
+    sheet = { ...sheet }; scheduleAutoSync();
+  }
+
+  function importJson(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    file.text().then(async (contents) => {
+      const imported = JSON.parse(contents) as RawSheet;
+      if (!imported || typeof imported !== 'object' || !Array.isArray(imported.sections)) {
+        throw new Error('Formato de ficha no válido');
+      }
+      await saveCharacterToSupabase(imported);
+      sheet = imported;
+      playerCreating = false;
+      importOpen = false;
+      notice = 'Ficha importada y guardada en la base de datos.';
+      input.value = '';
+    }).catch((error) => {
+      notice = 'No se pudo importar la ficha: ' + (error instanceof Error ? error.message : String(error));
+      input.value = '';
+    });
+  }
+
+
+  const LEVEL_ABILITY_NAMES = ['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'];
+  const LEVEL_XP_THRESHOLDS: Record<number,number> = Object.fromEntries(((LEVEL_PROGRESSION as any).xp || []).map((xp:number,index:number)=>[index+1,xp]));
+  const BARBARIAN_GENERAL_FEATS = [
+    'Acechador','Actor','Apresador','Atacante a la carga','Atleta','Azote de magos','Centinela','Chef',
+    'Combatiente con dos armas','Combatiente montado','Duelista defensivo','Entrenamiento con armas marciales',
+    'Envenenador','Experto en ballestas','Experto en habilidades','Influencia feérica','Influencia sombría',
+    'Lanzador ritual','Líder inspirador','Ligeramente acorazado','Maestro de armas','Maestro en armaduras medias',
+    'Maestro en armas de asta','Maestro en armas pesadas','Maestro en escudos','Mente aguda',
+    'Moderadamente acorazado','Muy acorazado','Observador','Perforador','Rebanador','Resiliente',
+    'Resistente','Telepático','Telequinético','Tirador de primera','Triturador','Veloz'
+  ];
+  function getCharacterExperience(target:RawSheet):number {
+    const raw=getCharacterStat(target,'PERSONAJE','Experiencia') || '0';
+    const digits=String(raw).replace(/[^0-9]/g,'');
+    return digits ? Number(digits) : 0;
+  }
+  function getBarbarianGeneralFeatOptions(target:RawSheet):string[] {
+    const score=(ability:string)=>getCharacterNumber(target,'ATRIBUTOS',ability,10);
+    const hasAny=(...abilities:string[])=>abilities.some(ability=>score(ability)>=13);
+    const armorTraining=(kind:string)=>normalizeLevelText(getCharacterStat(target,'COMPETENCIAS','Armaduras')).includes(normalizeLevelText(kind)) ||
+      normalizeLevelText(getCharacterStat(target,'COMPETENCIAS','Entrenamiento con armaduras')).includes(normalizeLevelText(kind)) ||
+      (kind==='armaduras ligeras' && true) || (kind==='armaduras medias' && true) || (kind==='escudos' && true);
+    const existing=splitChoiceList([getCharacterStat(target,'RASGOS Y DOTES','Dote de origen'),getCharacterStat(target,'RASGOS Y DOTES','Dotes adicionales')].join('; ')).map(normalizeLevelText);
+    const requirements:Record<string,()=>boolean>={
+      'Acechador':()=>score('Destreza')>=13,
+      'Actor':()=>score('Carisma')>=13,
+      'Apresador':()=>hasAny('Fuerza','Destreza'),
+      'Atacante a la carga':()=>hasAny('Fuerza','Destreza'),
+      'Atleta':()=>hasAny('Fuerza','Destreza'),
+      'Azote de magos':()=>true,
+      'Centinela':()=>hasAny('Fuerza','Destreza'),
+      'Chef':()=>true,
+      'Combatiente con dos armas':()=>hasAny('Fuerza','Destreza'),
+      'Combatiente montado':()=>true,
+      'Duelista defensivo':()=>score('Destreza')>=13,
+      'Entrenamiento con armas marciales':()=>true,
+      'Envenenador':()=>true,
+      'Experto en ballestas':()=>score('Destreza')>=13,
+      'Experto en habilidades':()=>true,
+      'Influencia feérica':()=>true,
+      'Influencia sombría':()=>true,
+      'Lanzador ritual':()=>hasAny('Inteligencia','Sabiduría','Carisma'),
+      'Líder inspirador':()=>hasAny('Sabiduría','Carisma'),
+      'Ligeramente acorazado':()=>true,
+      'Maestro de armas':()=>true,
+      'Maestro en armaduras medias':()=>armorTraining('armaduras medias'),
+      'Maestro en armas de asta':()=>hasAny('Fuerza','Destreza'),
+      'Maestro en armas pesadas':()=>score('Fuerza')>=13,
+      'Maestro en escudos':()=>armorTraining('escudos'),
+      'Mente aguda':()=>score('Inteligencia')>=13,
+      'Moderadamente acorazado':()=>armorTraining('armaduras ligeras'),
+      'Muy acorazado':()=>armorTraining('armaduras medias'),
+      'Observador':()=>hasAny('Inteligencia','Sabiduría'),
+      'Perforador':()=>true,
+      'Rebanador':()=>true,
+      'Resiliente':()=>true,
+      'Resistente':()=>true,
+      'Telepático':()=>true,
+      'Telequinético':()=>true,
+      'Tirador de primera':()=>score('Destreza')>=13,
+      'Triturador':()=>true,
+      'Veloz':()=>hasAny('Destreza','Constitución')
+    };
+    return BARBARIAN_GENERAL_FEATS.filter(feat=>(requirements[feat]?.() ?? false) && !existing.includes(normalizeLevelText(feat)));
+  }
+  function getBarbarianFeatAbilityOptions(feat:string):string[] {
+    const key=normalizeLevelText(feat);
+    const options:Record<string,string[]> = {
+      'acechador':['Destreza'],'actor':['Carisma'],'apresador':['Fuerza','Destreza'],
+      'atacante a la carga':['Fuerza','Destreza'],'atleta':['Fuerza','Destreza'],
+      'azote de magos':['Fuerza','Destreza'],'centinela':['Fuerza','Destreza'],
+      'chef':['Constitución','Sabiduría'],'combatiente con dos armas':['Fuerza','Destreza'],
+      'combatiente montado':['Fuerza','Destreza','Sabiduría'],'duelista defensivo':['Destreza'],
+      'entrenamiento con armas marciales':['Fuerza','Destreza'],'envenenador':['Destreza','Inteligencia'],
+      'experto en ballestas':['Destreza'],'experto en habilidades':LEVEL_ABILITY_NAMES,
+      'influencia feerica':['Inteligencia','Sabiduría','Carisma'],'influencia sombria':['Inteligencia','Sabiduría','Carisma'],
+      'lanzador ritual':['Inteligencia','Sabiduría','Carisma'],'lider inspirador':['Sabiduría','Carisma'],
+      'ligeramente acorazado':['Fuerza','Destreza'],'maestro de armas':['Fuerza','Destreza'],
+      'maestro en armaduras medias':['Fuerza','Destreza'],'maestro en armas de asta':['Fuerza','Destreza'],
+      'maestro en armas pesadas':['Fuerza'],'maestro en escudos':['Fuerza'],'mente aguda':['Inteligencia'],
+      'moderadamente acorazado':['Fuerza','Destreza'],'muy acorazado':['Constitución','Fuerza'],
+      'observador':['Inteligencia','Sabiduría'],'perforador':['Fuerza','Destreza'],
+      'rebanador':['Fuerza','Destreza'],'resiliente':['Destreza','Inteligencia','Sabiduría','Carisma'],'resistente':['Constitución'],
+      'telepatico':['Inteligencia','Sabiduría','Carisma'],'telequinetico':['Inteligencia','Sabiduría','Carisma'],
+      'tirador de primera':['Destreza'],'triturador':['Fuerza','Constitución'],'veloz':['Destreza','Constitución']
+    };
+    return options[key] || [];
+  }
+  function getBardExpertiseOptions(target:RawSheet, selected:string[]=[]):string[] {
+    const raw=getCharacterStat(target,'COMPETENCIAS','Skills') || '';
+    const expertise=(String(raw).match(/pericia\s*:\s*([^\n;]+)/i)||[])[1]||'';
+    const base=String(raw).replace(/;?\s*Pericia\s*:\s*[^\n;]+/i,'');
+    const known=BUILDER_SKILL_OPTIONS.filter(skill=>normalizeLevelText(base).includes(normalizeLevelText(skill)));
+    const already=splitChoiceList(expertise).map(normalizeLevelText);
+    const chosen=selected.filter(Boolean).map(normalizeLevelText);
+    return known.filter(skill=>!already.includes(normalizeLevelText(skill)) && !chosen.includes(normalizeLevelText(skill)));
+  }
+  function getBardCantripOptions():string[] {
+    return [...new Set((SPELLS as any[]).filter(spell=>spell.level===0 && spell.classes?.some((name:string)=>normalizeLevelText(name)==='bardo')).map(spell=>spell.name))].sort((a,b)=>a.localeCompare(b,'es'));
+  }
+  function getBardPreparedSpellOptions(targetLevel:number):string[] {
+    const row=(LEVEL_PROGRESSION as any).classes?.Bardo?.rows?.find((item:any)=>Number(item.level)===targetLevel);
+    const maxLevel=row?highestSpellLevel(row.resources||{}):0;
+    const allowed=targetLevel>=10?['bardo','clerigo','druida','mago']:['bardo'];
+    return [...new Set((SPELLS as any[]).filter(spell=>spell.level>0 && spell.level<=maxLevel && spell.classes?.some((name:string)=>allowed.includes(normalizeLevelText(name)))).map(spell=>spell.name))].sort((a,b)=>a.localeCompare(b,'es'));
+  }
+  function toggleBardClassSpellChoice(spell:string,event:Event,kind:'cantrip'|'spell',max:number) {
+    const input=event.currentTarget as HTMLInputElement;
+    const current=splitChoiceList(kind==='cantrip'?levelUpClassCantrips:levelUpClassSpells);
+    let next=current;
+    if(input.checked) {
+      if(current.length>=max) { input.checked=false; return; }
+      if(!current.some(name=>normalizeLevelText(name)===normalizeLevelText(spell))) next=[...current,spell];
+    } else next=current.filter(name=>normalizeLevelText(name)!==normalizeLevelText(spell));
+    if(kind==='cantrip') levelUpClassCantrips=next.join(', ');
+    else levelUpClassSpells=next.join(', ');
+  }
+  function getCollegeKnowledgeSkillOptions(target:RawSheet, selected:string[]=[]):string[] {
+    const existing=splitChoiceList(getCharacterStat(target,'COMPETENCIAS','Skills')).map(normalizeLevelText);
+    const chosen=selected.filter(Boolean).map(normalizeLevelText);
+    return BUILDER_SKILL_OPTIONS.filter(skill=>!existing.includes(normalizeLevelText(skill)) && !chosen.includes(normalizeLevelText(skill)));
+  }
+  function getBardMagicDiscoveryOptions(targetLevel:number):string[] {
+    const row=(LEVEL_PROGRESSION as any).classes?.Bardo?.rows?.find((item:any)=>Number(item.level)===targetLevel);
+    const maxLevel=row?highestSpellLevel(row.resources||{}):0;
+    return [...new Set((SPELLS as any[]).filter(spell=>(spell.level===0 || (spell.level>0 && spell.level<=maxLevel)) && Array.isArray(spell.classes) && spell.classes.some((name:string)=>['clerigo','druida','mago'].includes(normalizeLevelText(name)))).map(spell=>spell.name))].sort((a,b)=>a.localeCompare(b,'es'));
+  }
+  function getBarbarianFeatSkillOptions(feat:string):string[] {
+    const key=normalizeLevelText(feat);
+    if(key==='mente aguda') return ['Conocimiento arcano','Historia','Investigación','Naturaleza','Religión'];
+    if(key==='observador') return ['Investigación','Percepción','Perspicacia'];
+    if(key==='experto en habilidades') return BUILDER_SKILL_OPTIONS;
+    return [];
+  }
+  function getBarbarianFeatSkillData(target:RawSheet, additionalSkill=''):{proficient:string[];expertise:string[]} {
+    const raw=getCharacterStat(target,'COMPETENCIAS','Skills') || '';
+    const expertiseText=(String(raw).match(/pericia\s*:\s*([^\n;]+)/i)||[])[1]||'';
+    const baseText=String(raw).replace(/;?\s*Pericia\s*:\s*[^\n;]+/i,'');
+    const proficient=BUILDER_SKILL_OPTIONS.filter(skill=>normalizeLevelText(baseText).includes(normalizeLevelText(skill)));
+    if(additionalSkill && !proficient.some(skill=>normalizeLevelText(skill)===normalizeLevelText(additionalSkill))) proficient.push(additionalSkill);
+    return {proficient,expertise:splitChoiceList(expertiseText)};
+  }
+  function getBarbarianFeatExpertiseOptions(target:RawSheet, additionalSkill=''):string[] {
+    const data=getBarbarianFeatSkillData(target,additionalSkill);
+    return data.proficient.filter(skill=>!data.expertise.some(old=>normalizeLevelText(old)===normalizeLevelText(skill)));
+  }
+  function getBarbarianFeatSpellOptions(feat:string):string[] {
+    const key=normalizeLevelText(feat);
+    const schools=key==='influencia feerica'?['adivinacion','encantamiento']:key==='influencia sombria'?['ilusionismo','nigromancia']:[];
+    return (SPELLS as any[]).filter(spell=>spell.level===1 && schools.includes(normalizeLevelText(spell.school))).map(spell=>spell.name).sort((a,b)=>a.localeCompare(b,'es'));
+  }
+  function getBarbarianRitualSpellOptions():string[] {
+    return (SPELLS as any[]).filter(spell=>spell.level===1 && Array.isArray(spell.special) && spell.special.some((tag:string)=>String(tag).split(',').some(part=>part.trim()==='R'))).map(spell=>spell.name).sort((a,b)=>a.localeCompare(b,'es'));
+  }
+  function getBarbarianResilientSaveOptions(target:RawSheet):string[] {
+    const existing=splitChoiceList(getCharacterStat(target,'COMPETENCIAS','Tiradas de salvación adicionales'));
+    return ['Destreza','Inteligencia','Sabiduría','Carisma'].filter(ability=>!existing.some(old=>normalizeLevelText(old)===normalizeLevelText(ability)));
+  }
+  function getBarbarianFeatWeaponMasteryOptions(target:RawSheet):string[] {
+    const existing=[...splitChoiceList(getCharacterStat(target,'ATAQUES','Maestrías con armas')),...splitChoiceList(levelUpWeaponMasteries),...splitChoiceList(getCharacterStat(target,'ATAQUES','Maestría adicional por dote'))].map(normalizeLevelText);
+    return BUILDER_WEAPON_MASTERY_OPTIONS.filter(weapon=>!existing.includes(normalizeLevelText(weapon)));
+  }
+  function mergeBarbarianFeatField(target:RawSheet,section:string,field:string,values:string[]) {
+    const old=splitChoiceList(getCharacterStat(target,section,field));
+    const merged=[...new Map([...old,...values].filter(Boolean).map(value=>[normalizeLevelText(value),value])).values()];
+    setCharacterStat(target,section,field,merged.join(', '));
+  }
+  function toggleBarbarianFeatRitualSpell(choice:string,event:Event,max:number) {
+    const input=event.currentTarget as HTMLInputElement;
+    const current=splitChoiceList(levelUpBarbarianFeatRituals);
+    if(input.checked) {
+      if(current.length>=max) { input.checked=false; return; }
+      if(!current.some(value=>normalizeLevelText(value)===normalizeLevelText(choice))) levelUpBarbarianFeatRituals=[...current,choice].join(', ');
+    } else {
+      levelUpBarbarianFeatRituals=current.filter(value=>normalizeLevelText(value)!==normalizeLevelText(choice)).join(', ');
+    }
+  }
+  function addBarbarianFeatSkill(target:RawSheet,skill:string,grantExpertise:boolean) {
+    const data=getBarbarianFeatSkillData(target);
+    const skills=[...data.proficient];
+    if(!skills.some(old=>normalizeLevelText(old)===normalizeLevelText(skill))) skills.push(skill);
+    const expertise=[...data.expertise];
+    if(grantExpertise && !expertise.some(old=>normalizeLevelText(old)===normalizeLevelText(skill))) expertise.push(skill);
+    setCharacterStat(target,'COMPETENCIAS','Skills',[skills.join('; '),expertise.length?'Pericia: '+expertise.join(', '):''].filter(Boolean).join('; '));
+  }
+  const LEVEL_HIT_DIE: Record<string,number> = { 'Bárbaro':12,'Guerrero':10,'Paladín':10,'Explorador':10,'Bardo':8,'Brujo':8,'Clérigo':8,'Druida':8,'Monje':8,'Pícaro':8,'Hechicero':6,'Mago':6 };
+  const LEVEL_FIXED_HP: Record<string,number> = { 'Bárbaro':7,'Guerrero':6,'Paladín':6,'Explorador':6,'Bardo':5,'Brujo':5,'Clérigo':5,'Druida':5,'Monje':5,'Pícaro':5,'Hechicero':4,'Mago':4 };
+  function normalizeLevelText(value: unknown) { return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+  function getCharacterNumber(target: RawSheet, sectionName: string, statName: string, fallback = 0): number {
+    const raw = getCharacterStat(target,sectionName,statName);
+    const match = String(raw).replace(/,/g,'.').match(/[0-9]+(?:[.][0-9]+)?/);
+    return match ? Number(match[0]) : fallback;
+  }
+  function formatAbilityScore(value: number): string {
+    const modifier = Math.floor((value-10)/2);
+    return value+' ('+(modifier>=0?'+':'')+modifier+')';
+  }
+  function getCharacterStat(target: RawSheet, sectionName: string, statName: string): string {
+    const pair = sectionPairs(target.sections || []).find(p => normalizeLevelText(p.heading.name) === normalizeLevelText(sectionName));
+    const index = pair?.heading.stats?.findIndex(st => normalizeLevelText(st.name) === normalizeLevelText(statName)) ?? -1;
+    if (!pair || index < 0) return '';
+    return displayValue(pair.values?.stats?.[index]?.value ?? pair.heading.stats?.[index]?.value);
+  }
+  function setCharacterStat(target: RawSheet, sectionName: string, statName: string, value: string | number) {
+    let pair = sectionPairs(target.sections || []).find(p => normalizeLevelText(p.heading.name) === normalizeLevelText(sectionName));
+    if (!pair) {
+      const heading: RawSection = { id: Date.now(), name: sectionName, stats: [] };
+      const values: RawSection = { id: Date.now()+1, name: 'VALORES', stats: [] };
+      target.sections = [...(target.sections || []), heading, values];
+      pair = { heading, values };
+    }
+    const stats = pair.heading.stats || (pair.heading.stats = []);
+    let index = stats.findIndex(st => normalizeLevelText(st.name) === normalizeLevelText(statName));
+    if (index < 0) {
+      index = stats.length;
+      stats.push({ id:index+1, name:statName, value:'' });
+      if (pair.values) (pair.values.stats || (pair.values.stats=[])).push({id:index+1,name:'✎',value:''});
+    }
+    if (pair.values?.stats?.[index]) pair.values.stats[index].value = value;
+    else stats[index].value = value;
+  }
+
+  function sheetValueByNames(target: RawSheet | null, names: string[], sections: string[] = []) {
+    if (!target) return '';
+    const wanted = names.map(normalizeLevelText);
+    for (const pair of sectionPairs(target.sections || [])) {
+      if (sections.length && !sections.some(section => normalizeLevelText(pair.heading.name) === normalizeLevelText(section))) continue;
+      for (let i = 0; i < (pair.heading.stats || []).length; i++) {
+        if (wanted.includes(normalizeLevelText(pair.heading.stats![i].name))) {
+          return displayValue(pair.values?.stats?.[i]?.value ?? pair.heading.stats![i].value);
+        }
+      }
+    }
+    return '';
+  }
+  function sheetClassName(target: RawSheet) {
+    return sheetValueByNames(target, ['Clase'], ['PERSONAJE','DATOS','IDENTIDAD']) || sheetValueByNames(target, ['Clase']);
+  }
+  function sheetLevel(target: RawSheet) {
+    return getCharacterNumber(target, 'PROGRESIÓN', 'Nivel de clase',
+      getCharacterNumber(target, 'PERSONAJE', 'Nivel',
+        getCharacterNumber(target, 'DATOS', 'Nivel', 1))) || 1;
+  }
+  function readJsonRecord(target: RawSheet, section: string, field: string): Record<string, any> {
+    try { const value = JSON.parse(getCharacterStat(target, section, field) || '{}'); return value && typeof value === 'object' ? value : {}; }
+    catch { return {}; }
+  }
+  async function saveCharacterToSupabase(snapshot: RawSheet) {
+    if (demoPreview) return;
+    const saved = await CharacterStorage.save(snapshot);
+    syncStatus = 'Ficha guardada en este dispositivo.';
+    return saved;
+  }
+
+  async function shareWebCreationLink() {
+    const url = new URL(window.location.origin + '/-creacion-personaje-dnd-2024./');
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('webCreate', '1');
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      notice = 'Enlace general copiado. Cualquier persona podrá crear un personaje sin pertenecer a una sala de Owlbear.';
+    } catch {
+      window.prompt('Copia este enlace general para compartirlo:', url.toString());
+    }
+  }
+
+  function openWebCharacter(entry: RoomEntry) {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('web', '1');
+    url.searchParams.set('room', entry.roomId || supabaseRoomId);
+    url.searchParams.set('player', entry.playerId);
+    window.open(url.toString(), '_blank', 'noopener');
+  }
+
+  async function restoreSharedWebCharacter() {
+    const params = new URLSearchParams(window.location.search);
+    const createMode = params.get('webCreate') === '1';
+    if (!createMode && params.get('web') !== '1') return;
+    const roomId = createMode ? PUBLIC_WEB_ROOM_ID : (params.get('room') || '').trim();
+    const playerId = (params.get('player') || '').trim();
+    webCreateMode = true;
+    webReadOnly = false;
+    characterStorageReady = false;
+    if (!roomId) {
+      syncStatus = 'El enlace de creación está incompleto. Solicita un nuevo enlace general.';
+      characterStorageReady = true;
+      return;
+    }
+    supabaseRoomId = roomId;
+    if (createMode) {
+      supabasePlayerId = crypto.randomUUID ? crypto.randomUUID() : 'web-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      supabasePlayerName = '';
+      playerName = '';
+      const hasDraft = (() => { try { return Boolean(localStorage.getItem(builderDraftKey())); } catch { return false; } })();
+      if (hasDraft && window.confirm('Hay un borrador de creación guardado en este dispositivo. ¿Quieres continuar donde lo dejaste?')) {
+        if (!restoreBuilderDraft()) {
+          clearBuilderDraft();
+          resetBuilder();
+          notice = 'El borrador no era válido y se inició una creación nueva.';
+        } else notice = 'Borrador recuperado. Puedes continuar la creación desde el último paso guardado.';
+      } else {
+        if (hasDraft) clearBuilderDraft();
+        resetBuilder();
+      }
+      playerCreating = true;
+      sheet = null;
+      syncStatus = 'Creación desde navegador · Completa el asistente para guardar tu personaje.';
+      characterStorageReady = true;
+      return;
+    }
+    if (!playerId) {
+      syncStatus = 'El enlace de la ficha está incompleto.';
+      characterStorageReady = true;
+      return;
+    }
+    try {
+      const query = '?select=sheet,player_name&room_id=eq.' + encodeURIComponent(roomId) +
+        '&player_id=eq.' + encodeURIComponent(playerId) + '&deleted_at=is.null&limit=1';
+      const response = await fetch(SUPABASE_URL + '/rest/v1/characters' + query, {
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+      });
+      if (!response.ok) throw new Error('Supabase (' + response.status + ').');
+      const rows = await response.json();
+      const row = rows?.[0];
+      if (!row?.sheet || !Array.isArray(row.sheet.sections)) {
+        sheet = null;
+        syncStatus = 'No se encontró la ficha. Puede haber sido eliminada o el enlace ya no ser válido.';
+      } else {
+        sheet = repairGenericStatLabels(row.sheet as RawSheet) as RawSheet;
+        playerName = String(row.player_name || 'Jugador');
+        supabasePlayerId = playerId;
+        supabasePlayerName = playerName;
+        playerCreating = false;
+        demoPreview = false;
+        syncStatus = 'Ficha creada desde navegador · Los cambios se guardan automáticamente.';
+      }
+    } catch (error) {
+      sheet = null;
+      syncStatus = 'No se pudo abrir la ficha: ' + (error instanceof Error ? error.message : String(error));
+    } finally {
+      characterStorageReady = true;
+    }
+  }
+
+  async function loadOwnCharacterFromSupabase(): Promise<RawSheet | null> {
+    if (!supabaseRoomId || !supabasePlayerId) return null;
+    const query = '?select=sheet&room_id=eq.' + encodeURIComponent(supabaseRoomId) +
+      '&player_id=eq.' + encodeURIComponent(supabasePlayerId) + '&deleted_at=is.null&limit=1';
+    const response = await fetchWithTimeout(SUPABASE_URL + '/rest/v1/characters' + query, {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    }, 12000);
+    if (!response.ok) throw new Error('No se pudo recuperar la ficha de Supabase (' + response.status + ').');
+    const rows = await response.json();
+    const stored = rows?.[0]?.sheet;
+    return stored && Array.isArray(stored.sections) ? repairGenericStatLabels(stored as RawSheet) as RawSheet : null;
+  }
+
+  async function loadSupabaseRoomCharacters() {
+    if (!supabaseRoomId) return;
+    const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+    const [response, publicResponse] = await Promise.all([
+      fetchWithTimeout(SUPABASE_URL + '/rest/v1/characters?select=player_id,player_name,sheet,deleted_at&room_id=eq.' + encodeURIComponent(supabaseRoomId) + '&deleted_at=is.null&order=updated_at.desc', { headers }, 12000),
+      fetchWithTimeout(SUPABASE_URL + '/rest/v1/characters?select=player_id,player_name,sheet,deleted_at&room_id=eq.' + encodeURIComponent(PUBLIC_WEB_ROOM_ID) + '&deleted_at=is.null&order=updated_at.desc', { headers }, 12000)
+    ]);
+    if (!response.ok) throw new Error('No se pudieron cargar las fichas de la sala desde Supabase.');
+    if (!publicResponse.ok) throw new Error('No se pudieron cargar los personajes creados desde el enlace general.');
+    const rows = await response.json();
+    const publicRows = await publicResponse.json();
+    liveRoomSheets = rows.filter((row:any)=>row.sheet && Array.isArray(row.sheet.sections)).map((row:any)=>{
+      const playerId = row.player_id;
+      const savedSheet = repairGenericStatLabels(row.sheet as RawSheet) as RawSheet;
+      // La actualización periódica de Supabase no debe pisar borradores que el GM aún no ha enviado.
+      const pendingSheet = roomStatPending.get(playerId);
+      return {
+        playerId, playerName: row.player_name || 'Jugador',
+        sheet: pendingSheet || savedSheet, source: savedSheet._creationSource === 'web' ? 'web' : 'owlbear', live: false
+      };
+    });
+    publicWebSheets = publicRows.filter((row:any)=>row.sheet && Array.isArray(row.sheet.sections)).map((row:any)=>({
+      playerId: row.player_id,
+      playerName: row.player_name || 'Jugador',
+      sheet: repairGenericStatLabels(row.sheet as RawSheet) as RawSheet,
+      source: 'web', roomId: PUBLIC_WEB_ROOM_ID, globalPool: true, live: false
+    }));
+    refreshRoomSheetList();
+    if (masterViewingEntry) {
+      const latest = liveRoomSheets.find(entry => entry.playerId === masterViewingEntry?.playerId);
+      const editingMasterSheet = Boolean(document.querySelector('.nautical-sheet')?.contains(document.activeElement));
+      if (latest && !syncPending && !supabaseSaving && !editingMasterSheet) {
+        masterViewingEntry = latest;
+        sheet = JSON.parse(JSON.stringify(latest.sheet)) as RawSheet;
+      }
+    }
+  }
+
+  function saveSheetMutation() {
+    if (!sheet || webReadOnly || demoPreview) return;
+    const snapshot = JSON.parse(JSON.stringify(sheet)) as RawSheet;
+    void CharacterStorage.save(snapshot).then(async saved => {
+      if (sheet?.id === snapshot.id) sheet = saved as RawSheet;
+      characterLibrary = await CharacterStorage.list() as RawSheet[];
+      syncStatus = 'Guardado local';
+    }).catch(error => { syncStatus = 'Error al guardar localmente: ' + (error instanceof Error ? error.message : String(error)); });
+  }
+  function captureProgressionSections():RawSection[] {
+    return JSON.parse(JSON.stringify(sheet?.sections || []));
+  }
+  function recordProgressionChange(label:string,beforeSections:RawSection[]) {
+    if(!sheet) return;
+    const history=Array.isArray((sheet as any).progressionChangeLog)?(sheet as any).progressionChangeLog:[];
+    history.push({id:Date.now()+Math.random(),label,at:new Date().toISOString(),beforeSections});
+    (sheet as any).progressionChangeLog=history.slice(-20);
+    sheet={...sheet};
+    saveSheetMutation();
+  }
+  function undoLastProgressionChange() {
+    if(!sheet) return;
+    const history=Array.isArray((sheet as any).progressionChangeLog)?[...(sheet as any).progressionChangeLog]:[];
+    const last=history.pop();
+    if(!last?.beforeSections) return;
+    sheet.sections=JSON.parse(JSON.stringify(last.beforeSections));
+    (sheet as any).progressionChangeLog=history;
+    sheet={...sheet};
+    saveSheetMutation();
+    notice='Se deshizo: '+last.label+'.';
+  }
+  function progressionChangeHistory():any[] {
+    return Array.isArray((sheet as any)?.progressionChangeLog)?(sheet as any).progressionChangeLog.slice().reverse():[];
+  }
+  const PROGRESSION_CURRENCIES=[{key:'PC',label:'Cobre'},{key:'PP',label:'Plata'},{key:'PE',label:'Electro'},{key:'PO',label:'Oro'},{key:'PPt',label:'Platino'}];
+
+  let shopMode: 'Comprar' | 'Vender' = 'Comprar';
+  let shopSearch = '';
+  let shopCategory = 'Todos';
+  let shopQuantities: Record<string, number> = {};
+  let shopNotice = '';
+  let shopFilteredItems: any[] = [];
+  let shopOwnedItems: any[] = [];
+  let shopCategories: string[] = [];
+  $: shopCategories = ['Todos', ...Array.from(new Set((SHOP_CATALOG as any[]).map((item:any) => String(item.type || 'Otros')))).sort((a,b)=>a.localeCompare(b,'es'))];
+  $: shopFilteredItems = (SHOP_CATALOG as any[]).filter((item:any) => {
+    const query = normalizeLevelText(shopSearch);
+    const matchesQuery = !query || normalizeLevelText(item.name + ' ' + item.type + ' ' + (item.rarity || '')).includes(query);
+    return matchesQuery && (shopCategory === 'Todos' || item.type === shopCategory);
+  });
+  $: shopOwnedItems = sheet ? getShopOwnedItems(sheet) : [];
+  $: if (sheet) shopEnsureDefaultArmor(sheet);
+  $: spellLearnOptions = SPELLS.filter((spell:any) => !spellIsKnown(sheet,spell) && normalizeLevelText(spell.name+' '+spell.school+' '+spell.level).includes(normalizeLevelText(spellLearnSearch))).slice(0,12);
+
+  function setShopQuantity(name:string,event:Event,max=999) {
+    const value=Number((event.currentTarget as HTMLInputElement).value)||1;
+    shopQuantities={...shopQuantities,[name]:Math.max(1,Math.min(max,value))};
+  }
+  function shopDisplayCurrencyValue(key:string):number {
+    return copperToCurrency(shopCurrencyCopper())[key] || 0;
+  }
+  function shopCurrencyCopper(): number {
+    return currencyToCopper({ PC: progressionCurrencyValue('PC'), PP: progressionCurrencyValue('PP'), PE: progressionCurrencyValue('PE'), PO: progressionCurrencyValue('PO'), PPt: progressionCurrencyValue('PPt') });
+  }
+  function shopFormatCopper(value:number): string {
+    return (Math.max(0,value)/100).toLocaleString('es-CL',{minimumFractionDigits:value%100?2:0,maximumFractionDigits:2}) + ' po';
+  }
+  function shopSetCurrencyCopper(value:number) {
+    if (!sheet) return;
+    const coins = copperToCurrency(value);
+    for (const key of ['PC','PP','PE','PO','PPt']) setCharacterStat(sheet,'ECONOMÍA',key,String(coins[key] || 0));
+  }
+  function shopItemPriceCopper(item:any): number | null {
+    return typeof item.priceCopper === 'number' && Number.isFinite(item.priceCopper) ? item.priceCopper : null;
+  }
+  function shopPriceLabel(item:any): string {
+    return shopItemPriceCopper(item) === null ? 'Agotado' : (item.priceLabel || shopFormatCopper(shopItemPriceCopper(item)!));
+  }
+  function shopInventoryFields() { return ['Equipo de clase','Equipo de trasfondo','Equipo adicional']; }
+  function pluralInventoryName(name:string): string {
+    return String(name || '').replace(/^([a-záéíóúñ]+)/i,(_match,word:string)=>{
+      const lower=word.toLocaleLowerCase('es');
+      if(lower.endsWith('s')) return word;
+      if(lower.endsWith('z')) return word.slice(0,-1)+'ces';
+      return /[aeiouáéíóú]$/i.test(word) ? word+'s' : word+'es';
+    });
+  }
+  function canonicalInventoryName(name:string,target:RawSheet): string {
+    const normalized=normalizeLevelText(name);
+    const catalogs=[...(SHOP_CATALOG as any[]),...(ITEMS as any[])];
+    const exact=catalogs.find((entry:any)=>normalizeLevelText(entry.name)===normalized);
+    if(exact) return exact.name;
+    const plural=catalogs.find((entry:any)=>normalizeLevelText(pluralInventoryName(entry.name))===normalized);
+    if(plural) return plural.name;
+    const custom=(target as any).customInventoryItems?.[normalized];
+    return String(custom?.name || name).trim();
+  }
+  function getShopOwnedItems(target:RawSheet) {
+    const totals = new Map<string,any>();
+    for (const field of shopInventoryFields()) {
+      const lines = String(getCharacterStat(target,'INVENTARIO',field) || '').split(/\n/);
+      for (const line of lines) {
+        const parsed = parseInventoryLine(line);
+        if (!parsed) continue;
+        const canonicalName=canonicalInventoryName(parsed.name,target);
+        const key = normalizeLevelText(canonicalName);
+        const item = (SHOP_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===key) || (ITEMS as any[]).find((entry:any)=>normalizeLevelText(entry.name)===key) || (target as any).customInventoryItems?.[key] || {name:canonicalName,type:'Equipo',rarity:null,priceCopper:null,priceLabel:'Agotado',armorBase:null,armorMaxDex:null};
+        const current = totals.get(key) || {name:canonicalName,item,quantity:0};
+        current.quantity += parsed.quantity;
+        totals.set(key,current);
+      }
+    }
+    return [...totals.values()].sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  }
+  function shopOwnedQuantity(name:string): number {
+    return sheet ? (getShopOwnedItems(sheet).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(name))?.quantity || 0) : 0;
+  }
+  function shopAddInventoryItem(item:any,quantity:number) {
+    if (!sheet) return;
+    const target=sheet;
+    const lines = String(getCharacterStat(target,'INVENTARIO','Equipo adicional') || '').split(/\n/).map(value=>value.trim()).filter(Boolean);
+    const index = lines.findIndex(line=>{const parsed=parseInventoryLine(line);return parsed&&normalizeLevelText(canonicalInventoryName(parsed.name,target))===normalizeLevelText(canonicalInventoryName(item.name,target));});
+    if (index >= 0) {
+      const parsed = parseInventoryLine(lines[index]);
+      lines[index] = formatInventoryLine(item.name,(parsed?.quantity || 1)+quantity);
+    } else lines.push(formatInventoryLine(item.name,quantity));
+    setCharacterStat(target,'INVENTARIO','Equipo adicional',lines.join('\n'));
+  }
+  function shopRemoveInventoryItem(name:string,quantity:number): boolean {
+    if (!sheet || quantity < 1) return false;
+    let remaining = quantity;
+    for (const field of shopInventoryFields()) {
+      const lines = String(getCharacterStat(sheet,'INVENTARIO',field) || '').split(/\n/).map(value=>value.trim()).filter(Boolean);
+      let changed = false;
+      for (let i=lines.length-1;i>=0 && remaining>0;i--) {
+        const parsed = parseInventoryLine(lines[i]);
+        if (!parsed || normalizeLevelText(canonicalInventoryName(parsed.name,sheet))!==normalizeLevelText(canonicalInventoryName(name,sheet))) continue;
+        const take = Math.min(remaining,parsed.quantity);
+        const left = parsed.quantity-take;
+        if (left>0) lines[i]=formatInventoryLine(parsed.name,left);
+        else lines.splice(i,1);
+        remaining-=take;
+        changed=true;
+      }
+      if (changed) setCharacterStat(sheet,'INVENTARIO',field,lines.join('\n'));
+      if (remaining===0) break;
+    }
+    return remaining===0;
+  }
+  function shopWeaponBase(name:string): string {
+    return name.replace(/\s*\+\d+$/,'').trim();
+  }
+  function shopUpdateWeaponList(item:any,remove=false) {
+    if (!sheet) return;
+    // El inventario unificado entrega {name,item,quantity}; la tienda entrega directamente el objeto del catálogo.
+    const catalogItem=item?.item || item;
+    const itemName=String(item?.name || catalogItem?.name || '').trim();
+    if (catalogItem?.type!=='Arma' || !itemName) return;
+    const names=splitChoiceList(getCharacterStat(sheet,'ATAQUES','Armas incluidas en el equipo'));
+    const hasMore=shopOwnedQuantity(itemName)>0;
+    const exists=names.some(value=>normalizeLevelText(value)===normalizeLevelText(itemName));
+    if (!remove && !exists) names.push(itemName);
+    if (remove && !hasMore) {
+      for(let index=names.length-1;index>=0;index--) {
+        if(normalizeLevelText(names[index])===normalizeLevelText(itemName)) names.splice(index,1);
+      }
+    }
+    setCharacterStat(sheet,'ATAQUES','Armas incluidas en el equipo',names.join(', '));
+    refreshDerivedCharacterSheet(sheet);
+  }
+  function shopApplyArmorClass(target:RawSheet) {
+    const armorName=getCharacterStat(target,'EQUIPO','Armadura equipada en tienda');
+    const shieldName=getCharacterStat(target,'EQUIPO','Escudo equipado en tienda');
+    if (!armorName && !shieldName) {
+      if(getCharacterStat(target,'EQUIPO','Estado CA previa a tienda')==='guardada') {
+        setCharacterStat(target,'COMBATE','Fórmula de clase de armadura',getCharacterStat(target,'EQUIPO','Fórmula CA previa a tienda'));
+        setCharacterStat(target,'COMBATE','Armor Class',getCharacterStat(target,'EQUIPO','CA previa a tienda'));
+        setCharacterStat(target,'EQUIPO','Estado CA previa a tienda','');
+        setCharacterStat(target,'EQUIPO','Fórmula CA previa a tienda','');
+        setCharacterStat(target,'EQUIPO','CA previa a tienda','');
+      }
+      return;
+    }
+    if(getCharacterStat(target,'EQUIPO','Estado CA previa a tienda')!=='guardada') {
+      setCharacterStat(target,'EQUIPO','Fórmula CA previa a tienda',getCharacterStat(target,'COMBATE','Fórmula de clase de armadura'));
+      setCharacterStat(target,'EQUIPO','CA previa a tienda',getCharacterStat(target,'COMBATE','Armor Class'));
+      setCharacterStat(target,'EQUIPO','Estado CA previa a tienda','guardada');
+    }
+    const armor=(SHOP_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(armorName));
+    const base=armor && typeof armor.armorBase==='number' ? armor.armorBase : 10;
+    const maxDex=armor && typeof armor.armorMaxDex==='number' ? armor.armorMaxDex : 99;
+    const shieldBonus=shieldName ? 2 : 0;
+    setCharacterStat(target,'COMBATE','Fórmula de clase de armadura',`SHOP_ARMOR:${base}:${maxDex}:${shieldBonus}`);
+    refreshDerivedCharacterSheet(target);
+  }
+  function shopEnsureDefaultArmor(target:RawSheet) {
+    if(getCharacterStat(target,'EQUIPO','Armadura equipada en tienda') || getCharacterStat(target,'EQUIPO','Estado CA previa a tienda')==='guardada') return;
+    const original=String(getCharacterStat(target,'INVENTARIO','Equipo de clase')||'').split(/\n/);
+    for(const line of original) {
+      const parsed=parseInventoryLine(line);
+      if(!parsed) continue;
+      const armor=(SHOP_CATALOG as any[]).find((entry:any)=>entry.type==='Armadura' && normalizeLevelText(entry.name)===normalizeLevelText(parsed.name) && typeof entry.armorBase==='number');
+      if(armor) {
+        setCharacterStat(target,'EQUIPO','Armadura equipada en tienda',armor.name);
+        shopApplyArmorClass(target);
+        return;
+      }
+    }
+  }
+  function shopToggleEquip(item:any) {
+    if(!sheet || (item.type!=='Arma' && item.type!=='Escudo' && typeof item.armorBase!=='number')) return;
+    if(shopOwnedQuantity(item.name)<1) { shopNotice='Debes tener el objeto en el inventario para equiparlo.'; return; }
+    const before=captureProgressionSections();
+    const wasEquipped=shopItemIsEquipped(item);
+    if(item.type==='Arma') {
+      const current=splitChoiceList(getCharacterStat(sheet,'EQUIPO','Armas equipadas'));
+      const exists=current.some((name:string)=>normalizeLevelText(name)===normalizeLevelText(item.name));
+      setCharacterStat(sheet,'EQUIPO','Armas equipadas',(exists?current.filter((name:string)=>normalizeLevelText(name)!==normalizeLevelText(item.name)):[...current,item.name]).join(', '));
+    } else if(item.type==='Escudo') {
+      const current=getCharacterStat(sheet,'EQUIPO','Escudo equipado en tienda');
+      setCharacterStat(sheet,'EQUIPO','Escudo equipado en tienda',normalizeLevelText(current)===normalizeLevelText(item.name)?'':item.name);
+    } else {
+      const current=getCharacterStat(sheet,'EQUIPO','Armadura equipada en tienda');
+      setCharacterStat(sheet,'EQUIPO','Armadura equipada en tienda',normalizeLevelText(current)===normalizeLevelText(item.name)?'':item.name);
+    }
+    if(item.type!=='Arma') shopApplyArmorClass(sheet);
+    sheet={...sheet};
+    recordProgressionChange('Equipo: '+item.name,before);
+    shopNotice=wasEquipped?'Se desequipó '+item.name+'.':'Se equipó '+item.name+'.';
+  }
+  function shopItemIsEquipped(item:any): boolean {
+    if(!sheet)return false;
+    if(item.type==='Arma') return splitChoiceList(getCharacterStat(sheet,'EQUIPO','Armas equipadas')).some((name:string)=>normalizeLevelText(name)===normalizeLevelText(item.name));
+    return normalizeLevelText(getCharacterStat(sheet,'EQUIPO',item.type==='Escudo'?'Escudo equipado en tienda':'Armadura equipada en tienda'))===normalizeLevelText(item.name);
+  }
+
+  function addInventoryCatalogItem() {
+    if(!sheet) return;
+    const selected=(ITEMS as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(inventorySelectedName));
+    if(!selected) { shopNotice='Selecciona un objeto del compendio.'; return; }
+    const item=(SHOP_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(selected.name)) || selected;
+    const before=captureProgressionSections();
+    shopAddInventoryItem(item,1);
+    shopUpdateWeaponList(item,false);
+    sheet={...sheet};
+    recordProgressionChange('Añadido al inventario: '+item.name,before);
+    saveSheetMutation();
+    inventoryItemSearch='';
+    inventorySelectedName='';
+    inventoryAddOpen=false;
+    shopNotice='Objeto del compendio añadido: '+item.name+'.';
+  }
+  function removeInventoryItem(item:any) {
+    if(!sheet || !window.confirm('¿Estás seguro? Se eliminará definitivamente este objeto del inventario.')) return;
+    const before=captureProgressionSections();
+    if(!shopRemoveInventoryItem(item.name,item.quantity)) return;
+    if(shopItemIsEquipped(item)) {
+      if(item.type==='Arma') {
+        setCharacterStat(sheet,'EQUIPO','Armas equipadas',splitChoiceList(getCharacterStat(sheet,'EQUIPO','Armas equipadas')).filter((name:string)=>normalizeLevelText(name)!==normalizeLevelText(item.name)).join(', '));
+      } else {
+        setCharacterStat(sheet,'EQUIPO',item.type==='Escudo'?'Escudo equipado en tienda':'Armadura equipada en tienda','');
+        shopApplyArmorClass(sheet);
+      }
+    }
+    if((sheet as any).customInventoryItems) {
+      const customItems={...(sheet as any).customInventoryItems};
+      delete customItems[normalizeLevelText(item.name)];
+      (sheet as any).customInventoryItems=customItems;
+    }
+    shopUpdateWeaponList(item,true); sheet={...sheet};
+    recordProgressionChange('Eliminación: '+item.name,before);
+    shopNotice='Objeto eliminado definitivamente.';
+  }
+  function learnSpellByName(name:string) {
+    if(!sheet) return;
+    const spell=(SPELLS as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(name));
+    if(!spell) return;
+    const states=spellStates(sheet), key=normalizeLevelText(spell.name);
+    states[key]={...(states[key]||{}),known:true};
+    setCharacterStat(sheet,'GESTIÓN DE FICHA','Estados de conjuros',JSON.stringify(states));
+    saveSheetMutation(); spellLearnSearch=''; spellLearnOpen=false;
+    notice='Conjuro aprendido: '+spell.name+'.';
+  }
+  function removeKnownSpell(spell:any) {
+    if(!sheet || !window.confirm('¿Estás seguro? Se eliminará definitivamente este conjuro de tu lista.')) return;
+    const states=spellStates(sheet), key=normalizeLevelText(spell.name);
+    delete states[key];
+    setCharacterStat(sheet,'GESTIÓN DE FICHA','Estados de conjuros',JSON.stringify(states));
+    for(const field of ['Conjuros conocidos','Conjuros preparados de clase','Conjuros preparados de subclase','Conjuros de nivel 1']) {
+      const value=getCharacterStat(sheet,'CONJUROS',field);
+      if(value) setCharacterStat(sheet,'CONJUROS',field,splitChoiceList(value).filter((entry:string)=>normalizeLevelText(entry)!==key).join(', '));
+    }
+    saveSheetMutation(); notice='Conjuro eliminado definitivamente.';
+  }
+  function shopBuyItem(item:any) {
+    if(!sheet)return;
+    const quantity=Math.max(1,Math.min(999,Number(shopQuantities[item.name])||1));
+    const price=shopItemPriceCopper(item);
+    if(price===null || price<0){shopNotice='Agotado: no hay un precio de referencia en el manual.';return;}
+    const total=price*quantity, balance=shopCurrencyCopper();
+    if(balance<total){shopNotice='No tienes monedas suficientes para esta compra.';return;}
+    const before=captureProgressionSections();
+    shopSetCurrencyCopper(balance-total);
+    shopAddInventoryItem(item,quantity);
+    shopUpdateWeaponList(item,false);
+    sheet={...sheet};
+    recordProgressionChange('Compra: '+item.name+' ×'+quantity,before);
+    shopNotice='Compra realizada: '+item.name+' ×'+quantity+'.';
+    shopReturnToBalance();
+  }
+  function shopSellItem(item:any,ownedQuantity:number) {
+    if(!sheet)return;
+    const quantity=Math.max(1,Math.min(ownedQuantity,Number(shopQuantities[item.name])||1));
+    if(quantity>ownedQuantity){shopNotice='No tienes esa cantidad en el inventario.';return;}
+    const price=shopItemPriceCopper(item);
+    if(price===null || price<0){shopNotice='No se puede vender: el manual no indica un precio de referencia.';return;}
+    const payout=Math.floor(price*quantity*0.8);
+    const before=captureProgressionSections();
+    if(!shopRemoveInventoryItem(item.name,quantity)){shopNotice='No se encontró el objeto en el inventario.';return;}
+    if(shopItemIsEquipped(item) && shopOwnedQuantity(item.name)===0) {
+      setCharacterStat(sheet,'EQUIPO',item.type==='Escudo'?'Escudo equipado en tienda':'Armadura equipada en tienda','');
+      shopApplyArmorClass(sheet);
+    }
+    shopSetCurrencyCopper(shopCurrencyCopper()+payout);
+    shopUpdateWeaponList(item,true);
+    sheet={...sheet};
+    recordProgressionChange('Venta: '+item.name+' ×'+quantity,before);
+    shopNotice='Venta realizada: '+item.name+' ×'+quantity+'. Recibiste '+shopFormatCopper(payout)+'.';
+    shopReturnToBalance();
+  }
+  function shopSalePriceLabel(item:any): string {
+    const price=shopItemPriceCopper(item);
+    return price===null ? 'Agotado' : shopFormatCopper(Math.floor(price*0.8))+' (80 %)';
+  }
+  function shopReturnToBalance() {
+    requestAnimationFrame(() => document.querySelector('.shop-balance')?.scrollIntoView({behavior:'smooth',block:'start'}));
+  }
+  function shopEquipLabel(item:any): string {
+    return shopItemIsEquipped(item) ? 'Desequipar' : 'Equipar';
+  }
+
+  function progressionCurrencyValue(key:string):number {
+    const stored=getCharacterStat(sheet as RawSheet,'ECONOMÍA',key);
+    if(stored!=='') return Math.max(0,Number(stored)||0);
+    const legacy=getCharacterStat(sheet as RawSheet,'EQUIPO','Monedas');
+    const matches=String(legacy||'').match(/[0-9][0-9.,]*\s*(?:PPt|PC|PP|PE|PO)/gi)||[];
+    const found=matches.find(value=>value.match(/(PPt|PC|PP|PE|PO)$/i)?.[1].toUpperCase()===key.toUpperCase());
+    if(!found) return 0;
+    const amount=found.match(/[0-9][0-9.,]*/)?.[0]||'0';
+    return Math.max(0,Number(amount.replace(/\./g,'').replace(',','.'))||0);
+  }
+  $: progressionEditSections = sheet ? sectionPairs(sheet.sections||[]).map(pair=>String(pair.heading.name||'')).filter(Boolean) : [];
+  $: progressionEditFields = sheet ? (sectionPairs(sheet.sections||[]).find(pair=>normalizeLevelText(pair.heading.name)===normalizeLevelText(progressionEditSection))?.heading.stats||[]).map(stat=>String(stat.name||'')).filter(Boolean) : [];
+  $: progressionEditValue = sheet ? getCharacterStat(sheet,progressionEditSection,progressionEditField) : '';
+  function saveProgressionEdit() {
+    if(!sheet||!progressionEditSection||!progressionEditField) return;
+    const before=captureProgressionSections();
+    setCharacterStat(sheet,progressionEditSection,progressionEditField,progressionEditValue);
+    if(progressionEditSection==='ATRIBUTOS' || (progressionEditSection==='COMBATE' && progressionEditField==='Bonificador por competencia')) refreshDerivedCharacterSheet(sheet);
+    sheet={...sheet};
+    recordProgressionChange(progressionEditSection+' · '+progressionEditField,before);
+    notice='Se actualizó '+progressionEditField+'.';
+  }
+  function adjustProgressionCurrency(key:string,delta:number) {
+    if(!sheet) return;
+    const before=captureProgressionSections();
+    const next=Math.max(0,progressionCurrencyValue(key)+delta);
+    setCharacterStat(sheet,'ECONOMÍA',key,String(next));
+    sheet={...sheet};
+    recordProgressionChange('Monedas '+key+' · '+(delta>0?'+':'')+delta,before);
+  }
+  function addProgressionReward(item:any) {
+    if(!sheet) return;
+    const quantity=Math.max(1,Math.min(999,Number(progressionRewardQuantity)||1));
+    const before=captureProgressionSections();
+    const existing=String(getCharacterStat(sheet,'INVENTARIO','Equipo adicional')||'').split(/\n/).map(value=>value.trim()).filter(Boolean);
+    const label=quantity===1?item.name:item.name+' ×'+quantity;
+    const existingIndex=existing.findIndex(value=>normalizeLevelText(value.replace(/\s*[×x]\d+$/i,''))===normalizeLevelText(item.name));
+    if(existingIndex>=0) {
+      const match=existing[existingIndex].match(/[×x](\d+)$/i);
+      const total=(match?Number(match[1]):1)+quantity;
+      existing[existingIndex]=total===1?item.name:item.name+' ×'+total;
+    } else existing.push(label);
+    setCharacterStat(sheet,'INVENTARIO','Equipo adicional',existing.join('\n'));
+    if(item.type==='Arma' && WEAPON_PROFILES[item.name]) {
+      const weapons=splitChoiceList(getCharacterStat(sheet,'ATAQUES','Armas incluidas en el equipo'));
+      if(!weapons.some(value=>normalizeLevelText(value)===normalizeLevelText(item.name))) weapons.push(item.name);
+      setCharacterStat(sheet,'ATAQUES','Armas incluidas en el equipo',weapons.join(', '));
+      refreshDerivedCharacterSheet(sheet);
+    }
+    sheet={...sheet};
+    recordProgressionChange('Recompensa: '+label,before);
+    progressionRewardQuantity=1;
+  }
+  function adjustProgressionValue(sectionName:string, statName:string, delta:number, fallback:number=0, suffix='', allowNegative=false) {
+    if (!sheet) return;
+    const before=captureProgressionSections();
+    const raw=getCharacterStat(sheet,sectionName,statName);
+    const match=String(raw).replace(/,/g,'.').match(/-?\d+(?:\.\d+)?/);
+    const current=match ? Number(match[0]) : fallback;
+    const next=sectionName==='PERSONAJE' && statName==='Nivel'
+      ? Math.min(20,Math.max(1,current+delta))
+      : (allowNegative ? current+delta : Math.max(0,current+delta));
+    setCharacterStat(sheet,sectionName,statName,suffix ? next+suffix : String(next));
+    if(sectionName==='PERSONAJE' && statName==='Nivel') setCharacterStat(sheet,'PROGRESIÓN','Nivel de clase',next);
+    if(sectionName==='ATRIBUTOS' || (sectionName==='COMBATE' && statName==='Bonificador por competencia')) refreshDerivedCharacterSheet(sheet);
+    sheet={...sheet}; recordProgressionChange(statName+' · '+(delta>0?'+':'')+delta,before);
+  }
+  function adjustProgressionHitDice(delta:number) {
+    if (!sheet) return;
+    const before=captureProgressionSections();
+    const raw=getCharacterStat(sheet,'COMBATE','Dados de golpe') || '0d8';
+    const match=String(raw).match(/(\d+)\s*d\s*(\d+)/i);
+    const count=match ? Number(match[1]) : 0;
+    const die=match ? Number(match[2]) : (LEVEL_HIT_DIE[getCharacterStat(sheet,'PERSONAJE','Clase')] || 8);
+    setCharacterStat(sheet,'COMBATE','Dados de golpe',Math.max(0,count+delta)+'d'+die);
+    sheet={...sheet}; recordProgressionChange('Dados de golpe · '+(delta>0?'+':'')+delta,before);
+  }
+  function featureSourceGroups(target: RawSheet) {
+    const className = sheetClassName(target);
+    const level = sheetLevel(target);
+    const classFeatures = ((CLASS_FEATURES as any).classes?.[className] || []);
+    const groups: { level: number; features: any[] }[] = [];
+    for (let n = 1; n <= 20; n++) {
+      const features = classFeatures.filter((feature: any) => Number(feature.level) === n);
+      if (features.length) groups.push({ level: n, features });
+    }
+    return { className, level, groups };
+  }
+  function featureKind(name: string) {
+    const n = normalizeLevelText(name);
+    if (/ataque adicional|maestria|competencia|mejora de caracteristica|subclase/.test(n)) return 'Progresión';
+    if (/furia|inspiracion|canalizar|uso|cargas|veces|recuper/.test(n)) return 'Recurso';
+    return 'Rasgo';
+  }
+  function spellClassKey(target: RawSheet) { return normalizeLevelText(sheetClassName(target)); }
+  function spellKnownNames(target: RawSheet) {
+    const fields = ['Trucos de clase','Trucos','Conjuros preparados de clase','Libro de conjuros','Conjuros de especie','Conjuros de trasfondo','Conjuros de dote','Conjuros preparados de subclase','Conjuros de escuela','Conjuros de nivel 1'];
+    const text = fields.map(field => getCharacterStat(target, 'CONJUROS', field)).join(', ');
+    return new Set(text.replace(/Libro:\s*/gi,'').replace(/Preparados:\s*/gi,'').split(/[,;\n]+/)
+      .map((name: string) => normalizeLevelText(name.replace(/\s*\([^)]*\)\s*$/,'').trim()))
+      .filter(Boolean));
+  }
+  function spellMaxLevel(target: RawSheet) {
+    const className = sheetClassName(target);
+    const level = sheetLevel(target);
+    const row = ((LEVEL_PROGRESSION as any).classes?.[className]?.rows || []).find((item: any) => Number(item.level) === level);
+    if (!row?.resources) return 0;
+    let max = 0;
+    for (const [key, value] of Object.entries(row.resources)) {
+      const match = key.match(/Espacios nivel (\d+)/i);
+      if (match && value !== '—' && Number(value) > 0) max = Math.max(max, Number(match[1]));
+    }
+    return max;
+  }
+  function spellSlotMaximums(target: RawSheet) {
+    const className = sheetClassName(target);
+    const level = sheetLevel(target);
+    const row = ((LEVEL_PROGRESSION as any).classes?.[className]?.rows || []).find((item: any) => Number(item.level) === level);
+    const result: Record<string, number> = {};
+    for (const [key, value] of Object.entries(row?.resources || {})) {
+      const match = key.match(/Espacios nivel (\d+)/i);
+      if (match && value !== '—') result[match[1]] = Math.max(0, Number(value) || 0);
+    }
+    if(normalizeLevelText(className)==='brujo') {
+      const slots=progressionResourceValue(target,'Espacios de conjuro',row?.resources?.['Espacios de conjuro']||0);
+      const slotLevel=progressionResourceValue(target,'Nivel de los espacios',row?.resources?.['Nivel de los espacios']||1);
+      if(slots>0) result[String(slotLevel)]=slots;
+    }
+    const overrides=readJsonRecord(target,'PROGRESIÓN','Recursos manuales');
+    for (const [key,value] of Object.entries(overrides)) {
+      const slot=key.match(/^Espacios nivel (\d+)$/i);
+      if(slot) result[slot[1]]=Math.max(0,Number(value)||0);
+    }
+    return result;
+  }
+  function getManualProgressionCurrentRow(progression:any):any {
+    return progression?.rows?.find((row:any)=>row.level===progression.currentLevel) || null;
+  }
+  function manualProgressionResourceEntries(progression:any):[string,any][] {
+    const row=progression?.rows?.find((item:any)=>item.level===progression.currentLevel);
+    return Object.entries(row?.resources||{}).filter(([key,value])=>!/^Espacios nivel/i.test(key)&&!['espacios de conjuro','nivel de los espacios'].includes(normalizeLevelText(key))&&normalizeLevelText(key)!=='dado bardico'&&value!=='—'&&/\d/.test(String(value))) as [string,any][];
+  }
+  function progressionManualResources(target:RawSheet):Record<string,any> {
+    return readJsonRecord(target,'PROGRESIÓN','Recursos manuales');
+  }
+  function progressionResourceValue(target:RawSheet,key:string,base:any):number {
+    const overrides=progressionManualResources(target);
+    if(Object.prototype.hasOwnProperty.call(overrides,key)) return Math.max(0,Number(overrides[key])||0);
+    const match=String(base??'').match(/[+-]?\d+/);
+    return match ? Math.max(0,Number(match[0])) : 0;
+  }
+  function progressionResourceText(target:RawSheet,key:string,base:any):string {
+    const overrides=progressionManualResources(target);
+    return String(Object.prototype.hasOwnProperty.call(overrides,key)?overrides[key]:base??'—');
+  }
+  function updateProgressionBardDie(event:Event) {
+    const input=event.currentTarget as HTMLSelectElement;
+    setProgressionResourceText('Dado bárdico',input.value);
+  }
+  function setProgressionResourceText(key:string,value:string) {
+    if(!sheet||!value) return;
+    const before=captureProgressionSections();
+    const overrides=progressionManualResources(sheet);
+    overrides[key]=value;
+    setCharacterStat(sheet,'PROGRESIÓN','Recursos manuales',JSON.stringify(overrides));
+    sheet={...sheet}; recordProgressionChange(key+' · '+value,before);
+  }
+  function adjustProgressionResource(key:string,delta:number,base:any=0) {
+    if(!sheet) return;
+    const before=captureProgressionSections();
+    const overrides=progressionManualResources(sheet);
+    overrides[key]=Math.max(0,progressionResourceValue(sheet,key,base)+delta);
+    setCharacterStat(sheet,'PROGRESIÓN','Recursos manuales',JSON.stringify(overrides));
+    sheet={...sheet}; recordProgressionChange(key+' · '+(delta>0?'+':'')+delta,before);
+  }
+  function adjustProgressionSpellSlot(level:string,delta:number) {
+    if(!sheet) return;
+    adjustProgressionResource('Espacios nivel '+level,delta,spellSlotMaximums(sheet)[level]||0);
+  }
+  function manualProgressionList(target:RawSheet|null,section:string,field:string):string[] {
+    if(!target) return [];
+    return splitChoiceList(getCharacterStat(target,section,field)||'').filter(Boolean);
+  }
+  function addManualProgressionChoice(section:string,field:string,value:string) {
+    if(!sheet||!value) return;
+    const before=captureProgressionSections();
+    const current=manualProgressionList(sheet,section,field);
+    if(!current.some(item=>normalizeLevelText(item)===normalizeLevelText(value))) current.push(value);
+    setCharacterStat(sheet,section,field,current.join('; '));
+    sheet={...sheet}; recordProgressionChange('Añadido: '+value,before);
+  }
+  function removeManualProgressionChoice(section:string,field:string,value:string) {
+    if(!sheet) return;
+    const before=captureProgressionSections();
+    const current=manualProgressionList(sheet,section,field).filter(item=>normalizeLevelText(item)!==normalizeLevelText(value));
+    setCharacterStat(sheet,section,field,current.join('; '));
+    sheet={...sheet}; recordProgressionChange('Quitado: '+value,before);
+  }
+  function manualProgressionSubclassOptions(target:RawSheet|null):string[] {
+    return target ? getSubclassOptions(sheetClassName(target)) : [];
+  }
+  function setManualProgressionSubclass(value:string) {
+    if(!sheet||!value) return;
+    const before=captureProgressionSections();
+    setCharacterStat(sheet,'PERSONAJE','Subclase',value);
+    progressionSubclassChoice=value;
+    sheet={...sheet}; recordProgressionChange('Subclase: '+formatSubclassName(value),before);
+  }
+  function manualProgressionTraitOptions(target:RawSheet|null):string[] {
+    if(!target) return [];
+    const className=sheetClassName(target);
+    const classTraits=((CLASS_FEATURES as any).classes?.[className]||[])
+      .map((feature:any)=>feature.name).filter(Boolean);
+    const subclassName=getCharacterStat(target,'PERSONAJE','Subclase');
+    const selectedSubclass=subclassName ? getSubclassData(className,subclassName) : null;
+    const selectedSubclassTraits=(selectedSubclass?.features||[])
+      .map((feature:any)=>feature.name).filter(Boolean);
+    return [...new Set([...classTraits,...selectedSubclassTraits])]
+      .sort((a,b)=>a.localeCompare(b,'es'));
+  }
+  function manualProgressionCompetencyChoices(kind:string):string[] {
+    if(kind==='skill') return BUILDER_SKILL_OPTIONS;
+    if(kind==='tool') return BUILDER_FEAT_TOOL_OPTIONS;
+    if(kind==='armor') return ['Armaduras ligeras','Armaduras medias','Armaduras pesadas','Escudos'];
+    if(kind==='weapon') return ['Armas sencillas','Armas marciales',...BUILDER_WEAPON_MASTERY_OPTIONS];
+    if(kind==='language') return ['Común','Enano','Élfico','Gigante','Gnómico','Goblin','Mediano','Orco','Abisal','Celestial','Dracónico','Infracomún','Infernal','Primordial','Silvano','Druídico','Jerga de ladrones'];
+    return [];
+  }
+  function spellStates(target: RawSheet) {
+    return readJsonRecord(target, 'GESTIÓN DE FICHA', 'Estados de conjuros');
+  }
+  function slotUsage(target: RawSheet) {
+    const stored = readJsonRecord(target, 'GESTIÓN DE FICHA', 'Espacios gastados');
+    const result: Record<string, number[]> = {};
+    for (const [level, value] of Object.entries(stored)) {
+      result[level] = Array.isArray(value)
+        ? value.map(Number).filter(index => Number.isInteger(index) && index >= 0)
+        : Array.from({ length: Math.max(0, Math.min(9, Number(value) || 0)) }, (_, index) => index);
+    }
+    return result;
+  }
+  function spellIsKnown(target: RawSheet | null, spell: any) {
+    if (!target) return false;
+    const saved = spellStates(target)[normalizeLevelText(spell.name)];
+    if (typeof saved?.known === 'boolean') return saved.known;
+    return spellKnownNames(target).has(normalizeLevelText(spell.name));
+  }
+  function playerKnownSpellCards(target: RawSheet) {
+    const states = spellStates(target);
+    return SPELLS.filter((spell: any) => spellIsKnown(target, spell) ||
+      states[normalizeLevelText(spell.name)]?.prepared === true)
+      .sort((a: any, b: any) => Number(a.level) - Number(b.level) || String(a.name).localeCompare(String(b.name), 'es'));
+  }
+  function spellIsPrepared(target: RawSheet | null, spell: any) {
+    if (!target) return false;
+    const saved = spellStates(target)[normalizeLevelText(spell.name)];
+    if (typeof saved?.prepared === 'boolean') return saved.prepared;
+    const className = sheetClassName(target);
+    let prepared = [
+      getCharacterStat(target, 'CONJUROS', 'Conjuros preparados de clase'),
+      getCharacterStat(target, 'CONJUROS', 'Conjuros preparados de subclase')
+    ].join(', ');
+    if (normalizeLevelText(className) === 'mago') {
+      const levelText = getCharacterStat(target, 'CONJUROS', 'Conjuros de nivel 1');
+      prepared += ', ' + ((levelText.match(/Preparados:\s*([^.]*)/i) || [])[1] || '');
+    }
+    return prepared.toLocaleLowerCase('es').includes(spell.name.toLocaleLowerCase('es'));
+  }
+  function toggleSpellState(spell: any, action: 'known' | 'prepared' | 'cast') {
+    if (!sheet) return;
+    const key = normalizeLevelText(spell.name);
+    const states = spellStates(sheet);
+    const current = { ...(states[key] || {}) };
+    if (action === 'known') current.known = !spellIsKnown(sheet, spell);
+    if (action === 'prepared') {
+      current.known = true;
+      current.prepared = !spellIsPrepared(sheet, spell);
+    }
+    if (action === 'cast') current.cast = !current.cast;
+    states[key] = current;
+    setCharacterStat(sheet, 'GESTIÓN DE FICHA', 'Estados de conjuros', JSON.stringify(states));
+    saveSheetMutation();
+  }
+
+  function spellChangeRuleFor(target: RawSheet) {
+    const className = sheetClassName(target);
+    const key = normalizeLevelText(className);
+    if (key === 'brujo') return {
+      mode: 'level-up' as const,
+      text: 'Como brujo, puedes reemplazar un conjuro de tu lista de conjuros conocidos cuando subes un nivel de brujo. Este cambio no se realiza durante un descanso.'
+    };
+    const preparedClasses = ['bardo','clerigo','druida','explorador','paladin','hechicero','mago'];
+    if (preparedClasses.includes(key)) return {
+      mode: 'long-rest' as const,
+      text: 'Tu clase prepara una lista de conjuros. Puedes cambiar toda esa lista al completar un descanso largo.'
+    };
+    return null;
+  }
+  function classSpellOptions(target: RawSheet) {
+    const classKey = spellClassKey(target);
+    const maxLevel = spellMaxLevel(target);
+    const isWizard = classKey === 'mago';
+    const spellbook = spellKnownNames(target);
+    return SPELLS.filter((spell: any) =>
+      Array.isArray(spell.classes) &&
+      spell.classes.some((name: string) => normalizeLevelText(name) === classKey) &&
+      Number(spell.level) <= maxLevel &&
+      (!isWizard || spellbook.has(normalizeLevelText(spell.name)) || spellIsPrepared(target, spell))
+    ).sort((a: any,b: any) => Number(a.level)-Number(b.level) || String(a.name).localeCompare(String(b.name),'es'));
+  }
+  function openSpellChange() {
+    if (!sheet) return;
+    const rule = spellChangeRuleFor(sheet);
+    if (!rule) {
+      notice = 'Esta clase no tiene un procedimiento de cambio de conjuros configurado.';
+      return;
+    }
+    spellChangeMode = rule.mode;
+    spellChangeRule = rule.text;
+    const options = classSpellOptions(sheet);
+    const isWizard = spellClassKey(sheet) === 'mago';
+    const current = options.filter((spell: any) => isWizard
+      ? spellIsPrepared(sheet, spell)
+      : (spellIsKnown(sheet, spell) || spellIsPrepared(sheet, spell)))
+      .map((spell: any) => normalizeLevelText(spell.name));
+    spellChangeOriginal = current;
+    spellChangeSelected = [...current];
+    const className = sheetClassName(sheet);
+    const level = sheetLevel(sheet);
+    const row = ((LEVEL_PROGRESSION as any).classes?.[className]?.rows || []).find((item: any) => Number(item.level) === level);
+    const preparedCount = Number(row?.resources?.['Conjuros preparados'] || 0);
+    const intelligenceModifier = abilityModifier(getCharacterNumber(sheet, 'ATRIBUTOS', 'Inteligencia', 10)) ?? 0;
+    spellChangeLimit = rule.mode === 'level-up' ? current.length
+      : isWizard ? Math.max(1, level + intelligenceModifier)
+      : (preparedCount || current.length);
+    spellChangeSearch = '';
+    spellChangeStage = 'prompt';
+    spellChangeOpen = true;
+  }
+  function confirmSpellChangeCondition(confirmed: boolean) {
+    if (!confirmed) { spellChangeOpen = false; return; }
+    spellChangeStage = 'select';
+  }
+  function toggleSpellChangeSelection(spell: any) {
+    const key = normalizeLevelText(spell.name);
+    const exists = spellChangeSelected.includes(key);
+    const next = exists ? spellChangeSelected.filter(item => item !== key) : [...spellChangeSelected, key];
+    if (spellChangeMode === 'long-rest' && next.length > spellChangeLimit) return;
+    if (spellChangeMode === 'level-up') {
+      const removed = spellChangeOriginal.filter(item => !next.includes(item)).length;
+      const added = next.filter(item => !spellChangeOriginal.includes(item)).length;
+      if (removed > 1 || added > 1 || next.length !== spellChangeOriginal.length) return;
+    }
+    spellChangeSelected = next;
+  }
+  function canApplySpellChange() {
+    if (spellChangeMode === 'long-rest') return spellChangeSelected.length === spellChangeLimit;
+    const removed = spellChangeOriginal.filter(item => !spellChangeSelected.includes(item)).length;
+    const added = spellChangeSelected.filter(item => !spellChangeOriginal.includes(item)).length;
+    return removed === 1 && added === 1;
+  }
+  function applySpellChange() {
+    if (!sheet || !canApplySpellChange()) return;
+    const states = spellStates(sheet);
+    const options = classSpellOptions(sheet);
+    for (const spell of options as any[]) {
+      const key = normalizeLevelText(spell.name);
+      const current = { ...(states[key] || {}) };
+      const selected = spellChangeSelected.includes(key);
+      if (spellChangeMode === 'long-rest') {
+        if (spellClassKey(sheet) !== 'mago') current.known = selected;
+        current.prepared = selected;
+      } else {
+        current.known = selected;
+        current.prepared = false;
+      }
+      states[key] = current;
+    }
+    setCharacterStat(sheet, 'GESTIÓN DE FICHA', 'Estados de conjuros', JSON.stringify(states));
+    saveSheetMutation();
+    spellChangeOpen = false;
+    notice = spellChangeMode === 'long-rest'
+      ? 'Lista de conjuros preparados actualizada.'
+      : 'Conjuro reemplazado. El cambio de tu lista de brujo quedó registrado.';
+  }
+  const SPELL_SLOT_TRACKER_COUNTS: Record<string, number> = { '1': 4, '2': 2, '3': 3, '4': 3, '5': 3, '6': 2, '7': 2, '8': 1, '9': 1 };
+  function setSpellSlotCheckbox(level: string, index: number, checked: boolean) {
+    if (!sheet) return;
+    const usage = slotUsage(sheet);
+    const marked = new Set(usage[level] || []);
+    if (checked) marked.add(index); else marked.delete(index);
+    usage[level] = [...marked].sort((a, b) => a - b);
+    setCharacterStat(sheet, 'GESTIÓN DE FICHA', 'Espacios gastados', JSON.stringify(usage));
+    saveSheetMutation();
+  }
+  function handleSpellSlotChange(level: string, index: number, event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    setSpellSlotCheckbox(level, index, input.checked);
+  }
+  function isSpellSlotChecked(level: string, index: number): boolean {
+    return Boolean(sheet && slotUsage(sheet)[level]?.includes(index));
+  }
+  function resetSpellUseStates() {
+    if (!sheet) return;
+    const states = spellStates(sheet);
+    Object.keys(states).forEach(key => { states[key] = { ...states[key], cast: false }; });
+    setCharacterStat(sheet, 'GESTIÓN DE FICHA', 'Estados de conjuros', JSON.stringify(states));
+    setCharacterStat(sheet, 'GESTIÓN DE FICHA', 'Espacios gastados', '{}');
+    saveSheetMutation();
+    notice = 'Usos de conjuros y espacios gastados reiniciados. Comprueba que el descanso permita recuperarlos.';
+  }
+  $: spellClassForSheet = sheet ? spellClassKey(sheet) : '';
+  $: sheetSpellCards = sheet ? SPELLS.filter((spell: any) => spell.classes.some((name: string) => normalizeLevelText(name) === spellClassForSheet)) : [];
+  $: orderedSheetSpellCards = [...sheetSpellCards].sort((a: any, b: any) =>
+    Number(spellIsKnown(sheet, b)) - Number(spellIsKnown(sheet, a)) ||
+    Number(a.level) - Number(b.level) ||
+    String(a.name).localeCompare(String(b.name), 'es')
+  );
+  $: sheetSpellSlots = sheet ? spellSlotMaximums(sheet) : {};
+  $: sheetSpellUsage = sheet ? slotUsage(sheet) : {};
+  $: sheetFeatureData = sheet ? featureSourceGroups(sheet) : { className: '', level: 1, groups: [] };
+
+  function getClassFeaturesAtLevel(className: string, level: number): any[] {
+    return ((CLASS_FEATURES as any).classes?.[className] || []).filter((feature:any)=>feature.level===level);
+  }
+  function getSubclassOptions(className: string): string[] {
+    return Object.keys((SUBCLASS_PROGRESSION as any).classes?.[className] || {});
+  }
+  function formatSubclassName(value: string): string {
+    return String(value || '').toLocaleLowerCase('es').replace(/(^|[\s-])([a-záéíóúüñ])/g, (_m, prefix, letter) => prefix + letter.toLocaleUpperCase('es'));
+  }
+  function getSubclassData(className: string, value: string): any {
+    const options = (SUBCLASS_PROGRESSION as any).classes?.[className] || {};
+    const key = Object.keys(options).find(item => normalizeLevelText(item) === normalizeLevelText(value));
+    return key ? { key, ...options[key] } : null;
+  }
+  function getSelectedSubclassData(entry: RoomEntry): any {
+    const className = getCharacterStat(entry.sheet,'PERSONAJE','Clase');
+    const value = levelUpSubclass || getCharacterStat(entry.sheet,'PERSONAJE','Subclase');
+    return getSubclassData(className,value);
+  }
+  function getSubclassFeaturesForNextLevel(entry: RoomEntry): any[] {
+    const data = getSelectedSubclassData(entry);
+    const level = Number(getCharacterStat(entry.sheet,'PERSONAJE','Nivel')) + 1;
+    return data?.features?.filter((feature:any) => feature.level === level) || [];
+  }
+  function getSubclassSpellTables(className: string, subclassName: string): any[] {
+    const data = getSubclassData(className,subclassName);
+    return (data?.tables || []).filter((table:any) => table.columns?.some((column:string) => normalizeLevelText(column).includes('conjuros')));
+  }
+  function getSubclassCastingTable(className: string, subclassName: string): any {
+    return getSubclassSpellTables(className,subclassName).find((table:any) => table.columns?.some((column:string) => normalizeLevelText(column) === 'conjuros preparados')) || null;
+  }
+  function getLevelUpSubclassSpellTable(entry: RoomEntry): any {
+    const className = getCharacterStat(entry.sheet,'PERSONAJE','Clase');
+    const data = getSelectedSubclassData(entry);
+    const tables = getSubclassSpellTables(className,data?.key || '');
+    if (!tables.length) return null;
+    return tables.find((table:any) => table.name === levelUpSubclassVariant) || (tables.length === 1 ? tables[0] : null);
+  }
+  function getPlayerClassProgression(target: RawSheet | null) {
+    if (!target) return null;
+    const className = sheetClassName(target);
+    const classes = (LEVEL_PROGRESSION as any).classes || {};
+    const classKey = Object.keys(classes).find(key => normalizeLevelText(key) === normalizeLevelText(className));
+    const progression = classKey ? classes[classKey] : null;
+    if (!progression || !Array.isArray(progression.columns) || !Array.isArray(progression.rows)) return null;
+    return { className: classKey, columns: progression.columns, rows: progression.rows, currentLevel: sheetLevel(target) };
+  }
+  function requestPlayerLevelUpFromTable(level: number) {
+    if (!sheet || level !== sheetLevel(sheet) + 1) return;
+    requestPlayerLevelUp();
+  }
+  function getNextLevelRowSafe(entry: RoomEntry | null): any { return entry ? getNextLevelRow(entry) : null; }
+  function getNextLevelRow(entry: RoomEntry): any {
+    const className=getCharacterStat(entry.sheet,'PERSONAJE','Clase');
+    const current=Number(getCharacterStat(entry.sheet,'PERSONAJE','Nivel')) || 1;
+    return (LEVEL_PROGRESSION as any).classes?.[className]?.rows?.find((r:any)=>r.level===current+1);
+  }
+  function getNextLevelFeatures(entry: RoomEntry) { return getNextLevelRow(entry)?.features || 'Sin rasgos nuevos registrados'; }
+  function getSpeciesLevelUnlock(sheet:RawSheet, level:number): {features:{name:string;description:string}[];spells:string[]} {
+    const species=getCharacterStat(sheet,'PERSONAJE','Especie');
+    const choiceParts=String(getCharacterStat(sheet,'DETALLES DE ESPECIE','Elección de especie')||'').split(/[·,]/).map(x=>x.trim()).filter(Boolean);
+    const choice=choiceParts.length?choiceParts[choiceParts.length-1]:'';
+    const result:{features:{name:string;description:string}[];spells:string[]}={features:[],spells:[]};
+    if(species==='Aasimar' && level===3) result.features.push({name:'Revelación celestial',description:'Cuando alcanzas el nivel 3, como acción adicional te transformas durante 1 minuto o hasta que pongas fin a la transformación (no requiere acción). Elige una opción en cada transformación. Una vez en cada uno de tus turnos, hasta que termine, cuando dañes a un objetivo con un ataque o conjuro infliges daño adicional igual a tu bonificador por competencia: radiante con Alas celestiales o Fulgor interior, necrótico con Mortaja necrótica. Alas celestiales: obtienes una velocidad volando igual a tu velocidad. Fulgor interior: emites luz brillante en 3 m y luz tenue 3 m más allá; al final de cada uno de tus turnos, cada criatura a 3 m o menos recibe daño radiante igual a tu bonificador por competencia. Mortaja necrótica: brotan alas que no permiten volar; las criaturas que no sean tus aliados a 3 m o menos deben superar una salvación de Carisma CD 8 + tu modificador de Carisma + competencia o quedan Asustadas hasta el final de tu siguiente turno. Recuperas el uso tras un descanso largo.'});
+    if(species==='Dracónido' && level===5) result.features.push({name:'Vuelo dracónico',description:'A partir del nivel 5, como acción adicional haces brotar alas espectrales durante 10 minutos. Obtienes una velocidad volando igual a tu velocidad. El efecto termina si las repliegas o quedas incapacitado. Recuperas el uso tras un descanso largo.'});
+    if(species==='Dracónido' && [5,11,17].includes(level)) result.features.push({name:'Ataque de aliento · '+(level===5?'2d10':level===11?'3d10':'4d10'),description:'El daño del ataque de aliento aumenta a '+(level===5?'2d10':level===11?'3d10':'4d10')+' del tipo de tu linaje dracónico.'});
+    if(species==='Goliat' && level===5) result.features.push({name:'Forma grande',description:'A partir del nivel 5, como acción adicional puedes cambiar a tamaño Grande durante 10 minutos si hay espacio suficiente. Mientras dure, tienes ventaja en las pruebas de Fuerza y tu velocidad aumenta 3 m. Recuperas el uso tras un descanso largo.'});
+    if(species==='Elfo' && (level===3 || level===5)) {
+      const spell=choice==='Alto elfo'?(level===3?'Detectar magia':'Paso brumoso'):choice==='Drow'?(level===3?'Fuego feérico':'Oscuridad'):(level===3?'Zancada prodigiosa':'Pasar sin rastro');
+      result.features.push({name:'Linaje élfico · '+spell,description:'Aprendes '+spell+'. Siempre lo tienes preparado; puedes lanzarlo una vez sin gastar un espacio de conjuro y recuperas esa capacidad tras un descanso largo. También puedes lanzarlo con espacios de conjuro del nivel apropiado.'});
+      result.spells.push(spell);
+    }
+    if(species==='Tiefling' && (level===3 || level===5)) {
+      const spell=choice==='Abisal'?(level===3?'Rayo nauseabundo':'Inmovilizar persona'):choice==='Ctónico'?(level===3?'Falsa vida':'Rayo debilitador'):(level===3?'Reprensión infernal':'Oscuridad');
+      result.features.push({name:'Legado infernal · '+spell,description:'Aprendes '+spell+'. Siempre lo tienes preparado; puedes lanzarlo una vez sin gastar un espacio de conjuro y recuperas esa capacidad tras un descanso largo. También puedes lanzarlo con espacios de conjuro del nivel apropiado.'});
+      result.spells.push(spell);
+    }
+    return result;
+  }
+  function splitChoiceList(value:string): string[] {
+    return String(value||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+  }
+  function highestSpellLevel(resources:Record<string,any>): number {
+    const levels=Object.entries(resources||{}).flatMap(([key,value])=>{
+      const match=String(key).match(/^Espacios nivel (\d+)$/);
+      return match && Number(value)>0?[Number(match[1])]:[];
+    });
+    return Math.max(0,...levels,Number(resources?.['Nivel de los espacios'])||0);
+  }
+  function isValidClassSpell(name:string,className:string,maxLevel:number,expectedLevel?:number): boolean {
+    const spell=getSpellRecord(name);
+    if(!spell || !Array.isArray(spell.classes)) return false;
+    const classOk=spell.classes.some((value:string)=>normalizeLevelText(value)===normalizeLevelText(className));
+    return classOk && spell.level<=maxLevel && (expectedLevel===undefined || spell.level===expectedLevel);
+  }
+  function isValidWildShapeForm(name:string,maxChallengeRating:number=0.25,allowFlight:boolean=false): boolean {
+    const monster=MONSTERS.find((item:any)=>normalizeLevelText(item.name)===normalizeLevelText(name));
+    if(!monster) return false;
+    const lines=String(monster.statBlock||'').split('\n');
+    const typeLine=lines.find((line:string)=>/^(Tiny|Small|Medium|Large|Huge|Gargantuan)\b/.test(line)&&/\bBeast\b/.test(line));
+    const speedLine=lines.find((line:string)=>/^Speed\b/i.test(line))||'';
+    const cr=String(monster.cr||'').split(' ')[0];
+    const parts=cr.split('/').map(Number);
+    const value=parts.length===2?parts[0]/parts[1]:parts[0];
+    return Boolean(typeLine) && Number.isFinite(value) && value<=maxChallengeRating && (allowFlight || !/\bFly\b/i.test(speedLine));
+  }
+  function toggleLevelUpWeaponMastery(choice:string,event:Event,max:number) {
+    const input=event.currentTarget as HTMLInputElement;
+    const current=splitChoiceList(levelUpWeaponMasteries);
+    if(input.checked) {
+      if(current.length>=max) { input.checked=false; return; }
+      if(!current.some(value=>normalizeLevelText(value)===normalizeLevelText(choice))) {
+        levelUpWeaponMasteries=[...current,choice].join(', ');
+      }
+    } else {
+      levelUpWeaponMasteries=current.filter(value=>normalizeLevelText(value)!==normalizeLevelText(choice)).join(', ');
+    }
+  }
+
+  function requestPlayerLevelUp() {
+    if (!sheet) return;
+    const currentLevel = sheetLevel(sheet);
+    if (currentLevel >= 20) {
+      notice = 'El personaje ya alcanzó el nivel 20.';
+      return;
+    }
+    if (!window.confirm('¿Quieres subir de nivel?')) return;
+    levelUpIsPlayer = true;
+    openLevelUp({ playerId: 'local-player', playerName: playerName || 'Jugador', sheet });
+  }
+
+  function openLevelUp(entry: RoomEntry) {
+    levelUpEntry = entry; levelUpDecision = '';
+    levelUpClassCantrips=getCharacterStat(entry.sheet,'CONJUROS','Trucos de clase') || (getCharacterStat(entry.sheet,'PERSONAJE','Clase')==='Bardo'?getCharacterStat(entry.sheet,'CONJUROS','Trucos'):'');
+    levelUpBardCantripSearch=''; levelUpBardSpellSearch='';
+    levelUpClassSpells=getCharacterStat(entry.sheet,'CONJUROS','Conjuros preparados de clase') || (getCharacterStat(entry.sheet,'PERSONAJE','Clase')==='Bardo'?getCharacterStat(entry.sheet,'CONJUROS','Conjuros de nivel 1'):'');
+    if(!levelUpClassSpells && getCharacterStat(entry.sheet,'PERSONAJE','Clase')==='Mago') levelUpClassSpells=(String(getCharacterStat(entry.sheet,'CONJUROS','Conjuros de nivel 1')).match(/Preparados:\s*([^.]*)/i)||[])[1]||'';
+    levelUpWizardBookAdditions=''; levelUpExpertise=''; levelUpBardExpertise1=''; levelUpBardExpertise2=''; levelUpNewSkill=''; levelUpLanguages=''; levelUpWildShapeForms=getCharacterStat(entry.sheet,'RASGOS Y DOTES','Formas salvajes conocidas') || '';
+    levelUpWeaponMasteries=getCharacterStat(entry.sheet,'ATAQUES','Maestrías con armas') || '';
+    levelUpMetamagic=getCharacterStat(entry.sheet,'RASGOS Y DOTES','Opciones de metamagia') || '';
+    levelUpInvocations=getCharacterStat(entry.sheet,'RASGOS Y DOTES','Invocaciones sobrenaturales') || ((String(getCharacterStat(entry.sheet,'RASGOS Y DOTES','Rasgos de clase')||'').match(/Invocación sobrenatural:\s*([^\n]+)/i)||[])[1]||'');
+    levelUpMysticArcanum=getCharacterStat(entry.sheet,'CONJUROS','Arcanum místico') || '';
+    levelUpElementalFury=getCharacterStat(entry.sheet,'RASGOS Y DOTES','Opción de Furia elemental') || '';
+    levelUpSorcererAffinity=getCharacterStat(entry.sheet,'RASGOS Y DOTES','Afinidad elemental dracónica') || '';
+    levelUpBlessedStrikes=getCharacterStat(entry.sheet,'RASGOS Y DOTES','Opción de Golpes benditos') || '';
+    levelUpWizardMastery1=getCharacterStat(entry.sheet,'CONJUROS','Maestría sobre conjuros nivel 1') || '';
+    levelUpWizardMastery2=getCharacterStat(entry.sheet,'CONJUROS','Maestría sobre conjuros nivel 2') || '';
+    levelUpWizardSignatureSpells=getCharacterStat(entry.sheet,'CONJUROS','Conjuros característicos') || '';
+    levelUpSubclassSkill=''; levelUpSubclassTool='';
+    levelUpCollegeKnowledgeSkill1=''; levelUpCollegeKnowledgeSkill2=''; levelUpCollegeKnowledgeSkill3='';
+    const bardDiscoveryList=splitChoiceList(getCharacterStat(entry.sheet,'CONJUROS','Conjuros de descubrimientos mágicos'));
+    levelUpBardDiscovery1=bardDiscoveryList[0]||''; levelUpBardDiscovery2=bardDiscoveryList[1]||''; levelUpManeuvers=getCharacterStat(entry.sheet,'RASGOS Y DOTES','Maniobras de maestro del combate') || '';
+    levelUpWizardSchoolSpells=getCharacterStat(entry.sheet,'CONJUROS','Conjuros de escuela') || '';
+    levelUpWizardIllusionCantrip='';
+    const savedSubclass=getCharacterStat(entry.sheet,'PERSONAJE','Subclase');
+    levelUpSubclass = getSubclassData(getCharacterStat(entry.sheet,'PERSONAJE','Clase'),savedSubclass) ? savedSubclass : '';
+    levelUpSubclassVariant = getCharacterStat(entry.sheet,'PERSONAJE','Opción de subclase');
+    levelUpBarbarianAspect = getCharacterStat(entry.sheet,'RASGOS Y DOTES','Aspecto de lo salvaje') || '';
+    levelUpRangerStyle = getCharacterStat(entry.sheet,'RASGOS Y DOTES','Estilo de combate') || '';
+    levelUpPaladinStyle = getCharacterStat(entry.sheet,'RASGOS Y DOTES','Estilo de combate de paladín') || '';
+    levelUpFighterStyles = getCharacterStat(entry.sheet,'RASGOS Y DOTES','Estilos de combate') || ((String(getCharacterStat(entry.sheet,'RASGOS Y DOTES','Rasgos de clase')||'').match(/Estilo de combate:\s*([^\n;]+)/i)||[])[1] || '');
+    levelUpRangerCantrips = getCharacterStat(entry.sheet,'CONJUROS','Trucos de estilo de combate') || '';
+    levelUpRangerHunterPrey = getCharacterStat(entry.sheet,'RASGOS Y DOTES','Opción de Cazador · nivel 3') || '';
+    levelUpRangerHunterDefense = getCharacterStat(entry.sheet,'RASGOS Y DOTES','Opción de Cazador · nivel 7') || '';
+    levelUpRangerFeyGift = getCharacterStat(entry.sheet,'RASGOS Y DOTES','Bendición feérica') || '';
+    const oldBeastRecord = getCharacterStat(entry.sheet,'RASGOS Y DOTES','Compañero primigenio') || '';
+    levelUpRangerBeastProfile = (String(oldBeastRecord).match(/Perfil:\s*([^;\n]+)/i)||[])[1] || '';
+    levelUpRangerBeastAnimal = getCharacterStat(entry.sheet,'RASGOS Y DOTES','Animal del compañero primigenio') || '';
+    levelUpSubclassCantrips = getCharacterStat(entry.sheet,'CONJUROS','Trucos de subclase');
+    levelUpSubclassSpells = getCharacterStat(entry.sheet,'CONJUROS','Conjuros preparados de subclase');
+    levelUpAsiMode = 'asi'; levelUpAbility1 = 'Fuerza'; levelUpAbility2 = 'Destreza';
+    levelUpGeneralFeatAbility = '';
+    levelUpBarbarianFeatSkill = '';
+    levelUpBarbarianFeatExpertise = '';
+    levelUpBarbarianFeatSpell = getCharacterStat(entry.sheet,'CONJUROS','Conjuro elegido de influencia') || '';
+    levelUpBarbarianFeatRituals = getCharacterStat(entry.sheet,'CONJUROS','Conjuros rituales de dote') || '';
+    levelUpBarbarianFeatWeaponMastery = getCharacterStat(entry.sheet,'ATAQUES','Maestría adicional por dote') || '';
+    levelUpIncrease1 = '2'; levelUpIncrease2 = '0'; levelUpFeat = ''; levelUpHpMode = 'average'; levelUpHpRoll = '';
+  }
+  function closeLevelUp() { levelUpEntry = null; levelUpIsPlayer = false; }
+  function applyLevelUp() {
+    if (!levelUpEntry) return;
+    const original = levelUpEntry.sheet;
+    const className = getCharacterStat(original,'PERSONAJE','Clase');
+    const currentLevel = Number(getCharacterStat(original,'PERSONAJE','Nivel')) || 1;
+    const nextLevel = currentLevel + 1;
+    if (nextLevel > 20) { notice = 'El personaje ya alcanzó el nivel 20.'; return; }
+    const row = (LEVEL_PROGRESSION as any).classes?.[className]?.rows?.find((r:any) => r.level === nextLevel);
+    if (!row) { notice = 'No se encontró la progresión de esta clase en el manual.'; return; }
+    const features = String(row.features || '').split(',').map((x:string)=>x.trim()).filter((x:string)=>x && x !== '—');
+    const needsSubclass = features.some((x:string)=>normalizeLevelText(x).startsWith('subclase de'));
+    const needsASI = features.some((x:string)=>normalizeLevelText(x).includes('mejora de caracteristica'));
+    const needsEpicFeat = features.some((x:string)=>normalizeLevelText(x)==='don epico');
+    const oldSubclassValue = getCharacterStat(original,'PERSONAJE','Subclase');
+    const chosenSubclass = levelUpSubclass || oldSubclassValue;
+    const subclass = getSubclassData(className,chosenSubclass);
+    const isNewSubclass = !!subclass && !getSubclassData(className,oldSubclassValue);
+    if ((needsSubclass || currentLevel >= 3) && !subclass) { notice = 'Selecciona una subclase oficial para '+className+'.'; return; }
+    if (chosenSubclass && !subclass) { notice = 'La subclase guardada no coincide con las opciones del manual. Selecciónala nuevamente.'; return; }
+
+    const subclassFeatures = subclass?.features?.filter((feature:any) => isNewSubclass ? feature.level <= nextLevel : feature.level === nextLevel) || [];
+    const needsDraconicAffinity=className==='Hechicero' && normalizeLevelText(chosenSubclass)==='hechiceria draconica' && nextLevel===6;
+    if(needsDraconicAffinity && !['Ácido','Frío','Fuego','Relámpago','Veneno'].includes(levelUpSorcererAffinity)) { notice='Elige el tipo de daño de tu Afinidad elemental dracónica.'; return; }
+    const subclassSpellTables = subclass?.tables?.filter((table:any) => table.columns?.some((column:string) => normalizeLevelText(column).includes('conjuros'))) || [];
+    if (subclassSpellTables.length > 1 && !subclassSpellTables.some((table:any)=>table.name===levelUpSubclassVariant)) { notice = 'Elige la opción de la subclase que corresponde a la tabla del manual.'; return; }
+    const castingTable = subclassSpellTables.find((table:any)=>table.columns?.some((column:string)=>normalizeLevelText(column)==='conjuros preparados'));
+    const castingRow = castingTable?.rows?.find((values:string[])=>Number(values[0])===nextLevel);
+    const castingPreparedIndex=castingTable?.columns?.findIndex((column:string)=>normalizeLevelText(column)==='conjuros preparados') ?? -1;
+    const castingCell=castingRow && castingPreparedIndex>=0 ? String(castingRow[castingPreparedIndex]??'').trim() : '';
+    const numericSubclassCasting=!!castingTable && /^\d+$/.test(castingCell);
+    const targetSubclassPrepared=numericSubclassCasting?Number(castingCell):0;
+    const subclassCantripTarget=className==='Guerrero'?(nextLevel>=10?3:2):className==='Pícaro'?(nextLevel>=10?4:3):0;
+    const subclassCantripNames=splitChoiceList(levelUpSubclassCantrips);
+    const subclassSpellNames=splitChoiceList(levelUpSubclassSpells);
+    const subclassMaxSpellLevel=castingTable && castingRow ? Math.max(0,...castingTable.columns.flatMap((column:string,index:number)=>{const m=normalizeLevelText(column).match(/^espacios nivel (\d+)$/);return m && Number(castingRow[index])>0?[Number(m[1])]:[]})) : 0;
+    if(numericSubclassCasting) {
+      const oldSubclassPrepared=getCharacterNumber(original,'CONJUROS','Conjuros preparados máximos',0);
+      const oldSubclassCantrips=splitChoiceList(getCharacterStat(original,'CONJUROS','Trucos de subclase')).length;
+      const oldSubclassSpellNames=splitChoiceList(getCharacterStat(original,'CONJUROS','Conjuros preparados de subclase'));
+      const retainedSubclassCantrips=subclassCantripNames.filter(name=>subclassCantripNames.length && splitChoiceList(getCharacterStat(original,'CONJUROS','Trucos de subclase')).some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length;
+      const retainedSubclassSpells=subclassSpellNames.filter(name=>oldSubclassSpellNames.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length;
+      if(subclassCantripTarget>0 && (subclassCantripNames.length!==subclassCantripTarget || new Set(subclassCantripNames.map(name=>normalizeLevelText(name))).size!==subclassCantripTarget || (!isNewSubclass && splitChoiceList(getCharacterStat(original,'CONJUROS','Trucos de subclase')).length>0 && retainedSubclassCantrips<splitChoiceList(getCharacterStat(original,'CONJUROS','Trucos de subclase')).length-1))) { notice='La subclase requiere '+subclassCantripTarget+' trucos distintos. Al subir de nivel solo puedes sustituir uno de los que ya conoces.'; return; }
+      if(targetSubclassPrepared>0 && (subclassSpellNames.length!==targetSubclassPrepared || new Set(subclassSpellNames.map(name=>normalizeLevelText(name))).size!==targetSubclassPrepared || (!isNewSubclass && oldSubclassSpellNames.length>0 && retainedSubclassSpells<oldSubclassSpellNames.length-1))) { notice='La subclase requiere '+targetSubclassPrepared+' conjuros distintos. Al subir de nivel solo puedes sustituir uno de los que ya conoces.'; return; }
+      const subclassList=(className==='Guerrero'||className==='Pícaro')?'Mago':'';
+      if(subclassList && subclassCantripNames.some(name=>!isValidClassSpell(name,subclassList,0,0))) { notice='Hay trucos que no pertenecen a la lista de mago.'; return; }
+      if(subclassList && subclassSpellNames.some(name=>!isValidClassSpell(name,subclassList,subclassMaxSpellLevel))) { notice='Hay conjuros que no pertenecen a la lista de mago o superan el nivel de espacio disponible.'; return; }
+    }
+
+    const classCastingAbility=(BUILDER_MAGIC_ABILITY as any)[className] || '';
+    const classSpellResourcesForLevel=row.resources || {};
+    const classCantripTarget=Number(classSpellResourcesForLevel['Trucos']);
+    const classPreparedTarget=Number(classSpellResourcesForLevel['Conjuros preparados']);
+    const classCantripNames=splitChoiceList(levelUpClassCantrips);
+    const classSpellNames=splitChoiceList(levelUpClassSpells);
+    const oldClassCantripNames=splitChoiceList(getCharacterStat(original,'CONJUROS','Trucos de clase') || (className==='Bardo'?getCharacterStat(original,'CONJUROS','Trucos'):''));
+    const oldClassSpellNames=splitChoiceList(getCharacterStat(original,'CONJUROS','Conjuros preparados de clase') || (className==='Bardo'?getCharacterStat(original,'CONJUROS','Conjuros de nivel 1'):''));
+    const oldClassCantripCount=oldClassCantripNames.length || getCharacterNumber(original,'CONJUROS','Trucos máximos',0);
+    const oldClassPreparedCount=getCharacterNumber(original,'CONJUROS','Conjuros preparados máximos',0);
+    const maxClassSpellLevel=highestSpellLevel(classSpellResourcesForLevel);
+    const isWarlockSpellProgression=className==='Brujo' && nextLevel>=2;
+    const isSorcererSpellProgression=className==='Hechicero';
+    const isClericCantripProgression=className==='Clérigo' && nextLevel>=2;
+    const isDruidCantripProgression=className==='Druida' && nextLevel>=2;
+    const isPaladinSpellProgression=className==='Paladín' && nextLevel>=2;
+    const isBardSpellProgression=className==='Bardo';
+    if(classCastingAbility && Number.isFinite(classCantripTarget) && (classCantripTarget>oldClassCantripCount || isWarlockSpellProgression || isClericCantripProgression || isDruidCantripProgression || isSorcererSpellProgression || isBardSpellProgression) && classCantripNames.length!==classCantripTarget) { notice='Debes registrar la lista completa de '+classCantripTarget+' trucos de clase.'; return; }
+    if(classCastingAbility && Number.isFinite(classPreparedTarget) && (classPreparedTarget>oldClassPreparedCount || isWarlockSpellProgression || isSorcererSpellProgression || isBardSpellProgression) && classSpellNames.length!==classPreparedTarget) { notice='Debes registrar la lista completa de '+classPreparedTarget+' conjuros de clase preparados/conocidos.'; return; }
+    if((isWarlockSpellProgression || isSorcererSpellProgression || isPaladinSpellProgression) && (new Set(classCantripNames.map(name=>normalizeLevelText(name))).size!==classCantripNames.length || new Set(classSpellNames.map(name=>normalizeLevelText(name))).size!==classSpellNames.length)) { notice='No puedes repetir trucos ni conjuros en tu lista de clase.'; return; }
+    if(isBardSpellProgression && (new Set(classCantripNames.map(name=>normalizeLevelText(name))).size!==classCantripNames.length || new Set(classSpellNames.map(name=>normalizeLevelText(name))).size!==classSpellNames.length)) { notice='No puedes repetir trucos ni conjuros en tu lista de clase.'; return; }
+    if(isSorcererSpellProgression && oldClassCantripNames.length && classCantripNames.filter(name=>oldClassCantripNames.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length<oldClassCantripNames.length-1) { notice='Al subir de nivel de hechicero solo puedes sustituir un truco que ya conozcas.'; return; }
+    if(isSorcererSpellProgression && oldClassSpellNames.length && classSpellNames.filter(name=>oldClassSpellNames.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length<oldClassSpellNames.length-1) { notice='Al subir de nivel de hechicero solo puedes sustituir un conjuro preparado que ya conozcas.'; return; }
+    if(isBardSpellProgression && oldClassCantripNames.length && classCantripNames.filter(name=>oldClassCantripNames.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length<oldClassCantripNames.length-1) { notice='Al subir de nivel de bardo puedes sustituir como máximo un truco que ya conozcas.'; return; }
+    if(isBardSpellProgression && oldClassSpellNames.length && classSpellNames.filter(name=>oldClassSpellNames.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length<oldClassSpellNames.length-1) { notice='Al subir de nivel de bardo puedes sustituir como máximo un conjuro preparado que ya conozcas.'; return; }
+    if(isClericCantripProgression && new Set(classCantripNames.map(name=>normalizeLevelText(name))).size!==classCantripNames.length) { notice='No puedes repetir trucos en la lista del clérigo.'; return; }
+    if(isClericCantripProgression && oldClassCantripNames.length && classCantripNames.filter(name=>oldClassCantripNames.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length<oldClassCantripNames.length-1) { notice='Al subir de nivel de clérigo puedes sustituir como máximo un truco que ya conozcas.'; return; }
+    if(isDruidCantripProgression && new Set(classCantripNames.map(name=>normalizeLevelText(name))).size!==classCantripNames.length) { notice='No puedes repetir trucos en la lista del druida.'; return; }
+    if(isDruidCantripProgression && oldClassCantripNames.length && classCantripNames.filter(name=>oldClassCantripNames.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length<oldClassCantripNames.length-1) { notice='Al subir de nivel de druida puedes sustituir como máximo un truco que ya conozcas.'; return; }
+    if(isWarlockSpellProgression && oldClassCantripNames.length && classCantripNames.filter(name=>oldClassCantripNames.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length<oldClassCantripNames.length-1) { notice='Al subir de nivel de brujo solo puedes sustituir un truco que ya conozcas.'; return; }
+    if(isWarlockSpellProgression && oldClassSpellNames.length && classSpellNames.filter(name=>oldClassSpellNames.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length<oldClassSpellNames.length-1) { notice='Al subir de nivel de brujo solo puedes sustituir un conjuro que ya conozcas.'; return; }
+    if(classCastingAbility && classCantripNames.length && classCantripNames.some(name=>!isValidClassSpell(name,className,0,0))) { notice='Hay trucos que no pertenecen a la lista de '+className+'.'; return; }
+    if(classCastingAbility && classSpellNames.length && classSpellNames.some(name=>!(className==='Bardo' && nextLevel>=10 ? Boolean(getSpellRecord(name)) && getSpellRecord(name)!.level>0 && getSpellRecord(name)!.level<=maxClassSpellLevel && getSpellRecord(name)!.classes.some((value:string)=>['bardo','clerigo','druida','mago'].includes(normalizeLevelText(value))) : isValidClassSpell(name,className,maxClassSpellLevel)))) { notice='Hay conjuros que no pertenecen a la lista permitida o superan el nivel de espacio disponible.'; return; }
+    const oldBookText=getCharacterStat(original,'CONJUROS','Libro de conjuros') || (String(getCharacterStat(original,'CONJUROS','Conjuros de nivel 1')).match(/Libro:\s*([^.]*)/i)||[])[1] || '';
+    const currentWizardBook=splitChoiceList(oldBookText);
+    const wizardBookAdditions=splitChoiceList(levelUpWizardBookAdditions);
+    const wizardSubclassKey=normalizeLevelText(levelUpSubclass || getCharacterStat(original,'PERSONAJE','Subclase'));
+    const wizardSchoolBySubclass:Record<string,string>={abjurador:'Abjuración',adivino:'Adivinación',evocador:'Evocación',ilusionista:'Ilusionismo'};
+    const wizardSchool=wizardSchoolBySubclass[wizardSubclassKey] || '';
+    const wizardSchoolLevels=[3,5,7,9,11,13,15,17];
+    const needsWizardSchoolSpells=className==='Mago' && Boolean(wizardSchool) && wizardSchoolLevels.includes(nextLevel);
+    const oldWizardSchoolSpells=splitChoiceList(getCharacterStat(original,'CONJUROS','Conjuros de escuela'));
+    const wizardSchoolChoices=splitChoiceList(levelUpWizardSchoolSpells);
+    const wizardSchoolTarget=oldWizardSchoolSpells.length+(nextLevel===3?3:1);
+    const wizardSchoolNewChoices=wizardSchoolChoices.filter(name=>!oldWizardSchoolSpells.some(old=>normalizeLevelText(old)===normalizeLevelText(name)));
+    if(className==='Mago') {
+      if(wizardBookAdditions.length!==2 || new Set(wizardBookAdditions.map(name=>normalizeLevelText(name))).size!==2 || wizardBookAdditions.some(name=>currentWizardBook.some(old=>normalizeLevelText(old)===normalizeLevelText(name)))) { notice='Añade exactamente dos conjuros distintos que todavía no estén en tu libro.'; return; }
+      if(wizardBookAdditions.some(name=>!isValidClassSpell(name,'Mago',maxClassSpellLevel)||getSpellRecord(name)?.level===0)) { notice='Los dos conjuros añadidos al libro deben ser conjuros de mago de nivel 1 o superior y no superar el nivel de espacio disponible.'; return; }
+      if(needsWizardSchoolSpells && (wizardSchoolChoices.length!==wizardSchoolTarget || new Set(wizardSchoolChoices.map(name=>normalizeLevelText(name))).size!==wizardSchoolTarget || oldWizardSchoolSpells.some(old=>!wizardSchoolChoices.some(name=>normalizeLevelText(name)===normalizeLevelText(old))))) { notice='Registra la lista completa de conjuros de tu escuela: '+wizardSchoolTarget+' en total. Conserva todos los que ya habías añadido.'; return; }
+      if(needsWizardSchoolSpells && wizardSchoolChoices.some(name=>{const spell=getSpellRecord(name);return !spell || spell.level===0 || spell.level>maxClassSpellLevel || !spell.classes.some((value:string)=>normalizeLevelText(value)==='mago') || normalizeLevelText(spell.school)!==normalizeLevelText(wizardSchool);})) { notice='Todos los conjuros de escuela deben ser conjuros de mago de nivel 1 o superior, de la escuela '+wizardSchool+', y de un nivel para el que tengas espacios.'; return; }
+      if(needsWizardSchoolSpells && wizardSchoolNewChoices.some(name=>currentWizardBook.some(old=>normalizeLevelText(old)===normalizeLevelText(name)) || wizardBookAdditions.some(old=>normalizeLevelText(old)===normalizeLevelText(name)))) { notice='Los nuevos conjuros de escuela no pueden repetirse ni estar ya en tu libro.'; return; }
+      const availableBook=[...currentWizardBook,...wizardBookAdditions,...wizardSchoolNewChoices].map(name=>normalizeLevelText(name));
+      if(classSpellNames.some(name=>!availableBook.includes(normalizeLevelText(name)))) { notice='Todos los conjuros preparados del mago deben estar en su libro de conjuros.'; return; }
+    }
+
+    const nextClassFeatures=getClassFeaturesAtLevel(className,nextLevel);
+    const nextFeatureDescription=nextClassFeatures.map((feature:any)=>feature.description||'').join(' ');
+    const needsMysticArcanum=className==='Brujo' && nextLevel>=11;
+    const arcanumTarget=nextLevel>=17?4:nextLevel>=15?3:nextLevel>=13?2:1;
+    const arcanumChoices=splitChoiceList(levelUpMysticArcanum);
+    const oldArcanumChoices=splitChoiceList(getCharacterStat(original,'CONJUROS','Arcanum místico'));
+    const arcanumLevels=[6,7,8,9].slice(0,arcanumTarget);
+    const retainedArcanum=arcanumChoices.filter((spell,index)=>oldArcanumChoices[index] && normalizeLevelText(oldArcanumChoices[index])===normalizeLevelText(spell)).length;
+    if(needsMysticArcanum && (arcanumChoices.length!==arcanumTarget || new Set(arcanumChoices.map(spell=>normalizeLevelText(spell))).size!==arcanumTarget || arcanumChoices.some((spell,index)=>!isValidClassSpell(spell,'Brujo',arcanumLevels[index],arcanumLevels[index])) || (oldArcanumChoices.length>0 && retainedArcanum<oldArcanumChoices.length-1))) { notice='Registra '+arcanumTarget+' conjuros de Arcanum místico de brujo, en orden de niveles 6, 7, 8 y 9. Al subir de nivel solo puedes sustituir uno de los arcanum que ya conoces.'; return; }
+    const needsWarlockInvocations=className==='Brujo' && nextLevel>=2;
+    const invocationTarget=Number(row.resources?.['Invocaciones sobrenaturales']||0);
+    const invocationChoices=splitChoiceList(levelUpInvocations);
+    const oldInvocationText=getCharacterStat(original,'RASGOS Y DOTES','Invocaciones sobrenaturales') || ((getCharacterStat(original,'RASGOS Y DOTES','Rasgos de clase').match(/Invocación sobrenatural:\s*([^\n]+)/i)||[])[1]||'');
+    const oldInvocations=splitChoiceList(oldInvocationText);
+    const parsedInvocations=invocationChoices.map(entry=>{const parts=entry.split(':');return {entry,name:parts[0].trim(),choice:parts.slice(1).join(':').trim(),data:BUILDER_WARLOCK_INVOCATIONS.find(item=>normalizeLevelText(item.name)===normalizeLevelText(parts[0].trim()))};});
+    const invocationBaseNames=parsedInvocations.map(item=>normalizeLevelText(item.name));
+    const knownWarlockCantrips=splitChoiceList(levelUpClassCantrips || getCharacterStat(original,'CONJUROS','Trucos de clase') || getCharacterStat(original,'CONJUROS','Trucos'));
+    const qualifiesCantrip=(name:string,kind:string)=>{
+      const spell=getSpellRecord(name);if(!spell||spell.level!==0||!spell.classes.some((value:string)=>normalizeLevelText(value)==='brujo'))return false;
+      const desc=String(spell.description||'');const damage=/\d+d\d+/.test(desc)&&normalizeLevelText(desc).includes('dano');
+      const attack=normalizeLevelText(desc).includes('ataque de conjuro');
+      const range=String(spell.range||'').match(/(\d+(?:[.,]\d+)?)\s*m/i);const meters=range?Number(range[1].replace(',','.')):0;
+      return kind==='damage'?damage:kind==='attack'?damage&&attack:damage&&meters>=3;
+    };
+    const invocationCounts=new Map<string,number>();
+    const invocationChoicesValid=parsedInvocations.every(item=>{
+      const data=item.data;
+      if(!data||nextLevel<data.level)return false;
+      const base=normalizeLevelText(item.name);const count=(invocationCounts.get(base)||0)+1;invocationCounts.set(base,count);
+      if(count>1&&!data.repeatable)return false;
+      if(data.repeatable&&!item.choice)return false;
+      if(!data.repeatable&&item.choice)return false;
+      if(data.choice==='feat'&&!BUILDER_FEATS.some(feat=>normalizeLevelText(feat)===normalizeLevelText(item.choice)))return false;
+      if(data.cantrip&&!knownWarlockCantrips.some(cantrip=>normalizeLevelText(cantrip)===normalizeLevelText(item.choice)&&qualifiesCantrip(cantrip,data.cantrip!)))return false;
+      if(data.pact&&!invocationBaseNames.includes(normalizeLevelText(data.pact)))return false;
+      return true;
+    });
+    const repeatChoiceKeys=parsedInvocations.filter(item=>item.data?.repeatable).map(item=>normalizeLevelText(item.name)+':'+normalizeLevelText(item.choice));
+    const uniqueRepeatChoices=new Set(repeatChoiceKeys).size===repeatChoiceKeys.length;
+    const retainedInvocations=invocationChoices.filter(choice=>oldInvocations.some(old=>normalizeLevelText(old)===normalizeLevelText(choice))).length;
+    if(needsWarlockInvocations && (!Number.isFinite(invocationTarget)||invocationChoices.length!==invocationTarget||!invocationChoicesValid||!uniqueRepeatChoices||(oldInvocations.length>0&&retainedInvocations<oldInvocations.length-1))) { notice='Registra '+invocationTarget+' invocaciones válidas para tu nivel. Respeta los requisitos del manual; las invocaciones repetibles deben indicar una elección distinta después de dos puntos. Solo puedes sustituir una invocación conocida al subir de nivel.'; return; }
+    const selectedSubclassKey=normalizeLevelText(levelUpSubclass || getCharacterStat(original,'PERSONAJE','Subclase'));
+    const rangerSubclassKey=selectedSubclassKey.replace(/[\s_-]/g,'');
+    const needsRangerStyle=className==='Explorador' && nextLevel===2;
+    const rangerStyle=levelUpRangerStyle || getCharacterStat(original,'RASGOS Y DOTES','Estilo de combate');
+    const needsPaladinStyle=className==='Paladín' && nextLevel>=2;
+    const paladinStyleOptions=BUILDER_CLASS_DATA['Guerrero'].specialOptions||[];
+    if(needsPaladinStyle && ((!levelUpPaladinStyle.trim() && nextLevel===2) || (levelUpPaladinStyle.trim() && !paladinStyleOptions.some(option=>normalizeLevelText(option)===normalizeLevelText(levelUpPaladinStyle))))) { notice='Elige una dote válida de Estilo de combate para el paladín.'; return; }
+    const isRangerDruidicWarrior=className==='Explorador' && normalizeLevelText(rangerStyle)==='guerrero druidico';
+    const rangerCantripChoices=splitChoiceList(levelUpRangerCantrips);
+    const oldRangerCantrips=splitChoiceList(getCharacterStat(original,'CONJUROS','Trucos de estilo de combate'));
+    if(needsRangerStyle && ![...(BUILDER_CLASS_DATA['Guerrero'].specialOptions||[]),'Guerrero druídico'].some(option=>normalizeLevelText(option)===normalizeLevelText(levelUpRangerStyle))) { notice='Elige una dote de Estilo de combate o Guerrero druídico.'; return; }
+    if(isRangerDruidicWarrior && (rangerCantripChoices.length!==2 || new Set(rangerCantripChoices.map(name=>normalizeLevelText(name))).size!==2 || rangerCantripChoices.some(name=>!BUILDER_SPELL_LISTS.Druida.cantrips.some(option=>normalizeLevelText(option)===normalizeLevelText(name))) || (oldRangerCantrips.length>0 && rangerCantripChoices.filter(name=>oldRangerCantrips.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length<oldRangerCantrips.length-1))) { notice='Guerrero druídico requiere dos trucos distintos de la lista de Druida. Al subir de nivel solo puedes sustituir uno de los dos.'; return; }
+    const needsHunterPrey=className==='Explorador' && rangerSubclassKey==='cazador' && nextLevel===3;
+    const needsHunterDefense=className==='Explorador' && rangerSubclassKey==='cazador' && nextLevel===7;
+    const needsRangerFeyGift=className==='Explorador' && rangerSubclassKey==='errantefeerico' && nextLevel===3;
+    const needsRangerBeastCompanion=className==='Explorador' && rangerSubclassKey==='senordelasbestias' && nextLevel===3;
+    if(needsHunterPrey && !['Azote de colosos','Destructor de hordas'].includes(levelUpRangerHunterPrey)) { notice='Elige Azote de colosos o Destructor de hordas para El cazador y la presa.'; return; }
+    if(needsHunterDefense && !['Defensa contra ataques múltiples','Escapar de la horda'].includes(levelUpRangerHunterDefense)) { notice='Elige Defensa contra ataques múltiples o Escapar de la horda para Tácticas defensivas.'; return; }
+    if(needsRangerFeyGift && !BUILDER_RANGER_FEY_GIFTS.includes(levelUpRangerFeyGift)) { notice='Elige una dádiva de los Parajes Feéricos.'; return; }
+    if(needsRangerBeastCompanion && (!Object.hasOwn(BUILDER_RANGER_BEAST_PROFILES,levelUpRangerBeastProfile) || !levelUpRangerBeastAnimal.trim())) { notice='Elige el perfil de tu bestia primigenia e indica qué animal representa.'; return; }
+    const barbarianAspectChoice=findLevelUpChoice((LEVEL_UP_CHOICE_DEFINITIONS as any).choices as LevelUpChoiceDefinition[],'barbarian.wildHeart.aspect');
+    const needsBarbarianWildAspect=className==='Bárbaro' && selectedSubclassKey===(barbarianAspectChoice?.subclass || '') && nextLevel===barbarianAspectChoice?.level;
+    if(needsBarbarianWildAspect && !validateSingleLevelUpChoice(barbarianAspectChoice,levelUpBarbarianAspect)) { notice='Elige una opción válida para Aspecto de lo salvaje: '+(barbarianAspectChoice?.options||[]).join(', ')+'.'; return; }    const isBarbarianWildHeart=className==='Bárbaro' && selectedSubclassKey==='senda del corazon salvaje';
+    const isBarbarianZealot=className==='Bárbaro' && selectedSubclassKey==='senda del fanatico';
+    const barbarianEpicFeatOptions=BUILDER_EPIC_FEATS.filter(feat=>normalizeLevelText(feat)!=='don del recuerdo de conjuros');
+    const isFighter=className==='Guerrero';
+    const needsFighterStyle=isFighter;
+    const fighterStyleTarget=isFighter && selectedSubclassKey==='campeon' && nextLevel>=7?2:1;
+    const fighterStyleChoices=splitChoiceList(levelUpFighterStyles);
+    const oldFighterStyles=splitChoiceList(getCharacterStat(original,'RASGOS Y DOTES','Estilos de combate') || ((String(getCharacterStat(original,'RASGOS Y DOTES','Rasgos de clase')||'').match(/Estilo de combate:\s*([^\n;]+)/i)||[])[1]||''));
+    const retainedFighterStyles=fighterStyleChoices.filter(choice=>oldFighterStyles.some(old=>normalizeLevelText(old)===normalizeLevelText(choice))).length;
+    if(needsFighterStyle && (fighterStyleChoices.length!==fighterStyleTarget || new Set(fighterStyleChoices.map(choice=>normalizeLevelText(choice))).size!==fighterStyleTarget || fighterStyleChoices.some(choice=>!(BUILDER_CLASS_DATA['Guerrero'].specialOptions||[]).some(option=>normalizeLevelText(option)===normalizeLevelText(choice))) || (oldFighterStyles.length>0 && retainedFighterStyles<oldFighterStyles.length-1))) { notice='Registra '+fighterStyleTarget+' dote(s) de estilo de combate válidas. Conserva las anteriores; al subir de nivel puedes sustituir como máximo una. El Campeón obtiene una segunda a nivel 7.'; return; }
+    const isBattleMaster=className==='Guerrero' && selectedSubclassKey==='maestrodelcombate';
+    const isFeyWanderer=className==='Explorador' && selectedSubclassKey==='errantefeerico';
+    const needsBattleMasterTraining=isBattleMaster && nextLevel===3;
+    const needsFeySkill=isFeyWanderer && nextLevel===3;
+    const isCollegeOfKnowledge=className==='Bardo' && selectedSubclassKey==='colegio del conocimiento';
+    const needsCollegeKnowledgeSkills=isCollegeOfKnowledge && nextLevel===3;
+    const collegeKnowledgeSkills=[levelUpCollegeKnowledgeSkill1,levelUpCollegeKnowledgeSkill2,levelUpCollegeKnowledgeSkill3].filter(Boolean);
+    const needsBardMagicDiscoveries=isCollegeOfKnowledge && nextLevel>=6;
+    const oldBardDiscoveries=splitChoiceList(getCharacterStat(original,'CONJUROS','Conjuros de descubrimientos mágicos'));
+    const bardDiscoveryChoices=[levelUpBardDiscovery1,levelUpBardDiscovery2].filter(Boolean);
+    const isBardGlamour=className==='Bardo' && selectedSubclassKey==='colegio del glamour';
+    const isBardValor=className==='Bardo' && selectedSubclassKey==='colegio del valor';
+    const currentSkillChoices=splitChoiceList(getCharacterStat(original,'COMPETENCIAS','Skills'));
+    const currentToolChoices=splitChoiceList(getCharacterStat(original,'COMPETENCIAS','Herramientas'));
+    if(needsBattleMasterTraining && (!BUILDER_CLASS_SKILLS.Guerrero.options.includes(levelUpSubclassSkill) || currentSkillChoices.some(skill=>normalizeLevelText(skill)===normalizeLevelText(levelUpSubclassSkill)) || !BUILDER_ARTISAN_TOOLS.includes(levelUpSubclassTool) || currentToolChoices.some(tool=>normalizeLevelText(tool)===normalizeLevelText(levelUpSubclassTool)))) { notice='Maestro del combate requiere una habilidad de la lista de guerrero y una herramienta de artesano en las que aún no tengas competencia.'; return; }
+    if(needsFeySkill && (!['Engaño','Interpretación','Persuasión'].includes(levelUpSubclassSkill) || currentSkillChoices.some(skill=>normalizeLevelText(skill)===normalizeLevelText(levelUpSubclassSkill)))) { notice='Glamur sobrenatural requiere elegir Engaño, Interpretación o Persuasión, una habilidad en la que aún no tengas competencia.'; return; }
+    if(needsCollegeKnowledgeSkills && (collegeKnowledgeSkills.length!==3 || new Set(collegeKnowledgeSkills.map(skill=>normalizeLevelText(skill))).size!==3 || collegeKnowledgeSkills.some(skill=>!BUILDER_SKILL_OPTIONS.some(option=>normalizeLevelText(option)===normalizeLevelText(skill)) || currentSkillChoices.some(old=>normalizeLevelText(old)===normalizeLevelText(skill))))) { notice='El Colegio del Conocimiento requiere tres habilidades distintas en las que todavía no tengas competencia.'; return; }
+    if(needsBardMagicDiscoveries && (bardDiscoveryChoices.length!==2 || new Set(bardDiscoveryChoices.map(spell=>normalizeLevelText(spell))).size!==2 || bardDiscoveryChoices.some(spell=>!getBardMagicDiscoveryOptions(nextLevel).some(option=>normalizeLevelText(option)===normalizeLevelText(spell))) || (oldBardDiscoveries.length>0 && oldBardDiscoveries.filter(old=>bardDiscoveryChoices.some(spell=>normalizeLevelText(spell)===normalizeLevelText(old))).length<oldBardDiscoveries.length-1))) { notice='Descubrimientos mágicos requiere dos trucos o conjuros distintos de las listas de clérigo, druida o mago, de nivel para el que tengas espacios. Conserva al menos uno de los dos anteriores.'; return; }
+    const needsBattleManeuvers=isBattleMaster && [3,7,10,15].includes(nextLevel);
+    const maneuverTarget=nextLevel>=15?9:nextLevel>=10?7:nextLevel>=7?5:3;
+    const maneuverChoices=splitChoiceList(levelUpManeuvers);
+    const oldManeuvers=splitChoiceList(getCharacterStat(original,'RASGOS Y DOTES','Maniobras de maestro del combate'));
+    const retainedManeuvers=maneuverChoices.filter(choice=>oldManeuvers.some(old=>normalizeLevelText(old)===normalizeLevelText(choice))).length;
+    if(needsBattleManeuvers && (maneuverChoices.length!==maneuverTarget || new Set(maneuverChoices.map(choice=>normalizeLevelText(choice))).size!==maneuverTarget || maneuverChoices.some(choice=>!BUILDER_BATTLE_MANEUVER_OPTIONS.some(option=>normalizeLevelText(option)===normalizeLevelText(choice))) || (oldManeuvers.length>0 && retainedManeuvers<oldManeuvers.length-1))) { notice='Registra '+maneuverTarget+' maniobras distintas de Maestro del combate. Al aprender nuevas maniobras solo puedes sustituir una de las que ya conoces.'; return; }
+    const needsElementalFury=className==='Druida' && nextLevel===7;
+    if(needsElementalFury && !['Golpe primordial','Lanzamiento potente'].includes(levelUpElementalFury)) { notice='Elige Golpe primordial o Lanzamiento potente para Furia elemental.'; return; }
+    const needsBlessedStrikes=className==='Clérigo' && nextLevel===7;
+    if(needsBlessedStrikes && !['Golpe divino','Lanzamiento potente'].includes(levelUpBlessedStrikes)) { notice='Elige Golpe divino o Lanzamiento potente para Golpes benditos.'; return; }
+    const wizardBookForChoices=[...currentWizardBook,...wizardBookAdditions,...wizardSchoolChoices];
+    const validWizardBookSpell=(name:string,level:number,actionOnly:boolean=false)=>{
+      const spell=getSpellRecord(name);
+      return Boolean(spell && spell.level===level && spell.classes.some((value:string)=>normalizeLevelText(value)==='mago') && (!actionOnly || normalizeLevelText(spell.castingTime)==='accion'));
+    };
+    const needsWizardMastery=className==='Mago' && nextLevel===18;
+    if(needsWizardMastery && (!wizardBookForChoices.some(name=>normalizeLevelText(name)===normalizeLevelText(levelUpWizardMastery1)) || !wizardBookForChoices.some(name=>normalizeLevelText(name)===normalizeLevelText(levelUpWizardMastery2)) || !validWizardBookSpell(levelUpWizardMastery1,1,true) || !validWizardBookSpell(levelUpWizardMastery2,2,true))) { notice='Maestría sobre conjuros requiere un conjuro de nivel 1 y otro de nivel 2 de tu libro, ambos con tiempo de lanzamiento de una acción.'; return; }
+    const needsWizardIllusionCantrip=className==='Mago' && wizardSubclassKey==='ilusionista' && nextLevel===3;
+    const knownWizardCantrips=[...splitChoiceList(getCharacterStat(original,'CONJUROS','Trucos')),...splitChoiceList(getCharacterStat(original,'CONJUROS','Trucos de clase'))];
+    const alreadyKnowsMinorIllusion=knownWizardCantrips.some(name=>normalizeLevelText(name)==='ilusionmenor');
+    if(needsWizardIllusionCantrip && alreadyKnowsMinorIllusion && (!levelUpWizardIllusionCantrip.trim() || !getSpellRecord(levelUpWizardIllusionCantrip) || getSpellRecord(levelUpWizardIllusionCantrip).level!==0 || !getSpellRecord(levelUpWizardIllusionCantrip).classes.some((value:string)=>normalizeLevelText(value)==='mago') || knownWizardCantrips.some(name=>normalizeLevelText(name)===normalizeLevelText(levelUpWizardIllusionCantrip)))) { notice='Como ya conoces Ilusión menor, elige otro truco de mago que todavía no conozcas.'; return; }
+    const needsWizardSignature=className==='Mago' && nextLevel===20;
+    const wizardSignatureChoices=splitChoiceList(levelUpWizardSignatureSpells);
+    if(needsWizardSignature && (wizardSignatureChoices.length!==2 || new Set(wizardSignatureChoices.map(name=>normalizeLevelText(name))).size!==2 || wizardSignatureChoices.some(name=>!wizardBookForChoices.some(bookName=>normalizeLevelText(bookName)===normalizeLevelText(name)) || !validWizardBookSpell(name,3)))) { notice='Conjuros característicos requiere dos conjuros de nivel 3 distintos que estén en tu libro de conjuros.'; return; }
+    const needsMetamagic=className==='Hechicero' && nextLevel>=2;
+    const metamagicChoices=splitChoiceList(levelUpMetamagic);
+    const oldMetamagicChoices=splitChoiceList(getCharacterStat(original,'RASGOS Y DOTES','Opciones de metamagia'));
+    const metamagicTarget=nextLevel>=17?6:nextLevel>=10?4:2;
+    const retainedMetamagic=metamagicChoices.filter(choice=>oldMetamagicChoices.some(old=>normalizeLevelText(old)===normalizeLevelText(choice))).length;
+    if(needsMetamagic && (metamagicChoices.length!==metamagicTarget || new Set(metamagicChoices.map(choice=>normalizeLevelText(choice))).size!==metamagicTarget || metamagicChoices.some(choice=>!BUILDER_METAMAGIC_OPTIONS.some(option=>normalizeLevelText(option)===normalizeLevelText(choice))) || (oldMetamagicChoices.length>0 && retainedMetamagic<oldMetamagicChoices.length-1))) { notice='Registra '+metamagicTarget+' opciones de metamagia válidas. Al subir de nivel solo puedes sustituir una opción que ya conocías.'; return; }
+    const expertiseFeature=nextClassFeatures.some((feature:any)=>normalizeLevelText(feature.name).includes('pericia')) || /ganas pericia/.test(normalizeLevelText(nextFeatureDescription));
+    const expertiseCount=nextClassFeatures.reduce((count:number,feature:any)=>{
+      const name=normalizeLevelText(feature.name),description=normalizeLevelText(feature.description||'');
+      return Math.max(count,name.includes('pericia')?2:description.includes('ganas pericia en dos')?2:description.includes('ganas pericia en esa habilidad')||description.includes('ganas pericia en la habilidad elegida')?1:0);
+    },0);
+    const needsExpertise=expertiseFeature && expertiseCount>0;
+    const expertiseChoices=className==='Bardo' && needsExpertise?[levelUpBardExpertise1,levelUpBardExpertise2].filter(Boolean):splitChoiceList(levelUpExpertise);
+    const skillRawBefore=getCharacterStat(original,'COMPETENCIAS','Skills');
+    const existingExpertise=normalizeLevelText((String(skillRawBefore).match(/pericia\s*:\s*([^\n;]+)/i)||[])[1]||'');
+    const proficientSkills=BUILDER_SKILL_OPTIONS.filter(skill=>normalizeLevelText(skillRawBefore).includes(normalizeLevelText(skill)));
+    const academicSkills=['Conocimiento arcano','Historia','Investigación','Medicina','Naturaleza','Religión'];
+    const expertiseAllowed=className==='Mago' && nextClassFeatures.some((feature:any)=>normalizeLevelText(feature.name)==='academico')?academicSkills:proficientSkills;
+    if(needsExpertise) {
+      if(expertiseChoices.length!==expertiseCount || new Set(expertiseChoices.map(skill=>normalizeLevelText(skill))).size!==expertiseCount) { notice='Debes elegir exactamente '+expertiseCount+' habilidad(es) distinta(s) para obtener Pericia.'; return; }
+      if(expertiseChoices.some(skill=>!expertiseAllowed.some(value=>normalizeLevelText(value)===normalizeLevelText(skill)))) { notice='Elige habilidades válidas y competentes para obtener Pericia.'; return; }
+      if(expertiseChoices.some(skill=>!proficientSkills.some(value=>normalizeLevelText(value)===normalizeLevelText(skill)))) { notice='Solo puedes elegir habilidades en las que ya tengas competencia para obtener Pericia.'; return; }
+      if(expertiseChoices.some(skill=>existingExpertise.includes(normalizeLevelText(skill)))) { notice='No puedes elegir una habilidad que ya tenga Pericia.'; return; }
+    }
+    const needsNewSkill=/ganas competencia en otra habilidad|ganas competencia en una habilidad|obtienes competencia en una habilidad/.test(normalizeLevelText(nextFeatureDescription));
+    const barbarianSkillChoice=findLevelUpChoice((LEVEL_UP_CHOICE_DEFINITIONS as any).choices as LevelUpChoiceDefinition[],'barbarian.primalKnowledge.skill');
+    const skillChoiceDefinition=className==='Bárbaro' && nextLevel===barbarianSkillChoice?.level ? barbarianSkillChoice : undefined;
+    const validNewSkill=skillChoiceDefinition ? validateSingleLevelUpChoice(skillChoiceDefinition,levelUpNewSkill,currentSkillChoices) : Boolean(levelUpNewSkill) && (BUILDER_CLASS_SKILLS[className]?.options||BUILDER_SKILL_OPTIONS).some((skill:string)=>normalizeLevelText(skill)===normalizeLevelText(levelUpNewSkill)) && !proficientSkills.some(skill=>normalizeLevelText(skill)===normalizeLevelText(levelUpNewSkill));
+    if(needsNewSkill && !validNewSkill) { notice='Elige una habilidad válida de la lista de '+className+' en la que aún no tengas competencia.'; return; }
+    const needsNewLanguages=/idiomas conoces dos idiomas/.test(normalizeLevelText(nextFeatureDescription));
+    const languageChoices=splitChoiceList(levelUpLanguages);
+    const currentLanguages=splitChoiceList(getCharacterStat(original,'COMPETENCIAS','Languages'));
+    if(needsNewLanguages && (languageChoices.length!==2 || new Set(languageChoices.map(x=>normalizeLevelText(x))).size!==2 || languageChoices.some(name=>!BUILDER_LANGUAGES.some(option=>normalizeLevelText(option)===normalizeLevelText(name)) || currentLanguages.some(old=>normalizeLevelText(old)===normalizeLevelText(name))))) { notice='Explorador hábil requiere dos idiomas nuevos y distintos de las listas del manual.'; return; }
+    const needsWildShapeForms=className==='Druida' && [2,4,8].includes(nextLevel);
+    const wildShapeForms=splitChoiceList(levelUpWildShapeForms);
+    const wildShapeTarget=nextLevel===2?4:nextLevel===4?6:8;
+    const wildShapeMaxCR=nextLevel===2?0.25:nextLevel===4?0.5:1;
+    const wildShapeAllowsFlight=nextLevel>=8;
+    const oldWildShapeForms=splitChoiceList(getCharacterStat(original,'RASGOS Y DOTES','Formas salvajes conocidas'));
+    const retainedWildShapeForms=wildShapeForms.filter(name=>oldWildShapeForms.some(old=>normalizeLevelText(old)===normalizeLevelText(name))).length;
+    if(needsWildShapeForms && (wildShapeForms.length!==wildShapeTarget || new Set(wildShapeForms.map(x=>normalizeLevelText(x))).size!==wildShapeTarget || wildShapeForms.some(name=>!isValidWildShapeForm(name,wildShapeMaxCR,wildShapeAllowsFlight)) || (oldWildShapeForms.length>0 && retainedWildShapeForms<oldWildShapeForms.length-1))) { notice='A nivel '+nextLevel+' Forma salvaje requiere '+wildShapeTarget+' bestias distintas de VD '+(wildShapeMaxCR===0.25?'1/4':wildShapeMaxCR)+' o inferior'+(wildShapeAllowsFlight?' (se permite vuelo)':' y sin velocidad volando')+'. Conserva tus formas conocidas: solo puedes sustituir una tras un descanso largo.'; return; }
+    const masteryResource=Object.entries(row.resources||{}).find(([key])=>normalizeLevelText(key).includes('maestria con armas'));
+    const targetMasteries=masteryResource?Number(masteryResource[1]):0;
+    const masteryChoices=splitChoiceList(levelUpWeaponMasteries);
+    const oldMasteryChoices=splitChoiceList(getCharacterStat(original,'ATAQUES','Maestrías con armas'));
+    const oldMasteryCount=oldMasteryChoices.length;
+    const barbarianMasteryChoice=findLevelUpChoice((LEVEL_UP_CHOICE_DEFINITIONS as any).choices as LevelUpChoiceDefinition[],'barbarian.weaponMastery');
+    const masteryDefinition=className==='Bárbaro'?barbarianMasteryChoice:undefined;
+    const validMasteries=masteryDefinition ? validateMultipleLevelUpChoice(masteryDefinition,masteryChoices,targetMasteries,oldMasteryChoices) : masteryChoices.length===targetMasteries && new Set(masteryChoices.map(name=>normalizeLevelText(name))).size===targetMasteries && masteryChoices.every(name=>BUILDER_WEAPON_MASTERY_OPTIONS.some((option:string)=>normalizeLevelText(option)===normalizeLevelText(name))) && oldMasteryChoices.every(old=>masteryChoices.some(name=>normalizeLevelText(name)===normalizeLevelText(old)));
+    if(targetMasteries>oldMasteryCount && !validMasteries) { notice='Conserva tus maestrías anteriores y añade las nuevas hasta completar '+targetMasteries+'. No repitas armas y elige solo opciones permitidas.'; return; }
+    if (className==='Bárbaro' && needsASI && levelUpAsiMode === 'feat' && !getBarbarianGeneralFeatOptions(original).some(feat=>normalizeLevelText(feat)===normalizeLevelText(levelUpFeat))) { notice = 'Selecciona una dote general disponible para tu Bárbaro y que todavía no tenga.'; return; }
+    if (needsEpicFeat && !levelUpFeat.trim()) { notice = 'Selecciona un Don épico.'; return; }
+    if(needsEpicFeat && (!(className==='Bárbaro'?barbarianEpicFeatOptions:BUILDER_EPIC_FEATS).some(feat=>normalizeLevelText(feat)===normalizeLevelText(levelUpFeat)) || !builderEpicFeatAbilities(levelUpFeat).includes(levelUpEpicFeatAbility) || getCharacterNumber(original,'ATRIBUTOS',levelUpEpicFeatAbility,10)>=30)) { notice='Elige un Don épico del manual y una característica permitida que no supere 30.'; return; }
+    const acquiringBarbarianFeat=className==='Bárbaro' && needsASI && levelUpAsiMode==='feat';
+    const barbarianFeatKey=normalizeLevelText(levelUpFeat);
+    const barbarianFeatSkillOptions=getBarbarianFeatSkillOptions(levelUpFeat);
+    const barbarianFeatSkillData=getBarbarianFeatSkillData(original,levelUpBarbarianFeatSkill);
+    const hasBarbarianRitualFeat=className==='Bárbaro' && (acquiringBarbarianFeat && barbarianFeatKey==='lanzador ritual' || splitChoiceList(getCharacterStat(original,'RASGOS Y DOTES','Dotes adicionales')).some(feat=>normalizeLevelText(feat)==='lanzador ritual'));
+    const barbarianRitualTarget=Number(String(row.proficiency||'+2').replace('+',''))||2;
+    const barbarianRitualChoices=splitChoiceList(levelUpBarbarianFeatRituals);
+    const oldBarbarianRituals=splitChoiceList(getCharacterStat(original,'CONJUROS','Conjuros rituales de dote'));
+    if(acquiringBarbarianFeat && ['mente aguda','observador'].includes(barbarianFeatKey)) {
+      if(!barbarianFeatSkillOptions.some(skill=>normalizeLevelText(skill)===normalizeLevelText(levelUpBarbarianFeatSkill))) { notice='Elige una habilidad permitida por la dote.'; return; }
+      if(barbarianFeatSkillData.expertise.some(skill=>normalizeLevelText(skill)===normalizeLevelText(levelUpBarbarianFeatSkill))) { notice='Elige una habilidad que todavía no tenga Pericia.'; return; }
+    }
+    if(acquiringBarbarianFeat && barbarianFeatKey==='experto en habilidades') {
+      const existingSkills=getBarbarianFeatSkillData(original).proficient;
+      if(!BUILDER_SKILL_OPTIONS.some(skill=>normalizeLevelText(skill)===normalizeLevelText(levelUpBarbarianFeatSkill)) || existingSkills.some(skill=>normalizeLevelText(skill)===normalizeLevelText(levelUpBarbarianFeatSkill))) { notice='Elige una habilidad en la que todavía no tengas competencia.'; return; }
+      if(!getBarbarianFeatExpertiseOptions(original,levelUpBarbarianFeatSkill).some(skill=>normalizeLevelText(skill)===normalizeLevelText(levelUpBarbarianFeatExpertise))) { notice='Elige para Pericia una habilidad competente que todavía no tenga Pericia.'; return; }
+    }
+    if(acquiringBarbarianFeat && ['influencia feerica','influencia sombria'].includes(barbarianFeatKey) && !getBarbarianFeatSpellOptions(levelUpFeat).some(spell=>normalizeLevelText(spell)===normalizeLevelText(levelUpBarbarianFeatSpell))) { notice='Elige un conjuro de nivel 1 de la escuela permitida por la dote.'; return; }
+    if(acquiringBarbarianFeat && barbarianFeatKey==='maestro de armas' && (!getBarbarianFeatWeaponMasteryOptions(original).some(weapon=>normalizeLevelText(weapon)===normalizeLevelText(levelUpBarbarianFeatWeaponMastery)) || masteryChoices.some(weapon=>normalizeLevelText(weapon)===normalizeLevelText(levelUpBarbarianFeatWeaponMastery)))) { notice='Elige un arma sencilla o marcial para la maestría adicional.'; return; }
+    if(hasBarbarianRitualFeat && (barbarianRitualChoices.length!==barbarianRitualTarget || new Set(barbarianRitualChoices.map(name=>normalizeLevelText(name))).size!==barbarianRitualTarget || barbarianRitualChoices.some(name=>!getBarbarianRitualSpellOptions().some(option=>normalizeLevelText(option)===normalizeLevelText(name))) || oldBarbarianRituals.some(name=>!barbarianRitualChoices.some(choice=>normalizeLevelText(choice)===normalizeLevelText(name))))) { notice='Lanzador ritual requiere '+barbarianRitualTarget+' conjuros rituales de nivel 1. Conserva los que ya conoces y añade los que falten.'; return; }
+    if(className==='Bárbaro' && needsASI && levelUpAsiMode==='feat') {
+      const featAbilities=getBarbarianFeatAbilityOptions(levelUpFeat);
+      if(!featAbilities.includes(levelUpGeneralFeatAbility) || getCharacterNumber(original,'ATRIBUTOS',levelUpGeneralFeatAbility,10)>=20) { notice='Elige una característica permitida por la dote que no supere 20.'; return; }
+      if(normalizeLevelText(levelUpFeat)==='resiliente' && !getBarbarianResilientSaveOptions(original).includes(levelUpGeneralFeatAbility)) { notice='Resiliente debe aumentar la misma característica cuya tirada de salvación obtienes.'; return; }
+    }
+    if (needsASI && levelUpAsiMode === 'asi') {
+      const inc1=Number(levelUpIncrease1), inc2=Number(levelUpIncrease2);
+      if (![1,2].includes(inc1) || ![0,1,2].includes(inc2) || (inc2>0 && inc1+inc2!==2) || (inc2===0 && inc1!==2) || (inc2>0 && levelUpAbility1===levelUpAbility2)) { notice='La mejora debe ser +2 a una característica o +1 a dos características.'; return; }
+      for (const [ability,inc] of [[levelUpAbility1,inc1],[levelUpAbility2,inc2]] as [string,number][]) {
+        if (!inc) continue;
+        const current=getCharacterNumber(original,'ATRIBUTOS',ability,NaN);
+        if (!Number.isFinite(current) || current+inc>20) { notice='La mejora no puede superar 20 en '+ability+'.'; return; }
+      }
+    }
+
+    const constitution=getCharacterNumber(original,'ATRIBUTOS','Constitución',10);
+    const conMod=Math.floor((constitution-10)/2);
+    const hitDie=LEVEL_HIT_DIE[className] || 8;
+    let hpGain=LEVEL_FIXED_HP[className] || 5;
+    if (levelUpHpMode === 'roll') {
+      const roll=Number(levelUpHpRoll);
+      if (!Number.isInteger(roll) || roll<1 || roll>hitDie) { notice='Introduce una tirada válida de 1 a '+hitDie+'.'; return; }
+      hpGain=roll;
+    }
+    const speciesName=getCharacterStat(original,'PERSONAJE','Especie');
+    const originFeatText=normalizeLevelText(getCharacterStat(original,'RASGOS Y DOTES','Dote de origen'));
+    const additionalFeatText=normalizeLevelText(getCharacterStat(original,'RASGOS Y DOTES','Dotes adicionales'));
+    const dwarfBonus=normalizeLevelText(speciesName)==='enano'?1:0;
+    const alreadyTough=(originFeatText+' '+additionalFeatText).includes('duro');
+    const gainsToughNow=normalizeLevelText(levelUpFeat)==='duro' && (needsEpicFeat || (needsASI && levelUpAsiMode==='feat')) && !alreadyTough;
+    const toughBonus=alreadyTough?2:gainsToughNow?2*nextLevel:0;
+    const draconicHpBonus=className==='Hechicero' && normalizeLevelText(chosenSubclass)==='hechiceria draconica' ? (nextLevel===3?3:nextLevel>3?1:0) : 0;
+    hpGain=Math.max(1,hpGain+conMod+dwarfBonus+toughBonus+draconicHpBonus);
+
+    const updated=JSON.parse(JSON.stringify(original)) as RawSheet;
+    const oldHp=getCharacterNumber(updated,'COMBATE','Puntos de golpe máximos',0);
+    const oldCurrentHp=getCharacterNumber(updated,'COMBATE','Puntos de golpe actuales',oldHp);
+    const oldHitDice=Number(String(getCharacterStat(updated,'COMBATE','Dados de golpe')).match(/[0-9]+/)?.[0]) || currentLevel;
+    setCharacterStat(updated,'PERSONAJE','Nivel',nextLevel);
+    // La experiencia acumulada nunca se reinicia al subir de nivel; se registra el umbral del siguiente nivel desde la tabla de XP.
+    const accumulatedXP=getCharacterStat(updated,'PERSONAJE','Experiencia');
+    const followingLevel=nextLevel+1;
+    setCharacterStat(updated,'PROGRESIÓN','Experiencia mínima para siguiente nivel',nextLevel>=20?'Nivel máximo':(LEVEL_XP_THRESHOLDS[followingLevel] ?? 'Consultar progresión'));
+    if(accumulatedXP) setCharacterStat(updated,'PROGRESIÓN','Experiencia acumulada registrada',accumulatedXP);
+    setCharacterStat(updated,'COMBATE','Puntos de golpe máximos',(oldHp+hpGain)+' PG');
+    setCharacterStat(updated,'COMBATE','Puntos de golpe actuales',(oldCurrentHp+hpGain)+' PG');
+    setCharacterStat(updated,'COMBATE','Dados de golpe',oldHitDice+1+'d'+hitDie);
+    setCharacterStat(updated,'COMBATE','Bonificador por competencia',row.proficiency);
+    if (subclass) setCharacterStat(updated,'PERSONAJE','Subclase',subclass.key);
+    if(needsDraconicAffinity) setCharacterStat(updated,'RASGOS Y DOTES','Afinidad elemental dracónica',levelUpSorcererAffinity);
+    if(className==='Hechicero' && normalizeLevelText(chosenSubclass)==='hechiceria draconica' && nextLevel===3) {
+      const dexMod=Math.floor((getCharacterNumber(updated,'ATRIBUTOS','Destreza',10)-10)/2);
+      const chaMod=Math.floor((getCharacterNumber(updated,'ATRIBUTOS','Carisma',10)-10)/2);
+      setCharacterStat(updated,'COMBATE','Fórmula de clase de armadura','Resistencia dracónica: 10 + modificador de Destreza + modificador de Carisma (sin armadura)');
+      setCharacterStat(updated,'COMBATE','Armor Class',10+dexMod+chaMod);
+    }
+    if (numericSubclassCasting && (className==='Guerrero'||className==='Pícaro')) setCharacterStat(updated,'CONJUROS','Aptitud mágica de subclase','Inteligencia');
+    if (levelUpSubclassVariant) setCharacterStat(updated,'PERSONAJE','Opción de subclase',levelUpSubclassVariant);
+
+    if (needsASI && levelUpAsiMode==='asi') {
+      for (const [ability,inc] of [[levelUpAbility1,Number(levelUpIncrease1)],[levelUpAbility2,Number(levelUpIncrease2)]] as [string,number][]) {
+        if (!inc) continue;
+        const value=getCharacterNumber(updated,'ATRIBUTOS',ability,10);
+        setCharacterStat(updated,'ATRIBUTOS',ability,formatAbilityScore(value+inc));
+      }
+    }
+    if(className==='Bárbaro' && needsASI && levelUpAsiMode==='feat') {
+      const value=getCharacterNumber(updated,'ATRIBUTOS',levelUpGeneralFeatAbility,10);
+      setCharacterStat(updated,'ATRIBUTOS',levelUpGeneralFeatAbility,formatAbilityScore(value+1));
+      if(['mente aguda','observador'].includes(normalizeLevelText(levelUpFeat))) {
+        const current=getBarbarianFeatSkillData(updated);
+        const isProficient=current.proficient.some(skill=>normalizeLevelText(skill)===normalizeLevelText(levelUpBarbarianFeatSkill));
+        addBarbarianFeatSkill(updated,levelUpBarbarianFeatSkill,isProficient);
+      }
+      if(normalizeLevelText(levelUpFeat)==='experto en habilidades') {
+        addBarbarianFeatSkill(updated,levelUpBarbarianFeatSkill,false);
+        addBarbarianFeatSkill(updated,levelUpBarbarianFeatExpertise,true);
+      }
+      if(['influencia feerica','influencia sombria'].includes(normalizeLevelText(levelUpFeat))) {
+        const bonusSpell=normalizeLevelText(levelUpFeat)==='influencia feerica'?'Paso brumoso':'Invisibilidad';
+        setCharacterStat(updated,'CONJUROS','Conjuro elegido de influencia',levelUpBarbarianFeatSpell);
+        mergeBarbarianFeatField(updated,'CONJUROS','Conjuros siempre preparados de dotes',[levelUpBarbarianFeatSpell,bonusSpell]);
+        mergeBarbarianFeatField(updated,'CONJUROS','Conjuros adicionales de dotes',[levelUpBarbarianFeatSpell]);
+        mergeBarbarianFeatField(updated,'CONJUROS','Aptitudes mágicas de dotes',['Influencia: '+levelUpGeneralFeatAbility]);
+      }
+      if(normalizeLevelText(levelUpFeat)==='maestro de armas') setCharacterStat(updated,'ATAQUES','Maestría adicional por dote',levelUpBarbarianFeatWeaponMastery);
+      if(normalizeLevelText(levelUpFeat)==='muy acorazado') setCharacterStat(updated,'COMPETENCIAS','Entrenamiento con armaduras adicionales','Armaduras pesadas');
+      if(['chef','envenenador'].includes(normalizeLevelText(levelUpFeat))) {
+        const oldTools=splitChoiceList(getCharacterStat(updated,'COMPETENCIAS','Herramientas'));
+        const newTool=normalizeLevelText(levelUpFeat)==='chef'?'Útiles de cocinero':'Útiles de envenenador';
+        if(!oldTools.some(tool=>normalizeLevelText(tool)===normalizeLevelText(newTool))) oldTools.push(newTool);
+        setCharacterStat(updated,'COMPETENCIAS','Herramientas',oldTools.join('; '));
+      }
+      if(normalizeLevelText(levelUpFeat)==='telepatico') {
+        mergeBarbarianFeatField(updated,'CONJUROS','Conjuros siempre preparados de dotes',['Detectar pensamientos']);
+        mergeBarbarianFeatField(updated,'CONJUROS','Aptitudes mágicas de dotes',['Telepático: '+levelUpGeneralFeatAbility]);
+      }
+      if(normalizeLevelText(levelUpFeat)==='telequinetico') {
+        mergeBarbarianFeatField(updated,'CONJUROS','Trucos de dote',['Mano de mago']);
+        mergeBarbarianFeatField(updated,'CONJUROS','Aptitudes mágicas de dotes',['Telequinético: '+levelUpGeneralFeatAbility]);
+      }
+      if(normalizeLevelText(levelUpFeat)==='resiliente') {
+        const oldSaves=splitChoiceList(getCharacterStat(updated,'COMPETENCIAS','Tiradas de salvación adicionales'));
+        if(!oldSaves.some(name=>normalizeLevelText(name)===normalizeLevelText(levelUpGeneralFeatAbility))) oldSaves.push(levelUpGeneralFeatAbility);
+        setCharacterStat(updated,'COMPETENCIAS','Tiradas de salvación adicionales',oldSaves.join(', '));
+      }
+    }
+    if(needsEpicFeat) {
+      const epicAbilityValue=getCharacterNumber(updated,'ATRIBUTOS',levelUpEpicFeatAbility,10);
+      setCharacterStat(updated,'ATRIBUTOS',levelUpEpicFeatAbility,formatAbilityScore(epicAbilityValue+1));
+    }
+    if(className==='Bárbaro' && nextLevel===20) {
+      for(const ability of ['Fuerza','Constitución']) {
+        const value=getCharacterNumber(updated,'ATRIBUTOS',ability,10);
+        setCharacterStat(updated,'ATRIBUTOS',ability,formatAbilityScore(Math.min(25,value+4)));
+      }
+    }
+    if(className==='Monje' && nextLevel===20) {
+      for(const ability of ['Destreza','Sabiduría']) {
+        const value=getCharacterNumber(updated,'ATRIBUTOS',ability,10);
+        setCharacterStat(updated,'ATRIBUTOS',ability,formatAbilityScore(Math.min(25,value+4)));
+      }
+    }
+    // Si la mejora aumenta el modificador de Constitución, el máximo de PG
+    // aumenta en 1 por cada nivel, incluido el nivel que acaba de alcanzarse.
+    const oldConstitutionMod=Math.floor((getCharacterNumber(original,'ATRIBUTOS','Constitución',10)-10)/2);
+    const newConstitutionMod=Math.floor((getCharacterNumber(updated,'ATRIBUTOS','Constitución',10)-10)/2);
+    const constitutionHpAdjustment=(newConstitutionMod-oldConstitutionMod)*nextLevel;
+    if (constitutionHpAdjustment>0) {
+      const maxAfterLevelUp=getCharacterNumber(updated,'COMBATE','Puntos de golpe máximos',0);
+      setCharacterStat(updated,'COMBATE','Puntos de golpe máximos',(maxAfterLevelUp+constitutionHpAdjustment)+' PG');
+      if(oldCurrentHp===oldHp) setCharacterStat(updated,'COMBATE','Puntos de golpe actuales',(oldCurrentHp+hpGain+constitutionHpAdjustment)+' PG');
+    }
+    if(hasBarbarianRitualFeat) {
+      setCharacterStat(updated,'CONJUROS','Conjuros rituales de dote',barbarianRitualChoices.join(', '));
+      mergeBarbarianFeatField(updated,'CONJUROS','Conjuros siempre preparados de dotes',barbarianRitualChoices);
+      if(acquiringBarbarianFeat) mergeBarbarianFeatField(updated,'CONJUROS','Aptitudes mágicas de dotes',['Lanzador ritual: '+levelUpGeneralFeatAbility]);
+    }
+    if(needsBarbarianWildAspect) setCharacterStat(updated,'RASGOS Y DOTES','Aspecto de lo salvaje',levelUpBarbarianAspect);
+    if(isBarbarianWildHeart && nextLevel===3) {
+      const ritualSpells=['Hablar con los animales','Sentidos de la bestia'];
+      const oldRituals=splitChoiceList(getCharacterStat(updated,'CONJUROS','Conjuros rituales de subclase'));
+      setCharacterStat(updated,'CONJUROS','Conjuros rituales de subclase',[...new Map([...oldRituals,...ritualSpells].map(name=>[normalizeLevelText(name),name])).values()].join(', '));
+    }
+    if(isBarbarianWildHeart && nextLevel===10) {
+      const oldRituals=splitChoiceList(getCharacterStat(updated,'CONJUROS','Conjuros rituales de subclase'));
+      setCharacterStat(updated,'CONJUROS','Conjuros rituales de subclase',[...new Map([...oldRituals,'Comunión con la naturaleza'].map(name=>[normalizeLevelText(name),name])).values()].join(', '));
+    }
+    if(isBarbarianZealot && [3,6,12,17].includes(nextLevel)) {
+      const reserveDice=nextLevel>=17?7:nextLevel>=12?6:nextLevel>=6?5:4;
+      setCharacterStat(updated,'RASGOS Y DOTES','Reserva de Guerrero de los dioses',reserveDice+'d12');
+    }
+    if(needsRangerStyle) setCharacterStat(updated,'RASGOS Y DOTES','Estilo de combate',levelUpRangerStyle);
+    if(needsPaladinStyle && levelUpPaladinStyle.trim()) setCharacterStat(updated,'RASGOS Y DOTES','Estilo de combate de paladín',levelUpPaladinStyle);
+    if(className==='Paladín') {
+      setCharacterStat(updated,'RASGOS Y DOTES','Reserva de Imposición de manos',(5*nextLevel)+' PG');
+      const previousAlwaysPrepared=splitChoiceList(getCharacterStat(updated,'CONJUROS','Conjuros siempre preparados de clase'));
+      const newAlwaysPrepared=[...(nextLevel===2?['Castigo divino']:[]),...(nextLevel===5?['Hallar corcel']:[])];
+      const alwaysPrepared=[...new Map([...previousAlwaysPrepared,...newAlwaysPrepared].map(name=>[normalizeLevelText(name),name])).values()];
+      if(alwaysPrepared.length) setCharacterStat(updated,'CONJUROS','Conjuros siempre preparados de clase',alwaysPrepared.join(', '));
+    }
+    if(needsFighterStyle) setCharacterStat(updated,'RASGOS Y DOTES','Estilos de combate',fighterStyleChoices.join(', '));
+    if(isRangerDruidicWarrior) {
+      setCharacterStat(updated,'CONJUROS','Trucos de estilo de combate',rangerCantripChoices.join(', '));
+      setCharacterStat(updated,'CONJUROS','Aptitud mágica de estilo de combate','Sabiduría');
+      setCharacterStat(updated,'CONJUROS','Lista de conjuros de estilo de combate','Druida');
+      const allKnownTricks=splitChoiceList(getCharacterStat(updated,'CONJUROS','Trucos'));
+      const otherKnownTricks=allKnownTricks.filter(name=>!oldRangerCantrips.some(old=>normalizeLevelText(old)===normalizeLevelText(name)));
+      setCharacterStat(updated,'CONJUROS','Trucos',[...otherKnownTricks,...rangerCantripChoices].join(', '));
+    }
+    if(needsHunterPrey) setCharacterStat(updated,'RASGOS Y DOTES','Opción de Cazador · nivel 3',levelUpRangerHunterPrey);
+    if(needsHunterDefense) setCharacterStat(updated,'RASGOS Y DOTES','Opción de Cazador · nivel 7',levelUpRangerHunterDefense);
+    if(needsRangerFeyGift) setCharacterStat(updated,'RASGOS Y DOTES','Bendición feérica',levelUpRangerFeyGift);
+    if(needsRangerBeastCompanion) {
+      setCharacterStat(updated,'RASGOS Y DOTES','Animal del compañero primigenio',levelUpRangerBeastAnimal.trim());
+      setCharacterStat(updated,'RASGOS Y DOTES','Compañero primigenio','Perfil: '+levelUpRangerBeastProfile+'; Animal: '+levelUpRangerBeastAnimal.trim()+'\n'+BUILDER_RANGER_BEAST_PROFILES[levelUpRangerBeastProfile]+'\nReglas: actúa durante tu turno; se mueve y usa su reacción por cuenta propia, pero su acción es Esquivar salvo que le ordenes actuar con una acción adicional o sacrifiques uno de tus ataques. Si mueres, desaparece. Si muere, puedes devolverla a la vida durante la hora siguiente gastando un espacio de conjuro; vuelve tras 1 minuto con todos sus PG. Tras un descanso largo puedes invocar otra bestia y elegir de nuevo perfil y aspecto.');
+    }
+    if (levelUpFeat.trim() && (needsEpicFeat || (needsASI && levelUpAsiMode==='feat'))) {
+      const previous=getCharacterStat(updated,'RASGOS Y DOTES','Dotes adicionales');
+      setCharacterStat(updated,'RASGOS Y DOTES','Dotes adicionales',[previous,levelUpFeat.trim()].filter(Boolean).join('; '));
+    }
+    if(needsEpicFeat) {
+      const oldOther=getCharacterStat(updated,'RASGOS Y DOTES','Otros rasgos');
+      setCharacterStat(updated,'RASGOS Y DOTES','Otros rasgos',[oldOther,'Don épico: '+levelUpFeat+' · Aumento de característica: '+levelUpEpicFeatAbility+' +1'].filter(Boolean).join('\n\n'));
+    }
+
+    const resourceEntries=Object.entries(row.resources || {});
+    const resourceText=resourceEntries.filter(([key,value]:any)=>value!==undefined && value!==null && value!=='—').map(([key,value]:any)=>key+': '+value).join(' · ');
+    setCharacterStat(updated,'PROGRESIÓN','Nivel de clase',nextLevel);
+    for (const [resourceName,resourceValue] of resourceEntries) setCharacterStat(updated,'PROGRESIÓN',resourceName,String(resourceValue ?? '—'));
+    if(className==='Bardo') {
+      const charismaModifier=Math.floor((getCharacterNumber(updated,'ATRIBUTOS','Carisma',10)-10)/2);
+      setCharacterStat(updated,'PROGRESIÓN','Usos de Inspiración bárdica',String(Math.max(1,charismaModifier)));
+    }
+    if(className==='Bardo' && nextLevel===20) mergeBarbarianFeatField(updated,'CONJUROS','Conjuros siempre preparados de clase',['Palabra de poder: sanar','Palabra de poder: matar']);
+    const classFeatureDetails=getClassFeaturesAtLevel(className,nextLevel).map((feature:any)=>'Nivel '+nextLevel+' · '+feature.name+'\n'+feature.description).join('\n\n');
+    const currentClassFeatures=classFeatureDetails || features.map((feature:string)=>'Nivel '+nextLevel+' · '+feature).join('\n');
+    const previousClassFeatures=getCharacterStat(updated,'PROGRESIÓN','Rasgos de clase acumulados');
+    setCharacterStat(updated,'PROGRESIÓN','Rasgos de clase acumulados',[previousClassFeatures,currentClassFeatures].filter(Boolean).join('\n\n'));
+    const existingClassTraitText=getCharacterStat(updated,'RASGOS Y DOTES','Rasgos de clase') || getCharacterStat(updated,'RASGOS Y DOTES','Rasgos de clase (nivel 1)');
+    setCharacterStat(updated,'RASGOS Y DOTES','Rasgos de clase',[existingClassTraitText,currentClassFeatures].filter(Boolean).join('\n\n'));
+    if(needsExpertise) {
+      const oldSkillText=getCharacterStat(updated,'COMPETENCIAS','Skills');
+      const oldExpertiseList=splitChoiceList((String(oldSkillText).match(/pericia\s*:\s*([^\n;]+)/i)||[])[1]||'');
+      const baseSkillText=String(oldSkillText).replace(/;?\s*Pericia\s*:\s*[^\n;]+/i,'').trim();
+      setCharacterStat(updated,'COMPETENCIAS','Skills',[baseSkillText,'Pericia: '+[...oldExpertiseList,...expertiseChoices].join(', ')].filter(Boolean).join('; '));
+    }
+    if(needsNewSkill) {
+      const oldSkillText=getCharacterStat(updated,'COMPETENCIAS','Skills');
+      setCharacterStat(updated,'COMPETENCIAS','Skills',[oldSkillText,levelUpNewSkill].filter(Boolean).join('; '));
+    }
+    if(needsNewLanguages) {
+      const oldLanguages=getCharacterStat(updated,'COMPETENCIAS','Languages');
+      setCharacterStat(updated,'COMPETENCIAS','Languages',[oldLanguages,...languageChoices].filter(Boolean).join(', '));
+    }
+    if(needsWildShapeForms) setCharacterStat(updated,'RASGOS Y DOTES','Formas salvajes conocidas',wildShapeForms.join(', '));
+    if(needsMetamagic) setCharacterStat(updated,'RASGOS Y DOTES','Opciones de metamagia',metamagicChoices.join(', '));
+    if(needsWarlockInvocations) {
+      setCharacterStat(updated,'RASGOS Y DOTES','Invocaciones sobrenaturales',invocationChoices.join(', '));
+      setCharacterStat(updated,'RASGOS Y DOTES','Detalles de invocaciones',invocationChoices.map(builderWarlockInvocationDescription).join('\n\n'));
+    }
+    if(needsMysticArcanum) setCharacterStat(updated,'CONJUROS','Arcanum místico',arcanumChoices.join(', '));
+    if(needsElementalFury) setCharacterStat(updated,'RASGOS Y DOTES','Opción de Furia elemental',levelUpElementalFury);
+    if(needsBlessedStrikes) setCharacterStat(updated,'RASGOS Y DOTES','Opción de Golpes benditos',levelUpBlessedStrikes);
+    if(needsWizardMastery) { setCharacterStat(updated,'CONJUROS','Maestría sobre conjuros nivel 1',levelUpWizardMastery1); setCharacterStat(updated,'CONJUROS','Maestría sobre conjuros nivel 2',levelUpWizardMastery2); }
+    if(needsWizardIllusionCantrip) {
+      const bonusCantrip=alreadyKnowsMinorIllusion?levelUpWizardIllusionCantrip.trim():'Ilusión menor';
+      setCharacterStat(updated,'CONJUROS','Trucos de subclase',bonusCantrip);
+      const allKnownTricks=[...splitChoiceList(getCharacterStat(updated,'CONJUROS','Trucos')),...splitChoiceList(getCharacterStat(updated,'CONJUROS','Trucos de clase'))];
+      if(!allKnownTricks.some(name=>normalizeLevelText(name)===normalizeLevelText(bonusCantrip))) setCharacterStat(updated,'CONJUROS','Trucos',[...allKnownTricks,bonusCantrip].join(', '));
+    }
+    if(needsWizardSignature) setCharacterStat(updated,'CONJUROS','Conjuros característicos',wizardSignatureChoices.join(', '));
+    if(needsBattleMasterTraining || needsFeySkill) {
+      const oldSkills=getCharacterStat(updated,'COMPETENCIAS','Skills');
+      setCharacterStat(updated,'COMPETENCIAS','Skills',[oldSkills,levelUpSubclassSkill].filter(Boolean).join('; '));
+    }
+    if(needsCollegeKnowledgeSkills) {
+      const oldSkills=getCharacterStat(updated,'COMPETENCIAS','Skills');
+      setCharacterStat(updated,'COMPETENCIAS','Skills',[oldSkills,...collegeKnowledgeSkills].filter(Boolean).join('; '));
+    }
+    if(needsBardMagicDiscoveries) {
+      const alwaysPrepared=splitChoiceList(getCharacterStat(updated,'CONJUROS','Conjuros siempre preparados de subclase'));
+      const retainedAlways=alwaysPrepared.filter(spell=>!oldBardDiscoveries.some(old=>normalizeLevelText(old)===normalizeLevelText(spell)));
+      setCharacterStat(updated,'CONJUROS','Conjuros de descubrimientos mágicos',bardDiscoveryChoices.join(', '));
+      setCharacterStat(updated,'CONJUROS','Conjuros siempre preparados de subclase',[...retainedAlways,...bardDiscoveryChoices].join(', '));
+      const oldDiscoveryCantrips=oldBardDiscoveries.filter(name=>getSpellRecord(name)?.level===0);
+      const newDiscoveryCantrips=bardDiscoveryChoices.filter(name=>getSpellRecord(name)?.level===0);
+      const oldSubclassCantrips=splitChoiceList(getCharacterStat(updated,'CONJUROS','Trucos de subclase'));
+      const retainedSubclassCantrips=oldSubclassCantrips.filter(name=>!oldDiscoveryCantrips.some(old=>normalizeLevelText(old)===normalizeLevelText(name)));
+      setCharacterStat(updated,'CONJUROS','Trucos de subclase',[...retainedSubclassCantrips,...newDiscoveryCantrips].join(', '));
+      const allCantrips=splitChoiceList(getCharacterStat(updated,'CONJUROS','Trucos'));
+      const retainedCantrips=allCantrips.filter(name=>!oldDiscoveryCantrips.some(old=>normalizeLevelText(old)===normalizeLevelText(name)) || oldClassCantripNames.some(old=>normalizeLevelText(old)===normalizeLevelText(name)));
+      setCharacterStat(updated,'CONJUROS','Trucos',[...new Map([...retainedCantrips,...newDiscoveryCantrips].map(name=>[normalizeLevelText(name),name])).values()].join(', '));
+    }
+    if(className==='Bardo' && selectedSubclassKey==='colegio de la danza' && nextLevel===3) setCharacterStat(updated,'COMBATE','Fórmula de clase de armadura','10 + DES + CAR (sin armadura ni escudo; Colegio de la Danza)');
+    if(isBardGlamour && nextLevel===3) mergeBarbarianFeatField(updated,'CONJUROS','Conjuros siempre preparados de subclase',['Hechizar persona','Imagen múltiple']);
+    if(isBardGlamour && nextLevel===6) mergeBarbarianFeatField(updated,'CONJUROS','Conjuros siempre preparados de subclase',['Orden imperiosa']);
+    if(isBardValor && nextLevel===3) {
+      mergeBarbarianFeatField(updated,'COMPETENCIAS','Armas',['Armas marciales']);
+      mergeBarbarianFeatField(updated,'COMPETENCIAS','Armaduras',['Armaduras medias','Escudos']);
+      mergeBarbarianFeatField(updated,'COMPETENCIAS','Entrenamiento con armaduras adicionales',['Armaduras medias','Escudos']);
+      setCharacterStat(updated,'CONJUROS','Canalizador mágico de subclase','Arma sencilla o marcial');
+    }
+    if(needsBattleMasterTraining) {
+      const oldTools=getCharacterStat(updated,'COMPETENCIAS','Herramientas');
+      setCharacterStat(updated,'COMPETENCIAS','Herramientas',[oldTools,levelUpSubclassTool].filter(Boolean).join('; '));
+    }
+    if(needsBattleManeuvers) setCharacterStat(updated,'RASGOS Y DOTES','Maniobras de maestro del combate',maneuverChoices.join(', '));
+    if(targetMasteries>0 && masteryChoices.length===targetMasteries) setCharacterStat(updated,'ATAQUES','Maestrías con armas',masteryChoices.join(', '));
+
+    const classMagicAbility=(BUILDER_MAGIC_ABILITY as any)[className] || '';
+    const classSpellResources=row.resources || {};
+    const classCantripCount=Number(classSpellResources['Trucos']);
+    const classPreparedCount=Number(classSpellResources['Conjuros preparados']);
+    const classSlotValues=Object.entries(classSpellResources).filter(([key,value]:any)=>String(key).startsWith('Espacios nivel ') && value && value!=='—' && Number(value)>0).map(([key,value]:any)=>key.replace('Espacios ','')+': '+value);
+    const pactSlotValues=['Espacios de conjuro','Nivel de los espacios'].filter(key=>classSpellResources[key] && classSpellResources[key]!=='—').map(key=>key+': '+classSpellResources[key]);
+    if (classMagicAbility && (Number.isFinite(classCantripCount) || Number.isFinite(classPreparedCount) || classSlotValues.length || pactSlotValues.length)) {
+      const abilityScore=getCharacterNumber(updated,'ATRIBUTOS',classMagicAbility,10);
+      const abilityMod=Math.floor((abilityScore-10)/2);
+      const proficiencyBonus=Number(String(row.proficiency || '+2').replace('+','')) || 2;
+      setCharacterStat(updated,'CONJUROS','Lanzamiento de conjuros','Sí');
+      setCharacterStat(updated,'CONJUROS','Aptitud mágica',classMagicAbility);
+      setCharacterStat(updated,'CONJUROS','CD de salvación',8+abilityMod+proficiencyBonus);
+      setCharacterStat(updated,'CONJUROS','Ataque de conjuro',(abilityMod+proficiencyBonus>=0?'+':'')+(abilityMod+proficiencyBonus));
+      if (Number.isFinite(classCantripCount)) setCharacterStat(updated,'CONJUROS','Trucos máximos',classCantripCount);
+      if (Number.isFinite(classPreparedCount)) setCharacterStat(updated,'CONJUROS','Conjuros preparados máximos',classPreparedCount);
+      const slotsSummary=[...classSlotValues,...pactSlotValues].join(' · ');
+      if (slotsSummary) {
+        setCharacterStat(updated,'CONJUROS','Espacios por nivel',slotsSummary);
+        setCharacterStat(updated,'CONJUROS','Espacios de conjuro',slotsSummary);
+      }
+      setCharacterStat(updated,'CONJUROS','Lista de conjuros de clase',className);
+      if(levelUpClassCantrips.trim()) {
+        const oldClassTricks=splitChoiceList(getCharacterStat(updated,'CONJUROS','Trucos de clase') || (className==='Bardo'?getCharacterStat(updated,'CONJUROS','Trucos'):''));
+        const combinedTricks=splitChoiceList(getCharacterStat(updated,'CONJUROS','Trucos'));
+        const otherTricks=[...combinedTricks.filter(name=>!oldClassTricks.some(old=>normalizeLevelText(old)===normalizeLevelText(name))),...splitChoiceList(getCharacterStat(updated,'CONJUROS','Trucos de subclase'))];
+        setCharacterStat(updated,'CONJUROS','Trucos de clase',classCantripNames.join(', '));
+        setCharacterStat(updated,'CONJUROS','Trucos',[...new Map([...classCantripNames,...otherTricks].map(name=>[normalizeLevelText(name),name])).values()].join(', '));
+      }
+      if(levelUpClassSpells.trim()) {
+        const oldClassSpells=splitChoiceList(getCharacterStat(updated,'CONJUROS','Conjuros preparados de clase') || (className==='Mago'?(String(getCharacterStat(updated,'CONJUROS','Conjuros de nivel 1')).match(/Preparados:\s*([^.]*)/i)||[])[1]||'':className==='Bardo'?getCharacterStat(updated,'CONJUROS','Conjuros de nivel 1'):''));
+        const combinedSpells=splitChoiceList(getCharacterStat(updated,'CONJUROS','Conjuros de nivel 1'));
+        const oldPreparedText=className==='Mago'?(String(getCharacterStat(updated,'CONJUROS','Conjuros de nivel 1')).split(/Preparados:/i).pop()||''):'';
+        const otherSpells=(className==='Mago'?splitChoiceList(oldPreparedText):combinedSpells).filter(name=>!oldClassSpells.some(old=>normalizeLevelText(old)===normalizeLevelText(name)) && !/^libro:|^preparados:/i.test(name));
+        setCharacterStat(updated,'CONJUROS','Conjuros preparados de clase',classSpellNames.join(', '));
+        if(className==='Mago') {
+          const newBook=[...currentWizardBook,...wizardBookAdditions,...wizardSchoolNewChoices];
+          setCharacterStat(updated,'CONJUROS','Libro de conjuros',newBook.join(', '));
+          setCharacterStat(updated,'CONJUROS','Conjuros de escuela',wizardSchoolChoices.join(', '));
+          setCharacterStat(updated,'CONJUROS','Conjuros de nivel 1','Libro: '+newBook.join(', ')+'. Preparados: '+[...classSpellNames,...otherSpells].join(', '));
+        } else {
+          setCharacterStat(updated,'CONJUROS','Conjuros de nivel 1',[...classSpellNames,...otherSpells].join(', '));
+        }
+      } else if(className==='Mago' && wizardBookAdditions.length) {
+        const newBook=[...currentWizardBook,...wizardBookAdditions,...wizardSchoolNewChoices];
+        setCharacterStat(updated,'CONJUROS','Libro de conjuros',newBook.join(', '));
+        setCharacterStat(updated,'CONJUROS','Conjuros de escuela',wizardSchoolChoices.join(', '));
+      }
+    }
+    if(castingTable && castingRow && numericSubclassCasting) {
+      const slotValues=castingTable.columns.map((column:string,index:number)=>({column,value:castingRow[index]})).filter((x:any)=>normalizeLevelText(x.column).startsWith('espacios nivel')&&x.value!=='—'&&Number(x.value)>0);
+      const subclassMagicAbility=(className==='Guerrero'||className==='Pícaro')?'Inteligencia':'Sabiduría';
+      setCharacterStat(updated,'CONJUROS','Lanzamiento de conjuros','Sí');
+      setCharacterStat(updated,'CONJUROS','Aptitud mágica',subclassMagicAbility);
+      setCharacterStat(updated,'CONJUROS','Lista de conjuros de subclase',(className==='Guerrero'||className==='Pícaro')?'Mago':className);
+      setCharacterStat(updated,'CONJUROS','Conjuros preparados máximos',targetSubclassPrepared);
+      setCharacterStat(updated,'CONJUROS','Espacios por nivel',slotValues.map((x:any)=>x.column.replace('Espacios ','')+': '+x.value).join(' · '));
+      if(subclassCantripTarget>0) {
+        setCharacterStat(updated,'CONJUROS','Trucos máximos',subclassCantripTarget);
+        setCharacterStat(updated,'CONJUROS','Trucos de subclase',levelUpSubclassCantrips.trim());
+      }
+      if(levelUpSubclassSpells.trim()) setCharacterStat(updated,'CONJUROS','Conjuros preparados de subclase',levelUpSubclassSpells.trim());
+    }
+    if(castingTable && castingRow && !numericSubclassCasting) {
+      const spellList=String(castingCell||'').split(/[,;]+/).map((x:string)=>x.trim()).filter(Boolean);
+      const existing=getCharacterStat(updated,'CONJUROS','Conjuros adicionales de subclase');
+      const merged=[...new Set([...splitChoiceList(existing),...spellList].filter(Boolean))];
+      setCharacterStat(updated,'CONJUROS','Conjuros adicionales de subclase',merged.join(', '));
+    }
+    const fixedSpellTables=subclassSpellTables.filter((table:any)=>table!==castingTable);
+    if (fixedSpellTables.length) {
+      const selectedTable=fixedSpellTables.find((table:any)=>table.name===levelUpSubclassVariant)||(fixedSpellTables.length===1?fixedSpellTables[0]:null);
+      if (selectedTable) {
+        const spellColumn=selectedTable.columns.findIndex((column:string)=>normalizeLevelText(column).includes('conjuros'));
+        const spellList=selectedTable.rows.filter((values:string[])=>Number(values[0])<=nextLevel).map((values:string[])=>values[spellColumn]).filter(Boolean);
+        const existing=getCharacterStat(updated,'CONJUROS','Conjuros adicionales de subclase');
+        const merged=[...new Set([...(existing?existing.split(/[,;\n]+/).map((x:string)=>x.trim()):[]),...spellList.flatMap((x:string)=>x.split(/[,;]+/).map((v:string)=>v.trim()))].filter(Boolean))];
+        setCharacterStat(updated,'CONJUROS','Conjuros adicionales de subclase',merged.join(', '));
+      }
+    }
+
+    const previous=getCharacterStat(updated,'PROGRESIÓN','Historial de niveles');
+    const subclassFeatureText=subclassFeatures.map((feature:any)=>'Nivel '+feature.level+' · '+feature.name+'\n'+feature.description).join('\n\n');
+    const subclassFeatureNames=subclassFeatures.map((feature:any)=>feature.name);
+    const record='Nivel '+nextLevel+': '+features.join(', ')+(subclassFeatureNames.length?' · '+formatSubclassName(subclass?.key || '')+': '+subclassFeatureNames.join(', '):'')+(needsASI?(levelUpAsiMode==='feat'?' · Dote: '+levelUpFeat.trim()+(className==='Bárbaro'?' · '+levelUpGeneralFeatAbility+' +1'+(normalizeLevelText(levelUpFeat)==='resiliente'?' · Salvación: '+levelUpGeneralFeatAbility:''):''):' · Mejora: '+levelUpAbility1+' +'+levelUpIncrease1+(Number(levelUpIncrease2)?', '+levelUpAbility2+' +'+levelUpIncrease2:'')):'')+(acquiringBarbarianFeat && ['mente aguda','observador'].includes(barbarianFeatKey)?' · Habilidad de dote: '+levelUpBarbarianFeatSkill:'')+(acquiringBarbarianFeat && barbarianFeatKey==='experto en habilidades'?' · Competencia: '+levelUpBarbarianFeatSkill+' · Pericia: '+levelUpBarbarianFeatExpertise:'')+(acquiringBarbarianFeat && ['influencia feerica','influencia sombria'].includes(barbarianFeatKey)?' · Conjuro de dote: '+levelUpBarbarianFeatSpell:'')+(acquiringBarbarianFeat && barbarianFeatKey==='maestro de armas'?' · Maestría adicional: '+levelUpBarbarianFeatWeaponMastery:'')+(hasBarbarianRitualFeat?' · Conjuros rituales de dote: '+barbarianRitualChoices.join(', '):'')+(needsEpicFeat?' · Don épico: '+levelUpFeat.trim()+' · '+levelUpEpicFeatAbility+' +1':'')+(needsBarbarianWildAspect?' · Aspecto de lo salvaje: '+levelUpBarbarianAspect:'')+(needsRangerStyle?' · Estilo de combate: '+levelUpRangerStyle:'')+(needsFighterStyle?' · Estilos de combate: '+fighterStyleChoices.join(', '):'')+(isRangerDruidicWarrior?' · Guerrero druídico: '+rangerCantripChoices.join(', '):'')+(needsHunterPrey?' · Cazador y presa: '+levelUpRangerHunterPrey:'')+(needsHunterDefense?' · Tácticas defensivas: '+levelUpRangerHunterDefense:'')+(needsRangerFeyGift?' · Bendición feérica: '+levelUpRangerFeyGift:'')+(needsRangerBeastCompanion?' · Compañero primigenio: '+levelUpRangerBeastProfile+' · '+levelUpRangerBeastAnimal:'')+(needsExpertise?' · Pericia: '+expertiseChoices.join(', '):'')+(needsNewSkill?' · Competencia: '+levelUpNewSkill:'')+(needsNewLanguages?' · Idiomas: '+languageChoices.join(', '):'')+(needsWildShapeForms?' · Formas salvajes: '+wildShapeForms.join(', '):'')+(needsMetamagic?' · Metamagia: '+metamagicChoices.join(', '):'')+(needsDraconicAffinity?' · Afinidad elemental: '+levelUpSorcererAffinity:'')+(needsWarlockInvocations?' · Invocaciones: '+invocationChoices.join(', '):'')+(needsMysticArcanum?' · Arcanum místico: '+arcanumChoices.join(', '):'')+(needsElementalFury?' · Furia elemental: '+levelUpElementalFury:'')+(needsBlessedStrikes?' · Golpes benditos: '+levelUpBlessedStrikes:'')+(needsWizardMastery?' · Maestría sobre conjuros: '+levelUpWizardMastery1+', '+levelUpWizardMastery2:'')+(needsWizardSignature?' · Conjuros característicos: '+wizardSignatureChoices.join(', '):'')+(className==='Monje' && nextLevel===20?' · Cuerpo y mente: +4 Destreza y +4 Sabiduría (máximo 25)':'')+(needsBattleMasterTraining?' · Estudioso de la guerra: '+levelUpSubclassSkill+', '+levelUpSubclassTool:'')+(needsFeySkill?' · Glamur sobrenatural: '+levelUpSubclassSkill:'')+(needsCollegeKnowledgeSkills?' · Competencias adicionales del Colegio del Conocimiento: '+collegeKnowledgeSkills.join(', '):'')+(needsBardMagicDiscoveries?' · Descubrimientos mágicos: '+bardDiscoveryChoices.join(', '):'')+(needsBattleManeuvers?' · Maniobras: '+maneuverChoices.join(', '):'')+(targetMasteries>oldMasteryCount?' · Maestrías con armas: '+masteryChoices.join(', '):'')+(levelUpDecision.trim()?' · '+levelUpDecision.trim():'');
+    setCharacterStat(updated,'PROGRESIÓN','Historial de niveles',[previous,record].filter(Boolean).join('\n'));
+    setCharacterStat(updated,'PROGRESIÓN','Rasgos de clase del nivel '+nextLevel,classFeatureDetails || features.join(', ') || 'Sin rasgos nuevos indicados');
+    if (subclassFeatureText) {
+      setCharacterStat(updated,'PROGRESIÓN','Rasgos de subclase nivel '+nextLevel,subclassFeatureText);
+      const previousSubclassFeatures=getCharacterStat(updated,'PROGRESIÓN','Rasgos de subclase acumulados');
+      setCharacterStat(updated,'PROGRESIÓN','Rasgos de subclase acumulados',[previousSubclassFeatures,subclassFeatureText].filter(Boolean).join('\n\n'));
+      const oldSubclassTraits=getCharacterStat(updated,'RASGOS Y DOTES','Otros rasgos');
+      setCharacterStat(updated,'RASGOS Y DOTES','Otros rasgos',[oldSubclassTraits,subclassFeatureText].filter(Boolean).join('\n\n'));
+    }
+    const speciesUnlock=getSpeciesLevelUnlock(updated,nextLevel);
+    if(speciesUnlock.features.length) {
+      const speciesFeatureText=speciesUnlock.features.map(feature=>'Nivel '+nextLevel+' · '+feature.name+'\n'+feature.description).join('\n\n');
+      const oldSpeciesTraits=getCharacterStat(updated,'RASGOS Y DOTES','Rasgos de especie');
+      setCharacterStat(updated,'RASGOS Y DOTES','Rasgos de especie',[oldSpeciesTraits,speciesFeatureText].filter(Boolean).join('\n\n'));
+      const oldSpeciesProgression=getCharacterStat(updated,'PROGRESIÓN','Rasgos de especie acumulados');
+      setCharacterStat(updated,'PROGRESIÓN','Rasgos de especie nivel '+nextLevel,speciesFeatureText);
+      setCharacterStat(updated,'PROGRESIÓN','Rasgos de especie acumulados',[oldSpeciesProgression,speciesFeatureText].filter(Boolean).join('\n\n'));
+    }
+    if(speciesUnlock.spells.length) {
+      const oldSpeciesSpells=splitChoiceList(getCharacterStat(updated,'CONJUROS','Conjuros de especie'));
+      setCharacterStat(updated,'CONJUROS','Conjuros de especie',[...new Set([...oldSpeciesSpells,...speciesUnlock.spells])].join(', '));
+    }
+    if(levelUpDecision.trim()) {
+      const oldOtherTraits=getCharacterStat(updated,'RASGOS Y DOTES','Otros rasgos');
+      setCharacterStat(updated,'RASGOS Y DOTES','Otros rasgos',[oldOtherTraits,'Nivel '+nextLevel+' · Elecciones: '+levelUpDecision.trim()].filter(Boolean).join('\n\n'));
+    }
+    setCharacterStat(updated,'PROGRESIÓN','Recursos según tabla de clase',resourceText || 'Sin cambios de recursos tabulados');
+    if (subclass) {
+      const tableSummary=(subclass.tables || []).map((table:any)=>table.name+'\n'+table.columns.join(' | ')+'\n'+table.rows.map((r:string[])=>r.join(' | ')).join('\n')).join('\n\n');
+      if (tableSummary) setCharacterStat(updated,'PROGRESIÓN','Tablas de subclase · '+formatSubclassName(subclass.key),tableSummary);
+    }
+    refreshDerivedCharacterSheet(updated);
+    if (levelUpIsPlayer) {
+      sheet = updated;
+      syncPending = false;
+      void saveCharacterToSupabase(updated).then(() => { syncStatus = 'Ficha guardada en Supabase.'; }).catch(error => { syncStatus = 'Error al guardar en Supabase: ' + String(error); });
+    } else {
+      const playerId=levelUpEntry.playerId;
+      void saveCharacterToSupabase(updated, playerId, levelUpEntry.playerName).then(() => loadSupabaseRoomCharacters()).catch(error => { syncStatus = 'Error al guardar en Supabase: ' + String(error); notice = 'No se pudo guardar el cambio de nivel en la base de datos.'; });
+    }
+    levelUpEntry=null;
+    levelUpIsPlayer=false;
+    notice='Nivel '+nextLevel+' aplicado a '+updated.name+'. La ficha contiene los datos de clase, subclase, características, puntos de golpe y conjuros del nuevo nivel.';
+  }
+
+  function repairGenericStatLabels(target: RawSheet | null | undefined) {
+    if (!target?.sections) return target;
+    const labels: Record<string, string[]> = {
+      CONJUROS: ['Aptitud mágica','CD de salvación','Ataque de conjuro','Trucos','Conjuros de nivel 1','Espacios de conjuro','Trucos máximos','Conjuros preparados máximos','Espacios por nivel','Trucos de clase','Conjuros preparados de clase','Libro de conjuros','Conjuros de especie','Aptitud mágica de especie','CD de especie','Ataque de conjuro de especie','Conjuros de trasfondo','Aptitud mágica de trasfondo','CD de trasfondo','Ataque de conjuro de trasfondo','Conjuros de dote','Aptitud mágica de dote','CD de dote','Ataque de conjuro de dote','Trucos de subclase','Conjuros preparados de subclase','Aptitud mágica de subclase','CD de subclase','Ataque de conjuro de subclase','Trucos de estilo de combate','Aptitud mágica de estilo de combate','CD de estilo de combate','Ataque de conjuro de estilo de combate','Lista de conjuros de estilo de combate','Arcanum místico','Conjuros de escuela','Opción de Furia elemental','Opción de Golpes benditos','Maestría sobre conjuros nivel 1','Maestría sobre conjuros nivel 2','Conjuros característicos']
+    };
+    for (const section of target.sections) {
+      const expected = labels[String(section.name || '').trim().toUpperCase()];
+      if (!expected || !Array.isArray(section.stats)) continue;
+      section.stats.forEach((stat, index) => {
+        if (/^Dato\s*\d+$/i.test(String(stat.name || '').trim()) && expected[index]) stat.name = expected[index];
+      });
+    }
+    return target;
+  }
+
+  function sectionPairs(sections: RawSection[] = []) {
+    const result: { heading: RawSection; values?: RawSection }[] = [];
+    for (let i = 0; i < sections.length; i++) {
+      const current = sections[i];
+      if (String(current.name || '').toUpperCase() === 'VALORES') continue;
+      const next = sections[i + 1];
+      result.push({
+        heading: current,
+        values: next && String(next.name || '').toUpperCase() === 'VALORES' ? next : undefined
+      });
+      if (result[result.length - 1].values) i++;
+    }
+    return result;
+  }
+
+  function sectionTab(name = '') {
+    const n = name.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/conjuro|hechizo|spell|magia/.test(n)) return 'Conjuros';
+    if (/uso[s]? limitado|limited use|recurso|recarga|cargas|charges/.test(n)) return 'Rasgos y características';
+    if (/habilidad|skill|percepcion|investigacion|intuicion|acroba|sigilo|supervivencia/.test(n)) return 'Skills';
+    if (/inventario|equipo|objeto|inventory|equipment|economia|monedas|riqueza/.test(n)) return 'Inventario';
+    if (/velocidad|speed|defensa|defenses|resistencia|inmunidad|vulnerabilidad|puntos de golpe|hit points|armadura|armor class|clase de armadura/.test(n)) return 'Velocidad y defensas';
+    if (/rasgo|dote|caracteristica de clase|racial|especie|feature|trait/.test(n)) return 'Rasgos y características';
+    if (/competencia|entrenamiento|proficien|idioma|herramienta|tool|weapon training|armor training/.test(n)) return 'Rasgos y competencias';
+    if (/trasfondo|background|historia|personalidad|apariencia/.test(n)) return 'Trasfondo';
+    if (/nota[s]?|notes/.test(n)) return 'Notas';
+    if (/extra[s]?|compañero|mascota|familiar|extras/.test(n)) return 'Extras';
+    if (/atributo|ability|salvacion|saving throw|personaje|datos/.test(n)) return 'Características y salvaciones';
+    if (/combate|ataque|arma|weapon|action|acciones/.test(n)) return 'Acciones';
+    return 'Extras';
+  }
+
+  function visiblePairs(sections: RawSection[] = [], tab = activeTab) {
+    return sectionPairs(sections)
+      .filter(pair => sectionTab(String(pair.heading.name || '')) === tab)
+      .map(pair => {
+        const headingName = String(pair.heading.name || '').toLocaleLowerCase();
+        const hideEmpty = /rasgos y dotes|conjuros|detalle de conjuros/.test(headingName);
+        if (!hideEmpty) return pair;
+        const keptIndexes = (pair.heading.stats || []).map((stat, index) => {
+          const value = displayValue(pair.values?.stats?.[index]?.value) || displayValue(stat.value);
+          return value && !/^[-—]+$/.test(value.trim()) ? index : -1;
+        }).filter(index => index >= 0);
+        if (!keptIndexes.length) return null;
+        return {
+          ...pair,
+          heading: { ...pair.heading, stats: keptIndexes.map(index => pair.heading.stats![index]) },
+          values: pair.values ? { ...pair.values, stats: keptIndexes.map(index => pair.values!.stats?.[index]).filter(Boolean) } : undefined
+        };
+      })
+      .filter((pair): pair is { heading: RawSection; values?: RawSection } => Boolean(pair));
+  }
+
+  function continuousSheetPairs(sections: RawSection[] = []) {
+    const order = [
+      'Características y salvaciones',
+      'Velocidad y defensas',
+      'Skills',
+      'Acciones',
+      'Inventario',
+      'Conjuros',
+      'Rasgos y competencias',
+      'Rasgos y características',
+      'Trasfondo',
+      'Notas',
+      'Extras'
+    ];
+    return sectionPairs(sections)
+      .map(pair => {
+        const headingName = String(pair.heading.name || '').toLocaleLowerCase();
+        const hideEmpty = /rasgos y dotes|conjuros|detalle de conjuros/.test(headingName);
+        if (!hideEmpty) return pair;
+        const keptIndexes = (pair.heading.stats || []).map((stat, index) => {
+          const value = displayValue(pair.values?.stats?.[index]?.value) || displayValue(stat.value);
+          return value && !/^[-—]+$/.test(value.trim()) ? index : -1;
+        }).filter(index => index >= 0);
+        if (!keptIndexes.length) return null;
+        return {
+          ...pair,
+          heading: { ...pair.heading, stats: keptIndexes.map(index => pair.heading.stats![index]) },
+          values: pair.values ? { ...pair.values, stats: keptIndexes.map(index => pair.values!.stats?.[index]).filter(Boolean) } : undefined
+        };
+      })
+      .filter((pair): pair is { heading: RawSection; values?: RawSection } => Boolean(pair))
+      .sort((a, b) => {
+        const ai = order.indexOf(sectionTab(String(a.heading.name || '')));
+        const bi = order.indexOf(sectionTab(String(b.heading.name || '')));
+        return (ai < 0 ? order.length : ai) - (bi < 0 ? order.length : bi);
+      });
+  }
+
+  let builderPreviewTab = 'Características y salvaciones';
+  const builderPreviewTabs = ['Características y salvaciones','Velocidad y defensas','Skills','Acciones','Inventario','Conjuros','Rasgos y competencias','Trasfondo','Notas','Extras'];
+  let playerSheetTab = 'Acciones';
+  const playerSheetTabs = ['Acciones', 'Conjuros', 'Reglas', 'Botones', 'Inventario', 'Iniciativa', 'Subir nivel', 'Tiendita'];
+  type QuickButton = { name: string; attack: string; damage: string; mode: 'normal'|'advantage'|'disadvantage' };
+  type QuickRollResult = { id:number; name:string; attack:string; damage:string; attackResult:string; damageResult:string; mode:string; critical:boolean; fumble:boolean; };
+  let editingQuickButton = -1;
+  let quickRollHistory: QuickRollResult[] = [];
+  const emptyQuickButton = (): QuickButton => ({ name:'Vacío', attack:'1d20', damage:'', mode:'normal' });
+  function getQuickButtons(target: RawSheet): QuickButton[] {
+    const current = Array.isArray((target as any).quickButtons) ? (target as any).quickButtons : [];
+    const normalized = Array.from({length:10},(_,i) => ({...emptyQuickButton(), ...(current[i] || {})}));
+    (target as any).quickButtons = normalized;
+    return normalized;
+  }
+  function updateQuickButton(index:number, key:keyof QuickButton, event:Event) {
+    if (!sheet) return;
+    const buttons = getQuickButtons(sheet);
+    buttons[index] = {...buttons[index], [key]:(event.currentTarget as HTMLInputElement).value};
+    (sheet as any).quickButtons = [...buttons];
+    sheet = {...sheet};
+    scheduleAutoSync();
+  }
+  function cycleQuickMode(index:number) {
+    if (!sheet) return;
+    const buttons = getQuickButtons(sheet);
+    if (!/d20/i.test(buttons[index].attack)) return;
+    const modes:QuickButton['mode'] = buttons[index].mode === 'normal' ? 'advantage' : buttons[index].mode === 'advantage' ? 'disadvantage' : 'normal';
+    buttons[index] = {...buttons[index],mode:modes};
+    (sheet as any).quickButtons = [...buttons];
+    sheet = {...sheet};
+    scheduleAutoSync();
+  }
+  function rollFormula(formula:string, doubleDice=false): {detail:string; total:number} {
+    const source = formula.replace(/\s+/g,'').replace(/−/g,'-');
+    if (!source || !/^(?:[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)|[+-]?\d+)(?:(?:[+-])(?:(?:\d+)?d(?:4|6|8|10|12|20|100)|\d+))*$/i.test(source)) throw new Error('Fórmula no válida');
+    const terms = source.match(/[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)|[+-]?\d+/gi) || [];
+    let total=0;
+    const details:string[]=[];
+    for (const term of terms) {
+      const sign = term.startsWith('-') ? -1 : 1;
+      const clean = term.replace(/^[+-]/,'');
+      const die = clean.match(/^(\d*)d(4|6|8|10|12|20|100)$/i);
+      if (die) {
+        const count = Math.max(1,Number(die[1] || 1)) * (doubleDice ? 2 : 1);
+        const sides = Number(die[2]);
+        const rolls = Array.from({length:count},()=>Math.floor(Math.random()*sides)+1);
+        const subtotal = rolls.reduce((a,b)=>a+b,0)*sign;
+        total += subtotal;
+        details.push((sign<0?'-':'')+'('+rolls.join('+')+')');
+      } else {
+        const value=Number(clean)*sign;
+        total+=value;
+        details.push((value>0?'+':'')+value);
+      }
+    }
+    return {detail:details.join(' '),total};
+  }
+  function quickFormulaForDicePlus(formula:string, mode:'normal'|'advantage'|'disadvantage'='normal', critical=false): string {
+    let notation=formula.replace(/\s+/g,'').replace(/−/g,'-');
+    if (!/^(?:[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?|[+-]?\d+)(?:(?:[+-])(?:(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?|\d+))*$/i.test(notation)) {
+      throw new Error('Fórmula no válida: '+formula);
+    }
+    if (critical) notation=notation.replace(/(\d*)d(4|6|8|10|12|20|100)/gi,(_,count,sides)=>(Number(count||1)*2)+'d'+sides);
+    if (mode!=='normal') {
+      if (!/^\d*d20/i.test(notation)) throw new Error('Ventaja y desventaja requieren un d20 en el ataque.');
+      notation=notation.replace(/^\d*d20/i, '2d20'+(mode==='advantage'?'kh1':'kl1'));
+    }
+    return notation;
+  }
+
+  async function rollQuickDicePlus(notation:string,label:string): Promise<string> {
+    if (!obrReady || (obrRole!=='PLAYER' && obrRole!=='GM')) throw new Error('Las tiradas solo pueden enviarse desde Owlbear Rodeo.');
+    const valid=/^[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?(?:(?:[+-])(?:(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?|\d+))*$/i.test(notation);
+    if (!valid) throw new Error('Notación no válida para Dice+: '+notation);
+    if (!(await checkDicePlusReady())) throw new Error('Dice+ no está disponible en esta sala. Activa la extensión Dice+.');
+    const playerId=await OBR.player.getId();
+    const playerName=await OBR.player.getName();
+    const rollId='forja_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+    lastRollId=rollId;
+    return await new Promise<string>(async(resolve,reject)=>{
+      let settled=false;
+      let unsubResult:()=>void=()=>{};
+      let unsubError:()=>void=()=>{};
+      const finish=(error:Error|null,value='')=>{
+        if(settled)return;
+        settled=true;
+        clearTimeout(timer);
+        unsubResult();
+        unsubError();
+        if(error)reject(error);else resolve(value);
+      };
+      const timer=setTimeout(()=>finish(new Error('Dice+ no respondió con el resultado de la tirada.')),12000);
+      const resultChannel=`${DICE_PLUS_SOURCE}/roll-result`;
+      const errorChannel=`${DICE_PLUS_SOURCE}/roll-error`;
+      unsubResult=OBR.broadcast.onMessage(resultChannel,(event:any)=>{
+        const payload=event?.data??event;
+        if(payload?.rollId!==rollId)return;
+        const result=payload.result??payload;
+        const total=result?.totalValue;
+        const summary=result?.rollSummary;
+        const textResult=typeof summary==='string'&&summary.trim()?summary.trim():
+          total!==undefined&&total!==null?'Total: '+total:
+          result?.groups?JSON.stringify(result.groups):'Resultado recibido de Dice+';
+        const resultWithTotal=total!==undefined&&total!==null?textResult+' · Total: '+total:textResult;
+        finish(null,resultWithTotal);
+      });
+      unsubError=OBR.broadcast.onMessage(errorChannel,(event:any)=>{
+        const payload=event?.data??event;
+        if(payload?.rollId!==rollId)return;
+        finish(new Error('Dice+ rechazó la tirada: '+String(payload.error||payload.notation||'error desconocido')));
+      });
+      try {
+        const cleanLabel=label.replace(/[#+\-*/(),\r\n]/g,' ').replace(/\s+/g,' ').trim();
+        await OBR.broadcast.sendMessage('dice-plus/roll-request',{
+          rollId,playerId,playerName,rollTarget:'everyone',
+          diceNotation:notation+(cleanLabel?'#'+cleanLabel:''),
+          showResults:true,timestamp:Date.now(),source:DICE_PLUS_SOURCE
+        },{destination:'ALL'});
+      } catch(error) {
+        finish(error instanceof Error?error:new Error('No se pudo enviar la tirada a Dice+.'));
+      }
+    });
+  }
+
+  async function rollQuickButton(index:number) {
+    if (!sheet) return;
+    const button=getQuickButtons(sheet)[index];
+    try {
+      const attackNotation=quickFormulaForDicePlus(button.attack,button.mode);
+      const damageNotation=button.damage.trim()?quickFormulaForDicePlus(button.damage):'';
+      notice='Esperando resultado de Dice+…';
+      const attackResult=await rollQuickDicePlus(attackNotation,(button.name||'Tirada')+' · Ataque');
+      const damageResult=damageNotation?await rollQuickDicePlus(damageNotation,(button.name||'Tirada')+' · Daño'):'';
+      quickRollHistory=[{
+        id:Date.now(),name:button.name||'Tirada',attack:attackNotation,damage:damageNotation,
+        attackResult,damageResult,mode:button.mode,critical:false,fumble:false
+      },...quickRollHistory].slice(0,10);
+      notice='Resultado recibido de Dice+ y guardado en el registro.';
+    } catch (error) {
+      notice=error instanceof Error?error.message:'No se pudo realizar la tirada.';
+    }
+  }
+
+  function playerFeatureGroups(target: RawSheet) {
+    const className = sheetClassName(target);
+    const level = sheetLevel(target);
+    const classFeatures = ((CLASS_FEATURES as any).classes?.[className] || [])
+      .filter((feature:any) => Number(feature.level) <= level)
+      .map((feature:any) => ({ name: feature.name, description: feature.description || '', source: 'Clase', level: Number(feature.level) }));
+    if (/bárbaro|barbarian/i.test(className) && !classFeatures.some((feature:any)=>/furia|rage/i.test(String(feature.name)))) {
+      const uses=level>=17?6:level>=12?5:level>=6?4:2;
+      const damage=level>=16?'+4':level>=9?'+3':'+2';
+      classFeatures.push({name:'Furia',description:'Usos: '+uses+' por descanso largo. Bonificación al daño: '+damage+'. Mientras dura, tienes resistencia al daño contundente, perforante y cortante, ventaja en pruebas y salvaciones de Fuerza y bonificación al daño de ataques cuerpo a cuerpo usando Fuerza. Se activa como acción adicional y dura hasta 10 minutos, salvo que termine antes.',source:'Clase',level:1});
+    }
+    const species = getCharacterStat(target,'PERSONAJE','Especie');
+    const speciesText = String(BUILDER_SPECIES_TRAITS[species] || '').trim();
+    const speciesFeatures:{name:string;description:string;source:string;level?:number}[] = [];
+    if (speciesText) speciesFeatures.push({name:'Rasgos de '+species,description:speciesText,source:'Especie'});
+    for (let n=1;n<=level;n++) {
+      const unlock = getSpeciesLevelUnlock(target,n);
+      unlock.features.forEach(feature => speciesFeatures.push({ ...feature, source: 'Especie', level:n }));
+    }
+    const savedSpecies = getCharacterStat(target,'RASGOS Y DOTES','Rasgos de especie') || getCharacterStat(target,'DETALLES DE ESPECIE','Rasgos de especie');
+    const savedSpeciesBlocks = String(savedSpecies || '').split(/\n\s*\n/).map(block=>block.trim()).filter(Boolean);
+    savedSpeciesBlocks.forEach(block => {
+      const parsed = block.match(/^(?:Nivel\s+(\d+)\s*·\s*)?([^\n]+)\n([\s\S]+)$/i);
+      if (parsed && (!parsed[1] || Number(parsed[1]) <= level)) {
+        const name = parsed[2].trim();
+        if (!speciesFeatures.some(item=>normalizeLevelText(item.name)===normalizeLevelText(name))) speciesFeatures.push({name,description:parsed[3].trim(),source:'Especie',level:parsed[1]?Number(parsed[1]):undefined});
+      } else if (!speciesFeatures.some(item=>normalizeLevelText(item.name)===normalizeLevelText(species))) {
+        speciesFeatures.push({name:'Rasgos de '+species,description:block,source:'Especie'});
+      }
+    });
+    const rawFeatFields = [
+      getCharacterStat(target,'RASGOS Y DOTES','Dote de origen'),
+      getCharacterStat(target,'RASGOS Y DOTES','Dotes adicionales'),
+      getCharacterStat(target,'DOTE Y OPCIONES','Dote de origen'),
+      getCharacterStat(target,'DETALLES DEL TRASFONDO','Dote de origen')
+    ].filter(Boolean);
+    const featNames:string[]=[];
+    for(const raw of rawFeatFields) {
+      const text=String(raw);
+      const primary=text.split(/;\s*opciones de dote(?: adicional)?:/i)[0];
+      featNames.push(...splitChoiceList(primary).map(name=>name.replace(/^dote (?:adicional|de origen):\s*/i,'').trim()));
+      const additional=[...text.matchAll(/(?:^|;)\s*dote adicional:\s*([^;]+)/gi)].map(match=>match[1].trim());
+      featNames.push(...additional);
+    }
+    const featOptions=String(getCharacterStat(target,'RASGOS Y DOTES','Opciones de dote')||'');
+    const legacyOptions=rawFeatFields.join('; ').match(/opciones de dote(?: adicional)?:\s*([^;]+)/i)?.[1]||'';
+    const optionText=featOptions && featOptions!=='—'?featOptions:legacyOptions;
+    const FEAT_DESCRIPTIONS:Record<string,string> = {
+      'afortunado':'Tienes puntos de suerte iguales a tu bonificador por competencia y los recuperas al terminar un descanso largo. Puedes gastar uno para obtener ventaja en una prueba con d20 o imponer desventaja a una tirada de ataque hecha contra ti.',
+      'alerta':'Añades tu bonificador por competencia a iniciativa. Después de tirar iniciativa, puedes intercambiar tu resultado con el de un aliado que acepte, siempre que ninguno esté incapacitado.',
+      'atacante salvaje':'Una vez por turno, cuando impactas con un arma, tira dos veces los dados de daño del arma y elige cuál de los resultados usar.',
+      'duro':'Cuando obtienes esta dote, tus puntos de golpe máximos aumentan en el doble de tu nivel de personaje. Cada vez que subes de nivel después, tus puntos de golpe máximos aumentan 2 puntos adicionales.',
+      'fabricante':'Obtienes competencia con tres herramientas de artesano a tu elección. Compras objetos no mágicos con un 20 % de descuento. Tras un descanso largo puedes fabricar un objeto de la lista asociada a tus herramientas; dura hasta que termines tu siguiente descanso largo.',
+      'habilidoso':'Elige cualquier combinación de tres habilidades o herramientas y obtén competencia en ellas. Puedes elegir esta dote más de una vez.',
+      'iniciado en la magia':'Elige la lista de conjuros de clérigo, druida o mago y una característica mágica (Inteligencia, Sabiduría o Carisma). Aprendes dos trucos y siempre tienes preparado un conjuro de nivel 1 de esa lista. Puedes lanzarlo una vez sin gastar espacio y recuperas ese uso tras un descanso largo; también puedes lanzarlo con tus espacios. Al subir de nivel puedes cambiar uno de los conjuros elegidos por otro del mismo nivel. Si repites la dote, debes escoger otra lista.',
+      'matón de taberna':'Tus ataques sin armas pueden causar 1d4 + Fuerza de daño contundente. Puedes repetir los unos en sus dados de daño, tienes competencia con armas improvisadas y, una vez por turno al impactar sin armas, puedes empujar al objetivo 1,5 m.',
+      'musico':'Obtienes competencia con tres instrumentos musicales. Al terminar un descanso corto o largo, puedes tocar para conceder Inspiración heroica a un número de aliados que te escuchen igual a tu bonificador por competencia.',
+      'sanador':'Con útiles de sanador puedes gastar un uso y, como acción, permitir que una criatura a 1,5 m gaste y tire un dado de golpe para recuperar el resultado más tu bonificador por competencia. Cuando tires dados para curar con un conjuro o con esta dote, puedes repetir cualquier resultado de 1, pero debes usar el nuevo resultado.',
+      'acechador':'Aumenta Destreza en 1. Obtienes visión ciega a 3 m, ventaja en Sigilo para esconderte durante el combate y, si fallas un ataque mientras estás escondido, no revelas tu ubicación.',
+      'actor':'Aumenta Carisma en 1. Tienes ventaja en Engaño o Interpretación para hacerte pasar por otra persona mientras llevas un disfraz. También puedes imitar voces y sonidos; quien sospeche puede detectar el engaño con Perspicacia.',
+      'apresador':'Aumenta Fuerza o Destreza en 1. Una vez por turno, al impactar sin armas puedes aplicar los efectos de golpear y agarrar. Tienes ventaja para atacar a criaturas que tengas agarradas y puedes moverlas sin coste adicional si no son mayores que tú.',
+      'atacante a la carga':'Aumenta Fuerza o Destreza en 1. Correr te da 3 m adicionales de movimiento. Si avanzas al menos 3 m en línea recta antes de impactar cuerpo a cuerpo, una vez por turno puedes añadir 1d8 al daño o empujar al objetivo hasta 3 m.',
+      'atleta':'Aumenta Fuerza o Destreza en 1. Obtienes velocidad trepando igual a tu velocidad, te levantas estando derribado gastando solo 1,5 m y puedes saltar con carrerilla tras moverte solo 1,5 m.',
+      'azote de magos':'Aumenta Fuerza o Destreza en 1. Las criaturas a las que dañes tienen desventaja para mantener la concentración. Una vez por descanso corto o largo puedes convertir en éxito una salvación fallida de Inteligencia, Sabiduría o Carisma.',
+      'centinela':'Aumenta Fuerza o Destreza en 1. Puedes hacer un ataque de oportunidad cuando una criatura cercana se desengancha o ataca a alguien que no seas tú. Si impactas con ese ataque, su velocidad queda en 0 durante el resto del turno.',
+      'chef':'Aumenta Constitución o Sabiduría en 1 y obtienes competencia con útiles de cocinero. Durante un descanso corto preparas comida que mejora la curación de quienes gasten dados de golpe. También preparas tentempiés que conceden puntos de golpe temporales.',
+      'combatiente con dos armas':'Aumenta Fuerza o Destreza en 1. Mejora el combate con armas ligeras: puedes realizar un ataque adicional con otra arma como acción adicional y desenvainar o envainar dos armas a la vez.',
+      'combatiente montado':'Aumenta Fuerza, Destreza o Sabiduría en 1. Mientras montas, tienes ventaja contra enemigos pequeños respecto a tu montura; esta mejora sus salvaciones de Destreza para evitar daño y puedes recibir en su lugar un ataque que la impactaría.',
+      'duelista defensivo':'Aumenta Destreza en 1. Si empuñas un arma sutil y recibes un ataque cuerpo a cuerpo, puedes usar tu reacción para sumar tu bonificador por competencia a la CA contra ataques cuerpo a cuerpo hasta el comienzo de tu siguiente turno.',
+      'entrenamiento con armas marciales':'Aumenta Fuerza o Destreza en 1 y obtienes competencia con armas marciales.',
+      'envenenador':'Aumenta Destreza o Inteligencia en 1. Tus ataques con daño de veneno ignoran resistencia. Obtienes competencia con útiles de envenenador y puedes fabricar dosis de veneno que dañan y envenenan si el objetivo falla una salvación de Constitución.',
+      'experto en ballestas':'Aumenta Destreza en 1. Ignoras la recarga de las ballestas, puedes cargarlas incluso con las manos ocupadas y no sufres desventaja por enemigos adyacentes. También mejoras el ataque adicional con ballesta ligera.',
+      'experto en habilidades':'Aumenta una característica en 1, obtienes competencia en una habilidad y pericia en otra habilidad en la que ya seas competente.',
+      'influencia feerica':'Aumenta Inteligencia, Sabiduría o Carisma en 1. Aprendes un conjuro de nivel 1 de adivinación o encantamiento y también Paso brumoso; siempre los tienes preparados y puedes lanzar cada uno una vez sin gastar espacio por descanso largo.',
+      'influencia sombria':'Aumenta Inteligencia, Sabiduría o Carisma en 1. Aprendes un conjuro de nivel 1 de ilusión o nigromancia y también Invisibilidad; siempre los tienes preparados y puedes lanzar cada uno una vez sin gastar espacio por descanso largo.',
+      'lanzador en combate':'Aumenta Inteligencia, Sabiduría o Carisma en 1. Tienes ventaja para mantener la concentración, puedes lanzar un conjuro de acción como reacción cuando alguien provoca un ataque de oportunidad y puedes ejecutar componentes somáticos con las manos ocupadas.',
+      'lanzador preciso':'Aumenta Inteligencia, Sabiduría o Carisma en 1. Tus ataques de conjuro ignoran cobertura media y tres cuartos, no sufren desventaja por enemigos adyacentes y puedes ampliar 18 m el alcance de un conjuro que requiera ataque.',
+      'lanzador ritual':'Aumenta Inteligencia, Sabiduría o Carisma en 1. Elige conjuros rituales de nivel 1 iguales a tu bonificador por competencia y mantenlos preparados. Puedes lanzar uno de ellos con su tiempo normal sin gastar espacio una vez por descanso largo.',
+      'lider inspirador':'Aumenta Sabiduría o Carisma en 1. Tras un descanso corto o largo, inspira hasta seis aliados que te escuchen a 9 m; cada uno obtiene puntos de golpe temporales iguales a tu nivel más el modificador de la característica aumentada.',
+      'ligeramente acorazado':'Aumenta Fuerza o Destreza en 1 y obtienes entrenamiento con armaduras ligeras y escudos.',
+      'maestro de armas':'Aumenta Fuerza o Destreza en 1. Obtienes la propiedad de maestría con un tipo de arma sencilla o marcial en la que seas competente; puedes cambiar el arma elegida tras un descanso largo.',
+      'maestro en armaduras medias':'Aumenta Fuerza o Destreza en 1. Si tu Destreza es 16 o más y llevas armadura media, puedes sumar hasta +3 de Destreza a tu CA en lugar de +2.',
+      'maestro en armaduras pesadas':'Aumenta Constitución o Fuerza en 1. Mientras llevas armadura pesada, reduces el daño contundente, cortante y perforante que recibes de cada ataque en una cantidad igual a tu bonificador por competencia.',
+      'maestro en armas de asta':'Aumenta Fuerza o Destreza en 1. Tras atacar con bastón, lanza o arma pesada de gran alcance puedes golpear con el extremo opuesto como acción adicional; también puedes reaccionar atacando a quien entre en tu alcance.',
+      'maestro en armas pesadas':'Aumenta Fuerza en 1. Al impactar con un arma pesada puedes añadir daño igual a tu bonificador por competencia. Tras un crítico cuerpo a cuerpo o reducir a un enemigo a 0 PG, puedes hacer otro ataque como acción adicional.',
+      'maestro en escudos':'Aumenta Fuerza en 1. Tras impactar cuerpo a cuerpo puedes golpear con el escudo y empujar o derribar al objetivo. También puedes usar tu reacción para no recibir daño al superar una salvación de Destreza que normalmente reduciría el daño a la mitad, si llevas escudo.',
+      'mejora de caracteristica':'Aumenta una característica en 2 o dos características distintas en 1 cada una, sin superar 20. Puedes elegir esta dote más de una vez.',
+      'mente aguda':'Aumenta Inteligencia en 1. Elige Conocimiento arcano, Historia, Investigación, Naturaleza o Religión: obtienes competencia o pericia si ya eras competente. Puedes realizar la acción Estudiar como acción adicional.',
+      'moderadamente acorazado':'Aumenta Fuerza o Destreza en 1 y obtienes entrenamiento con armaduras medias.',
+      'muy acorazado':'Aumenta Constitución o Fuerza en 1 y obtienes entrenamiento con armaduras pesadas.',
+      'observador':'Aumenta Inteligencia o Sabiduría en 1. Obtienes competencia o pericia en Investigación, Percepción o Perspicacia, a tu elección, y puedes Buscar como acción adicional.',
+      'perforador':'Aumenta Fuerza o Destreza en 1. Una vez por turno, al impactar con daño perforante puedes repetir un dado de daño. Tus críticos perforantes añaden otro dado de daño.',
+      'rebanador':'Aumenta Fuerza o Destreza en 1. Una vez por turno, al impactar con daño cortante reduces 3 m la velocidad del objetivo. Tus críticos cortantes le imponen desventaja en sus ataques hasta tu siguiente turno.',
+      'resiliente':'Aumenta en 1 una característica cuya salvación no domines y obtienes competencia en las tiradas de salvación de esa característica.',
+      'resistente':'Aumenta Constitución en 1. Tienes ventaja en salvaciones contra muerte y puedes gastar un dado de golpe como acción adicional para recuperar sus puntos de golpe.',
+      'telepatico':'Aumenta Inteligencia, Sabiduría o Carisma en 1. Puedes comunicarte mentalmente con criaturas que veas a 18 m si comparten idioma contigo. También puedes lanzar Detectar pensamientos una vez por descanso largo sin espacio ni componentes.',
+      'telequinetico':'Aumenta Inteligencia, Sabiduría o Carisma en 1. Aprendes Mano de mago, que puedes lanzar sin componentes verbales ni somáticos y hacer invisible. Como acción adicional puedes intentar mover 1,5 m a una criatura visible a 9 m con una salvación de Fuerza.',
+      'tirador de primera':'Aumenta Destreza en 1. Tus ataques a distancia ignoran cobertura media y tres cuartos, no sufren desventaja por enemigos adyacentes y no sufren desventaja por atacar al alcance largo.',
+      'triturador':'Aumenta Fuerza o Constitución en 1. Una vez por turno, al impactar con daño contundente puedes desplazar al objetivo 1,5 m. Tus críticos contundentes conceden ventaja a los ataques contra ese objetivo hasta tu siguiente turno.',
+      'veloz':'Aumenta Destreza o Constitución en 1 y tu velocidad en 3 m. Al correr ignoras el coste adicional del terreno difícil y los ataques de oportunidad contra ti tienen desventaja.',
+      'versado en un elemento':'Aumenta Inteligencia, Sabiduría o Carisma en 1. Elige ácido, frío, fuego, relámpago o trueno: tus conjuros ignoran la resistencia a ese daño y puedes tratar los unos de sus dados de daño como doses. Puedes repetir la dote eligiendo otro tipo.',
+      'don de la fortaleza':'Aumenta una característica en 1 (máximo 30), tus PG máximos en 40 y, una vez por turno, cuando recuperas PG puedes recuperar además PG adicionales iguales a tu modificador por Constitución.',
+      'don de la habilidad':'Aumenta una característica en 1 (máximo 30). Obtienes competencia en todas las habilidades y pericia en una habilidad en la que aún no la tengas.',
+      'don de la pericia en combate':'Aumenta una característica en 1 (máximo 30). Cuando fallas una tirada de ataque, puedes convertirla en impacto; después debes esperar hasta el comienzo de tu siguiente turno para volver a usarlo.',
+      'don de la recuperacion':'Aumenta una característica en 1 (máximo 30). Una vez por descanso largo, cuando fueras a quedar en 0 PG puedes quedarte en 1 y recuperar la mitad de tus PG máximos. Además tienes una reserva de 10d10 que puedes gastar como acción adicional para curarte; se recupera con descanso largo.',
+      'don de la resistencia a energias':'Aumenta una característica en 1 (máximo 30). Elige dos tipos de daño entre ácido, frío, fuego, necrótico, psíquico, radiante, relámpago, trueno y veneno; obtienes resistencia a ambos y puedes cambiar la elección tras un descanso largo. Como reacción puedes devolver ese tipo de daño a otra criatura.',
+      'don de la velocidad':'Aumenta una característica en 1 (máximo 30). Tu velocidad aumenta 9 m y puedes Destrabarte como acción adicional, terminando también cualquier estado de agarrado que te afecte.',
+      'don de la vision verdadera':'Aumenta una característica en 1 (máximo 30) y obtienes visión verdadera hasta 18 m.',
+      'don del ataque imparable':'Aumenta Fuerza o Destreza en 1 (máximo 30). Tu daño contundente, cortante y perforante ignora resistencias; al obtener un 20 en un ataque, añades daño del mismo tipo igual a la característica aumentada.',
+      'don del destino':'Aumenta una característica en 1 (máximo 30). Cuando tú u otra criatura a 18 m supera o falla una prueba con d20, puedes sumar o restar 2d4 al resultado. Se recupera al tirar iniciativa o terminar un descanso corto o largo.',
+      'don del espiritu de la noche':'Aumenta una característica en 1 (máximo 30). En penumbra u oscuridad puedes volverte invisible como acción adicional hasta que realices una acción, acción adicional o reacción. En esas condiciones tienes resistencia a todo daño salvo psíquico y radiante.',
+      'don del recuerdo de conjuros':'Aumenta Inteligencia, Sabiduría o Carisma en 1 (máximo 30). Cuando lanzas un conjuro con espacio de nivel 1 a 4, tira 1d4: si coincide con el nivel del espacio, no lo gastas.',
+      'don del viaje dimensional':'Aumenta una característica en 1 (máximo 30). Después de realizar la acción Atacar o Magia, puedes teletransportarte hasta 9 m a un espacio desocupado que puedas ver.',
+      'combate con armas a dos manos':'Cuando atacas cuerpo a cuerpo con un arma que empuñas con ambas manos y tenga propiedad a dos manos o versátil, puedes tratar los resultados 1 o 2 de sus dados de daño como 3.',
+      'combate con armas arrojadizas':'Cuando impactas a distancia con un arma arrojadiza, añades +2 al daño.',
+      'combate con dos armas':'Cuando haces el ataque adicional por usar un arma ligera, puedes añadir tu modificador de característica al daño si todavía no lo sumas.',
+      'combate sin armas':'Tus ataques sin armas causan 1d6 + Fuerza de daño contundente (1d8 si no empuñas armas ni escudo). Además, al inicio de tu turno causas 1d4 de daño contundente a una criatura que tengas agarrada.',
+      'defensa':'Mientras lleves armadura ligera, media o pesada, obtienes +1 a la Clase de Armadura.',
+      'duelo':'Mientras empuñas un arma cuerpo a cuerpo en una mano y no tienes otra arma, obtienes +2 al daño con ella.',
+      'intercepcion':'Cuando una criatura cercana que puedas ver impacta a otra, puedes usar tu reacción para reducir el daño en 1d10 + tu bonificador por competencia. Debes llevar escudo o empuñar un arma sencilla o marcial.',
+      'lucha a ciegas':'Obtienes visión ciega hasta 3 m.',
+      'proteccion':'Cuando una criatura que puedas ver ataca a un objetivo cercano que no seas tú, puedes usar tu reacción y el escudo para imponer desventaja a esa tirada de ataque.',
+      'tiro con arco':'Obtienes un bonificador de +2 a las tiradas de ataque que hagas con armas a distancia.'
+    };
+    const featDescription = (name:string) => {
+      const key=normalizeLevelText(name);
+      if(key.startsWith('iniciado en la magia')) return FEAT_DESCRIPTIONS['iniciado en la magia'];
+      const entry=Object.entries(FEAT_DESCRIPTIONS).find(([feat])=>normalizeLevelText(feat)===key);
+      return entry?.[1] || 'Esta dote no tiene una descripción incorporada todavía: '+name+'.';
+    };
+    const feats = [...new Map(featNames.filter(name=>name && !/^[-—]+$/.test(name)).map(name=>{
+      const option=optionText.split(';').map(value=>value.trim()).find(value=>normalizeLevelText(value).startsWith(normalizeLevelText(name)+':'));
+      const details=option?option.slice(option.indexOf(':')+1).trim():'';
+      return [normalizeLevelText(name),{name,description:[featDescription(name),details?'Elecciones registradas: '+details:''].filter(Boolean).join(' '),source:'Dote'}];
+    })).values()];
+    const unique = (items:any[]) => items.filter((item,index,list)=>list.findIndex(other=>normalizeLevelText(other.name)===normalizeLevelText(item.name))===index);
+    return { traits:unique([...classFeatures,...speciesFeatures]), feats };
+  }
+
+  function playerSheetPairs(tab: string, sections: RawSection[] = sheet?.sections || []) {
+    return sectionPairs(sections).filter(pair => {
+      const heading = String(pair.heading.name || '');
+      if (normalizeLevelText(heading) === 'combate') return false;
+      const category = sectionTab(heading);
+      if (tab === 'Acciones') {
+        if (normalizeLevelText(heading) === 'ataques') return false;
+        return category === 'Acciones' || category === 'Velocidad y defensas';
+      }
+      if (tab === 'Conjuros') return category === 'Conjuros';
+      if (tab === 'Inventario') return category === 'Inventario';
+      if (tab === 'Rasgos y competencias') return category === 'Rasgos y competencias' || category === 'Rasgos y características' || category === 'Extras';
+      if (tab === 'Notas') return category === 'Notas';
+      return false;
+    });
+  }
+
+  function playerWeaponAttacks(target: RawSheet) {
+    const inventoryWeaponNames = getShopOwnedItems(target).filter((entry:any)=>{
+      const type=normalizeLevelText(entry.item?.type || entry.item?.category || '');
+      const weaponType=['arma','armas','weapon','weapons'].includes(type);
+      const knownProfile=Boolean(WEAPON_PROFILES[entry.name] || WEAPON_PROFILES[shopWeaponBase(entry.name)]);
+      return weaponType || knownProfile;
+    }).map((entry:any)=>entry.name);
+    // Acciones refleja únicamente las armas que siguen en el inventario; evita conservar armas eliminadas en el registro histórico.
+    const names = [...new Set(inventoryWeaponNames)].join(', ');
+    const proficiency = getCharacterNumber(target,'COMBATE','Bonificador por competencia',2);
+    const strengthMod = Math.floor((getCharacterNumber(target,'ATRIBUTOS','Fuerza',10)-10)/2);
+    const dexterityMod = Math.floor((getCharacterNumber(target,'ATRIBUTOS','Destreza',10)-10)/2);
+    const profText = normalizeLevelText(getCharacterStat(target,'COMPETENCIAS','Armas'));
+    return [...new Set(names.split(/[,;\n]+/).map(name=>name.trim()).filter(Boolean))].map(name=>{
+      const profile = WEAPON_PROFILES[name] || WEAPON_PROFILES[shopWeaponBase(name)];
+      if (!profile) return {name, attackBonus:null as number|null, damage:'—', damageType:'No disponible', range:'—'};
+      const abilityMod = profile.ability==='finesse' ? Math.max(strengthMod,dexterityMod) : profile.ability==='dexterity' ? dexterityMod : strengthMod;
+      const normalizedName = normalizeLevelText(name);
+      const proficient = (profile.category==='simple' && profText.includes('sencillas')) ||
+        (profile.category==='martial' && profText.includes('marciales')) ||
+        profText.includes(normalizedName) || classWeaponSpecialProficiency(profText,profile,name);
+      const damageBonus = abilityMod===0 ? '' : (abilityMod>0?'+':'')+abilityMod;
+      const rangeMatch = profile.properties.match(/(?:Munición|Arrojadiza)\s*\(([^)]+)\)/i);
+      const range = rangeMatch ? rangeMatch[1] : /alcance/i.test(profile.properties) ? '3 m' : '1,5 m';
+      return {name, attackBonus:abilityMod+(proficient?proficiency:0) as number|null, proficient, damage:profile.damage+damageBonus, damageType:profile.damageType, range};
+    });
+  }
+
+  function playerSidePairs(kind: 'saves' | 'skills' | 'training', sections: RawSection[] = sheet?.sections || []) {
+    const pairs = sectionPairs(sections).filter(pair => {
+      const heading = String(pair.heading.name || '').toLocaleLowerCase();
+      const category = sectionTab(heading);
+      if (kind === 'skills') return category === 'Skills';
+      if (kind === 'training') return category === 'Rasgos y competencias';
+      return /salvaci|saving throw/.test(heading);
+    });
+    if (kind !== 'skills') return pairs;
+    const seen = new Set<string>();
+    return pairs.filter(pair => {
+      const signature = (pair.heading.stats || []).map(stat => normalizeLevelText(String(stat.name || ''))).sort().join('|');
+      if (!signature || seen.has(signature)) return false;
+      seen.add(signature);
+      return true;
+    });
+  }
+
+  function playerAttributes(sections: RawSection[] = sheet?.sections || []) {
+    return sectionPairs(sections).filter(pair => sectionClass(String(pair.heading.name || '')) === 'attributes-section');
+  }
+  function abilityScoreNumber(value: unknown): number | null {
+    const match = String(value ?? '').replace(/,/g,'.').match(/-?\d+(?:\.\d+)?/);
+    return match ? Number(match[0]) : null;
+  }
+  function abilityModifier(value: unknown): number | null {
+    const score = abilityScoreNumber(value);
+    return score === null ? null : Math.floor((score - 10) / 2);
+  }
+  function savingThrowNumber(ability: string, sections: RawSection[] = sheet?.sections || []): number | null {
+    const raw = savingThrowBonus(ability, sections);
+    const match = raw.replace(/−/g,'-').match(/[+-]?\d+/);
+    return match ? Number(match[0]) : null;
+  }
+
+  function savingThrowRaw(ability: string, sections: RawSection[] = sheet?.sections || []) {
+    const pair = sectionPairs(sections).find(item => String(item.heading.name || '').toLocaleUpperCase() === 'SALVACIONES');
+    const index = (pair?.heading.stats || []).findIndex(stat => normalizeLevelText(String(stat.name || '')) === normalizeLevelText(ability));
+    if (index < 0) return '';
+    return displayValue(pair?.values?.stats?.[index]?.value) || displayValue(pair?.heading.stats?.[index]?.value);
+  }
+  function savingThrowIsProficient(ability: string, sections: RawSection[] = sheet?.sections || []) {
+    return /competente/i.test(savingThrowRaw(ability, sections));
+  }
+  function skillIsProficient(skill: string, target: RawSheet | null = sheet) {
+    if (!target) return false;
+    const raw = getCharacterStat(target, 'COMPETENCIAS', 'Skills');
+    const choices = splitChoiceList(raw.split(/;\s*Pericia:/i)[0]);
+    return choices.some(choice => normalizeLevelText(choice) === normalizeLevelText(skill));
+  }
+  function skillIsExpertise(skill: string, target: RawSheet | null = sheet) {
+    if (!target) return false;
+    const raw = getCharacterStat(target, 'COMPETENCIAS', 'Skills');
+    const match = String(raw).match(/pericia\s*:\s*([^\n;]+)/i);
+    return splitChoiceList(match?.[1] || '').some(choice => normalizeLevelText(choice) === normalizeLevelText(skill));
+  }
+  function skillBonusNumber(value: unknown): number | null {
+    const match = String(value ?? '').replace(/−/g,'-').match(/[+-]?\d+/);
+    return match ? Number(match[0]) : null;
+  }
+  function savingThrowBonus(ability: string, sections: RawSection[] = sheet?.sections || []) {
+    return savingThrowRaw(ability, sections).replace(/\s*·\s*Competente/i, '').trim() || '—';
+  }
+
+  function sectionClass(name = '') {
+    const n = name.toLocaleLowerCase();
+    if (/ataque|arma/.test(n)) return 'attacks-section';
+    if (/atribut|característic|ability|ability score/.test(n)) return 'attributes-section';
+    if (/combate|ataque|armadura|punto de golpe|defensa/.test(n)) return 'combat-section';
+    if (/habilidad|salvaci/.test(n)) return 'skills-section';
+    if (/rasgo|dote|característica de clase|especie|racial|competenc|entrenamiento|proficien|herramienta/.test(n)) return 'features-section';
+    if (/conjuro|magia|hechizo/.test(n)) return 'magic-section';
+    if (/equipo|inventario|objeto/.test(n)) return 'equipment-section';
+    if (/personalidad|historia|trasfondo|apariencia/.test(n)) return 'story-section';
+    return 'general-section';
+  }
+
+  function displayValue(value: unknown) {
+    if (value === null || value === undefined || value === '') return '';
+    if (typeof value === 'object') return JSON.stringify(value);
+    return String(value).trim() === '' ? '' : String(value);
+  }
+
+  function refreshRoomSheetList() {
+    roomSheets = [...liveRoomSheets, ...publicWebSheets].sort((a,b) => (a.sheet?.name || '').localeCompare(b.sheet?.name || '', 'es'));
+  }
+
+  async function deleteRoomCharacter(entry: RoomEntry) {
+    if (obrRole !== 'GM' || !supabaseRoomId) return;
+    const characterName = String(entry.sheet?.name || 'Personaje sin nombre');
+    const confirmed = window.confirm('¿Eliminar definitivamente la ficha de «' + characterName + '»?\n\nDejará de aparecer para el narrador y para el jugador. Esta acción no se puede deshacer desde la aplicación.');
+    if (!confirmed) return;
+    try {
+      const targetRoomId = entry.roomId || supabaseRoomId;
+      const query = '?room_id=eq.' + encodeURIComponent(targetRoomId) +
+        '&player_id=eq.' + encodeURIComponent(entry.playerId) + '&deleted_at=is.null';
+      const response = await fetch(SUPABASE_URL + '/rest/v1/characters' + query, {
+        method: 'PATCH',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation'
+        },
+        body: JSON.stringify({ deleted_at: new Date().toISOString() })
+      });
+      if (!response.ok) throw new Error('Supabase (' + response.status + '): ' + await response.text());
+      const deletedRows = await response.json();
+      if (!Array.isArray(deletedRows) || !deletedRows.length) throw new Error('No se encontró una ficha activa para eliminar.');
+      if (entry.globalPool) publicWebSheets = publicWebSheets.filter(item => item.playerId !== entry.playerId);
+      else liveRoomSheets = liveRoomSheets.filter(item => item.playerId !== entry.playerId);
+      roomStatPending.delete(entry.playerId);
+      roomStatSending.delete(entry.playerId);
+      refreshRoomSheetList();
+      if (masterViewingEntry?.playerId === entry.playerId) {
+        if (supabaseSaveTimer) clearTimeout(supabaseSaveTimer);
+    autoSyncRetry.clear();
+        masterViewingEntry = null;
+        sheet = null;
+        syncPending = false;
+        supabaseSaving = false;
+        playerCreating = false;
+        playerSheetTab = 'Acciones';
+      }
+      notice = 'La ficha de ' + characterName + ' fue eliminada de la sala.';
+    } catch (error) {
+      console.error('Error eliminando personaje de la sala:', error);
+      notice = 'No se pudo eliminar la ficha: ' + (error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async function incorporatePublicCharacter(entry: RoomEntry) {
+    if (obrRole !== 'GM' || !supabaseRoomId || !entry.globalPool) return;
+    const characterName = String(entry.sheet?.name || 'Personaje sin nombre');
+    if (!window.confirm('¿Incorporar «' + characterName + '» a esta sala de Owlbear? La ficha dejará de estar en la lista general y pasará a pertenecer a esta sala.')) return;
+    try {
+      const query = '?room_id=eq.' + encodeURIComponent(PUBLIC_WEB_ROOM_ID) +
+        '&player_id=eq.' + encodeURIComponent(entry.playerId) + '&deleted_at=is.null';
+      const response = await fetch(SUPABASE_URL + '/rest/v1/characters' + query, {
+        method: 'PATCH',
+        headers: {
+          apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json', Prefer: 'return=representation'
+        },
+        body: JSON.stringify({ room_id: supabaseRoomId })
+      });
+      if (!response.ok) throw new Error('Supabase (' + response.status + '): ' + await response.text());
+      const moved = await response.json();
+      if (!Array.isArray(moved) || !moved.length) throw new Error('No se encontró el personaje en la lista general.');
+      await loadSupabaseRoomCharacters();
+      notice = '«' + characterName + '» ya pertenece a esta sala. Abre su ficha desde Owlbear para obtener el nuevo enlace de edición.';
+    } catch (error) {
+      notice = 'No se pudo incorporar el personaje: ' + (error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  let roomStatPending = new Map<string, RawSheet>();
+  let roomStatSending = new Set<string>();
+
+  function adjustRoomCharacterStat(entry: RoomEntry, statName: string, delta: number) {
+    // Los botones solo modifican el borrador local; no escriben ni sincronizan con Owlbear.
+    const latestEntry = liveRoomSheets.find(item => item.playerId === entry.playerId) || entry;
+    const updated = JSON.parse(JSON.stringify(latestEntry.sheet)) as RawSheet;
+    const current = getCharacterNumber(updated, 'COMBATE', statName,
+      statName === 'Armor Class' ? 10 : 0);
+    setCharacterStat(updated, 'COMBATE', statName, Math.max(0, current + delta));
+
+    liveRoomSheets = liveRoomSheets.map(item =>
+      item.playerId === entry.playerId ? { ...item, sheet: updated } : item
+    );
+    refreshRoomSheetList();
+    roomStatPending.set(entry.playerId, updated);
+    roomStatPending = new Map(roomStatPending);
+    if (masterViewingEntry?.playerId === entry.playerId) {
+      masterViewingEntry = { ...masterViewingEntry, sheet: updated };
+      if (!document.querySelector('.nautical-sheet')?.contains(document.activeElement)) {
+        sheet = JSON.parse(JSON.stringify(updated)) as RawSheet;
+      }
+    }
+  }
+
+  async function sendRoomCharacterStatChanges(entry: RoomEntry) {
+    const pending = roomStatPending.get(entry.playerId);
+    if (!pending || roomStatSending.has(entry.playerId)) return;
+    roomStatSending.add(entry.playerId);
+    roomStatSending = new Set(roomStatSending);
+    try {
+      await saveCharacterToSupabase(pending, entry.playerId, entry.playerName);
+      if (roomStatPending.get(entry.playerId) === pending) {
+        roomStatPending.delete(entry.playerId);
+        roomStatPending = new Map(roomStatPending);
+      }
+      syncStatus = 'Cambios de ' + (pending.name || entry.playerName) + ' enviados.';
+    } catch (error) {
+      syncStatus = 'No se pudieron enviar los cambios: ' + (error instanceof Error ? error.message : String(error));
+    } finally {
+      roomStatSending.delete(entry.playerId);
+      roomStatSending = new Set(roomStatSending);
+    }
+  }
+
+  function openMasterCharacter(entry: RoomEntry) {
+    if (supabaseSaveTimer) clearTimeout(supabaseSaveTimer);
+    masterViewingEntry = { ...entry, sheet: JSON.parse(JSON.stringify(entry.sheet)) as RawSheet };
+    sheet = JSON.parse(JSON.stringify(entry.sheet)) as RawSheet;
+    playerCreating = false;
+    demoPreview = false;
+    syncPending = false;
+    playerSheetTab = 'Acciones';
+    notice = '';
+  }
+
+  async function closeMasterCharacter() {
+    if (supabaseSaveTimer) clearTimeout(supabaseSaveTimer);
+    while (supabaseSaving) await new Promise(resolve => setTimeout(resolve, 50));
+    if (syncPending) await flushAutoSync();
+    masterViewingEntry = null;
+    sheet = null;
+    playerCreating = false;
+    syncPending = false;
+    playerSheetTab = 'Acciones';
+  }
+
+  function exportMasterCopy(entry: RoomEntry) {
+    const json = JSON.stringify(entry.sheet, null, 2);
+    const safeName = (entry.sheet?.name || entry.playerName || 'personaje')
+      .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'personaje';
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = safeName + '.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notice = 'Copia exportada como ' + safeName + '.json';
+  }
+
+  function receiveLiveCharacter(_entry: RoomEntry) {
+    if (obrRole === 'GM') void loadSupabaseRoomCharacters();
+  }
+
+  function readPlayers(players: any[]) {
+    const rosterIds=new Set(players.map((player:any)=>'player:'+player.id));
+    initiativeOrder=initiativeOrder.filter(entry=>!entry.id.startsWith('player:')||rosterIds.has(entry.id));
+    if(activeInitiativeIndex>=initiativeOrder.length)activeInitiativeIndex=Math.max(0,initiativeOrder.length-1);
+  }
+
+  async function refreshPlayers() {
+    try { readPlayers(await OBR.party.getPlayers()); } catch {}
+    if (obrRole === 'GM') await loadSupabaseRoomCharacters();
+  }
+
+
+  async function loadGithubRoomConfig() {
+    try {
+      const metadata: any = await OBR.room.getMetadata();
+      const config = metadata?.[GITHUB_ROOM_KEY];
+      if (config?.token && config?.owner && config?.repo) {
+        githubConfig = { token: config.token, owner: config.owner, repo: config.repo, branch: config.branch || 'main' };
+        githubStore = new GithubCharacterStorage(githubConfig);
+        githubOwnerDraft = githubConfig.owner;
+        githubRepoDraft = githubConfig.repo;
+        githubBranchDraft = githubConfig.branch;
+        // Las fichas guardadas de jugadores ya no se recuperan en la vista del director.
+      }
+    } catch { cloudStatus = 'No se pudo leer la configuración compartida de GitHub de esta sala.'; }
+  }
+
+  async function saveGithubRoomConfig() {
+    if (obrRole !== 'GM') return;
+    const config: GithubConfig = {
+      token: githubTokenDraft.trim() || githubConfig?.token || '',
+      owner: githubOwnerDraft.trim(), repo: githubRepoDraft.trim(), branch: githubBranchDraft.trim() || 'main'
+    };
+    if (!config.token || !config.owner || !config.repo) { cloudStatus = 'Completa el token, propietario y repositorio.'; return; }
+    try {
+      await OBR.room.setMetadata({ [GITHUB_ROOM_KEY]: config });
+      githubConfig = config;
+      githubStore = new GithubCharacterStorage(config);
+      githubTokenDraft = '';
+      await refreshGithubCharacters();
+    } catch (error) { cloudStatus = 'No se pudo guardar la conexión: ' + (error instanceof Error ? error.message : String(error)); }
+  }
+
+  async function refreshGithubCharacters() {
+    cloudRecords = [];
+    cloudStatus = 'Las copias de personajes se guardan localmente en este dispositivo.';
+    refreshRoomSheetList();
+  }
+
+  async function deleteGithubCharacter(record: GithubCharacterRecord) {
+    if (!githubStore) return;
+    try {
+      await githubStore.remove(record);
+      await refreshGithubCharacters();
+      cloudStatus = 'Personaje eliminado: ' + record.name + '.';
+    } catch (error) { cloudStatus = 'No se pudo eliminar el personaje: ' + (error instanceof Error ? error.message : String(error)); }
+  }
+
+  async function saveCharacterToGithub(snapshot: RawSheet, playerId: string, playerName: string) {
+    if (!githubStore) throw new Error('GitHub no está configurado en esta sala. El director debe guardar la conexión.');
+    try {
+      await githubStore.save(snapshot, playerId, playerName);
+      cloudStatus = 'Personaje guardado en GitHub: ' + (snapshot.name || playerName) + '.';
+    } catch (error) {
+      cloudStatus = 'No se pudo guardar en GitHub: ' + (error instanceof Error ? error.message : String(error));
+      throw error;
+    }
+  }
+
+  async function saveOwnCharacterToGithub(snapshot: RawSheet) {
+    try {
+      const id = await OBR.player.getId();
+      const name = await OBR.player.getName();
+      await saveCharacterToGithub(snapshot, id, name);
+    } catch (error) { cloudStatus = 'No se pudo guardar en GitHub: ' + (error instanceof Error ? error.message : String(error)); }
+  }
+
+  async function restoreOwnSheet() {
+    if (obrRole !== 'PLAYER') return;
+    try {
+      sheet = await loadOwnCharacterFromSupabase();
+      syncStatus = sheet ? 'Personaje cargado desde Supabase.' : 'No hay un personaje registrado para este jugador en esta sala.';
+    } catch (error) {
+      sheet = null;
+      syncStatus = 'No se pudo consultar Supabase. No se utilizará una copia local.';
+      console.error(error);
+    } finally {
+      characterStorageReady = true;
+    }
+  }
+
+  async function exportCharacterSummary(target: RawSheet | null, playerLabel = '') {
+    if (!target) return;
+    await exportCleanCharacterPdf(target, playerLabel);
+  }
+
+
+  async function exportCleanCharacterPdf(target: RawSheet | null, playerLabel = '') {
+    if (!target) return;
+    notice = 'Generando ficha PDF…';
+    try {
+      const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+      const pdf = await PDFDocument.create();
+      const W = 595.28, H = 841.89, M = 32;
+      const ink = rgb(0.05,0.05,0.05), muted = rgb(0.30,0.30,0.30);
+      const line = rgb(0.12,0.12,0.12), pale = rgb(0.93,0.93,0.93);
+      const accent = rgb(0.12,0.12,0.12), white = rgb(1,1,1);
+      const regular = await pdf.embedFont(StandardFonts.Helvetica);
+      const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+      const italic = await pdf.embedFont(StandardFonts.HelveticaOblique);
+      const clean = (value: unknown) => {
+        const v = displayValue(value).replace(/[\u0000-\u001f]/g,' ').trim();
+        return !v || v === '—' || v === '-' ? '' : v;
+      };
+      const stat = (sectionName: string, name: string) => clean(getCharacterStat(target, sectionName, name));
+      const first = (pairs: Array<[string,string]>) => {
+        for (const [sec,name] of pairs) { const v = stat(sec,name); if (v) return v; }
+        return '';
+      };
+      const section = (names: string[]) => (target.sections || []).find(item => names.some(n => String(item.name || '').toLowerCase() === n.toLowerCase()));
+      const sectionStats = (names: string[]) => section(names)?.stats || [];
+      const safeName = (target.name || 'personaje').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'') || 'personaje';
+      const text = (p: any, value: unknown, x: number, y: number, size=8, font: any=regular, color: any=ink, max=0) => {
+        const v = clean(value); if (!v) return;
+        p.drawText(v,{x,y,size,font,color,maxWidth:max||undefined,wordBreaks:[' ']});
+      };
+      const wrapped = (p: any, value: unknown, x: number, y: number, width: number, size=7, maxLines=3) => {
+        const v=clean(value); if (!v) return y;
+        const words=v.split(/\s+/); let row='', cy=y, count=0;
+        for (const word of words) {
+          const next=row ? row+' '+word : word;
+          if (row && regular.widthOfTextAtSize(next,size)>width) {
+            text(p,row,x,cy,size); cy-=size+2; count++; row=word;
+            if(count>=maxLines) return cy;
+          } else row=next;
+        }
+        if(row && count<maxLines) { text(p,row,x,cy,size); cy-=size+2; }
+        return cy;
+      };
+      const panel = (p: any,x:number,y:number,w:number,h:number,title:string) => {
+        p.drawRectangle({x,y,width:w,height:h,borderColor:line,borderWidth:0.65,color:white});
+        p.drawRectangle({x,y:y+h-17,width:w,height:17,color:pale});
+        text(p,title.toUpperCase(),x+7,y+h-12,7,bold,accent);
+        p.drawLine({start:{x:x+5,y:y+h-19},end:{x:x+w-5,y:y+h-19},thickness:0.45,color:line});
+      };
+      const footer = (p:any,n:number) => {
+        p.drawLine({start:{x:M,y:25},end:{x:W-M,y:25},thickness:0.5,color:line});
+        text(p,'D&D 2024 · Ficha de personaje',M,13,6,italic,muted);
+        text(p,'Página '+n+' de 2',W-83,13,6,regular,muted);
+      };
+      const heading = (p:any,subtitle:string) => {
+        text(p,target.name || 'Personaje',M,H-39,18,bold,accent, W-2*M);
+        text(p,subtitle,M,H-55,7,italic,muted,W-2*M);
+        p.drawLine({start:{x:M,y:H-64},end:{x:W-M,y:H-64},thickness:1.2,color:accent});
+        p.drawLine({start:{x:M,y:H-67},end:{x:W-M,y:H-67},thickness:0.35,color:line});
+      };
+      const characterName=target.name || 'Personaje';
+      const className=first([['PERSONAJE','Clase']]);
+      const level=sheetLevel(target);
+      const species=first([['PERSONAJE','Especie'],['PERSONAJE','Raza']]);
+      const background=first([['PERSONAJE','Trasfondo'],['PERSONAJE','Antecedente']]);
+      const alignment=first([['PERSONAJE','Alineamiento']]);
+      const player=first([['PERSONAJE','Jugador']]) || playerLabel || '—';
+      const abilities=['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'];
+      const skills=['Acrobacias','Atletismo','Conocimiento arcano','Engaño','Historia','Interpretación','Intimidación','Investigación','Juego de manos','Medicina','Naturaleza','Perspicacia','Persuasión','Percepción','Religión','Sigilo','Supervivencia','Trato con animales'];
+      const featureGroups=playerFeatureGroups(target);
+      const traits=[...(featureGroups.traits||[]),...(featureGroups.feats||[])];
+      const ownedInventory=getShopOwnedItems(target).map((entry:any)=>({name:String(entry.name||''),value:entry.quantity>1?'× '+entry.quantity:'× 1'})).filter((item:any)=>item.name);
+      const attackNames=splitChoiceList(stat('ATAQUES','Armas incluidas en el equipo'));
+      const storedAttackProfiles=stat('ATAQUES','Perfiles de ataque');
+      const decodeWeaponName=(value:string)=>String(value||'').replace(/&#(?:x([0-9a-f]+)|(\d+));/gi,(_match,hex,decimal)=>String.fromCodePoint(parseInt(hex||decimal,hex?16:10))).trim();
+      const knownWeapons=Object.keys(WEAPON_PROFILES);
+      const rawAttackText=decodeWeaponName([attackNames.join(', '),storedAttackProfiles].join(' '));
+      const inventoryWeaponNames=ownedInventory.map((item:any)=>decodeWeaponName(item.name));
+      const detectedProfileNames=knownWeapons.filter(weapon=>normalizeLevelText(rawAttackText).includes(normalizeLevelText(weapon)));
+      const allAttackNames=[...new Map([...attackNames.map(decodeWeaponName),...inventoryWeaponNames,...detectedProfileNames]
+        .filter((name:string)=>knownWeapons.some(weapon=>normalizeLevelText(weapon)===normalizeLevelText(name)))
+        .map((name:string)=>[normalizeLevelText(name),name])).values()];
+      const attackSource=allAttackNames.length?weaponAttackDetails(target,allAttackNames.join(', ')):decodeWeaponName(storedAttackProfiles);
+      const attacks=attackSource.split(/\r?\n/).map(v=>decodeWeaponName(v).trim()).filter(Boolean).map(row=>{
+        const m=row.match(/^(.+?):\s*ataque\s*([+-]?\d+)\s*[·|]\s*([^·|]+)(?:\s*[·|]\s*(.*))?$/i);
+        if(m) return [m[1].trim(),m[2],m[3].trim(),(m[4]||'').trim()];
+        const name=row.split(':')[0].trim();
+        return [name || row,'','',''];
+      }).slice(0,6);
+      const legacyEquipment=first([['EQUIPO','Equipo inicial']]);
+      const inventory=ownedInventory.length?ownedInventory:(legacyEquipment?legacyEquipment.split(/[;\n]+/).map((name:string)=>name.trim()).filter(Boolean).map((name:string)=>({name,value:''})):sectionStats(['INVENTARIO']).filter(item=>/equipo|objeto/i.test(String(item.name||''))).map(item=>({name:String(item.name||''),value:clean(item.value)})).filter(item=>item.name||item.value));
+      const spellRows=sectionStats(['DETALLE DE CONJUROS','DETALLES DE CONJUROS','CONJUROS']).map(item=>({name:String(item.name||''),value:clean(item.value)})).filter(item=>item.name||item.value);
+      const proficiencies=sectionStats(['COMPETENCIAS']).map(item=>({name:String(item.name||''),value:clean(item.value)})).filter(item=>item.name||item.value);
+      const isBarbarian=/bárbaro|barbarian/i.test(className);
+      const furyFeature=traits.find(f=>/furia|rage/i.test(String(f.name||'')));
+      const furyText=String(furyFeature?.description||'');
+      const page1=pdf.addPage([W,H]);
+      heading(page1,[className,level?'Nivel '+level:'',species,background].filter(Boolean).join(' · '));
+      panel(page1,M,704,W-2*M,57,'IDENTIDAD');
+      text(page1,'CLASE Y NIVEL',M+9,731,6,bold,muted); text(page1,[className,level?'Nivel '+level:''].filter(Boolean).join(' · ')||'—',M+9,715,9,bold);
+      text(page1,'ESPECIE',M+160,731,6,bold,muted); text(page1,species||'—',M+160,715,9,bold);
+      text(page1,'TRASFONDO',M+270,731,6,bold,muted); text(page1,background||'—',M+270,715,9,bold);
+      text(page1,'JUGADOR',M+390,731,6,bold,muted); text(page1,player,M+390,715,8,bold,ink,105);
+      text(page1,'ALINEAMIENTO: '+(alignment||'—'),M+9,692,6,regular,muted);
+      // Combat values are deliberately the most prominent elements on the page.
+      const combat=[
+        ['CLASE DE ARMADURA',first([['COMBATE','Armor Class'],['COMBATE','Clase de armadura'],['COMBATE','CA']])],
+        ['INICIATIVA',first([['COMBATE','Initiative'],['COMBATE','Iniciativa']])],
+        ['VELOCIDAD',first([['COMBATE','Speed'],['COMBATE','Velocidad']])],
+        ['PUNTOS DE GOLPE',''+(first([['COMBATE','Puntos de golpe actuales'],['COMBATE','Hit Points: current']])||'—')+' / '+(first([['COMBATE','Puntos de golpe máximos'],['COMBATE','Hit Points: max']])||'—')]
+      ];
+      combat.forEach((v,i)=>{
+        const x=M+i*133.8;
+        page1.drawRectangle({x,y:625,width:126,height:57,borderColor:accent,borderWidth:1,color:pale});
+        text(page1,v[0],x+7,666,6,bold,muted);
+        text(page1,v[1],x+7,641,17,bold,accent,112);
+      });
+      // Ability scores in six clear cards.
+      panel(page1,M,500,W-2*M,108,'CARACTERÍSTICAS');
+      abilities.forEach((name,i)=>{
+        const x=M+8+i*88.5, raw=stat('ATRIBUTOS',name), score=abilityScoreNumber(raw), mod=abilityModifier(raw);
+        const cx=x+34, cy=550;
+        page1.drawRectangle({x,y:512,width:78,height:78,borderColor:line,borderWidth:0.65,color:white});
+        page1.drawCircle({x:cx,y:cy,size:17,borderColor:accent,borderWidth:1.1,color:pale});
+        text(page1,mod===null?'—':signedBonus(mod),cx-11,cy-4,10,bold,accent,22);
+        text(page1,name.toUpperCase(),x+3,526,6,bold,muted,72);
+        text(page1,'Punt. '+(score===null?'—':score),x+3,515,6,regular,ink,72);
+      });
+      // Saving throws and skills with an at-a-glance proficiency marker.
+      const skillRowFill=rgb(0.975,0.975,0.975), skillDivider=rgb(0.78,0.78,0.78);
+      panel(page1,M,285,174,198,'SALVACIONES');
+      abilities.forEach((name,i)=>{
+        const raw=stat('SALVACIONES',name), proficient=/competente|proficient/i.test(raw);
+        const y=448-i*28;
+        if(i%2===1) page1.drawRectangle({x:M+7,y:y-5,width:160,height:17,color:skillRowFill});
+        page1.drawCircle({x:M+13,y:y+2,size:3.5,borderColor:proficient?accent:line,borderWidth:0.8,color:proficient?accent:white});
+        text(page1,name,M+24,y,7,proficient?bold:regular);
+        text(page1,(raw.replace(/\s*[·|].*$/,'')||'—'),M+119,y,7,bold,accent,45);
+      });
+      panel(page1,215,285,348,198,'HABILIDADES');
+      skills.forEach((name,i)=>{
+        const col=i<9?0:1,row=i%9,x=224+col*168,y=448-row*20;
+        if(row%2===1) page1.drawRectangle({x:x-3,y:y-5,width:163,height:15,color:skillRowFill});
+        const raw=stat('HABILIDADES',name), proficient=/competente|pericia|proficient|expertise/i.test(raw);
+        page1.drawCircle({x:x+3,y:y+2,size:3,borderColor:proficient?accent:line,borderWidth:0.8,color:proficient?accent:white});
+        text(page1,name,x+11,y,6.3,proficient?bold:regular,ink,105);
+        text(page1,raw.replace(/\s*[·|].*$/,'')||'—',x+119,y,6.5,bold,proficient?accent:muted,38);
+      });
+      page1.drawLine({start:{x:389,y:291},end:{x:389,y:462},thickness:0.35,color:skillDivider});
+      panel(page1,M,145,W-2*M,125,'ATAQUES');
+      text(page1,'ARMA',M+9,252,6,bold,muted);
+      text(page1,'BONO',M+205,252,6,bold,muted);
+      text(page1,'DAÑO Y PROPIEDADES',M+258,252,6,bold,muted);
+      attacks.forEach((row,i)=>{
+        const y=235-i*16;
+        if(i%2===1) page1.drawRectangle({x:M+5,y:y-5,width:W-2*M-10,height:15,color:skillRowFill});
+        const name=String(row[0]||'Ataque');
+        const nameSize=Math.max(5.4,Math.min(7.2,180*7.2/Math.max(1,regular.widthOfTextAtSize(name,7.2))));
+        text(page1,name,M+9,y,nameSize,bold,ink,185);
+        text(page1,row[1]?signedBonus(Number(row[1])):'—',M+205,y,7.2,bold,accent,42);
+        text(page1,[row[2],row[3]].filter(Boolean).join(' · ')||'—',M+258,y,6.4,regular,ink,263);
+      });
+      if(!attacks.length) text(page1,'No hay ataques registrados.',M+9,235,7,italic,muted);
+      // Proficiencies are kept in a dedicated readable line, not stranded under the attack table.
+      const profText=proficiencies.map(v=>[v.name,v.value].filter(Boolean).join(': ')).join(' · ') ||
+        first([['COMPETENCIAS','Skills'],['COMPETENCIAS','Competencias'],['COMPETENCIAS','Armas y armaduras'],['COMPETENCIAS','Idiomas']]);
+      wrapped(page1,'COMPETENCIAS: '+(profText||'—'),M+7,132,W-2*M-14,6.2,2);
+      // Los rasgos de clase, incluida Furia, se presentan juntos en la página siguiente.
+      footer(page1,1);
+
+      const page2=pdf.addPage([W,H]);
+      heading(page2,'HISTORIA, RASGOS Y EQUIPO');
+      panel(page2,M,665,W-2*M,96,'PERSONALIDAD E HISTORIA');
+      const story=[
+        ['PERSONALIDAD',first([['DETALLES DEL TRASFONDO','Rasgos de personalidad'],['HISTORIA','Rasgos de personalidad']])],
+        ['IDEALES',first([['DETALLES DEL TRASFONDO','Ideales'],['HISTORIA','Ideales']])],
+        ['VÍNCULOS',first([['DETALLES DEL TRASFONDO','Vínculos'],['HISTORIA','Vínculos']])],
+        ['DEFECTOS',first([['DETALLES DEL TRASFONDO','Defectos'],['HISTORIA','Defectos']])]
+      ];
+      story.forEach((item,i)=>{
+        const col=i%2,row=Math.floor(i/2),x=M+10+col*265,y=728-row*39;
+        text(page2,item[0],x,y,6,bold,muted);
+        wrapped(page2,item[1]||' ',x,y-12,248,7,2);
+      });
+      panel(page2,M,430,W-2*M,215,'RASGOS Y DOTES');
+      let fy=612, featureIndex=0;
+      for(const feature of traits){
+        const title=String(feature.name||'Rasgo');
+        const desc=String(feature.description||'');
+        const descWidth=W-2*M-32, descSize=6.5;
+        let previewLine='', previewCount=0;
+        for(const word of desc.split(/\s+/).filter(Boolean)){
+          const next=previewLine?previewLine+' '+word:word;
+          if(previewLine && regular.widthOfTextAtSize(next,descSize)>descWidth){
+            previewCount++; previewLine=word;
+            if(previewCount>=3) break;
+          } else previewLine=next;
+        }
+        if(previewLine && previewCount<3) previewCount++;
+        const rowHeight=12+Math.max(1,previewCount)*(descSize+2)+5;
+        const rowBottom=fy-rowHeight+3;
+        if(featureIndex%2===1) page2.drawRectangle({x:M+5,y:rowBottom,width:W-2*M-10,height:rowHeight,color:skillRowFill});
+        text(page2,title+(feature.source?' · '+feature.source:''),M+10,fy,7.5,bold,accent,W-2*M-20);
+        fy-=12;
+        fy=wrapped(page2,desc,M+16,fy,descWidth,descSize,3)-5;
+        featureIndex++;
+        if(fy<445) break;
+      }
+      panel(page2,M,225,260,185,'EQUIPO E INVENTARIO');
+      inventory.slice(0,14).forEach((item,i)=>{
+        const y=378-i*12;
+        if(i%2===1) page2.drawRectangle({x:M+7,y:y-5,width:246,height:11,color:skillRowFill});
+        page2.drawRectangle({x:M+10,y:y-1,width:6,height:6,borderColor:line,borderWidth:0.65});
+        text(page2,item.name,M+22,y,6.5,regular,ink,145);
+        text(page2,item.value,M+174,y,6.5,bold,ink,70);
+      });
+      const coins=first([['EQUIPO','Monedas'],['INVENTARIO','Monedas']]);
+      text(page2,'MONEDAS',M+10,241,6,bold,muted);
+      text(page2,coins||'CP: —   PP: —   PE: —   PO: —   PPT: —',M+10,230,6.5,bold);
+      panel(page2,310,225,253,185,'NOTAS Y APARIENCIA');
+      const notes=[stat('HISTORIA','Historia'),stat('DETALLES DEL TRASFONDO','Apariencia'),stat('DETALLES DEL TRASFONDO','Historia'),stat('PERSONAJE','Descripción')].filter(Boolean).join('\n');
+      let ny=378;
+      for(const para of notes.split(/\n+/).filter(Boolean)){
+        ny=wrapped(page2,para,322,ny,229,7,5)-7;
+        if(ny<240) break;
+      }
+      if(!notes) text(page2,'',322,378,7);
+      if(inventory.length===0) text(page2,'Equipo no registrado',M+22,378,6.5,italic,muted);
+      // Spellcasting is intentionally omitted when the character has no spells.
+      if(spellRows.length){
+        panel(page2,M,65,W-2*M,135,'CONJUROS');
+        const ability=first([['CONJUROS','Aptitud mágica'],['CONJUROS','Atributo de lanzamiento']]);
+        const dc=first([['CONJUROS','CD de salvación'],['CONJUROS','CD de conjuro']]);
+        const attack=first([['CONJUROS','Bonificador de ataque'],['CONJUROS','Ataque de conjuro']]);
+        text(page2,'APTITUD: '+(ability||'—')+'   CD: '+(dc||'—')+'   ATAQUE: '+(attack||'—'),M+10,176,7,bold);
+        spellRows.slice(0,7).forEach((item,i)=>text(page2,item.name+' · '+item.value,M+10,158-i*13,6.5,regular,ink,W-2*M-20));
+      }
+      footer(page2,2);
+      const bytes=await pdf.save();
+      const blob=new Blob([bytes],{type:'application/pdf'});
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement('a');
+      link.href=url; link.download=safeName+'.pdf';
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),30000);
+      notice='Ficha PDF generada: '+safeName+'.pdf';
+    } catch(error) {
+      console.error('No se pudo generar la ficha PDF',error);
+      notice='No se pudo generar la ficha PDF: '+(error instanceof Error?error.message:String(error));
+    }
+  }
+  async function exportSheet() {
+    if (!sheet) return;
+    const json = JSON.stringify(sheet, null, 2);
+    const safeName = (sheet.name || 'personaje')
+      .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'personaje';
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = safeName + '.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notice = 'Personaje exportado como ' + safeName + '.json';
+  }
+
+  async function deleteSheet() {
+    if (!sheet?.id || !window.confirm('¿Eliminar este personaje de la biblioteca local?')) return;
+    await CharacterStorage.remove(String(sheet.id));
+    sheet = null; playerCreating = false; libraryView = true;
+    characterLibrary = await CharacterStorage.list() as RawSheet[];
+    notice = 'Personaje eliminado de este dispositivo.';
+  }
+
+  onMount(() => {
+    window.addEventListener('pagehide', persistBuilderDraftNow);
+    void CharacterStorage.list().then(records => {
+      characterLibrary = records as RawSheet[]; libraryView = true; characterStorageReady = true;
+    }).catch(error => {
+      characterStorageReady = true; libraryView = true;
+      notice = 'No se pudo abrir la biblioteca local: ' + (error instanceof Error ? error.message : String(error));
+    });
+  });
+
+import './styles/character-backgrounds.css';  import './styles/director-appearance-controls.css';
+  import './styles/character-creator-review.css';
+import './styles/character-creator-choice-details.css';
+import './styles/character-creator-utilities.css';
+import './styles/character-portrait-picker.css';
+  import './styles/character-creator-redesign.css';
+  import './styles/app-global-theme-overrides.css';
+  import './styles/app-final-visual-overrides.css';
+  import './styles/character-sheet-layout-overrides.css';
+  import './styles/compendium-panels.css';
+  import './styles/application-base-controls.css';
+</script>
+<svelte:window on:pointermove={trackChoiceCursor} />
+{#if choiceCursorProgress && playerCreating}
+  <div class="builder-cursor-progress" style="left:{Math.min(choiceCursorProgress.x+16,window.innerWidth-64)}px;top:{Math.min(choiceCursorProgress.y+16,window.innerHeight-42)}px" aria-live="polite">{choiceCursorProgress.count}/{choiceCursorProgress.max}</div>
+{/if}
+
+
+<svelte:head><title>Forja de Aventureros — D&D 2024</title></svelte:head>
+<div class="app-shell" class:web-readonly={webReadOnly}>
+  <header class="topbar">
+    <a class="brand" href="#inicio"><img class="brand-icon" src="/-creacion-personaje-dnd-2024./icono.webp" alt="" /><span><strong>FORJA DE AVENTUREROS</strong><small>D&D · 2024</small></span></a>
+    <button class="secondary" type="button" on:click={() => { libraryView = true; sheet = null; playerCreating = false; void refreshCharacterLibrary(); }}>Biblioteca</button>
+    {#if obrRole === 'GM' && masterViewingEntry}<nav><span>{masterViewingEntry.playerName || 'Jugador'}</span><button type="button" class="primary" on:click={closeMasterCharacter}>Salir de hoja del jugador</button></nav>{:else if obrRole === 'GM'}<nav><span>Director de juego</span></nav>{:else}<nav><span>{webCreateMode ? 'Creación web · Editable' : webReadOnly ? 'Vista web · Solo lectura' : playerName || 'Jugador'}</span></nav>{/if}
+  </header>
+
+  {#if libraryView}
+    <main class="character-library">
+      <header class="character-library-header">
+        <div><span class="sheet-kicker">DM STATION · D&D 2024</span><h1>Personajes</h1><p>Biblioteca local de personajes de esta instalación.</p></div>
+        <button class="primary" type="button" on:click={startBuilder}>＋ Iniciar creación de personaje</button>
+      </header>
+      {#if notice}<p class="muted" role="status">{notice}</p>{/if}
+      {#if !characterStorageReady}<p class="muted">Cargando biblioteca…</p>
+      {:else if characterLibrary.length}
+        <div class="character-library-grid">
+          {#each characterLibrary as character (character.id)}
+            <article class="character-library-card">
+              {#if character.portrait}<img src={String(character.portrait)} alt="" />{:else}<div class="character-library-placeholder">✦</div>{/if}
+              <div class="character-library-card-body"><h2>{character.name || 'Personaje sin nombre'}</h2>
+                <p>{sheetClassName(character) || 'Clase'} · Nivel {sheetLevel(character)} · {sheetValueByNames(character,['Especie','Raza']) || 'Especie'}</p>
+                <small>Modificado: {character.updatedAt ? new Date(character.updatedAt).toLocaleDateString('es-CL') : '—'}</small>
+                <div class="character-library-actions"><button class="primary" type="button" on:click={() => openCharacterFromLibrary(character)}>Abrir ficha</button><button class="danger-text" type="button" on:click={() => removeCharacterFromLibrary(character)}>Eliminar</button></div>
+              </div>
+            </article>
+          {/each}
+        </div>
+      {:else}
+        <div class="character-library-empty"><div>✦</div><h2>No hay personajes guardados</h2><p>Inicia una creación para añadir el primer personaje a esta biblioteca.</p><button class="primary" type="button" on:click={startBuilder}>Iniciar creación de personaje</button></div>
+      {/if}
+    </main>
+  {:else}
+  <main class="main" class:gm-layout={obrRole === 'GM' && !masterViewingEntry}>
+    {#if obrRole === 'GM' && !masterViewingEntry}
+      <nav class="master-tabs" role="tablist" aria-label="Herramientas del director">
+        {#each masterTabs as tab}
+          <button class:active={masterTab === tab} role="tab" aria-selected={masterTab === tab} on:click={() => openMasterTab(tab)}>{tab}</button>
+        {/each}
+      </nav>
+      {#if masterTab === 'Personajes'}
+        <section class="panel roster-panel">
+          <div class="section-heading"><h2>Personajes de la sala</h2><span class="count">{roomSheets.length}</span></div>
+          <div class="actions"><button class="primary" type="button" on:click={shareWebCreationLink}>Copiar enlace general de creación</button><button class="secondary" on:click={refreshPlayers}>Actualizar desde Supabase</button></div>
+          <p class="muted">Los personajes creados desde el enlace general aparecen aquí como pendientes. Incorpóralos a esta sala cuando quieras utilizarlos en Owlbear.</p>
+          {#if !roomSheets.length}<p class="muted">No hay personajes registrados en la base de datos para esta sala.</p>
+          {:else}
+            {#each roomSheets as entry}
+              <article class="character-card roster-character-card">
+                <div class="card-symbol">✧</div>
+                <div class="card-identity"><h3>{entry.sheet?.name || 'Personaje sin nombre'}</h3><p>{entry.playerName} · <span class:origin-web={entry.source === 'web'} class:origin-owlbear={entry.source !== 'web'}>{entry.globalPool ? 'Pendiente · Enlace general' : entry.source === 'web' ? 'Creado en navegador' : 'Creado en Owlbear Rodeo'}</span></p></div>
+                {#if !entry.globalPool}
+                <div class="roster-stat-controls">
+                  <div class="roster-stat-control">
+                    <span>CA</span>
+                    <button type="button" aria-label="Reducir CA" on:click={() => adjustRoomCharacterStat(entry, 'Armor Class', -1)}>−</button>
+                    <strong>{getCharacterNumber(entry.sheet, 'COMBATE', 'Armor Class', 10)}</strong>
+                    <button type="button" aria-label="Aumentar CA" on:click={() => adjustRoomCharacterStat(entry, 'Armor Class', 1)}>+</button>
+                  </div>
+                  <div class="roster-stat-control">
+                    <span>PG</span>
+                    <button type="button" aria-label="Reducir puntos de golpe" on:click={() => adjustRoomCharacterStat(entry, 'Puntos de golpe actuales', -1)}>−</button>
+                    <strong>{getCharacterNumber(entry.sheet, 'COMBATE', 'Puntos de golpe actuales', 0)}<small> / {getCharacterNumber(entry.sheet, 'COMBATE', 'Puntos de golpe máximos', 0)}</small></strong>
+                    <button type="button" aria-label="Aumentar puntos de golpe" on:click={() => adjustRoomCharacterStat(entry, 'Puntos de golpe actuales', 1)}>+</button>
+                  </div>
+                  <div class="roster-stat-control">
+                    <span>PG temporales</span>
+                    <button type="button" aria-label="Reducir puntos de golpe temporales" on:click={() => adjustRoomCharacterStat(entry, 'Puntos de golpe temporales', -1)}>−</button>
+                    <strong>{getCharacterNumber(entry.sheet, 'COMBATE', 'Puntos de golpe temporales', 0)}</strong>
+                    <button type="button" aria-label="Aumentar puntos de golpe temporales" on:click={() => adjustRoomCharacterStat(entry, 'Puntos de golpe temporales', 1)}>+</button>
+                  </div>
+                </div>
+                {#if roomStatPending.has(entry.playerId)}
+                  <div class="actions roster-pending-actions">
+                    <span class="muted">Cambios sin enviar</span>
+                    <button class="primary" type="button" disabled={roomStatSending.has(entry.playerId)} on:click={() => sendRoomCharacterStatChanges(entry)}>
+                      {roomStatSending.has(entry.playerId) ? 'Enviando…' : 'Enviar cambios'}
+                    </button>
+                  </div>
+                {/if}
+                <div class="actions"><button class="primary" on:click={() => openMasterCharacter(entry)}>Ver ficha</button><button class="secondary" on:click={() => assignSelectedToken(entry)}>Asignar token</button><button class="secondary" on:click={() => exportCharacterSummary(entry.sheet, entry.playerName)}>Exportar PDF</button><button class="secondary" on:click={() => exportMasterCopy(entry)}>Exportar JSON</button><button class="secondary" on:click={() => openWebCharacter(entry)}>Abrir ficha en navegador</button><button class="danger roster-delete-button" type="button" on:click={() => deleteRoomCharacter(entry)}>Eliminar personaje</button></div>
+                {:else}
+                <div class="actions"><button class="primary" type="button" on:click={() => incorporatePublicCharacter(entry)}>Incorporar a esta sala</button><button class="secondary" type="button" on:click={() => openWebCharacter(entry)}>Abrir ficha en navegador</button><button class="danger roster-delete-button" type="button" on:click={() => deleteRoomCharacter(entry)}>Eliminar personaje</button></div>
+                {/if}
+              </article>
+            {/each}
+          {/if}
+        </section>
+      {:else if masterTab === 'Combate'}
+        <section class="panel combat-panel">
+          <div class="section-heading"><h2>Combate</h2><span class="count">{combatants.filter(c=>c.participating!==false).length} participantes · {combatants.length} preparados</span></div>
+          <div class="combat-toolbar">
+            <label>Modo de tirada
+              <select bind:value={combatRollMode}><option value="normal">Normal</option><option value="advantage">Ventaja</option><option value="disadvantage">Desventaja</option></select>
+            </label>
+            <button class="secondary" type="button" on:click={()=>combatants=combatants.map(c=>({...c,participating:false}))}>Retirar todos del combate</button>
+            <button class="secondary" type="button" on:click={()=>showAllCombatants=!showAllCombatants}>{showAllCombatants?'◉ Mostrar solo participantes':'◉ Ver todos los monstruos'}</button>
+            <button class="secondary" type="button" on:click={syncAllMonsterTokens} title="Envía los valores actuales de CA y PG de todos los monstruos a sus tokens asignados">↥ Enviar datos a tokens</button>
+          </div>
+          {#if combatants.length}
+            <div class="combat-grid">
+              {#each combatants.filter(c=>showAllCombatants||c.participating!==false) as c (c.id)}
+                <article class:combat-dead={c.hp===0} class:combatant-active={initiativeOrder[activeInitiativeIndex]?.id==='monster:'+c.id} class="combatant-card">
+                  <header class="combatant-header">
+                    <input aria-label="Nombre de criatura" class="combatant-name" value={c.name} on:change={(e)=>setCombatantField(c.id,'name',e)}/>
+                    <div class="combatant-tools">
+                      <button type="button" class="secondary" title="Selecciona un token en Owlbear y asígnalo a este monstruo" on:click={()=>assignMonsterToken(c)}>Asignar token</button>
+                      <button title="Duplicar" on:click={()=>duplicateCombatant(c.id)}>⧉</button>
+                      <button title="Eliminar" aria-label="Eliminar monstruo" class="combatant-delete" on:click={()=>removeCombatant(c.id)}>×</button>
+                    </div>
+                  </header>
+                  <label class="combatant-participating"><input type="checkbox" checked={c.participating!==false} on:change={(e)=>toggleCombatantParticipation(c.id,e)}/> Participando</label>
+                  <div class="combatant-vitals">
+                    <label class="combat-ac">🛡 CA <input type="number" value={c.ac+c.acMod} on:change={(e)=>setCombatantField(c.id,'ac',e)}/></label>
+                    <div class="combat-hp"><span>❤ PG</span><button on:click={()=>adjustCombatHp(c.id,-1)}>−</button><input aria-label="Puntos de golpe actuales" type="number" min="0" max={c.maxHp} value={c.hp} on:change={(e)=>setCombatantField(c.id,'hp',e)}/><button on:click={()=>adjustCombatHp(c.id,1)}>+</button><span>/ {c.maxHp}</span></div>
+                  </div>
+                  <div class="combat-hp-track"><span style="width:{Math.max(0,Math.min(100,c.hp/c.maxHp*100))}%" class:hp-yellow={c.hp/c.maxHp<=.5&&c.hp/c.maxHp>.25} class:hp-red={c.hp/c.maxHp<=.25}></span></div>
+                  <div class="combat-temp"><span>✦ PG temporales</span><button on:click={()=>updateCombatant(c.id,{tempHp:Math.max(0,c.tempHp-1)})}>−</button><strong>{c.tempHp}</strong><button on:click={()=>setCombatTempHp(c.id,c.tempHp+1)}>+</button></div>
+                  <div class="combat-damage-tools"><input type="number" min="0" value={c.damageInput} aria-label="Daño o curación" on:input={(e)=>setCombatantField(c.id,'damageInput',e)}/><button class="damage-button" on:click={()=>applyCombatDamage(c.id,'damage')}>Daño</button><button class="heal-button" on:click={()=>applyCombatDamage(c.id,'heal')}>Curar</button></div>
+                  <div class="combat-initiative"><label>Iniciativa <input type="number" step="1" value={c.initiative} on:change={(e)=>setCombatantField(c.id,'initiative',e)}/></label><button on:click={()=>combatInitiative(c.id)}>🎲 Tirar iniciativa</button></div>
+                  <button class="combat-expand" on:click={()=>updateCombatant(c.id,{compact:!c.compact})}>{c.compact?'Mostrar acciones y tiradas':'Ocultar acciones y tiradas'}</button>
+                  {#if !c.compact}
+                    <div class="combat-actions">
+                      {#each getMonsterCombatActions(c.monster) as action}
+                        <div class="combat-action-row"><strong>{action.name}</strong>
+                          <div>{#if action.attackNotation}<button on:click={()=>sendCombatRoll(action.attackNotation,c.name+' · '+action.name)}>{'⚔ '+action.attackNotation}</button>{/if}
+                          {#if action.damageNotation}<button on:click={()=>sendSheetRoll(action.damageNotation,c.name+' · '+action.name+' · Daño')}>{'🎲 '+action.damageNotation}</button>{/if}
+                          {#if action.dc}<span class="combat-dc">CD {action.dc}</span>{/if}</div>
+                        </div>
+                      {/each}
+                    </div>
+                  {/if}
+                  {#if c.hp===0}<div class="combat-fallen">💀 Caído</div>{/if}
+                </article>
+              {/each}
+            </div>
+          {:else}<p class="muted">Añade criaturas desde la pestaña Monstruos para preparar el combate.</p>{/if}
+        </section>
+        {#if notice}<p class="muted" role="status">{notice}</p>{/if}
+      {:else if masterTab === 'Encuentros'}
+        <section class="panel encounter-tab-panel">
+          <EncounterBuilder onAddToCombat={addEncounterToCombat} />
+        </section>
+      {:else if masterTab === 'Iniciativa'}
+        <section class="panel initiative-panel">
+          <div class="section-heading"><h2>Tracker de iniciativa</h2><span class="count">Ronda {initiativeRound}</span></div>
+          <div class="initiative-toolbar"><button class="primary initiative-roll-button" type="button" on:click={rollInitiative}>🎲 Tirar iniciativa · d20</button><button class="secondary" type="button" on:click={startInitiativeAtZero}>Iniciar en 0</button>{#if initiativeOrder.length}<div class="initiative-turn-controls"><button class="secondary" type="button" on:click={()=>moveInitiativeTurn(-1)} aria-label="Turno anterior">←</button><strong>Turno: {initiativeOrder[activeInitiativeIndex]?.name || '—'}</strong><button class="primary" type="button" on:click={()=>moveInitiativeTurn(1)} aria-label="Siguiente turno">→</button></div>{/if}<span class="muted">Las tiradas se resuelven internamente.</span></div>
+          {#if initiativeOrder.length}
+            <ol class="initiative-list">
+              {#each initiativeOrder as participant,i}
+                <li class:initiative-active={i===activeInitiativeIndex}>
+                  <span class="initiative-position">{i+1}</span>
+                  <span class="initiative-name">{participant.name}<label class="initiative-surprised"><input type="checkbox" checked={isParticipantSurprised(participant.id)} on:change={(event)=>toggleParticipantSurprised(participant.id,event)}/> Sorprendido</label></span>
+                  <span class="initiative-roll">{#if participant.discardedRoll!==undefined}<small class="initiative-disadvantage-dice">{participant.roll}/{participant.discardedRoll} (desventaja) </small>{:else}{participant.roll}{/if}{participant.bonus>=0?' + ':' − '}{Math.abs(participant.bonus)} = <strong>{participant.total}</strong>{#if participant.tieRoll!==undefined}<small> · desempate {participant.tieRoll}{#if participant.tieDiscardedRoll!==undefined} / {participant.tieDiscardedRoll} (desventaja){/if}</small>{/if}</span>
+                </li>
+              {/each}
+            </ol>
+          {:else}
+            <p class="muted">Todavía no se ha lanzado la iniciativa.</p>
+            <ol class="initiative-roster">
+              {#each getInitiativeParticipants() as participant}
+                <li><span class="initiative-name">{participant.name}<label class="initiative-surprised"><input type="checkbox" checked={isParticipantSurprised(participant.id)} on:change={(event)=>toggleParticipantSurprised(participant.id,event)}/> Sorprendido</label></span><strong>Modificador {participant.bonus>=0?'+':''}{participant.bonus}</strong></li>
+              {/each}
+            </ol>
+            {#if !getInitiativeParticipants().length}<p class="muted">No hay personajes conectados ni monstruos marcados como participantes.</p>{/if}
+          {/if}
+        </section>
+      {:else if masterTab === 'Cofres'}
+        <section class="panel chest-panel">
+          <div class="section-heading"><h2>Cofres</h2><span class="count">10d10 · 10–100</span></div>
+          <p class="muted">Tira 10 dados de diez caras y suma los resultados. El 55 es el centro: cuanto más se acerque la suma a 10 o 100, más valioso será el botín.</p>
+          <div class="chest-roll-actions"><button class="primary" on:click={rollChestLoot}>Abrir cofre · Tirar 10d10</button></div>
+          {#if lastChestRoll}
+            <div class="chest-result">
+              <span class="chest-result-number">Resultado: {lastChestRoll.total}</span>
+              <strong>{lastChestRoll.name}</strong>
+              <span>{lastChestRoll.category} · {lastChestRoll.priceLabel}</span>
+            </div>
+          {/if}
+          {#if lastChestRoll}
+            <p class="chest-opened-note">Contenido encontrado en este cofre:</p>
+          {:else}
+            <p class="muted chest-empty">El contenido se mostrará aquí al abrir el cofre.</p>
+          {/if}
+        </section>
+      {:else if masterTab === 'Objetos'}
+        <section class="panel items-panel">
+          <div class="section-heading"><h2>Catálogo de objetos · D&D 2024</h2><span class="count">{filteredItems.length} / {ITEMS.length}</span></div>
+          <p class="muted">Equipo, armas, herramientas, monturas y vehículos del Manual del jugador; objetos mágicos, armas de fuego, explosivos y equipo de asedio de la Guía del Dungeon Master. Los precios y pesos que los manuales no especifican se muestran como «—» y no se inventan.</p>
+          <label class="items-search">Buscar por nombre
+            <input type="search" bind:value={itemSearch} placeholder="Nombre del objeto..." />
+          </label>
+          <div class="items-filters">
+            <label>Letra inicial
+              <select bind:value={itemLetterFilter}><option value="">Ninguna</option>{#each ALPHABET as letter}<option value={letter}>{letter}</option>{/each}</select>
+            </label>
+            <label>Tipo
+              <select bind:value={itemTypeFilter}>
+                <option value="">Ninguno</option>
+                {#each itemTypes.filter(type => type !== 'Todos') as type}<option value={type}>{type === 'Todos' ? 'Todos los tipos' : type}</option>{/each}
+              </select>
+            </label>
+            <fieldset><legend>Precio (po)</legend><label>Mínimo<input type="text" inputmode="decimal" bind:value={itemPriceMin} placeholder="Sin mínimo" /></label><label>Máximo<input type="text" inputmode="decimal" bind:value={itemPriceMax} placeholder="Sin máximo" /></label></fieldset>
+            <fieldset><legend>Peso (kg)</legend><label>Mínimo<input type="text" inputmode="decimal" bind:value={itemWeightMin} placeholder="Sin mínimo" /></label><label>Máximo<input type="text" inputmode="decimal" bind:value={itemWeightMax} placeholder="Sin máximo" /></label></fieldset>
+          </div>
+          <div class="item-card-list">{#if filteredItems.length === 0}<p class="muted">Selecciona un tipo, introduce un rango de precio o peso, o escribe una búsqueda para mostrar objetos.</p>{:else}
+            {#each filteredItems as item (item.name + item.source)}
+              <article class="catalog-item-card">
+                <header><h3>{item.name}</h3><span class="catalog-item-type">{item.type}</span></header>
+                <p class="catalog-item-description">{itemDescription(item)}</p>
+                <footer><span>Precio: {item.price}</span><span>Peso: {item.weight}</span><small>{item.source}</small></footer>
+              </article>
+            {/each}
+          {/if}</div>
+        </section>
+      {:else if masterTab === 'Conjuros'}
+        <section class="panel spells-panel">
+          <div class="section-heading"><h2>Conjuros · Manual del Jugador 2024</h2><span class="count">{filteredSpells.length} / {SPELLS.length}</span></div>
+          <p class="muted">Catálogo de conjuros del manual. Cada ficha incluye nivel, escuela, clases, tiempo de lanzamiento, alcance, componentes, duración y descripción.</p>
+          <label class="spell-search">Buscar conjuro
+            <input type="search" bind:value={spellSearch} placeholder="Nombre o texto del conjuro..." />
+          </label>
+          <div class="spell-filters">
+            <label>Letra inicial
+              <select bind:value={spellLetterFilter}><option value="">Ninguna</option>{#each ALPHABET as letter}<option value={letter}>{letter}</option>{/each}</select>
+            </label>
+            <label>Nivel
+              <select bind:value={spellLevelFilter}>
+                <option value="">Ninguno</option>
+                <option value="0">Trucos · Nivel 0</option>
+                {#each [1,2,3,4,5,6,7,8,9] as level}
+                  <option value={String(level)}>Nivel {level}</option>
+                {/each}
+              </select>
+            </label>
+            <label>Clase
+              <select bind:value={spellClassFilter}>
+                <option value="">Ninguna</option>
+                {#each SPELL_CLASSES as className}
+                  <option value={className}>{className}</option>
+                {/each}
+              </select>
+            </label>
+            <label>Escuela
+              <select bind:value={spellSchoolFilter}>
+                <option value="">Ninguna</option>
+                {#each SPELL_SCHOOLS as school}
+                  <option value={school}>{school}</option>
+                {/each}
+              </select>
+            </label>
+          </div>
+          <div class="spell-list">
+            {#if filteredSpells.length === 0}<p class="muted">Selecciona un nivel, clase o escuela, o escribe una búsqueda para mostrar conjuros.</p>{:else}
+            {#each filteredSpells as spell}
+              <details class="spell-card">
+                <summary>
+                  <span class="spell-name">{spell.name}</span>
+                  <span class="spell-level">{spell.level === 0 ? 'Truco' : 'Nivel ' + spell.level}</span>
+                  <span class="spell-subtitle">{spell.school} · {spell.classes.map(name => name.charAt(0).toLocaleUpperCase('es') + name.slice(1)).join(', ')}</span>
+                </summary>
+                <div class="spell-details">
+                  <div class="spell-meta">
+                    <p><strong>Tiempo de lanzamiento:</strong> {spell.castingTime || '—'}</p>
+                    <p><strong>Alcance:</strong> <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('spell-range-'+spell.name,e)}>{displayOverride('spell-range-'+spell.name,spell.range || '—')}</span></p>
+                    <p><strong>Componentes:</strong> <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('spell-components-'+spell.name,e)}>{displayOverride('spell-components-'+spell.name,spell.components || '—')}</span></p>
+                    <p><strong>Duración:</strong> <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('spell-duration-'+spell.name,e)}>{displayOverride('spell-duration-'+spell.name,spell.duration || '—')}</span></p>
+                    {#if spell.special.length}<p><strong>Especial:</strong> {spell.special.join(', ')}</p>{/if}
+                  </div>
+                  <p class="spell-description">{spell.description || 'Descripción no disponible en el texto extraído del manual.'}</p>
+                  <small class="spell-source">Manual del Jugador 2024 · PDF p. {spell.pdfPage ?? '—'} · Impresa p. {spell.printedPage ?? '—'}</small>
+                </div>
+              </details>
+            {/each}
+            {/if}
+          </div>
+        </section>
+      {:else if masterTab === 'Reglas'}
+        <section class="panel rules-panel">
+          <div class="section-heading"><h2>Reglas · Manual del Jugador 2024</h2><span class="count">{filteredRules.length} / {RULES.length}</span></div>
+          <p class="muted">Glosario del Apéndice C. Fuente: Manual del Jugador 2024 · Las páginas indicadas corresponden a la numeración del PDF.</p>
+          <div class="rules-toolbar">
+            <label class="rules-search">Buscar regla
+              <div class="rules-search-input"><input type="search" bind:value={rulesSearch} placeholder="Escribe al menos dos letras..." /><button type="button" on:click={() => rulesSearch = ''} disabled={!rulesSearch}>Limpiar</button></div>
+            </label>
+            <label class="rules-category-filter">Tipo de regla
+              <select bind:value={rulesCategoryFilter}><option value="">Todos los tipos</option>{#each RULE_CATEGORIES as category}<option value={category}>{category}</option>{/each}</select>
+            </label>
+            <div class="rules-toolbar-actions"><span>{filteredRules.length} resultados</span><button type="button" on:click={() => openRuleName = openRuleName === '*' ? '' : '*'}>{openRuleName === '*' ? 'Cerrar todas' : 'Abrir todas'}</button></div>
+          </div>
+          <div class="rules-navigation"><span>Ir a:</span>{#each ruleLetters as letter}<a href={'#rules-letter-' + letter}>{letter}</a>{/each}</div>
+          <div class="rules-list">
+            {#if filteredRules.length === 0}<p class="muted">No hay reglas que coincidan con los filtros.</p>{:else}
+            {#each groupedRules as group (group.letter)}
+              <h3 class="rules-letter" id={'rules-letter-' + group.letter}>{group.letter}</h3>
+              {#each group.rules as rule (rule.name)}
+                {#if rule.category === 'Abreviatura'}
+                  <div class="rule-abbreviation"><strong>{ruleNameCase(rule.name)}</strong><span class="rule-category category-abreviatura">{rule.category}</span><span class="rule-abbreviation-meaning">→ {ruleTextParagraphs(rule.description).join(' ')}</span><span class="rule-page">p. {rule.pdfPage ?? '—'}</span></div>
+                {:else}
+                  <details class="rule-card" id={'rule-' + encodeURIComponent(rule.name)} open={openRuleName === '*' || openRuleName === rule.name} on:toggle={(event) => handleRuleToggle(event, rule.name)}>
+                    <summary><span class="rule-name">{@html highlightedRuleName(rule.name)}</span><span class={'rule-category category-' + normalizeRuleText(rule.category).replace(/\s+/g,'-')}>{rule.category}</span><span class="rule-page">p. {rule.pdfPage}</span></summary>
+                    <div class="rule-details"><div class="rule-description">{#each ruleTextParagraphs(rule.description) as paragraph}<p>{paragraph}</p>{/each}</div>
+                      {#if ruleRelatedNames(rule).length}<div class="rule-related"><strong>Ver también:</strong>{#each ruleRelatedNames(rule) as related,index}<button type="button" on:click={() => jumpToRule(related)}>{related}</button>{index < ruleRelatedNames(rule).length - 1 ? ' · ' : ''}{/each}</div>{/if}
+                      
+                    </div>
+                  </details>
+                {/if}
+              {/each}
+            {/each}
+            {/if}
+          </div>
+        </section>
+      {:else if masterTab === 'Layers'}
+        <section class="panel layers-panel">
+          <div class="section-heading"><h2>Layers · Elementos de la escena</h2><span class="count">{layerItems.length} elementos</span></div>
+          <p class="muted">Administra los elementos de la escena. Localizar centra la vista en el elemento; eliminar lo quita de la escena.</p>
+          <div class="layers-toolbar">
+            <label>Filtrar por capa
+              <select bind:value={layerFilter}>
+                <option value="ALL">Todas las capas</option>
+                {#each OWLBEAR_LAYERS as layer}
+                  <option value={layer.id}>{layer.label}</option>
+                {/each}
+              </select>
+            </label>
+            <button type="button" class="secondary" on:click={refreshLayerItems} disabled={layerLoading}>{layerLoading ? 'Actualizando…' : '↻ Actualizar'}</button>
+          </div>
+          {#if !OBR.isAvailable || !obrReady}
+            <p class="muted">Conecta la extensión con Owlbear Rodeo para consultar la escena.</p>
+          {:else if layerLoading && !layerItems.length}
+            <p class="muted">Cargando elementos de la escena…</p>
+          {:else}
+            <div class="layers-list">
+              {#each OWLBEAR_LAYERS.filter(layer => layerFilter === 'ALL' || layer.id === layerFilter) as layer}
+                {@const itemsInLayer = getLayerItems(layer.id)}
+                <section class="layer-group">
+                  <header class="layer-group-heading"><h3>{layer.label}</h3><span class="count">{itemsInLayer.length}</span></header>
+                  {#if !itemsInLayer.length}
+                    <p class="layer-empty">Esta capa no tiene objetos.</p>
+                  {:else}
+                    <div class="layer-items">
+                      {#each itemsInLayer as item (item.id)}
+                        <article class="layer-item">
+                          <div class="layer-item-info">
+                            <strong>{item.name || item.type || 'Elemento sin nombre'}</strong>
+                            <small>{item.type || 'Elemento'} · {item.visible === false ? 'Oculto' : 'A la vista'}</small>
+                          </div>
+                          <span class:layer-hidden={item.visible === false} class="layer-visibility">{item.visible === false ? 'Oculto' : 'Visible'}</span>
+                          <div class="layer-item-actions">
+                            <button type="button" class="secondary" on:click={() => locateLayerItem(item)} title="Centrar la vista en este elemento">Localizar</button>
+                            <button type="button" class="danger" on:click={() => deleteLayerItem(item)} title="Eliminar este elemento de la escena">Eliminar</button>
+                          </div>
+                        </article>
+                      {/each}
+                    </div>
+                  {/if}
+                </section>
+              {/each}
+            </div>
+          {/if}
+        </section>
+      {:else}
+        <section class="panel monsters-panel">
+          <div class="section-heading"><h2>Manual de Monstruos · 2024</h2><span class="count">{filteredMonsters.length} / {MONSTERS.length} criaturas</span></div>
+          <p class="muted">Consulta las criaturas por nombre o valor de desafío. Los perfiles conservan sus datos y se presentan por apartados.</p>
+          <label class="monster-filter">Buscar monstruo
+            <input type="search" bind:value={monsterSearch} placeholder="Nombre del monstruo..." />
+          </label>
+          <label class="monster-filter">Letra inicial
+            <select bind:value={monsterLetterFilter}><option value="">Ninguna</option>{#each ALPHABET as letter}<option value={letter}>{letter}</option>{/each}</select>
+          </label>
+          <label class="monster-filter">Filtrar por VD
+            <select bind:value={monsterCrFilter}>
+              <option value="">Ninguno</option>
+              {#each MONSTER_CR_FILTERS.filter(cr => cr !== 'Todos') as cr}
+                <option value={cr}>{cr === 'Todos' ? 'Todos los VD' : 'VD ' + cr}</option>
+              {/each}
+            </select>
+          </label>
+          <div class="monster-list">
+            {#if filteredMonsters.length === 0}<p class="muted">Selecciona un valor de desafío o escribe el nombre de un monstruo para mostrar criaturas.</p>{:else}
+            {#each filteredMonsters as monster}
+              <details class="monster-card">
+                <summary>
+                  <span class="monster-name">{monster.name}</span>
+                  <span class="monster-subtitle">{monster.group || 'Manual de Monstruos'} · página {monster.pdfPage ?? '—'}</span>
+                  <span class="monster-cr">VD {monster.cr.split(' ')[0] || '—'}</span>
+                </summary>
+                <div class="monster-statblock">
+                  <button class="primary add-to-combat" type="button" on:click={()=>addCombatant(monster)}>＋ Añadir al combate</button>
+                  {#each [parseMonsterProfile(monster)] as profile}
+                    <div class="monster-block-heading">
+                      <h3>{monster.name}</h3>
+                      <p>{profile.info.find(x => x.label === 'Type and Alignment')?.value || monster.group || 'Creature'} · CR {monster.cr}</p>
+                    </div>
+                    {#if monster.description}<p class="monster-description">{monster.description}</p>{/if}
+                    <div class="monster-quick-stats">
+                      {#each profile.info.filter(x => ['Armor Class','Hit Points','Speed','Initiative'].includes(x.label)) as item}
+                        <div><small>{monsterQuickLabel(item.label)}</small><strong>{item.value}</strong></div>
+                      {/each}
+                    </div>
+                    <div class="monster-ability-table">
+                      <div class="monster-ability-row monster-ability-head"><span>Ability</span><span>Score</span><span>Mod.</span><span>Save</span></div>
+                      {#each profile.info.filter(x => ['Strength','Dexterity','Constitution','Intelligence','Wisdom','Charisma'].includes(x.label)) as ability}
+                        <div class="monster-ability-row"><strong>{monsterAbilityLabel(ability.label)}</strong><span>{ability.value.match(/^\d+/)?.[0] || '—'}</span><span>{ability.value.match(/\([+-]?\d+\)/)?.[0] || '—'}</span><span>{ability.value.match(/Save\s*([+-]?\d+)/i)?.[1] || '—'}</span></div>
+                      {/each}
+                    </div>
+                    <div class="monster-details-list">
+                      {#each profile.info.filter(x => !['Type and Alignment','Armor Class','Hit Points','Speed','Initiative','Strength','Dexterity','Constitution','Intelligence','Wisdom','Charisma'].includes(x.label)) as item}
+                        <p><strong>{item.label}:</strong> {item.value}</p>
+                      {/each}
+                    </div>
+                    {#each profile.sections as section}
+                      <section class="monster-content-section">
+                        <h4>{section.title.toUpperCase()}</h4>
+                        {#each section.entries as entry}
+                          <article class="monster-entry">
+                            {#if entry.name}<strong>{entry.name}</strong>{/if}
+                            <p>{entry.description}</p>
+                          </article>
+                        {/each}
+                      </section>
+                    {/each}
+                  {/each}
+                  <small class="monster-source">Monster Manual 2024 · PDF p. {monster.pdfPage ?? '—'} · Página impresa {monster.printedPage ?? '—'}</small>
+                </div>
+              </details>
+            {/each}
+            {/if}
+          </div>
+        </section>
+      {/if}
+    {:else}
+      {#if webReadOnly && !characterStorageReady}
+        <section class="panel"><p class="muted">Cargando ficha compartida…</p></section>
+      {:else if webReadOnly && !sheet}
+        <section class="panel"><h2>No se pudo abrir la ficha</h2><p class="muted">{syncStatus}</p></section>
+      {:else if obrReady && obrRole === 'PLAYER' && !characterStorageReady}
+        <section class="panel"><p class="muted">Cargando personaje desde Supabase…</p></section>
+      {:else if !sheet || playerCreating}
+        <section class="panel import-character-panel">
+          <div class="section-heading"><h2>{sheet ? 'Crear otro personaje' : 'Crear personaje'}</h2><span class="count">Nivel 1</span></div>
+          <div class="import-row">
+            
+            {#if sheet}<button class="secondary" on:click={() => playerCreating = false}>Volver a mi ficha</button>{/if}
+          </div>
+          {#if importOpen}
+            <div class="import-box">
+              <label>Archivo JSON<input bind:this={fileInput} type="file" accept=".json,application/json" on:change={importJson} /></label>
+              <div class="actions"><button class="secondary" on:click={() => importOpen = false}>Cerrar</button></div>
+            </div>
+          {/if}
+        </section>
+      
+        <section class="panel builder-panel">
+          <div class="section-heading"><h2>Creación de personaje · Nivel 1</h2><span class="count">{builderPreview ? 'Completado' : 'Etapa '+(builderStep+1)+' de 12'}</span></div>
+          {#if !builderPreview || builderStep < 12}
+            <div class="builder-progress" role="progressbar" aria-label="Progreso de creación del personaje" aria-valuemin={1} aria-valuemax={12} aria-valuenow={builderStep+1}><span style="width:{((builderStep+1)/12)*100}%"></span></div>
+            <nav class="builder-step-track" aria-label="Progreso de creación">
+              {#each ['Concepto','Clase','Trasfondo','Especie','Características','Aumentos','Competencias','Equipo','Magia','Idiomas','Detalles','Revisión'] as stage, index}
+                <button type="button" class="builder-step-nav" class:current={index === builderStep} class:complete={index < builderStep} class:valid-complete={builderStepIsComplete(index)} aria-current={index === builderStep ? 'step' : undefined} aria-label={'Ir al paso '+(index+1)+': '+stage} disabled={index>=builderStep} on:click={()=>builderGoToStep(index)} style="appearance:none;background:transparent;border:0;color:inherit;font:inherit;padding:0;min-width:0;cursor:{index<builderStep?'pointer':'default'};opacity:{index>builderStep?'.55':'1'}">
+                  <b>{index + 1}</b><small>{stage}</small>
+                </button>
+              {/each}
+            </nav>
+            {#if builderStep===0}
+              <h3>01. Concepto del personaje</h3>
+              <p class="muted">Imagina cómo es visualmente tu personaje y elige una imagen que más se parezca a lo que tienes en mente.</p>
+              <div class="builder-info"><strong>Jugador</strong><p>{playerName || 'Nombre disponible al abrir la Forja desde Owlbear Rodeo'}</p></div>
+              <section class="builder-portrait-picker" aria-label="Retrato del personaje">
+                <div class="builder-portrait-heading">
+                  <strong>Retrato del personaje</strong>
+                </div>
+                {#if portraitPickerError}<p class="portrait-picker-error">{portraitPickerError}</p>{/if}
+                {#if portraitLoading}<p class="muted">Cargando retratos…</p>{/if}
+                <div class="builder-portrait-grid" aria-label="Galería de retratos">
+                  {#each [...new Set([...communityPortraits, ...BUILDER_PORTRAITS])] as portrait}
+                    <button type="button" class="builder-portrait-option" class:selected={builderData.portrait===portrait} class:dimmed={Boolean(builderData.portrait && builderData.portrait!==portrait)} aria-label="Elegir retrato {portrait.split('/').pop()}" aria-pressed={builderData.portrait===portrait} on:click={()=>builderChoosePortrait(portrait)}>
+                      <img src={portrait} alt="" loading="lazy" />
+                    </button>
+                  {/each}
+                </div>
+              </section>
+              <p class="hint">No necesitas completar todos los detalles narrativos ahora.</p>
+            {:else if builderStep===1}
+              <h3>02. Elige tu clase</h3>
+              <p class="muted">Explora las clases y revisa qué tipo de aventurero quieres interpretar.</p>
+              <section class="builder-class-flyer" aria-label={'Información de la clase '+builderDisplayedClass}>
+                <div class="builder-class-topline"><span>MANUAL DEL JUGADOR</span><span>CLASE DE AVENTURERO</span></div>
+                <div class="builder-class-title-row">
+                  <button type="button" class="builder-class-arrow" aria-label="Clase anterior" on:click={()=>builderMoveClass(-1)}>‹</button>
+                  <h4 class="builder-class-title" aria-live="polite" aria-atomic="true">{builderDisplayedClass}</h4>
+                  <button type="button" class="builder-class-arrow" aria-label="Clase siguiente" on:click={()=>builderMoveClass(1)}>›</button>
+                </div>
+                <div class="builder-class-select-row">
+                  <div class="builder-class-tags">
+                    <span>{BUILDER_PRIMARY[builderDisplayedClass]}</span>
+                    <span>Salvaciones: {BUILDER_SAVES[builderDisplayedClass]}</span>
+                    <span>Dado de golpe: d{BUILDER_HIT_DIE[builderDisplayedClass]}</span>
+                  </div>
+                </div>
+                <div class="builder-class-content">
+                  <aside class="builder-class-learn">
+                    <button type="button" class="builder-class-emblem-button" class:chosen={builderClassChosen && builderData.className===builderDisplayedClass} on:click={()=>builderChooseClass(builderDisplayedClass)} aria-label={'Elegir la clase '+builderDisplayedClass}>
+                      <span class="builder-class-emblem-frame">
+                        <img class="builder-class-emblem" src={'/-creacion-personaje-dnd-2024./images/character-creation/classes/individual/class-emblem-'+BUILDER_CLASS_EMBLEMS[builderDisplayedClass]+'.webp'} alt="" />
+                      </span>
+                    </button>
+                    <span>CONOCE LA CLASE</span>
+                    <h5>Acerca del {builderDisplayedClass}</h5>
+                    <p class="builder-class-flyer-description">{BUILDER_CLASS_GUIDANCE[builderDisplayedClass]}</p>
+                    <button type="button" class="builder-flyer-select builder-class-select-action" class:chosen={builderClassChosen && builderData.className===builderDisplayedClass} aria-pressed={builderClassChosen && builderData.className===builderDisplayedClass} on:click={()=>builderChooseClass(builderDisplayedClass)}>{builderClassChosen && builderData.className===builderDisplayedClass ? 'Clase seleccionada' : 'Elegir esta clase'}</button>
+                  </aside>
+                  <div class="builder-class-information">
+                    <section class="builder-class-info-section">
+                      <span>CARACTERÍSTICA PRINCIPAL</span><h5>¿Qué hace destacar esta clase?</h5>
+                      <strong>{BUILDER_PRIMARY[builderDisplayedClass]}</strong>
+                    </section>
+                    <section class="builder-class-info-section">
+                      <span>ESTILO DE JUEGO</span><h5>¿Cómo afrontas las aventuras?</h5>
+                      <strong>{BUILDER_CLASS_PLAYSTYLE[builderDisplayedClass]}</strong>
+                    </section>
+                    <section class="builder-class-info-section">
+                      <span>COMPETENCIAS DE SALVACIÓN</span><h5>¿Qué defensas has entrenado?</h5>
+                      <strong>{BUILDER_SAVES[builderDisplayedClass]}</strong>
+                    </section>
+                    <section class="builder-class-info-section">
+                      <span>RESISTENCIA</span><h5>Dado de golpe</h5>
+                      <strong>d{BUILDER_HIT_DIE[builderDisplayedClass]} · Puntos de golpe iniciales: {BUILDER_HIT_DIE[builderDisplayedClass]} + modificador de Constitución</strong>
+                    </section>
+                  </div>
+                </div>
+              </section>
+                          
+            {:else if builderStep===2}
+              <h3>{builderBackgroundSetup ? '03.1. Elecciones del trasfondo' : '03. Elige tu trasfondo'}</h3>
+              {#if !builderBackgroundSetup}<p class="muted">Tu vida antes de convertirte en aventurero determina competencias, dote de origen y equipo.</p>{/if}
+              
+
+              
+              {#if !builderBackgroundSetup}
+              <section class="builder-background-flyer" class:chosen={builderBackgroundChosen && builderData.background===BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]} aria-label={'Información del trasfondo '+BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]}>
+                <div class="builder-background-topline"><span>MANUAL DEL JUGADOR</span><span class="builder-background-counter" aria-live="polite" aria-atomic="true">{builderBackgroundSlideIndex+1} / {BUILDER_BACKGROUNDS.length}</span></div>
+                <div class="builder-background-title-row">
+                  <button type="button" class="builder-class-arrow" aria-label="Trasfondo anterior" on:click|stopPropagation={()=>builderMoveBackground(-1)}>‹</button>
+                  <h4 class="builder-background-title" aria-live="polite" aria-atomic="true">{BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]}</h4>
+                  <button type="button" class="builder-class-arrow" aria-label="Trasfondo siguiente" on:click|stopPropagation={()=>builderMoveBackground(1)}>›</button>
+                </div>
+                <div class="builder-background-ability-chips">{#each BUILDER_BACKGROUND_DATA[BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]].abilities as ability}<span>{ability}</span>{/each}</div>
+                <div class="builder-background-content">
+                  <aside class="builder-background-learn">
+                    <span>CONOCE EL TRASFONDO</span>
+                    <h5>Acerca de {BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]}</h5>
+                    <p class="builder-background-description">{BUILDER_BACKGROUND_GUIDANCE[BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]]}</p>
+                  </aside>
+                  <div class="builder-background-information">
+                    <section class="builder-background-info-section">
+                      <span>CARACTERÍSTICAS</span><h5>¿En qué destaca tu trasfondo?</h5>
+                      <strong>{BUILDER_BACKGROUND_DATA[BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]].abilities.join(' · ')}</strong>
+                    </section>
+                    <section class="builder-background-info-section">
+                      <span>DOTE DE ORIGEN</span><h5>¿Qué aprendiste?</h5>
+                      <strong>{BUILDER_BACKGROUND_DATA[BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]].feat}</strong>
+                    </section>
+                    <section class="builder-background-info-section">
+                      <span>COMPETENCIAS EN HABILIDADES</span><h5>¿Qué sabes hacer?</h5>
+                      <strong>{BUILDER_BACKGROUND_DATA[BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]].skills.join(' · ')}</strong>
+                    </section>
+                    <section class="builder-background-info-section">
+                      <span>COMPETENCIA EN HERRAMIENTAS</span><h5>¿Qué herramientas utilizas?</h5>
+                      <strong>{BUILDER_BACKGROUND_DATA[BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]].tool}</strong>
+                    </section>
+                    <section class="builder-background-info-section builder-background-equipment-section">
+                      <span>EQUIPO INICIAL</span><h5>¿Qué has conseguido?</h5>
+                      <strong>{BUILDER_BACKGROUND_DATA[BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]].equipmentA}</strong>
+                    </section>
+                  </div>
+                </div>
+                <button type="button" class="builder-flyer-select builder-background-select-action" class:chosen={builderBackgroundChosen && builderData.background===BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]} aria-pressed={builderBackgroundChosen && builderData.background===BUILDER_BACKGROUNDS[builderBackgroundSlideIndex]} on:click={builderChooseBackgroundCard}>{builderBackgroundChosen && builderData.background===BUILDER_BACKGROUNDS[builderBackgroundSlideIndex] ? 'Trasfondo seleccionado' : 'Elegir este trasfondo'}</button>
+              </section>
+              {/if}
+              {#if builderBackgroundSetup && builderBackgroundChosen}
+              {#if ['Habilidoso','Fabricante','Músico'].includes(BUILDER_BACKGROUND_DATA[builderData.background].feat)}
+                <div class="builder-choice-wrapper"><strong>Elecciones de la dote {BUILDER_BACKGROUND_DATA[builderData.background].feat}</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Opciones de la dote del trasfondo</strong><span>{builderData.backgroundFeatChoices.length}/{3}</span></div><div class="builder-checkbox-grid">{#each builderAvailableFeatChoices(BUILDER_BACKGROUND_DATA[builderData.background].feat,'background') as choice}<label class="builder-checkbox" class:builder-choice-blocked={builderFeatChoiceBlocked(BUILDER_BACKGROUND_DATA[builderData.background].feat,'background').includes(choice) && !builderData.backgroundFeatChoices.includes(choice)}><input type="checkbox" checked={builderData.backgroundFeatChoices.includes(choice)} on:change={(event) => builderToggleChoice('backgroundFeatChoices',choice,3,event)} disabled={(!builderData.backgroundFeatChoices.includes(choice) && builderFeatChoiceBlocked(BUILDER_BACKGROUND_DATA[builderData.background].feat,'background').includes(choice)) || (!builderData.backgroundFeatChoices.includes(choice) && builderData.backgroundFeatChoices.length >= (3))} /><span>{choice}</span>{#if builderSkillDescription(choice)}<small class="builder-skill-description">{builderSkillDescription(choice)}</small>{/if}</label>{/each}</div></div></div>
+              {:else if builderMagicInitiateClass(BUILDER_BACKGROUND_DATA[builderData.background].feat)}
+                <p class="muted">Lista de Iniciado en la magia: {builderMagicInitiateClass(BUILDER_BACKGROUND_DATA[builderData.background].feat)}</p>
+                <label>Aptitud mágica de la dote<select bind:value={builderData.backgroundMagicAbility}><option>Inteligencia</option><option>Sabiduría</option><option>Carisma</option></select></label>
+                <div class="builder-choice-wrapper"><strong>Dos trucos de la dote</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Trucos de Iniciado en la magia</strong><span>{builderData.backgroundMagicCantrips.length}/{2}</span></div><div class="builder-checkbox-grid">{#each BUILDER_SPELL_LISTS[builderMagicInitiateClass(BUILDER_BACKGROUND_DATA[builderData.background].feat)].cantrips as spell}<label class="builder-checkbox"><input type="checkbox" checked={builderData.backgroundMagicCantrips.includes(spell)} on:change={(event) => builderToggleChoice('backgroundMagicCantrips',spell,2,event)} disabled={!builderData.backgroundMagicCantrips.includes(spell) && builderData.backgroundMagicCantrips.length >= (2)} /><span>{spell}</span><small class="builder-option-description">{builderSpellInfo(spell)?.level === 0 ? 'Truco' : 'Nivel ' + (builderSpellInfo(spell)?.level ?? '—')} · {builderSpellInfo(spell)?.school || 'Conjuro'}</small><small class="builder-option-description">{builderSpellInfo(spell)?.description || 'Descripción no disponible.'}</small></label>{/each}</div></div></div>
+                <label>Un conjuro de nivel 1 de la dote<select bind:value={builderData.backgroundMagicSpell}><option value="">Elige un conjuro</option>{#each BUILDER_SPELL_LISTS[builderMagicInitiateClass(BUILDER_BACKGROUND_DATA[builderData.background].feat)].level1 as spell}<option>{spell}</option>{/each}</select></label>
+              {/if}
+              {#if BUILDER_BACKGROUND_TOOL_OPTIONS[builderData.background]}
+                <label>Competencia con herramienta del trasfondo<select bind:value={builderData.backgroundToolChoice}><option value="">Elige una opción</option>{#each BUILDER_BACKGROUND_TOOL_OPTIONS[builderData.background] as tool}<option>{tool}</option>{/each}</select></label>
+              {/if}
+              
+            
+              {/if}
+              {:else if builderStep===3}
+              <h3>{builderSpeciesSetup ? '04.1. Elecciones de especie' : '04. Elige tu especie'}</h3>
+              {#if !builderSpeciesSetup}
+              <p class="muted">Explora las especies y sus capacidades antes de elegir.</p>
+              <section class="builder-species-flyer" aria-label={'Información de la especie '+BUILDER_SPECIES[builderSpeciesSlideIndex]}>
+                <div class="builder-species-topline"><span>MANUAL DEL JUGADOR</span><span>ESPECIE DE AVENTURERO</span></div>
+                <div class="builder-species-title-row">
+                  <button type="button" class="builder-class-arrow" aria-label="Especie anterior" on:click={()=>builderMoveSpecies(-1)}>‹</button>
+                  <h4 aria-live="polite" aria-atomic="true">{BUILDER_SPECIES[builderSpeciesSlideIndex]}</h4>
+                  <button type="button" class="builder-class-arrow" aria-label="Especie siguiente" on:click={()=>builderMoveSpecies(1)}>›</button>
+                </div>
+                <div class="builder-species-content">
+                  <aside class="builder-species-learn">
+                    <span>CONOCE LA ESPECIE</span>
+                    <h5>Acerca de los {BUILDER_SPECIES[builderSpeciesSlideIndex]}</h5>
+                    <p class="builder-species-description">{BUILDER_SPECIES_TRAITS[BUILDER_SPECIES[builderSpeciesSlideIndex]]}</p>
+                    <div class="builder-species-lore">
+                      <h5>ORIGEN Y CULTURA</h5>
+                      <p>{BUILDER_SPECIES_LORE[BUILDER_SPECIES[builderSpeciesSlideIndex]]}</p>
+                    </div>
+                  </aside>
+                  <div class="builder-species-information">
+                    <section class="builder-species-info-section">
+                      <span>LINAJE O VARIANTE</span><h5>¿Qué opciones tienes?</h5>
+                      <strong>{BUILDER_SPECIES_CHOICES[BUILDER_SPECIES[builderSpeciesSlideIndex]].length ? BUILDER_SPECIES_CHOICES[BUILDER_SPECIES[builderSpeciesSlideIndex]].join(' · ') : 'No requiere elección de linaje'}</strong>
+                    </section>
+                    <section class="builder-species-info-section">
+                      <span>RASGOS Y CAPACIDADES</span><h5>¿Qué te distingue?</h5>
+                      <strong>{BUILDER_SPECIES_FEATURE_SUMMARY[BUILDER_SPECIES[builderSpeciesSlideIndex]]}</strong>
+                    </section>
+                    <img
+                      class="builder-species-art"
+                      src={'/-creacion-personaje-dnd-2024./images/character-creation/' + ({
+                        'Aasimar': 'aasimar.webp',
+                        'Dracónido': 'dragones.webp',
+                        'Enano': 'enanos.webp',
+                        'Elfo': 'elfos.webp',
+                        'Gnomo': 'gnomo.webp',
+                        'Goliat': 'golat.webp',
+                        'Mediano': 'medianos.webp',
+                        'Humano': 'humanos.webp',
+                        'Orco': 'orcos.webp',
+                        'Tiefling': 'tieflings.webp'
+                      }[BUILDER_SPECIES[builderSpeciesSlideIndex]])}
+                      alt={'Ilustración de ' + BUILDER_SPECIES[builderSpeciesSlideIndex]}
+                      loading="eager"
+                    />
+                  </div>
+                </div>
+                <span class="builder-background-counter" aria-live="polite" aria-atomic="true">{builderSpeciesSlideIndex+1} de {BUILDER_SPECIES.length}</span>
+                <button type="button" class="builder-flyer-select builder-species-select-action" class:chosen={builderSpeciesChosen && builderData.species===BUILDER_SPECIES[builderSpeciesSlideIndex]} aria-pressed={builderSpeciesChosen && builderData.species===BUILDER_SPECIES[builderSpeciesSlideIndex]} on:click={()=>builderChooseSpecies(BUILDER_SPECIES[builderSpeciesSlideIndex])}>{builderSpeciesChosen && builderData.species===BUILDER_SPECIES[builderSpeciesSlideIndex] ? 'Especie seleccionada' : 'Elegir esta especie'}</button>
+              </section>
+              {/if}
+              {#if builderSpeciesSetup && builderSpeciesChosen}
+              <div class="builder-name-block">
+                <label>Nombre del personaje<input bind:value={builderData.name} placeholder="Escribe el nombre de tu aventurero" /></label>
+                <div class="name-generator-controls">
+                  <label>Estilo de nombre<select bind:value={nameGender}><option value="Hombre">Masculino</option><option value="Mujer">Femenino</option><option value="Otro">Neutro</option></select></label>
+                  <button class="secondary name-generator-button" type="button" disabled={nameGenerating} on:click={generateCharacterName}>{nameGenerating ? 'Generando…' : 'Generar sugerencia'}</button>
+                </div>
+                <p class="hint">El nombre se define aquí y se conserva durante toda la creación. Sugerencias generadas con <a href="https://cuename.com/" target="_blank" rel="noreferrer">Cuename</a>.</p>
+              </div>
+              {#if BUILDER_SPECIES_CHOICES[builderData.species].length > 0}
+                <div class="builder-lineage-picker">
+                  <label>{builderData.species === 'Dracónido' ? 'Linaje dracónico' : builderData.species === 'Elfo' ? 'Linaje élfico' : builderData.species === 'Gnomo' ? 'Linaje gnomo' : builderData.species === 'Goliat' ? 'Linaje gigante' : 'Legado infernal'}
+                    <select bind:value={builderData.speciesChoice}><option value="">Elige una opción</option>{#each BUILDER_SPECIES_CHOICES[builderData.species] as choice}<option>{choice}</option>{/each}</select>
+                  </label>
+                  {#if builderData.speciesChoice}
+                    <aside class="builder-lineage-explanation">
+                      <span>QUÉ SIGNIFICA ESTE LINAJE</span>
+                      <h4>{builderData.speciesChoice}</h4>
+                      <p>{BUILDER_SPECIES_LINEAGE_DETAILS[builderData.speciesChoice] || 'Esta variante define parte de tu herencia y las capacidades especiales descritas en los rasgos de tu especie.'}</p>
+                    </aside>
+                  {:else}
+                    <p class="builder-lineage-prompt">Selecciona un linaje para consultar su origen y los efectos que aporta a tu personaje.</p>
+                  {/if}
+                </div>
+              {/if}
+              {#if ['Aasimar','Humano','Tiefling'].includes(builderData.species)}
+                <label>Tamaño<select bind:value={builderData.speciesSize}><option value="">Elige el tamaño</option><option>Mediano</option><option>Pequeño</option></select></label>
+              {/if}
+              {#if ['Elfo','Gnomo','Tiefling'].includes(builderData.species)}
+                <label>Aptitud mágica de linaje<select bind:value={builderData.speciesMagicAbility}><option value="">Elige la característica</option><option>Inteligencia</option><option>Sabiduría</option><option>Carisma</option></select></label>
+              {/if}
+               {#if builderData.species === 'Elfo'}
+                <label>Competencia adicional del elfo<select bind:value={builderData.speciesSkill}><option value="">Elige una habilidad</option>{#each builderAvailableSpeciesSkills() as skill}<option disabled={builderSkillChoiceBlocked(skill,'species') && skill!==builderData.speciesSkill}>{skill}</option>{/each}</select></label>
+              {/if}
+              {#if builderData.species === 'Humano'}
+                <label>Ganas competencia en una habilidad adicional<select bind:value={builderData.speciesSkill}><option value="">Elige una habilidad</option>{#each builderAvailableSpeciesSkills() as skill}<option>{skill}</option>{/each}</select></label>
+                <label>Dote de origen adicional humana<select bind:value={builderData.speciesExtraFeat} on:change={() => { builderData.speciesFeatChoices = []; builderData.speciesMagicCantrips = []; builderData.speciesMagicSpell = ''; }}>{#each BUILDER_FEATS.filter(feat => feat !== BUILDER_BACKGROUND_DATA[builderData.background].feat) as feat}<option>{feat}</option>{/each}</select></label>
+                {#if ['Habilidoso','Fabricante','Músico'].includes(builderData.speciesExtraFeat)}
+                  <div class="builder-choice-wrapper"><strong>Elecciones de la dote adicional</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Opciones de la dote adicional humana</strong><span>{builderData.speciesFeatChoices.length}/{3}</span></div><div class="builder-checkbox-grid">{#each builderAvailableFeatChoices(builderData.speciesExtraFeat,'species') as choice}<label class="builder-checkbox" class:builder-choice-blocked={builderFeatChoiceBlocked(builderData.speciesExtraFeat,'species').includes(choice) && !builderData.speciesFeatChoices.includes(choice)}><input type="checkbox" checked={builderData.speciesFeatChoices.includes(choice)} on:change={(event) => builderToggleChoice('speciesFeatChoices',choice,3,event)} disabled={(!builderData.speciesFeatChoices.includes(choice) && builderFeatChoiceBlocked(builderData.speciesExtraFeat,'species').includes(choice)) || (!builderData.speciesFeatChoices.includes(choice) && builderData.speciesFeatChoices.length >= (3))} /><span>{choice}</span>{#if builderSkillDescription(choice)}<small class="builder-skill-description">{builderSkillDescription(choice)}</small>{/if}</label>{/each}</div></div></div>
+                {:else if builderMagicInitiateClass(builderData.speciesExtraFeat)}
+                  <label>Aptitud mágica de la dote adicional<select bind:value={builderData.speciesFeatMagicAbility}><option>Inteligencia</option><option>Sabiduría</option><option>Carisma</option></select></label>
+                  <div class="builder-choice-wrapper"><strong>Dos trucos de la dote adicional</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Trucos de la dote adicional humana</strong><span>{builderData.speciesMagicCantrips.length}/{2}</span></div><div class="builder-checkbox-grid">{#each BUILDER_SPELL_LISTS[builderMagicInitiateClass(builderData.speciesExtraFeat)].cantrips as spell}<label class="builder-checkbox"><input type="checkbox" checked={builderData.speciesMagicCantrips.includes(spell)} on:change={(event) => builderToggleChoice('speciesMagicCantrips',spell,2,event)} disabled={!builderData.speciesMagicCantrips.includes(spell) && builderData.speciesMagicCantrips.length >= (2)} /><span>{spell}</span><small class="builder-option-description">{builderSpellInfo(spell)?.level === 0 ? 'Truco' : 'Nivel ' + (builderSpellInfo(spell)?.level ?? '—')} · {builderSpellInfo(spell)?.school || 'Conjuro'}</small><small class="builder-option-description">{builderSpellInfo(spell)?.description || 'Descripción no disponible.'}</small></label>{/each}</div></div></div>
+                  <label>Un conjuro de nivel 1 de la dote adicional<select bind:value={builderData.speciesMagicSpell}><option value="">Elige un conjuro</option>{#each BUILDER_SPELL_LISTS[builderMagicInitiateClass(builderData.speciesExtraFeat)].level1 as spell}<option>{spell}</option>{/each}</select></label>
+                {/if}
+              {/if}
+
+              {/if}
+              
+              {:else if builderStep===4}
+              <h3>05. Distribuye tus características</h3>
+              <p class="muted">Elige cómo generar las seis puntuaciones. Los aumentos del trasfondo se aplican en la etapa siguiente.</p>
+              
+
+              
+              <label>Método para determinar las puntuaciones<select bind:value={builderData.method} on:change={(event)=>builderSetAbilityMethod(event)}><option value="standard">Arreglo estándar (15, 14, 13, 12, 10, 8)</option><option value="pointBuy">Compra de puntos (27 puntos)</option><option value="rolled">Tirada (4d6, descartar el menor)</option><option value="free">Creación libre (valores personalizados)</option></select></label>
+              {#if builderData.method === 'rolled'}
+                <p class="hint">Cada característica se tira una sola vez con 4d6, descartando el dado menor. El resultado de Dice+ se asigna automáticamente y no se puede modificar. Tiradas completadas: {builderRolledScores.length}/6.</p>
+              {/if}
+              <div class="builder-ability-grid">
+                {#each BUILDER_ABILITY_NAMES as ability}
+                  <div class="builder-ability-card"><strong>{ability}</strong>
+                    {#if builderData.method === 'standard'}
+                      <select aria-label={'Puntuación de '+ability} value={builderData.abilities[ability]} on:change={(event)=>builderSetStandardAbility(ability,Number(event.currentTarget.value))}>{#each BUILDER_STANDARD as score}<option value={score}>{score}</option>{/each}</select>
+                    {:else if builderData.method === 'pointBuy'}
+                      <div class="builder-ability-stepper"><button type="button" class="secondary ability-plus" aria-label={'Subir '+ability} on:click={()=>builderAdjustPointBuy(ability,1)} disabled={Number(builderData.abilities[ability])>=15||builderPointCost()-BUILDER_POINT_COST[Number(builderData.abilities[ability])]+BUILDER_POINT_COST[Number(builderData.abilities[ability])+1]>27}>+</button><strong>{builderData.abilities[ability]}</strong><button type="button" class="secondary ability-minus" aria-label={'Bajar '+ability} on:click={()=>builderAdjustPointBuy(ability,-1)} disabled={Number(builderData.abilities[ability])<=8}>−</button></div>
+                    {:else if builderData.method === 'rolled'}
+                      <div class="builder-ability-stepper"><strong>{builderData.abilities[ability] || 0}</strong><button type="button" class="secondary" on:click={()=>builderRollAbility(ability)} disabled={builderRolledScoresByAbility[ability] !== undefined || Boolean(builderRollingAbility) || !obrReady}>{builderRollingAbility === ability ? 'Tirando…' : builderRolledScoresByAbility[ability] !== undefined ? 'Tirada hecha' : 'Tirar en Dice+'}</button></div>
+                    {:else}
+                      <input type="number" min="1" max="20" step="1" bind:value={builderData.abilities[ability]} />
+                    {/if}
+                    <small class="muted">Modificador: {builderModifier(Number(builderData.abilities[ability]) || 10) >= 0 ? '+' : ''}{builderModifier(Number(builderData.abilities[ability]) || 10)}</small>
+                  </div>
+                {/each}
+              </div>
+              {#if builderData.method === 'pointBuy'}
+                <p class="hint" role="status" aria-live="polite" aria-atomic="true">Puntos utilizados: <strong>{builderCurrentPointCost} / 27</strong> · Puntos disponibles: <strong>{27-builderCurrentPointCost}</strong>. El total se actualiza al modificar cada característica. Puedes bajar una puntuación para recuperar puntos.</p>
+              {:else if builderData.method === 'standard'}
+                <p class="hint">Distribución sugerida para {builderData.className}. Asigna cada valor una sola vez; al cambiar uno, el valor anterior pasa a la característica que tenía el valor elegido.</p>
+              {:else if builderData.method === 'rolled'}
+                <p class="hint">Los resultados se guardan por característica. No puedes repetir ni modificar una tirada. Completa las seis para continuar.</p>
+              {:else}
+                <p class="hint">Asigna manualmente cualquier puntuación entre 1 y 20. Este método no aplica límites de arreglo estándar ni compra de puntos.</p>
+              {/if}
+              
+            {:else if builderStep===5}
+              <h3>06. Aumentos de características del trasfondo</h3>
+              <p class="muted">Aplica los aumentos permitidos por tu trasfondo y comprueba los nuevos modificadores.</p>
+              <h4>Distribución de los aumentos de característica</h4>
+              <p class="muted">El manual permite aumentar una de las tres características del trasfondo en 2 y otra distinta en 1, o aumentar las tres en 1. No se puede superar 20.</p>
+              <label>Distribución<select bind:value={builderData.abilityIncreaseMode}><option value="two">+2 a una característica y +1 a otra distinta</option><option value="three">+1 a cada una de las tres características</option></select></label>
+              {#if builderData.abilityIncreaseMode === 'two'}
+                <label>Característica que recibe +2<select bind:value={builderData.abilityIncrease2}>{#each BUILDER_BACKGROUND_DATA[builderData.background].abilities as ability}<option>{ability}</option>{/each}</select></label>
+                <label>Característica distinta que recibe +1<select bind:value={builderData.abilityIncrease1}>{#each BUILDER_BACKGROUND_DATA[builderData.background].abilities.filter(a => a !== builderData.abilityIncrease2) as ability}<option>{ability}</option>{/each}</select></label>
+              {:else}
+                <p>{BUILDER_BACKGROUND_DATA[builderData.background].abilities.join(', ')} reciben +1 cada una.</p>
+              {/if}
+              
+              <div class="builder-info" role="group" aria-label="Valores de característica después de los aumentos"><strong>Valores resultantes</strong>{#each BUILDER_ABILITY_NAMES as ability}<p>{ability}: {builderData.abilities[ability]} → {builderAdjustedAbilities()[ability]}</p>{/each}</div>
+            {:else if builderStep===6}
+              <h3>07. Competencias</h3>
+              <p class="muted">Reúne las competencias de clase, trasfondo y especie. Las salvaciones se conceden automáticamente por clase.</p>
+              
+              <div class="builder-info"><strong>Habilidades automáticas del trasfondo</strong><p>{BUILDER_BACKGROUND_DATA[builderData.background].skills.join(' y ')}</p><strong>Elige {BUILDER_CLASS_SKILLS[builderData.className].count} competencias de clase</strong></div>
+              <div class="builder-choice-wrapper" role="group" aria-label="Selección de competencias de habilidad de clase"><strong>Competencias de clase: elige {BUILDER_CLASS_SKILLS[builderData.className].count} habilidades</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Habilidades disponibles</strong><span aria-live="polite" aria-atomic="true">{builderData.classSkillChoices.filter(Boolean).length} de {BUILDER_CLASS_SKILLS[builderData.className].count} seleccionadas</span></div><div class="builder-checkbox-grid">{#each BUILDER_CLASS_SKILLS[builderData.className].options as skill}<label class="builder-checkbox" class:builder-choice-blocked={builderSkillChoiceBlocked(skill,'class') && !builderData.classSkillChoices.includes(skill)}><input type="checkbox" checked={builderData.classSkillChoices.includes(skill)} on:change={(event) => builderToggleChoice('classSkillChoices',skill,BUILDER_CLASS_SKILLS[builderData.className].count,event)} disabled={(!builderData.classSkillChoices.includes(skill) && builderSkillChoiceBlocked(skill,'class')) || (!builderData.classSkillChoices.includes(skill) && builderData.classSkillChoices.filter(Boolean).length >= BUILDER_CLASS_SKILLS[builderData.className].count)} /><span>{skill}</span><small class="builder-skill-description">{builderSkillDescription(skill)}</small></label>{/each}</div></div></div>
+              
+              
+              <div class="builder-info"><strong>Rasgos automáticos de {builderData.className}</strong><p>{BUILDER_CLASS_DATA[builderData.className].features}</p><p><strong>Competencias de herramientas:</strong> {BUILDER_CLASS_DATA[builderData.className].tool}</p></div>
+              {#if BUILDER_CLASS_DATA[builderData.className].specialOptions.length > 0}
+                <label>{BUILDER_CLASS_DATA[builderData.className].specialLabel}<select bind:value={builderData.classSpecialChoice} on:change={()=>builderSetClassSpellSelectionMode(builderData.classSpellSelectionMode)}><option value="">Elige una opción</option>{#each BUILDER_CLASS_DATA[builderData.className].specialOptions as option}<option>{option}</option>{/each}</select></label>
+              {/if}
+              {#if builderData.className === 'Pícaro'}
+                <div class="builder-choice-wrapper"><strong>Pericia: elige 2 habilidades en las que ya seas competente</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Pericias</strong><span aria-live="polite" aria-atomic="true">{builderData.classExpertise.length} de 2 seleccionadas</span></div><div class="builder-checkbox-grid">{#each [...BUILDER_BACKGROUND_DATA[builderData.background].skills,...builderData.classSkillChoices.filter(Boolean),builderData.speciesSkill,...builderData.backgroundFeatChoices.filter(choice => BUILDER_SKILL_OPTIONS.includes(choice)),...builderData.speciesFeatChoices.filter(choice => BUILDER_SKILL_OPTIONS.includes(choice))].filter(Boolean) as skill}<label class="builder-checkbox"><input type="checkbox" checked={builderData.classExpertise.includes(skill)} on:change={(event) => builderToggleChoice('classExpertise',skill,2,event)} disabled={!builderData.classExpertise.includes(skill) && builderData.classExpertise.length >= (2)} /><span>{skill}</span><small class="builder-skill-description">{builderSkillDescription(skill)}</small></label>{/each}</div></div></div>
+              {/if}
+              {#if BUILDER_CLASS_DATA[builderData.className].weaponCount > 0}
+                <div class="builder-choice-wrapper"><strong>Maestrías con armas ({BUILDER_CLASS_DATA[builderData.className].weaponCount})</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Maestrías con armas</strong><span aria-live="polite" aria-atomic="true">{builderData.weaponMasteries.length} de {BUILDER_CLASS_DATA[builderData.className].weaponCount} seleccionadas</span></div><div class="builder-checkbox-grid">{#each getAllowedWeaponMasteries(builderData.className,BUILDER_WEAPON_MASTERY_OPTIONS) as weapon}<label class="builder-checkbox"><input type="checkbox" checked={builderData.weaponMasteries.includes(weapon)} on:change={(event) => builderToggleChoice('weaponMasteries',weapon,BUILDER_CLASS_DATA[builderData.className].weaponCount,event)} disabled={!builderData.weaponMasteries.includes(weapon) && builderData.weaponMasteries.length >= (BUILDER_CLASS_DATA[builderData.className].weaponCount)} /><span>{weapon}</span></label>{/each}</div></div></div>
+                <small class="muted">Selecciona los tipos de arma indicados por tu clase. Las opciones se guardan en la ficha.</small>
+              {/if}
+              {#if builderData.className === 'Bardo'}
+                <div class="builder-choice-wrapper"><strong>Instrumentos musicales competentes</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Competencias con herramientas</strong><span aria-live="polite" aria-atomic="true">{builderData.classToolsChoices.length} de 3 seleccionadas</span></div><div class="builder-checkbox-grid">{#each BUILDER_MUSICAL_INSTRUMENTS.filter(tool => ![builderBackgroundToolDisplay(),...builderData.backgroundFeatChoices,...builderData.speciesFeatChoices].includes(tool)||builderData.classToolsChoices.includes(tool)) as tool}<label class="builder-checkbox"><input type="checkbox" checked={builderData.classToolsChoices.includes(tool)} on:change={(event) => builderToggleChoice('classToolsChoices',tool,3,event)} disabled={!builderData.classToolsChoices.includes(tool) && builderData.classToolsChoices.length >= 3} /><span>{tool}</span></label>{/each}</div></div></div>
+              {:else if builderData.className === 'Monje'}
+                <div class="builder-choice-wrapper"><strong>Competencia con herramientas</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Competencias con herramientas</strong><span aria-live="polite" aria-atomic="true">{builderData.classToolsChoices.length} de 1 seleccionada</span></div><div class="builder-checkbox-grid">{#each [...BUILDER_ARTISAN_TOOLS,...BUILDER_MUSICAL_INSTRUMENTS].filter(tool => ![builderBackgroundToolDisplay(),...builderData.backgroundFeatChoices,...builderData.speciesFeatChoices].includes(tool)||builderData.classToolsChoices.includes(tool)) as tool}<label class="builder-checkbox"><input type="checkbox" checked={builderData.classToolsChoices.includes(tool)} on:change={(event) => builderToggleChoice('classToolsChoices',tool,1,event)} disabled={!builderData.classToolsChoices.includes(tool) && builderData.classToolsChoices.length >= (1)} /><span>{tool}</span></label>{/each}</div></div></div>
+              {/if}
+              
+              
+            {:else if builderStep===7}
+              <h3>08. Equipo inicial</h3>
+              <p class="muted">Selecciona los paquetes de equipo del trasfondo y de la clase.</p>
+              <div class="builder-choice-wrapper" role="radiogroup" aria-label="Elección de equipo del trasfondo"><strong>Equipo del trasfondo</strong><label class="builder-checkbox"><input type="radio" name="background-equipment" value="A" bind:group={builderData.backgroundEquipment} /><span><b>A — Equipo:</b> {builderBackgroundEquipmentA()}</span></label><label class="builder-checkbox"><input type="radio" name="background-equipment" value="B" bind:group={builderData.backgroundEquipment} /><span><b>B — Oro:</b> 50 po en monedas; no recibes los objetos del paquete A.</span></label></div>
+              <div class="builder-info"><small>Los aumentos se aplican automáticamente a las puntuaciones base y quedan reflejados en la ficha final.</small></div>
+                        
+              <div class="builder-choice-wrapper" role="radiogroup" aria-label="Elección de equipo inicial de {builderData.className}"><strong>Equipo inicial de {builderData.className}</strong><label class="builder-checkbox"><input type="radio" name="class-equipment" value="A" bind:group={builderData.classEquipmentChoice} /><span><b>A — Equipo inicial:</b> {BUILDER_CLASS_DATA[builderData.className].equipmentA}</span></label><label class="builder-checkbox"><input type="radio" name="class-equipment" value="B" bind:group={builderData.classEquipmentChoice} /><span><b>B — {builderData.className === 'Guerrero' ? 'Equipo alternativo' : 'Oro'}:</b> {BUILDER_CLASS_DATA[builderData.className].equipmentB}{builderData.className === 'Guerrero' ? '' : '; recibes estas monedas en lugar de los objetos del equipo A'}.</span></label>{#if builderData.className === 'Guerrero'}<label class="builder-checkbox"><input type="radio" name="class-equipment" value="C" bind:group={builderData.classEquipmentChoice} /><span><b>C — Oro:</b> 155 po; no recibes los objetos de A ni B.</span></label>{/if}</div>
+              
+            {:else if builderStep===8}
+              <h3>09. Magia y conjuros</h3>
+              <p class="muted">Solo aparecen las elecciones mágicas que corresponden a tu clase. Las elecciones de dotes y linajes permanecen junto a su origen.</p>
+              {#if BUILDER_CLASS_DATA[builderData.className].cantrips>0 || BUILDER_CLASS_DATA[builderData.className].spells>0}
+                <div class="builder-choice-wrapper" role="radiogroup" aria-label="Método de selección de magia de clase">
+                  <strong>¿Cómo quieres elegir la magia de clase?</strong>
+                  <div class="builder-checkbox-grid">
+                    <label class="builder-checkbox"><input type="radio" name="class-spell-selection-mode" checked={builderData.classSpellSelectionMode==='manual'} on:change={()=>builderSetClassSpellSelectionMode('manual')} /><span>Elegir conjuros manualmente</span><small class="builder-option-description">Selecciona cada truco y conjuro de las listas de tu clase.</small></label>
+                    <label class="builder-checkbox"><input type="radio" name="class-spell-selection-mode" checked={builderData.classSpellSelectionMode==='suggested'} on:change={()=>builderSetClassSpellSelectionMode('suggested')} /><span>Usar lista de conjuros sugerida</span><small class="builder-option-description">Carga automáticamente una selección inicial para tu clase. Puedes modificarla después.</small></label>
+                  </div>
+                </div>
+              {/if}
+              {#if builderData.className === 'Brujo' && builderData.classSpecialChoice === 'Pacto del grimorio'}
+                <div class="builder-info"><strong>Pacto del grimorio</strong><p>Elige tres trucos y dos conjuros de nivel 1 con la etiqueta de ritual. Estos se añaden a los beneficios de tu invocación.</p></div>
+                <div class="builder-choice-wrapper" role="group" aria-label="Trucos del grimorio"><strong>Trucos del grimorio</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Trucos del grimorio</strong><span aria-live="polite" aria-atomic="true">{builderData.warlockTomeCantrips.length}/{3}</span></div><div class="builder-checkbox-grid">{#each BUILDER_TOME_CANTRIPS.filter(spell => !builderData.selectedCantrips.includes(spell)) as spell}<label class="builder-checkbox"><input type="checkbox" checked={builderData.warlockTomeCantrips.includes(spell)} on:change={(event) => builderToggleChoice('warlockTomeCantrips',spell,3,event)} disabled={!builderData.warlockTomeCantrips.includes(spell) && builderData.warlockTomeCantrips.length >= (3)} /><span>{spell}</span><small class="builder-option-description">{builderSpellInfo(spell)?.level === 0 ? 'Truco' : 'Nivel ' + (builderSpellInfo(spell)?.level ?? '—')} · {builderSpellInfo(spell)?.school || 'Conjuro'}</small><small class="builder-option-description">{builderSpellInfo(spell)?.description || 'Descripción no disponible.'}</small></label>{/each}</div></div></div>
+                <div class="builder-choice-wrapper" role="group" aria-label="Conjuros rituales del grimorio"><strong>Conjuros rituales de nivel 1</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Conjuros rituales del grimorio</strong><span aria-live="polite" aria-atomic="true">{builderData.warlockTomeRituals.length}/{2}</span></div><div class="builder-checkbox-grid">{#each BUILDER_TOME_RITUALS.filter(spell => !builderData.selectedSpells.includes(spell)) as spell}<label class="builder-checkbox"><input type="checkbox" checked={builderData.warlockTomeRituals.includes(spell)} on:change={(event) => builderToggleChoice('warlockTomeRituals',spell,2,event)} disabled={!builderData.warlockTomeRituals.includes(spell) && builderData.warlockTomeRituals.length >= (2)} /><span>{spell}</span><small class="builder-option-description">{builderSpellInfo(spell)?.level === 0 ? 'Truco' : 'Nivel ' + (builderSpellInfo(spell)?.level ?? '—')} · {builderSpellInfo(spell)?.school || 'Conjuro'}</small><small class="builder-option-description">{builderSpellInfo(spell)?.description || 'Descripción no disponible.'}</small></label>{/each}</div></div></div>
+              {/if}
+              {#if BUILDER_CLASS_DATA[builderData.className].cantrips > 0}
+                <div class="builder-choice-wrapper" role="group" aria-label="Selección de trucos de clase"><strong>Trucos ({builderData.selectedCantrips.length}/{BUILDER_CLASS_DATA[builderData.className].cantrips + ((builderData.className === 'Clérigo' && builderData.classSpecialChoice === 'Taumaturgo') || (builderData.className === 'Druida' && builderData.classSpecialChoice === 'Naturalista') ? 1 : 0)})</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Trucos de clase</strong><span aria-live="polite" aria-atomic="true">{builderData.selectedCantrips.length}/{BUILDER_CLASS_DATA[builderData.className].cantrips + (((builderData.className === 'Clérigo' && builderData.classSpecialChoice === 'Taumaturgo') || (builderData.className === 'Druida' && builderData.classSpecialChoice === 'Naturalista')) ? 1 : 0)}</span></div><div class="builder-checkbox-grid">{#each BUILDER_SPELL_LISTS[builderData.className].cantrips as spell}<label class="builder-checkbox"><input type="checkbox" checked={builderData.selectedCantrips.includes(spell)} on:change={(event) => builderToggleChoice('selectedCantrips',spell,BUILDER_CLASS_DATA[builderData.className].cantrips + (((builderData.className === 'Clérigo' && builderData.classSpecialChoice === 'Taumaturgo') || (builderData.className === 'Druida' && builderData.classSpecialChoice === 'Naturalista')) ? 1 : 0),event)} disabled={!builderData.selectedCantrips.includes(spell) && builderData.selectedCantrips.length >= (BUILDER_CLASS_DATA[builderData.className].cantrips + (((builderData.className === 'Clérigo' && builderData.classSpecialChoice === 'Taumaturgo') || (builderData.className === 'Druida' && builderData.classSpecialChoice === 'Naturalista')) ? 1 : 0))} /><span>{spell}</span><small class="builder-option-description">{builderSpellInfo(spell)?.level === 0 ? 'Truco' : 'Nivel ' + (builderSpellInfo(spell)?.level ?? '—')} · {builderSpellInfo(spell)?.school || 'Conjuro'}</small><small class="builder-option-description">{builderSpellInfo(spell)?.description || 'Descripción no disponible.'}</small></label>{/each}</div></div></div>
+              {/if}
+              {#if BUILDER_CLASS_DATA[builderData.className].spells > 0}
+                {#if builderData.className === 'Mago'}
+                  <div class="builder-choice-wrapper" role="group" aria-label="Libro de conjuros del mago"><strong>Libro de conjuros: elige 6 conjuros de nivel 1</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Libro de conjuros</strong><span aria-live="polite" aria-atomic="true">{builderData.wizardSpellbook.length}/{6}</span></div><div class="builder-checkbox-grid">{#each BUILDER_SPELL_LISTS.Mago.level1 as spell}<label class="builder-checkbox"><input type="checkbox" checked={builderData.wizardSpellbook.includes(spell)} on:change={(event) => builderToggleChoice('wizardSpellbook',spell,6,event)} disabled={!builderData.wizardSpellbook.includes(spell) && builderData.wizardSpellbook.length >= (6)} /><span>{spell}</span><small class="builder-option-description">{builderSpellInfo(spell)?.level === 0 ? 'Truco' : 'Nivel ' + (builderSpellInfo(spell)?.level ?? '—')} · {builderSpellInfo(spell)?.school || 'Conjuro'}</small><small class="builder-option-description">{builderSpellInfo(spell)?.description || 'Descripción no disponible.'}</small></label>{/each}</div></div></div>
+                  <div class="builder-choice-wrapper" role="group" aria-label="Conjuros preparados del mago"><strong>Conjuros preparados</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Conjuros de nivel 1 preparados</strong><span aria-live="polite" aria-atomic="true">{builderData.selectedSpells.length}/{builderData.className === 'Mago' ? 4 : BUILDER_CLASS_DATA[builderData.className].spells}</span></div><div class="builder-checkbox-grid">{#each builderData.wizardSpellbook as spell}<label class="builder-checkbox"><input type="checkbox" checked={builderData.selectedSpells.includes(spell)} on:change={(event) => builderToggleChoice('selectedSpells',spell,builderData.className === 'Mago' ? 4 : BUILDER_CLASS_DATA[builderData.className].spells,event)} disabled={!builderData.selectedSpells.includes(spell) && builderData.selectedSpells.length >= (builderData.className === 'Mago' ? 4 : BUILDER_CLASS_DATA[builderData.className].spells)} /><span>{spell}</span><small class="builder-option-description">{builderSpellInfo(spell)?.level === 0 ? 'Truco' : 'Nivel ' + (builderSpellInfo(spell)?.level ?? '—')} · {builderSpellInfo(spell)?.school || 'Conjuro'}</small><small class="builder-option-description">{builderSpellInfo(spell)?.description || 'Descripción no disponible.'}</small></label>{/each}</div></div></div>
+                {:else}
+                  <div class="builder-choice-wrapper" role="group" aria-label="Conjuros preparados de clase"><strong>Conjuros de nivel 1 preparados ({builderData.selectedSpells.length}/{BUILDER_CLASS_DATA[builderData.className].spells})</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Conjuros de nivel 1 preparados</strong><span aria-live="polite" aria-atomic="true">{builderData.selectedSpells.length}/{builderData.className === 'Mago' ? 4 : BUILDER_CLASS_DATA[builderData.className].spells}</span></div><div class="builder-checkbox-grid">{#each BUILDER_SPELL_LISTS[builderData.className].level1 as spell}<label class="builder-checkbox"><input type="checkbox" checked={builderData.selectedSpells.includes(spell)} on:change={(event) => builderToggleChoice('selectedSpells',spell,builderData.className === 'Mago' ? 4 : BUILDER_CLASS_DATA[builderData.className].spells,event)} disabled={!builderData.selectedSpells.includes(spell) && builderData.selectedSpells.length >= (builderData.className === 'Mago' ? 4 : BUILDER_CLASS_DATA[builderData.className].spells)} /><span>{spell}</span><small class="builder-option-description">{builderSpellInfo(spell)?.level === 0 ? 'Truco' : 'Nivel ' + (builderSpellInfo(spell)?.level ?? '—')} · {builderSpellInfo(spell)?.school || 'Conjuro'}</small><small class="builder-option-description">{builderSpellInfo(spell)?.description || 'Descripción no disponible.'}</small></label>{/each}</div></div></div>
+                {/if}
+              {/if}
+            
+            {:else if builderStep===9}
+              <h3>10. Idiomas</h3>
+              <p class="muted">Selecciona los idiomas adicionales y evita repetir los que ya conoces.</p>
+              
+              
+              <div class="builder-choice-wrapper" role="group" aria-label="Selección de dos idiomas adicionales"><strong>Dos idiomas adicionales (además del común)</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Idiomas adicionales</strong><span aria-live="polite" aria-atomic="true">{builderData.languages.length}/{2}</span></div><div class="builder-checkbox-grid">{#each BUILDER_STANDARD_LANGUAGES as language}<label class="builder-checkbox"><input type="checkbox" checked={builderData.languages.includes(language)} on:change={(event) => builderToggleChoice('languages',language,2,event)} disabled={!builderData.languages.includes(language) && builderData.languages.length >= (2)} /><span>{language}</span></label>{/each}</div></div></div>
+              {#if builderData.className === 'Pícaro'}
+                <label>Idioma adicional de pícaro ({builderData.rogueLanguage ? 1 : 0}/1)<select bind:value={builderData.rogueLanguage}><option value="">Elige un idioma</option>{#each BUILDER_LANGUAGES.filter(language => !builderData.languages.includes(language) && language !== 'Jerga de ladrones') as language}<option>{language}</option>{/each}</select></label>
+              {/if}
+
+
+            
+            {:else if builderStep===10}
+              
+              <h3>11. Detalles del personaje</h3>
+              <p class="muted">Información narrativa opcional. El alineamiento describe la conducta del personaje; no limita sus decisiones.</p>
+              <label>Alineamiento<select bind:value={builderData.alignment}><option>Legal bueno</option><option>Neutral bueno</option><option>Caótico bueno</option><option>Legal neutral</option><option>Neutral</option><option>Caótico neutral</option><option>Legal malvado</option><option>Neutral malvado</option><option>Caótico malvado</option></select></label>
+              
+              <label>Edad<input bind:value={builderData.age} placeholder="Edad" /></label>
+              <label>Altura<input bind:value={builderData.height} placeholder="Altura" /></label>
+              <label>Apariencia<textarea bind:value={builderData.appearance} placeholder="Describe su apariencia" rows="2"></textarea></label>
+              <div class="builder-actions"><button type="button" class="secondary" on:click={builderGenerateBackgroundCharacteristics}>Generar características de trasfondo</button></div>
+              <label>Personalidad<textarea bind:value={builderData.personality} placeholder="Dos rasgos de personalidad, uno por línea" rows="3"></textarea></label>
+              <label>Ideales<textarea bind:value={builderData.ideals} placeholder="Ideales" rows="2"></textarea></label>
+              <label>Vínculos<textarea bind:value={builderData.bonds} placeholder="Vínculos" rows="2"></textarea></label>
+              <label>Defectos<textarea bind:value={builderData.flaws} placeholder="Defectos" rows="2"></textarea></label>
+            {:else if builderStep===11}
+              
+              <h3>12. Revisión y creación</h3>
+              <p class="muted">Comprueba tus elecciones antes de generar la hoja definitiva.</p>
+              <div class="builder-review" role="region" aria-label="Resumen del personaje antes de guardar">
+                <section class="builder-review-identity">
+                  <span class="builder-review-kicker">AVENTURERO · NIVEL 1</span>
+                  <h4>{builderData.name || 'Personaje sin nombre'}</h4>
+                  <p>{builderData.species || 'Especie pendiente'} <span>·</span> {builderData.className || 'Clase pendiente'} <span>·</span> {builderData.background || 'Trasfondo pendiente'}</p>
+                </section>
+                <section class="builder-review-section">
+                  <h4>Características</h4>
+                  <div class="builder-review-stats">
+                    {#each BUILDER_ABILITY_NAMES as ability}
+                      <div class="builder-review-stat">
+                        <span>{ability}</span>
+                        <strong>{builderAdjustedAbilities()[ability]}</strong>
+                        <small>{builderModifier(builderAdjustedAbilities()[ability])>=0?'+':''}{builderModifier(builderAdjustedAbilities()[ability])}</small>
+                      </div>
+                    {/each}
+                  </div>
+                </section>
+                <section class="builder-review-section">
+                  <h4>Valores derivados</h4>
+                  <div class="builder-review-derived">
+                    <div><span>Puntos de golpe</span><strong>{BUILDER_HIT_DIE[builderData.className] + builderModifier(builderAdjustedAbilities().Constitución)} <small>PG</small></strong></div>
+                    <div><span>Clase de armadura</span><strong>{builderStartingAC()}</strong></div>
+                    <div><span>Iniciativa</span><button type="button" class="inline-roll" title={'Tirar 1d20' + signedBonus(builderModifier(builderAdjustedAbilities().Destreza)) + ' en Dice+'} on:click={() => sendSheetRoll('1d20' + signedBonus(builderModifier(builderAdjustedAbilities().Destreza)), 'Initiative')}>{signedBonus(builderModifier(builderAdjustedAbilities().Destreza))}</button></div>
+                    <div><span>Dado de golpe</span><strong>d{BUILDER_HIT_DIE[builderData.className]}</strong></div>
+                  </div>
+                </section>
+                <section class="builder-review-section builder-review-details">
+                  <h4>Competencias y otros datos</h4>
+                  <div><span>Salvaciones</span><p>{BUILDER_SAVES[builderData.className]}</p></div>
+                  <div><span>Dote de origen</span><p>{BUILDER_BACKGROUND_DATA[builderData.background].feat}</p></div>
+                  <div><span>Idiomas adicionales</span><p>{builderData.languages.join(', ') || 'Pendientes'}</p></div>
+                </section>
+              </div>
+            {/if}
+            {#if builderStepError}<p class="builder-step-error" role="alert">{builderStepError}</p>{/if}
+            <div class="builder-actions">
+              {#if builderStep>0}<button type="button" class="secondary" on:click={builderBack}>Anterior</button>{/if}
+              {#if builderStep<11}<button type="button" class="primary" on:click={builderNext}>Siguiente</button>{:else if builderStep===11}<button type="button" class="primary" on:click={finishBuilder}>Guardar cambios y abrir ficha</button>{/if}
+            </div>
+          {:else}
+<div class="section-heading"><h3>Personaje generado</h3><span class="count">Nivel 1</span></div>
+            <article class="character-sheet">
+              <header class="sheet-banner">
+                <div class="sheet-banner-copy"><span class="sheet-kicker">FORJA DE AVENTUREROS · D&D 2024</span><h1 class="character-name">{builderPreview.name || 'Personaje'}</h1><span class="sheet-subtitle">Hoja de aventurero</span></div>
+                <div class="sheet-banner-emblem" aria-hidden="true">✦</div>
+              </header>
+              <nav class="sheet-tabs builder-preview-tabs" aria-label="Secciones de la ficha de vista previa">
+                {#each builderPreviewTabs as tab}<button type="button" class:active={builderPreviewTab===tab} on:click={() => builderPreviewTab=tab}>{tab}</button>{/each}
+              </nav>
+              <div class="sheet-grid">
+                {#each visiblePairs(builderPreview.sections || [], builderPreviewTab) as pair}
+                  <section class="sheet-section {sectionClass(pair.heading.name)}">
+                    <div class="sheet-section-title"><h3>{pair.heading.name || ''}</h3></div>
+                    <div class="stats-list">
+                      {#each pair.heading.stats || [] as stat, i}
+                        <div class="sheet-stat">
+                          <span class="stat-label">{stat.name || ''}</span>
+                          <div class="stat-value sheet-readonly-value">{#each rollableParts(displayValue(pair.values?.stats?.[i]?.value) || displayValue(stat.value)) as part, partIndex}
+                            {#if part.rollable}<button type="button" class="inline-roll" title="Tirar {part.notation} en Dice+" on:click={() => sendSheetRoll(part.notation, String(stat.name || pair.heading.name || 'Tirada'))}>{part.text}</button>{:else}<span>{part.text}</span>{/if}
+                          {/each}</div>
+                        </div>
+                      {/each}
+                    </div>
+                  </section>
+                {/each}
+                {#if continuousSheetPairs(builderPreview.sections || []).length === 0}
+                  <p class="muted">No hay información en esta sección para el personaje.</p>
+                {/if}
+              </div>
+            </article>
+            <div class="builder-actions">
+              <button class="secondary" on:click={() => { builderPreview = null; builderStep = 5; }}>Volver a editar</button>
+              <button type="button" class="primary" disabled={builderSaving} on:click={saveBuilderCharacter}>{builderSaving ? 'Guardando…' : 'Guardar personaje en mi ficha'}</button>
+              
+              <button class="secondary" on:click={startBuilder}>Crear otro personaje</button>
+            </div>
+          {/if}
+        </section>
+
+      {/if}
+      {#if sheet && !playerCreating && !masterViewingEntry}
+        <section class="panel player-character-actions">
+          {#if webReadOnly}<p class="muted">Ficha compartida para consulta. No se pueden modificar sus datos desde este enlace.</p><button class="primary" type="button" on:click={() => exportCharacterSummary(sheet, playerName)}>Exportar resumen PDF</button>
+          {:else if demoPreview}
+            <p class="muted"><strong>Vista de ejemplo.</strong> Este personaje es ficticio y no se guarda ni modifica tu ficha.</p>
+            <button class="secondary" on:click={closeDemoPreview}>Volver al inicio</button>
+            <button class="primary" on:click={startBuilder}>Crear mi personaje</button>
+          {:else if builderPreview}
+            <button class="primary" type="button" disabled={builderSaving} on:click={saveBuilderCharacter}>{builderSaving ? 'Guardando…' : 'Guardar personaje'}</button>
+            <button class="secondary" type="button" on:click={() => { sheet = null; builderPreview = null; builderStep = 11; playerCreating = true; }}>Volver a editar</button>
+            <button class="secondary" type="button" on:click={startBuilder}>Descartar y crear otro</button>
+          {:else}
+            <button class="secondary" on:click={() => { libraryView = true; sheet = null; void refreshCharacterLibrary(); }}>Volver a la biblioteca</button>
+          {/if}
+        </section>
+      {/if}
+      {#if sheet && !playerCreating}
+        <article class="character-sheet nautical-sheet" inert={webReadOnly}>
+          <header class="sheet-banner ddb-character-header nautical-header">
+            <div class="portrait-frame">{#if sheet.portrait}<img src={String(sheet.portrait)} alt="Retrato de {sheet.name || 'personaje'}" />{:else}<button type="button" class="sheet-portrait-choose" on:click={()=>{sheetPortraitPickerOpen=true;portraitPickerError='';}} aria-label="Elegir imagen del personaje" title="Elegir imagen del personaje">＋</button>{/if}</div>
+            <div class="sheet-banner-copy">
+              <span class="sheet-kicker">D&D · 2024</span>
+              <h1 class="character-name inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" aria-label="Nombre del personaje" spellcheck="false" on:blur={editCharacterName}>{sheet.name || 'Personaje'}</h1>
+              <div class="sheet-banner-meta">
+                <span class="level-up-trigger"><span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Clase'],e)}>{sheetClassName(sheet) || 'Clase sin definir'}</span> · Nivel <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Nivel','Nivel de clase'],e)}>{sheetLevel(sheet)}</span></span>
+                <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Especie','Raza'],e)}>{sheetValueByNames(sheet, ['Especie','Raza']) || 'Especie sin definir'}</span>
+                <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Trasfondo','Antecedente'],e)}>{sheetValueByNames(sheet, ['Trasfondo','Antecedente']) || 'Trasfondo sin definir'}</span>
+                <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Nombre del jugador','Jugador'],e)}>{sheetValueByNames(sheet, ['Nombre del jugador','Jugador']) || playerName || 'Jugador'}</span>
+              </div>
+            </div>
+            {#if demoPreview}
+              <div class="header-actions">
+                <button type="button" on:click={closeDemoPreview}>Salir de vista previa</button>
+              </div>
+            {/if}
+          </header>
+
+          <section class="sheet-quick-stats nautical-quick-stats" aria-label="Características y estadísticas">
+            <div class="attribute-plaque-row">
+              {#each playerAttributes(sheet.sections || []) as pair}
+                {#each pair.heading.stats || [] as stat, i}
+                  {@const abilityValue = displayValue(pair.values?.stats?.[i]?.value) || displayValue(stat.value)}
+                  {@const score = abilityScoreNumber(abilityValue)}
+                  {@const modifier = abilityModifier(abilityValue)}
+                  {@const saveBonus = savingThrowNumber(String(stat.name || ''), sheet?.sections || [])}
+                  <div class="attribute-plaque">
+                    <span>{stat.name || ''}</span>
+                    <strong class="ability-score inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" aria-label={'Puntuación de '+String(stat.name || 'característica')} spellcheck="false" on:blur={(e)=>editInlineStat(pair,stat,i,e)}>{score ?? '—'}</strong>
+                    {#if modifier !== null}
+                      <button type="button" class="inline-roll ability-bonus-roll" title="Tirar 1d20{signedBonus(modifier)} en Dice+" on:click={() => sendSheetRoll('1d20' + signedBonus(modifier), String(stat.name || 'Característica'))}>{signedBonus(modifier)}</button>
+                    {:else}
+                      <span class="ability-bonus-empty">—</span>
+                    {/if}
+                    <div class="saving-throw-line" class:proficient={savingThrowIsProficient(String(stat.name || ''), sheet.sections || [])}>
+                      <span>Salvación</span>
+                      {#if saveBonus !== null}
+                        <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" aria-label={'Salvación de '+String(stat.name || '')} spellcheck="false" on:blur={(e)=>editSavingThrow(String(stat.name || ''),e)}>{signedBonus(saveBonus)}</span><button type="button" class="inline-roll" title="Tirar 1d20{signedBonus(saveBonus)} en Dice+" on:click={() => sendSheetRoll('1d20' + signedBonus(saveBonus), 'Salvación de ' + String(stat.name || ''))}>🎲</button>
+                      {:else}
+                        <strong>—</strong>
+                      {/if}
+                    </div>
+                  </div>
+                {/each}
+              {/each}
+            </div>
+            <div class="quick-stats-row">
+            <div><span>Competencia</span><strong class="proficiency-bonus inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Bonificador por competencia','Bonificador de competencia'],e)}>{sheetValueByNames(sheet, ['Bonificador por competencia','Bonificador de competencia']) || '—'}</strong></div>
+            <div><span>Velocidad</span><strong class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Speed','Velocidad'],e)}>{sheetValueByNames(sheet, ['Speed','Velocidad']) || '—'}</strong></div>
+            <div><span>Dado de golpe</span><strong class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Dados de golpe','Dado de golpe'],e)}>{sheetValueByNames(sheet, ['Dados de golpe','Dado de golpe']) || '—'}</strong></div>
+            <div><span>Percepción pasiva</span><strong class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Percepción pasiva'],e)}>{sheetValueByNames(sheet, ['Percepción pasiva']) || '—'}</strong></div>
+            <div class="hp-plaque"><span>Puntos de golpe</span><strong><span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Puntos de golpe actuales','PG actuales'],e)}>{sheetValueByNames(sheet, ['Puntos de golpe actuales','PG actuales']) || '—'}</span> / <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Puntos de golpe máximos','PG máximos'],e)}>{sheetValueByNames(sheet, ['Puntos de golpe máximos','PG máximos']) || '—'}</span></strong></div>
+            <div><span>Clase de armadura</span><strong class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Armor Class','CA'],e)}>{sheetValueByNames(sheet, ['Armor Class','CA']) || '—'}</strong></div>
+            <div><span>Iniciativa</span><strong class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Initiative','Iniciativa'],e)}>{sheetValueByNames(sheet, ['Initiative','Iniciativa']) || '—'}</strong></div>
+            </div>
+          </section>
+
+          {#if importOpen}
+            <section class="import-character-panel data-import-panel nautical-import">
+              <label>Importar otro personaje (JSON)<input bind:this={fileInput} type="file" accept=".json,application/json" on:change={importJson} /></label>
+              <button class="secondary" on:click={() => importOpen = false}>Cerrar</button>
+            </section>
+          {/if}
+
+          <div class="nautical-columns">
+            <section class="nautical-skills">
+              {#each playerSidePairs('skills', sheet.sections || []) as pair}
+                <section class="sheet-section skills-section">
+                  <div class="sheet-section-title"><h3>{pair.heading.name || 'Skills'}</h3></div>
+                  <div class="skill-column-labels"><span>Habilidad</span><span>Valor</span></div>
+                  <div class="stats-list">
+                    {#each pair.heading.stats || [] as stat, i}
+                      {@const skillValue = (displayValue(pair.values?.stats?.[i]?.value) || displayValue(stat.value)).replace(/\s*[·,]?\s*(Competente|Pericia)\b/gi, '').replace(/\s*\(Competencia\)/gi, '')}
+                      {@const skillBonus = skillBonusNumber(skillValue)}
+                      <div class="sheet-stat" class:proficient={skillIsProficient(String(stat.name || ''), sheet)} class:expertise={skillIsExpertise(String(stat.name || ''), sheet)}><span class="stat-label">{stat.name || ''}</span><div class="stat-value sheet-readonly-value skill-number"><span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" aria-label={'Valor de '+String(stat.name || 'habilidad')} spellcheck="false" on:blur={(e)=>editInlineStat(pair,stat,i,e)}>{skillBonus !== null ? signedBonus(skillBonus) : skillValue}</span>{#if skillBonus !== null}<button type="button" class="inline-roll" class:proficient={skillIsProficient(String(stat.name || ''), sheet)} class:expertise={skillIsExpertise(String(stat.name || ''), sheet)} title="Tirar 1d20{signedBonus(skillBonus)} en Dice+" on:click={() => sendSheetRoll('1d20' + signedBonus(skillBonus), String(stat.name || 'Habilidad'))}>🎲</button>{/if}</div></div>
+                    {/each}
+                  </div>
+                </section>
+              {/each}
+            </section>
+
+            <section class="nautical-actions">
+                    <section class="sheet-section player-feature-section">
+                      <div class="sheet-section-title"><h3>Rasgos</h3></div>
+                      {#if playerFeatureGroups(sheet).traits.length}
+                        <div class="player-feature-list">
+                          {#each playerFeatureGroups(sheet).traits as feature, i}
+                            <details class="player-feature-card">
+                              <summary><span class="player-feature-name inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('trait-name-'+i,e)}>{displayOverride('trait-name-'+i,feature.name)}</span><span class="player-feature-source">{feature.source}{#if feature.level} · Nivel {feature.level}{/if}</span></summary>
+                              {#if feature.description}<p class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('trait-description-'+i,e)}>{displayOverride('trait-description-'+i,feature.description)}</p>{/if}
+                            </details>
+                          {/each}
+                        </div>
+                      {:else}<p class="muted nautical-empty">No hay rasgos registrados.</p>{/if}
+                    </section>
+                    <section class="sheet-section player-feat-section">
+                      <div class="sheet-section-title"><h3>Dotes</h3></div>
+                      {#if playerFeatureGroups(sheet).feats.length}
+                        <div class="player-feature-list">
+                          {#each playerFeatureGroups(sheet).feats as feat}
+                            <details class="player-feature-card">
+                              <summary><span class="player-feature-name inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('feat-name-'+feat.name,e)}>{displayOverride('feat-name-'+feat.name,feat.name)}</span><span class="player-feature-source">Dote</span></summary>
+                              <p class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('feat-description-'+feat.name,e)}>{displayOverride('feat-description-'+feat.name,feat.description)}</p>
+                            </details>
+                          {/each}
+                        </div>
+                      {:else}<p class="muted nautical-empty">No hay dotes registradas.</p>{/if}
+                    </section>
+
+            </section>
+
+            <section class="nautical-content">
+              <nav class="nautical-tabs" aria-label="Secciones de la ficha">
+                {#each playerSheetTabs as tab}
+                  <button type="button" class:active={playerSheetTab === tab} on:click={() => playerSheetTab = tab}>{tab}</button>
+                {/each}
+              </nav>
+
+              <div class="nautical-tab-content">
+                {#if playerSheetTab === 'Acciones'}
+                  <section class="sheet-section weapon-attacks-section">
+                  <div class="sheet-section-title"><h3>Maestría con armas</h3></div>
+                  <div class="weapon-mastery-summary">{sheetValueByNames(sheet, ['Maestrías con armas'], ['ATAQUES']) || 'Sin maestrías registradas'}</div>
+                  <div class="weapon-attack-list">
+                  {#each playerWeaponAttacks(sheet) as weapon}
+                  <article class="weapon-attack-card">
+                  <h4>{weapon.name}</h4>
+                  <div class="weapon-attack-values">
+                  <div><span>Bono para atacar</span>{#if weapon.attackBonus !== null}<button type="button" class="inline-roll" class:proficient={weapon.proficient} title="Tirar 1d20{signedBonus(weapon.attackBonus)} en Dice+" on:click={() => sendSheetRoll('1d20' + signedBonus(Number(weapon.attackBonus)), 'Ataque con ' + weapon.name)}>{signedBonus(weapon.attackBonus)}</button>{:else}<strong>—</strong>{/if}</div>
+                  <div><span>Daño</span>{#if /^\d*d(?:4|6|8|10|12|20|100)/i.test(weapon.damage)}<button type="button" class="inline-roll" title="Tirar daño de {weapon.name}" on:click={() => sendSheetRoll(weapon.damage, 'Daño de ' + weapon.name)}>{weapon.damage}</button>{:else}<strong>{weapon.damage}</strong>{/if}</div>
+                  <div><span>Alcance</span><strong>{weapon.range}</strong></div>
+                  <div><span>Tipo de daño</span><strong>{weapon.damageType}</strong></div>
+                  </div>
+                  </article>
+                  {/each}
+                  </div>
+                  </section>
+
+                {:else if playerSheetTab === 'Botones'}
+                  <section class="sheet-section quick-buttons-section">
+                    <div class="sheet-section-title"><h3>Botonera de tiradas</h3></div>
+                    <div class="quick-buttons-grid">
+                      {#each getQuickButtons(sheet) as quickButton, i}
+                        <div class="quick-button-cell" style={`--quick-hue:${(i*37+185)%360}`}>
+                          <button type="button" class="quick-roll-button" disabled={!quickButton.attack.trim()} on:click={() => rollQuickButton(i)}>{quickButton.name || 'Botón '+(i+1)}</button>
+                          <small>{quickButton.attack}{#if quickButton.damage} · {quickButton.damage}{/if}</small>
+                          <div class="quick-button-controls">
+                            <button type="button" class:mode-active={quickButton.mode==='advantage'} class:mode-disadvantage={quickButton.mode==='disadvantage'} disabled={!/d20/i.test(quickButton.attack)} title="Cambiar modo: normal, ventaja, desventaja" on:click={() => cycleQuickMode(i)}>{quickButton.mode==='advantage'?'▲ Ventaja':quickButton.mode==='disadvantage'?'▼ Desventaja':'● Normal'}</button>
+                            <button type="button" title="Configurar botón" on:click={() => editingQuickButton=editingQuickButton===i?-1:i}>⚙</button>
+                          </div>
+                          {#if editingQuickButton===i}
+                            <div class="quick-button-editor">
+                              <label>Nombre<input value={quickButton.name} on:input={(e)=>updateQuickButton(i,'name',e)} /></label>
+                              <label>Ataque<input value={quickButton.attack} placeholder="1d20+3" on:input={(e)=>updateQuickButton(i,'attack',e)} /></label>
+                              <label>Daño (opcional)<input value={quickButton.damage} placeholder="1d6+2" on:input={(e)=>updateQuickButton(i,'damage',e)} /></label>
+                              <small>El modo ventaja/desventaja solo funciona si el ataque contiene d20.</small>
+                            </div>
+                          {/if}
+                        </div>
+                      {/each}
+                    </div>
+                    <div class="quick-roll-results">
+                      <div class="quick-roll-results-header">
+                        <h4>Registro de tiradas ({quickRollHistory.length}/10)</h4>
+                        <button type="button" class="quick-roll-clear" disabled={!quickRollHistory.length} on:click={() => quickRollHistory=[]}>Limpiar registro</button>
+                      </div>
+                      {#each quickRollHistory as result (result.id)}
+                          <article class="quick-roll-result">
+                            <strong>{result.name}</strong>
+                            <p><b>Ataque</b> {#if result.mode==='advantage'}<span class="quick-mode-label">Ventaja</span>{:else if result.mode==='disadvantage'}<span class="quick-mode-label">Desventaja</span>{/if}<br />{result.attack}<br /><strong class="quick-result-value">{result.attackResult}</strong></p>
+                            {#if result.damage}<p><b>Daño</b><br />{result.damage}<br /><strong class="quick-result-value">{result.damageResult}</strong></p>{/if}
+                          </article>
+                      {/each}
+                    </div>
+                  </section>
+                {:else if playerSheetTab === 'Iniciativa'}
+                  <section class="sheet-section player-initiative-section">
+                    <div class="sheet-section-title"><h3>Iniciativa del combate</h3><span class="count">Ronda {sharedInitiativeRound}</span></div>
+                    {#if sharedInitiativeOrder.length}
+                      <ol class="initiative-list">
+                        {#each sharedInitiativeOrder as participant, i}
+                          <li class:initiative-active={i === sharedActiveInitiativeIndex}>
+                            <span class="initiative-position">{i+1}</span>
+                            <span class="initiative-name">{participant.name}{#if i === sharedActiveInitiativeIndex}<small class="player-current-turn"> · Turno actual</small>{/if}</span>
+                            <span class="initiative-roll"><strong>{participant.total}</strong></span>
+                          </li>
+                        {/each}
+                      </ol>
+                    {:else}
+                      <p class="muted">El director todavía no ha iniciado el tracker de iniciativa.</p>
+                    {/if}
+                    <p class="muted">Esta lista es de solo lectura. El orden y el turno actual se actualizan desde el tracker del director.</p>
+                  </section>
+
+                {:else if playerSheetTab === 'Inventario'}
+                  <section class="sheet-section player-inventory-panel">
+                    <div class="sheet-section-title"><h3>Inventario unificado</h3><span class="count">{shopOwnedItems.length} objetos</span></div>
+                    <p class="muted">Todo tu equipo aparece en una sola lista, sin separar su procedencia. Las armas, armaduras y escudos pueden equiparse o desequiparse desde cada casilla.</p>
+                    <div class="inventory-toolbar"><button type="button" class="inventory-add-button" on:click={()=>inventoryAddOpen=!inventoryAddOpen}>{inventoryAddOpen?'Cancelar':'＋ Agregar objeto'}</button></div>
+                    {#if inventoryAddOpen}
+                      <form class="inventory-add-form" on:submit|preventDefault={addInventoryCatalogItem}>
+                        <label>Buscar en el compendio
+                          <input type="search" bind:value={inventoryItemSearch} placeholder="Buscar arma, armadura, equipo..." />
+                        </label>
+                        <label>Objeto
+                          <select bind:value={inventorySelectedName} required>
+                            <option value="">Selecciona un objeto del compendio</option>
+                            {#each ITEMS.filter((entry)=>!inventoryItemSearch.trim() || normalizeLevelText(entry.name+' '+entry.type+' '+entry.source).includes(normalizeLevelText(inventoryItemSearch))).slice(0,100) as entry}
+                              <option value={entry.name}>{entry.name} · {entry.type}</option>
+                            {/each}
+                          </select>
+                        </label>
+                        <small class="muted">Solo se pueden añadir objetos registrados en el compendio D&D 2024.</small>
+                        <button type="submit" disabled={!inventorySelectedName}>Añadir al inventario</button>
+                      </form>
+                    {/if}
+                    {#if shopNotice}<p class="shop-notice" role="status">{shopNotice}</p>{/if}
+                    {#if shopOwnedItems.length}
+                      <div class="inventory-slot-grid">
+                        {#each shopOwnedItems as owned (owned.name)}
+                          <article class="inventory-slot">
+                            <button type="button" class="inventory-remove" aria-label={'Eliminar '+owned.name} title="Eliminar definitivamente" on:click={()=>removeInventoryItem(owned)}>×</button>
+                            <div class="inventory-slot-icon">{owned.item.type==='Arma'?'⚔':owned.item.type==='Armadura'?'▣':owned.item.type==='Escudo'?'⬡':owned.item.type==='Consumible'?'◈':'◇'}</div>
+                            <h4>{owned.name}</h4>
+                            <span class="inventory-slot-type">{owned.item.type} · ×{owned.quantity}</span>
+                            {#if owned.item.rarity}<span class="inventory-slot-detail">{owned.item.rarity}</span>{/if}
+                            {#if typeof owned.item.armorBase==='number'}<span class="inventory-slot-detail">CA {owned.item.armorBase}{#if owned.item.armorMaxDex<99} + DES (máx. {owned.item.armorMaxDex}){/if}</span>{/if}
+                            {#if owned.item.damage}<span class="inventory-slot-detail">Daño {owned.item.damage}</span>{/if}
+                            {#if owned.item.weight}<span class="inventory-slot-detail">Peso {owned.item.weight}</span>{/if}
+                            {#if owned.item.description}<p class="inventory-slot-description">{owned.item.description}</p>{/if}
+                            {#if owned.item.type==='Arma' || owned.item.type==='Escudo' || typeof owned.item.armorBase==='number'}
+                              <button type="button" class:equipped={shopItemIsEquipped(owned.item)} class="inventory-equip-button" on:click={()=>shopToggleEquip(owned.item)}>{shopItemIsEquipped(owned.item)?'Equipado':'Desequipado'}</button>
+                            {/if}
+                          </article>
+                        {/each}
+                      </div>
+                    {:else}
+                      <p class="muted nautical-empty">Tu inventario está vacío. Usa «Agregar objeto» para registrar equipo.</p>
+                    {/if}
+                  </section>
+                {:else if playerSheetTab === 'Conjuros'}
+                  <section class="sheet-section player-spellcasting-summary">
+                    <div class="sheet-section-title"><h3>Lanzamiento de conjuros</h3></div>
+                    <div class="spellcasting-summary-grid">
+                      <div><span>Aptitud mágica</span><strong class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Aptitud mágica'],e)}>{sheetValueByNames(sheet, ['Aptitud mágica']) || '—'}</strong></div>
+                      <div><span>CD de salvación</span><strong class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['CD de salvación'],e)}>{sheetValueByNames(sheet, ['CD de salvación']) || '—'}</strong></div>
+                       <div><span>Ataque de conjuro</span>{#if skillBonusNumber(sheetValueByNames(sheet, ['Ataque de conjuro'])) !== null}<span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Ataque de conjuro'],e)}>{sheetValueByNames(sheet, ['Ataque de conjuro'])}</span><button type="button" class="inline-roll proficient" title="Tirar ataque de conjuro" on:click={() => sendSheetRoll('1d20' + signedBonus(skillBonusNumber(sheetValueByNames(sheet, ['Ataque de conjuro'])) ?? 0), 'Ataque de conjuro')}>🎲</button>{:else}<strong>—</strong>{/if}</div>
+                      <div class="spell-slot-summary"><span>Espacios de conjuros</span>
+                        <div class="spell-slot-tracker">
+                          {#each Object.entries(SPELL_SLOT_TRACKER_COUNTS) as [level,maximum]}
+                            <div class="spell-slot-level">
+                              <strong>Nivel {level}</strong>
+                              <div class="spell-slot-boxes">
+                                {#each Array.from({length: maximum}) as _,index}
+                                  <label title={'Espacio de nivel ' + level + ' · ' + (index + 1)}>
+                                    <input type="checkbox" checked={isSpellSlotChecked(level,index)} on:change={(event) => handleSpellSlotChange(level,index,event)} aria-label={'Marcar espacio de conjuro nivel ' + level + ', casilla ' + (index + 1)} />
+                                  </label>
+                                {/each}
+                              </div>
+                            </div>
+                          {/each}
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <div class="sheet-section-title"><h3>Conjuros del personaje</h3><button type="button" class="spell-learn-button" on:click={()=>spellLearnOpen=!spellLearnOpen}>{spellLearnOpen?'Cerrar':'＋ Aprender conjuro'}</button></div>
+                  {#if spellLearnOpen}<div class="spell-learn-panel"><label>Buscar conjuro<input type="search" bind:value={spellLearnSearch} placeholder="Escribe el nombre del conjuro..." /></label>{#each spellLearnOptions as option (option.name)}<button type="button" on:click={()=>learnSpellByName(option.name)}><span>{option.name}</span><small>{option.level===0?'Truco':'Nivel '+option.level} · {option.school||'—'}</small></button>{/each}{#if !spellLearnOptions.length}<p class="muted">No hay conjuros disponibles con esa búsqueda.</p>{/if}</div>{/if}
+                  <section class="sheet-section player-spell-list-section">
+                    <div class="sheet-section-title"><h3>Conjuros</h3></div>
+                    {#if playerKnownSpellCards(sheet).length}
+                      <div class="player-spell-list">
+                        {#each playerKnownSpellCards(sheet) as spell (spell.name)}
+                          <article class="player-spell-card">
+                            <details>
+                              <summary>
+                                <span class="player-spell-name inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('spell-name-'+spell.name,e)}>{displayOverride('spell-name-'+spell.name,spell.name)}</span>
+                                <span class="player-spell-level">{spell.level === 0 ? 'Truco' : 'Nivel ' + spell.level}</span>
+                              </summary>
+                              <div class="player-spell-description">
+                                <div class="spell-meta">
+                                  <p><strong>Escuela:</strong> <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('spell-school-'+spell.name,e)}>{displayOverride('spell-school-'+spell.name,spell.school || '—')}</span></p>
+                                  <p><strong>Tiempo:</strong> <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('spell-time-'+spell.name,e)}>{displayOverride('spell-time-'+spell.name,spell.castingTime || '—')}</span></p>
+                                  <p><strong>Alcance:</strong> {spell.range || '—'}</p>
+                                  <p><strong>Componentes:</strong> {spell.components || '—'}</p>
+                                  <p><strong>Duración:</strong> {spell.duration || '—'}</p>
+                                  {#if spell.special?.length}<p><strong>Especial:</strong> {spell.special.join(', ')}</p>{/if}
+                                </div>
+                                <p class="spell-description inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editDisplayOverride('spell-description-'+spell.name,e)}>{displayOverride('spell-description-'+spell.name,spell.description || 'Descripción no disponible.')}</p>
+                              </div>
+                            </details>
+                            <div class="player-spell-card-actions"><div class="player-spell-checks">
+                              <label><input type="checkbox" checked={spellIsKnown(sheet, spell)} on:change={() => toggleSpellState(spell, 'known')} /> Conocido</label>
+                              <label><input type="checkbox" checked={spellIsPrepared(sheet, spell)} on:change={() => toggleSpellState(spell, 'prepared')} /> Preparado</label>
+                            </div><button type="button" class="spell-remove-button" aria-label={'Eliminar '+spell.name} title="Eliminar definitivamente" on:click={()=>removeKnownSpell(spell)}>×</button></div>
+                          </article>
+                        {/each}
+                      </div>
+                    {:else}
+                      <p class="muted nautical-empty">No hay conjuros conocidos registrados.</p>
+                    {/if}
+                  </section>
+                {:else if playerSheetTab === 'Reglas'}
+<section class="sheet-section rules-panel">
+          <div class="sheet-section-title"><h3>Reglas</h3><span class="count">{filteredRules.length} / {RULES.length}</span></div>
+          <p class="muted">Glosario del Apéndice C. Fuente: Manual del Jugador 2024 · Las páginas indicadas corresponden a la numeración del PDF.</p>
+          <div class="rules-toolbar">
+            <label class="rules-search">Buscar regla
+              <div class="rules-search-input"><input type="search" bind:value={rulesSearch} placeholder="Escribe al menos dos letras..." /><button type="button" on:click={() => rulesSearch = ''} disabled={!rulesSearch}>Limpiar</button></div>
+            </label>
+            <label class="rules-category-filter">Tipo de regla
+              <select bind:value={rulesCategoryFilter}><option value="">Todos los tipos</option>{#each RULE_CATEGORIES as category}<option value={category}>{category}</option>{/each}</select>
+            </label>
+            <div class="rules-toolbar-actions"><span>{filteredRules.length} resultados</span><button type="button" on:click={() => openRuleName = openRuleName === '*' ? '' : '*'}>{openRuleName === '*' ? 'Cerrar todas' : 'Abrir todas'}</button></div>
+          </div>
+          <div class="rules-navigation"><span>Ir a:</span>{#each ruleLetters as letter}<a href={'#rules-letter-' + letter}>{letter}</a>{/each}</div>
+          <div class="rules-list">
+            {#if filteredRules.length === 0}<p class="muted">No hay reglas que coincidan con los filtros.</p>{:else}
+            {#each groupedRules as group (group.letter)}
+              <h3 class="rules-letter" id={'rules-letter-' + group.letter}>{group.letter}</h3>
+              {#each group.rules as rule (rule.name)}
+                {#if rule.category === 'Abreviatura'}
+                  <div class="rule-abbreviation"><strong>{ruleNameCase(rule.name)}</strong><span class="rule-category category-abreviatura">{rule.category}</span><span class="rule-abbreviation-meaning">→ {ruleTextParagraphs(rule.description).join(' ')}</span><span class="rule-page">p. {rule.pdfPage ?? '—'}</span></div>
+                {:else}
+                  <details class="rule-card" id={'rule-' + encodeURIComponent(rule.name)} open={openRuleName === '*' || openRuleName === rule.name} on:toggle={(event) => handleRuleToggle(event, rule.name)}>
+                    <summary><span class="rule-name">{@html highlightedRuleName(rule.name)}</span><span class={'rule-category category-' + normalizeRuleText(rule.category).replace(/\s+/g,'-')}>{rule.category}</span><span class="rule-page">p. {rule.pdfPage}</span></summary>
+                    <div class="rule-details"><div class="rule-description">{#each ruleTextParagraphs(rule.description) as paragraph}<p>{paragraph}</p>{/each}</div>
+                      {#if ruleRelatedNames(rule).length}<div class="rule-related"><strong>Ver también:</strong>{#each ruleRelatedNames(rule) as related,index}<button type="button" on:click={() => jumpToRule(related)}>{related}</button>{index < ruleRelatedNames(rule).length - 1 ? ' · ' : ''}{/each}</div>{/if}
+                      
+                    </div>
+                  </details>
+                {/if}
+              {/each}
+            {/each}
+            {/if}
+          </div>
+        </section>
+                {:else if playerSheetTab === 'Tiendita'}
+                  <section class="sheet-section player-shop-section">
+                    <div class="shopkeeper-banner">
+                      <img src="https://heunithen.github.io/-creacion-personaje-dnd-2024./images/character-creation/portraits/vendedor.png" alt="Vendedor de la tienda" />
+                      <div><h3>La Tiendita</h3><p>Compra equipo para tus aventuras o vende lo que ya no necesites. Los objetos mágicos siguen los valores de rareza de la Guía del Dungeon Master 2024.</p></div>
+                    </div>
+                    <div class="shop-balance">
+                      <div><span>Dinero disponible</span><strong>{shopFormatCopper(shopCurrencyCopper())}</strong></div>
+                      {#each PROGRESSION_CURRENCIES as currency}
+                        <div class="shop-coin"><small>{currency.label}</small><b>{shopDisplayCurrencyValue(currency.key).toLocaleString('es-CL')}</b><small>{currency.key}</small></div>
+                      {/each}
+                    </div>
+                    {#if shopNotice}<p class="shop-notice" role="status">{shopNotice}</p>{/if}
+                    <div class="shop-toolbar">
+                      <div class="shop-mode-switch"><button type="button" class:active={shopMode==='Comprar'} on:click={()=>shopMode='Comprar'}>Comprar</button><button type="button" class:active={shopMode==='Vender'} on:click={()=>shopMode='Vender'}>Vender</button></div>
+                      <input type="search" bind:value={shopSearch} placeholder="Buscar objeto..." aria-label="Buscar objeto en la tienda" />
+                      {#if shopMode==='Comprar'}<select bind:value={shopCategory} aria-label="Filtrar por categoría">{#each shopCategories as category}<option value={category}>{category}</option>{/each}</select>{/if}
+                    </div>
+                    {#if shopMode==='Comprar'}
+                      <p class="shop-caption">{shopFilteredItems.length} objetos en el catálogo · Los precios son fijos y corresponden al manual. Los objetos sin precio de referencia aparecen agotados.</p>
+                      <div class="shop-item-grid">
+                        {#each shopFilteredItems as item (item.name)}
+                          <article class="shop-item-card">
+                            <div class="shop-item-title"><div><h4>{item.name}</h4><small>{item.type}</small></div>{#if item.rarity}<span class:shop-artifact={item.rarity==='Artefacto'} class="shop-rarity">{item.rarity}</span>{/if}</div>
+                            <div class="shop-item-price"><strong>{shopPriceLabel(item)}</strong>{#if item.source}<small>{item.source}</small>{/if}</div>
+                            <div class="shop-item-actions"><label>Cantidad<input type="number" min="1" max="999" value={shopQuantities[item.name]||1} on:input={(event)=>setShopQuantity(item.name,event,999)} /></label><button type="button" disabled={shopItemPriceCopper(item)===null} on:click={()=>shopBuyItem(item)}>Comprar</button></div>
+                          </article>
+                        {/each}
+                        {#if !shopFilteredItems.length}<p class="muted">No se encontraron objetos.</p>{/if}
+                      </div>
+                    {:else}
+                      <p class="shop-caption">La tienda compra los objetos al 80 % de su precio fijo de referencia. Los objetos sin precio en el manual no se compran.</p>
+                      <div class="shop-owned-list">
+                        {#each shopOwnedItems.filter((entry)=>!shopSearch || normalizeLevelText(entry.name).includes(normalizeLevelText(shopSearch))) as owned (owned.name)}
+                          <article class="shop-owned-card">
+                            <div class="shop-owned-info"><h4>{owned.name}</h4><small>{owned.item.type} · Cantidad: {owned.quantity}</small><strong>Venta: {shopSalePriceLabel(owned.item)}</strong></div>
+                            <div class="shop-item-actions"><label>Cantidad<input type="number" min="1" max={owned.quantity} value={Math.min(owned.quantity,shopQuantities[owned.name]||1)} on:input={(event)=>setShopQuantity(owned.name,event,owned.quantity)} /></label><button type="button" disabled={shopItemPriceCopper(owned.item)===null} on:click={()=>shopSellItem(owned.item,owned.quantity)}>Vender</button></div>
+                            {#if owned.item.type==='Escudo' || typeof owned.item.armorBase==='number'}<button type="button" class="shop-equip-button" on:click={()=>shopToggleEquip(owned.item)}>{shopEquipLabel(owned.item)}</button>{/if}
+                          </article>
+                        {/each}
+                        {#if !shopOwnedItems.length}<p class="muted">No tienes objetos reconocidos en el inventario.</p>{/if}
+                      </div>
+                    {/if}
+                  </section>
+                {:else if playerSheetTab === 'Subir nivel'}
+                  {@const progression = getPlayerClassProgression(sheet)}
+                  <section class="sheet-section class-progression-panel">
+                    <div class="sheet-section-title"><h3>Progresión de clase</h3></div>
+                    {#if progression}
+                      <p class="muted class-progression-caption">{progression.className} · Tabla de progresión del Manual del Jugador 2024. El nivel actual está resaltado.</p>
+                      <div class="class-progression-scroll">
+                        <table class="class-progression-table">
+                          <thead><tr><th>Nivel</th>{#each progression.columns.slice(1) as column}<th>{column}</th>{/each}</tr></thead>
+                          <tbody>
+                            {#each progression.rows as row}
+                              <tr class:current-level={row.level === progression.currentLevel} class:next-level={row.level === progression.currentLevel + 1}>
+                                <th scope="row">{row.level}</th>
+                                <td>{row.proficiency || '—'}</td>
+                                <td class="class-progression-features">{row.features || '—'}</td>
+                                {#each progression.columns.slice(3) as column}
+                                  <td>{row.resources?.[column] || '—'}</td>
+                                {/each}
+                              </tr>
+                            {/each}
+                          </tbody>
+                        </table>
+                      </div>
+                    {:else}
+                      <p class="muted">No se encontró una tabla de progresión para esta clase.</p>
+                    {/if}
+                  </section>
+                  <section class="sheet-section progression-manual-panel progression-edit-panel">
+                    <div class="sheet-section-title"><h3>Editar cualquier dato</h3></div>
+                    <p class="muted">Selecciona una sección y un campo de tu ficha para modificar su valor directamente.</p>
+                    <div class="progression-edit-grid">
+                      <label>Sección<select bind:value={progressionEditSection} on:change={()=>progressionEditField=progressionEditFields[0]||''}>{#each progressionEditSections as section}<option value={section}>{section}</option>{/each}</select></label>
+                      <label>Campo<select bind:value={progressionEditField}>{#each progressionEditFields as field}<option value={field}>{field}</option>{/each}</select></label>
+                      <label class="progression-edit-value">Valor<input type="text" bind:value={progressionEditValue}/></label>
+                      <button type="button" class="progression-undo-button" on:click={saveProgressionEdit} disabled={!progressionEditSection||!progressionEditField}>Guardar cambio</button>
+                    </div>
+                  </section>
+                  <section class="sheet-section progression-manual-panel">
+                    <div class="sheet-section-title"><h3>Progresión</h3></div>
+                    <p class="muted">Ajusta manualmente los valores al avanzar de nivel. Los valores derivados se calculan según las características.</p>
+                    <div class="progression-manual-list">
+                      <div class="progression-manual-row"><span>Nivel de personaje</span><div><button type="button" aria-label="Disminuir nivel" on:click={()=>adjustProgressionValue('PERSONAJE','Nivel',-1,1)}>−</button><strong>{getCharacterStat(sheet,'PERSONAJE','Nivel') || '1'}</strong><button type="button" aria-label="Aumentar nivel" on:click={()=>adjustProgressionValue('PERSONAJE','Nivel',1,1)}>+</button></div></div>
+                      <div class="progression-manual-row"><span>Puntos de golpe máximos</span><div><button type="button" aria-label="Disminuir PG máximos" on:click={()=>adjustProgressionValue('COMBATE','Puntos de golpe máximos',-1,1,' PG')}>−</button><strong>{getCharacterStat(sheet,'COMBATE','Puntos de golpe máximos') || '—'}</strong><button type="button" aria-label="Aumentar PG máximos" on:click={()=>adjustProgressionValue('COMBATE','Puntos de golpe máximos',1,1,' PG')}>+</button></div></div>
+                      <div class="progression-manual-row"><span>Puntos de golpe actuales</span><div><button type="button" aria-label="Disminuir PG actuales" on:click={()=>adjustProgressionValue('COMBATE','Puntos de golpe actuales',-1,0,' PG')}>−</button><strong>{getCharacterStat(sheet,'COMBATE','Puntos de golpe actuales') || '—'}</strong><button type="button" aria-label="Aumentar PG actuales" on:click={()=>adjustProgressionValue('COMBATE','Puntos de golpe actuales',1,0,' PG')}>+</button></div></div>
+                      <div class="progression-manual-row"><span>Puntos de golpe temporales</span><div><button type="button" aria-label="Disminuir PG temporales" on:click={()=>adjustProgressionValue('COMBATE','Puntos de golpe temporales',-1,0,' PG')}>−</button><strong>{getCharacterStat(sheet,'COMBATE','Puntos de golpe temporales') || '0'}</strong><button type="button" aria-label="Aumentar PG temporales" on:click={()=>adjustProgressionValue('COMBATE','Puntos de golpe temporales',1,0,' PG')}>+</button></div></div>
+                      <div class="progression-manual-row"><span>Dados de golpe</span><div><button type="button" aria-label="Disminuir dado de golpe" on:click={()=>adjustProgressionHitDice(-1)}>−</button><strong>{getCharacterStat(sheet,'COMBATE','Dados de golpe') || '—'}</strong><button type="button" aria-label="Aumentar dado de golpe" on:click={()=>adjustProgressionHitDice(1)}>+</button></div></div>
+                      <div class="progression-manual-row"><span>Clase de Armadura</span><div><button type="button" aria-label="Disminuir CA" on:click={()=>adjustProgressionValue('COMBATE','Armor Class',-1,10)}>−</button><strong>{getCharacterStat(sheet,'COMBATE','Armor Class') || '—'}</strong><button type="button" aria-label="Aumentar CA" on:click={()=>adjustProgressionValue('COMBATE','Armor Class',1,10)}>+</button></div></div>
+                      <div class="progression-manual-row"><span>Velocidad</span><div><button type="button" aria-label="Disminuir velocidad" on:click={()=>adjustProgressionValue('COMBATE','Speed',-1,9,' m')}>−</button><strong>{getCharacterStat(sheet,'COMBATE','Speed') || '—'}</strong><button type="button" aria-label="Aumentar velocidad" on:click={()=>adjustProgressionValue('COMBATE','Speed',1,9,' m')}>+</button></div></div>
+                      <div class="progression-manual-row"><span>Iniciativa</span><div><button type="button" aria-label="Disminuir iniciativa" on:click={()=>adjustProgressionValue('COMBATE','Initiative',-1,0,'',true)}>−</button><strong>{getCharacterStat(sheet,'COMBATE','Initiative') || '0'}</strong><button type="button" aria-label="Aumentar iniciativa" on:click={()=>adjustProgressionValue('COMBATE','Initiative',1,0,'',true)}>+</button></div></div>
+                      <div class="progression-manual-row"><span>Bonificador por competencia</span><div><button type="button" aria-label="Disminuir competencia" on:click={()=>adjustProgressionValue('COMBATE','Bonificador por competencia',-1,2)}>−</button><strong>{getCharacterStat(sheet,'COMBATE','Bonificador por competencia') || '—'}</strong><button type="button" aria-label="Aumentar competencia" on:click={()=>adjustProgressionValue('COMBATE','Bonificador por competencia',1,2)}>+</button></div></div>
+                      {#each ['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'] as ability}
+                        <div class="progression-manual-row"><span>{ability}</span><div><button type="button" aria-label={'Disminuir '+ability} on:click={()=>adjustProgressionValue('ATRIBUTOS',ability,-1,10)}>−</button><strong>{getCharacterStat(sheet,'ATRIBUTOS',ability) || '—'}</strong><button type="button" aria-label={'Aumentar '+ability} on:click={()=>adjustProgressionValue('ATRIBUTOS',ability,1,10)}>+</button></div></div>
+                      {/each}
+                      <div class="progression-manual-row"><span>Experiencia (PX)</span><div><button type="button" aria-label="Disminuir experiencia" on:click={()=>adjustProgressionValue('PERSONAJE','Experiencia',-100,0,' PX')}>−</button><strong>{getCharacterStat(sheet,'PERSONAJE','Experiencia') || '0'}</strong><button type="button" aria-label="Aumentar experiencia" on:click={()=>adjustProgressionValue('PERSONAJE','Experiencia',100,0,' PX')}>+</button></div></div>
+                      {#if progression}
+                        {@const currentResourceRow=getManualProgressionCurrentRow(progression)}
+                        {#if currentResourceRow?.resources?.['Dado bárdico']}
+                          <div class="progression-manual-select-row"><label>Dado bárdico<select value={progressionResourceText(sheet,'Dado bárdico',currentResourceRow.resources['Dado bárdico'])} on:change={updateProgressionBardDie}>{#each ['d6','d8','d10','d12'] as die}<option value={die}>{die.toUpperCase()}</option>{/each}</select></label></div>
+                        {/if}
+                        {#each manualProgressionResourceEntries(progression) as [resourceName,resourceBase]}
+                          <div class="progression-manual-row"><span>{resourceName}</span><div><button type="button" aria-label={'Disminuir '+resourceName} on:click={()=>adjustProgressionResource(resourceName,-1,resourceBase)}>−</button><strong>{progressionResourceValue(sheet,resourceName,resourceBase)}</strong><button type="button" aria-label={'Aumentar '+resourceName} on:click={()=>adjustProgressionResource(resourceName,1,resourceBase)}>+</button></div></div>
+                        {/each}
+                      {/if}
+                      {#each Object.entries(sheetSpellSlots) as [slotLevel,slotMaximum]}
+                        <div class="progression-manual-row"><span>Espacios de conjuro · nivel {slotLevel}</span><div><button type="button" aria-label={'Disminuir espacios nivel '+slotLevel} on:click={()=>adjustProgressionSpellSlot(slotLevel,-1)}>−</button><strong>{progressionResourceValue(sheet,'Espacios nivel '+slotLevel,slotMaximum)}</strong><button type="button" aria-label={'Aumentar espacios nivel '+slotLevel} on:click={()=>adjustProgressionSpellSlot(slotLevel,1)}>+</button></div></div>
+                      {/each}
+                    </div>
+                  </section>
+                  <section class="sheet-section progression-manual-panel">
+                    <div class="sheet-section-title"><h3>Competencias</h3></div>
+                    <div class="progression-manual-select-row"><label>Habilidad<select bind:value={progressionSkillChoice}><option value="">Seleccionar habilidad</option>{#each manualProgressionCompetencyChoices('skill') as option}<option value={option}>{option}</option>{/each}</select></label><button type="button" disabled={!progressionSkillChoice} on:click={()=>{addManualProgressionChoice('COMPETENCIAS','Skills',progressionSkillChoice);progressionSkillChoice='';}}>Añadir</button></div>
+                    <div class="progression-manual-select-row"><label>Herramienta<select bind:value={progressionToolChoice}><option value="">Seleccionar herramienta</option>{#each manualProgressionCompetencyChoices('tool') as option}<option value={option}>{option}</option>{/each}</select></label><button type="button" disabled={!progressionToolChoice} on:click={()=>{addManualProgressionChoice('COMPETENCIAS','Herramientas',progressionToolChoice);progressionToolChoice='';}}>Añadir</button></div>
+                    <div class="progression-manual-select-row"><label>Armadura o escudo<select bind:value={progressionArmorChoice}><option value="">Seleccionar competencia</option>{#each manualProgressionCompetencyChoices('armor') as option}<option value={option}>{option}</option>{/each}</select></label><button type="button" disabled={!progressionArmorChoice} on:click={()=>{addManualProgressionChoice('COMPETENCIAS','Armaduras',progressionArmorChoice);progressionArmorChoice='';}}>Añadir</button></div>
+                    <div class="progression-manual-select-row"><label>Arma<select bind:value={progressionWeaponChoice}><option value="">Seleccionar competencia o maestría</option>{#each manualProgressionCompetencyChoices('weapon') as option}<option value={option}>{option}</option>{/each}</select></label><button type="button" disabled={!progressionWeaponChoice} on:click={()=>{addManualProgressionChoice('COMPETENCIAS','Armas',progressionWeaponChoice);addManualProgressionChoice('ATAQUES','Maestrías con armas',progressionWeaponChoice);progressionWeaponChoice='';}}>Añadir</button></div>
+                    <div class="progression-manual-select-row"><label>Idioma<select bind:value={progressionLanguageChoice}><option value="">Seleccionar idioma</option>{#each manualProgressionCompetencyChoices('language') as option}<option value={option}>{option}</option>{/each}</select></label><button type="button" disabled={!progressionLanguageChoice} on:click={()=>{addManualProgressionChoice('COMPETENCIAS','Languages',progressionLanguageChoice);progressionLanguageChoice='';}}>Añadir</button></div>
+                    {#each [{label:'Habilidades',section:'COMPETENCIAS',field:'Skills'},{label:'Herramientas',section:'COMPETENCIAS',field:'Herramientas'},{label:'Armaduras',section:'COMPETENCIAS',field:'Armaduras'},{label:'Armas',section:'COMPETENCIAS',field:'Armas'},{label:'Maestrías con armas',section:'ATAQUES',field:'Maestrías con armas'},{label:'Idiomas',section:'COMPETENCIAS',field:'Languages'}] as group}
+                      {@const selected=manualProgressionList(sheet,group.section,group.field)}
+                      {#if selected.length}<div class="progression-manual-chips"><strong>{group.label}</strong>{#each selected as item}<span>{item}<button type="button" aria-label={'Quitar '+item} on:click={()=>removeManualProgressionChoice(group.section,group.field,item)}>×</button></span>{/each}</div>{/if}
+                    {/each}
+                  </section>
+                  <section class="sheet-section progression-manual-panel">
+                    <div class="sheet-section-title"><h3>Dotes y rasgos</h3></div>
+                    {#if manualProgressionSubclassOptions(sheet).length}
+                      <div class="progression-manual-select-row"><label>Subclase<select bind:value={progressionSubclassChoice} on:change={()=>setManualProgressionSubclass(progressionSubclassChoice)}><option value="">Seleccionar subclase</option>{#each manualProgressionSubclassOptions(sheet) as option}<option value={option}>{formatSubclassName(option)}</option>{/each}</select></label></div>
+                    {/if}
+                    <div class="progression-manual-select-row"><label>Dote<select bind:value={progressionFeatChoice}><option value="">Seleccionar dote</option>{#each [...new Set([...BUILDER_FEATS,...BARBARIAN_GENERAL_FEATS,...BUILDER_EPIC_FEATS])] as option}<option value={option}>{option}</option>{/each}</select></label><button type="button" disabled={!progressionFeatChoice} on:click={()=>{addManualProgressionChoice('RASGOS Y DOTES','Dotes adicionales',progressionFeatChoice);progressionFeatChoice='';}}>Añadir</button></div>
+                    <div class="progression-manual-select-row"><label>Rasgo de clase o subclase<select bind:value={progressionTraitChoice}><option value="">Seleccionar rasgo</option>{#each manualProgressionTraitOptions(sheet) as option}<option value={option}>{option}</option>{/each}</select></label><button type="button" disabled={!progressionTraitChoice} on:click={()=>{addManualProgressionChoice('RASGOS Y DOTES','Rasgos adicionales',progressionTraitChoice);progressionTraitChoice='';}}>Añadir</button></div>
+                    {#each [{label:'Dotes',field:'Dotes adicionales'},{label:'Rasgos',field:'Rasgos adicionales'}] as group}
+                      {@const selected=manualProgressionList(sheet,'RASGOS Y DOTES',group.field)}
+                      {#if selected.length}<div class="progression-manual-chips"><strong>{group.label}</strong>{#each selected as item}<span>{item}<button type="button" aria-label={'Quitar '+item} on:click={()=>removeManualProgressionChoice('RASGOS Y DOTES',group.field,item)}>×</button></span>{/each}</div>{/if}
+                    {/each}
+                  </section>
+                  <section class="sheet-section progression-manual-panel progression-economy-panel">
+                    <div class="sheet-section-title"><h3>Monedas</h3></div>
+                    <label class="progression-quantity">Cantidad por movimiento <input type="number" min="1" max="999999" bind:value={progressionCurrencyAmount}/></label>
+                    <div class="progression-manual-list">
+                      {#each PROGRESSION_CURRENCIES as currency}
+                        <div class="progression-manual-row"><span>{currency.label} ({currency.key})</span><div><button type="button" aria-label={'Restar '+currency.label} on:click={()=>adjustProgressionCurrency(currency.key,-Math.max(1,Number(progressionCurrencyAmount)||1))}>−</button><strong>{progressionCurrencyValue(currency.key).toLocaleString('es-CL')}</strong><button type="button" aria-label={'Sumar '+currency.label} on:click={()=>adjustProgressionCurrency(currency.key,Math.max(1,Number(progressionCurrencyAmount)||1))}>+</button></div></div>
+                      {/each}
+                    </div>
+                  </section>
+                  <section class="sheet-section progression-manual-panel progression-rewards-panel">
+                    <div class="sheet-section-title"><h3>Añadir recompensas</h3><span class="count">{ITEMS.length} objetos</span></div>
+                    <p class="muted">Busca un objeto del catálogo y añádelo directamente al inventario. Las armas reconocidas también se incorporan a tus ataques.</p>
+                    <div class="progression-reward-toolbar">
+                      <label>Buscar objeto<input type="search" bind:value={progressionRewardSearch} placeholder="Nombre del objeto..."/></label>
+                      <label>Tipo<select bind:value={progressionRewardType}><option value="">Todos</option>{#each itemTypes.filter(type=>type!=='Todos') as type}<option value={type}>{type}</option>{/each}</select></label>
+                      <label>Cantidad<input type="number" min="1" max="999" bind:value={progressionRewardQuantity}/></label>
+                    </div>
+                    <div class="progression-reward-results">
+                      {#each progressionRewardItems as item (item.name+' '+item.source)}
+                        <article><div><strong>{item.name}</strong><small>{item.type} · {item.price} · {item.weight}</small></div><button type="button" on:click={()=>addProgressionReward(item)}>Añadir</button></article>
+                      {/each}
+                      {#if progressionRewardItems.length===0}<p class="muted">No se encontraron objetos.</p>{/if}
+                    </div>
+                    {#if progressionRewardItems.length===24}<small class="muted">Se muestran los primeros 24 resultados. Escribe para afinar la búsqueda.</small>{/if}
+                  </section>
+                  <section class="sheet-section progression-manual-panel progression-history-panel">
+                    <div class="sheet-section-title"><h3>Registro de cambios</h3>{#if progressionChangeHistory().length}<button type="button" class="progression-undo-button" on:click={undoLastProgressionChange}>↶ Deshacer último</button>{/if}</div>
+                    {#if progressionChangeHistory().length}
+                      <div class="progression-history-list">
+                        {#each progressionChangeHistory().slice(0,8) as entry}
+                          <div><span>{entry.label}</span><small>{new Date(entry.at).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>
+                        {/each}
+                      </div>
+                    {:else}
+                      <p class="muted">Los cambios realizados desde este apartado aparecerán aquí.</p>
+                    {/if}
+                  </section>
+                {:else if playerSheetTab !== 'Conjuros'}
+                  {#each playerSheetPairs(playerSheetTab, sheet.sections || []) as pair}
+                    <section class="sheet-section {sectionClass(pair.heading.name)}">
+                      <div class="sheet-section-title"><h3>{pair.heading.name || ''}</h3></div>
+                      <div class="stats-list">
+                        {#each pair.heading.stats || [] as stat, i}
+                          <div class="sheet-stat">
+                            <span class="stat-label">{stat.name || ''}</span>
+                            <div class="stat-value sheet-readonly-value inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" aria-label={'Valor de '+String(stat.name || pair.heading.name || 'dato')} spellcheck="false" on:blur={(e)=>editInlineStat(pair,stat,i,e)}>{displayValue(pair.values?.stats?.[i]?.value) || displayValue(stat.value)}</div>
+                          </div>
+                        {/each}
+                      </div>
+                    </section>
+                  {/each}
+                {/if}
+              </div>
+            </section>
+          </div>
+        </article>
+
+        {#if sheetPortraitPickerOpen}
+          <div class="portrait-modal-backdrop" role="presentation" on:click={(event)=>{if(event.target===event.currentTarget)sheetPortraitPickerOpen=false;}}>
+            <section class="portrait-modal" role="dialog" aria-modal="true" aria-label="Elegir imagen del personaje">
+              <header><div><h3>Elegir imagen del personaje</h3><p class="muted">Selecciona un retrato de la galería.</p></div><button type="button" class="secondary" on:click={()=>sheetPortraitPickerOpen=false}>Cerrar</button></header>
+              {#if portraitPickerError}<p class="portrait-picker-error">{portraitPickerError}</p>{/if}
+              {#if portraitLoading}<p class="muted">Cargando retrato…</p>{:else}<div class="portrait-modal-grid">{#each [...communityPortraits, ...BUILDER_PORTRAITS] as portrait}<button type="button" class="portrait-modal-option" on:click={()=>chooseBundledPortrait(portrait)} aria-label="Seleccionar {portrait.split('/').pop()}"><img src={portrait} alt="Retrato disponible" /></button>{/each}</div>{/if}
+            </section>
+          </div>
+        {/if}
+
+        <section class="panel save-panel">
+          
+          <button class="danger-text" type="button" on:click={deleteSheet}>Eliminar personaje</button>
+        </section>
+      {/if}
+    {/if}
+  </main>
+  {/if}
+
+  {#if levelUpEntry}
+  <div class="level-up-overlay">
+    <section class="level-up-panel">
+              <div class="section-heading"><h2>Subir nivel · {levelUpEntry.sheet.name}</h2><span class="count">Nivel {Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1}</span></div>
+              <p><strong>{getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')}</strong> · {getNextLevelFeatures(levelUpEntry)}.</p>
+              {#if getClassFeaturesAtLevel(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'),Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).length}
+                <div class="subclass-level-preview"><strong>Rasgos de clase que se incorporarán</strong>{#each getClassFeaturesAtLevel(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'),Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1) as feature}<div><b>{feature.name}</b><p>{feature.description}</p></div>{/each}</div>
+              {/if}
+              {#if getSpeciesLevelUnlock(levelUpEntry.sheet,Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).features.length || getSpeciesLevelUnlock(levelUpEntry.sheet,Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).spells.length}
+                <div class="subclass-level-preview"><strong>Desbloqueo de especie</strong>{#each getSpeciesLevelUnlock(levelUpEntry.sheet,Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).features as feature}<div><b>{feature.name}</b><p>{feature.description}</p></div>{/each}{#if getSpeciesLevelUnlock(levelUpEntry.sheet,Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).spells.length}<p>Conjuros que se añadirán automáticamente: {getSpeciesLevelUnlock(levelUpEntry.sheet,Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).spells.join(', ')}.</p>{/if}</div>
+              {/if}
+              <div class="subclass-level-preview"><strong>Experiencia</strong><p>Experiencia acumulada: {getCharacterExperience(levelUpEntry.sheet).toLocaleString('es-CL')} PX. Se conservará al subir de nivel.</p><p>Umbral para nivel {Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1}: {(LEVEL_XP_THRESHOLDS[Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1] ?? 0).toLocaleString('es-CL')} PX.</p></div>
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bárbaro' && getNextLevelRowSafe(levelUpEntry)?.resources}
+                <div class="subclass-level-preview"><strong>Recursos que se actualizarán desde la tabla del Bárbaro</strong>{#each Object.entries(getNextLevelRowSafe(levelUpEntry)?.resources || {}) as resource}<p><b>{resource[0]}:</b> {resource[1]}</p>{/each}</div>
+              {/if}
+              <label>Método de puntos de golpe<select bind:value={levelUpHpMode}><option value="average">Valor fijo del manual</option><option value="roll">Tirar dado de golpe</option></select></label>
+              {#if levelUpHpMode==='roll'}<label>Resultado del dado (1–{LEVEL_HIT_DIE[getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')] || 8})<input type="number" min="1" max={LEVEL_HIT_DIE[getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')] || 8} bind:value={levelUpHpRoll} /></label>{/if}
+              {#if String(getNextLevelFeatures(levelUpEntry)).toLowerCase().includes('subclase de') || (Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))>=3 && !getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Subclase'))}
+                <label>Subclase · {getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')}<select bind:value={levelUpSubclass}><option value="">Selecciona una subclase</option>{#each getSubclassOptions(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')) as option}<option value={option}>{formatSubclassName(option)}</option>{/each}</select></label>
+              {/if}
+              {#if levelUpSubclass && getSubclassFeaturesForNextLevel(levelUpEntry).length}
+                <div class="subclass-level-preview"><strong>Rasgos de subclase que se incorporarán</strong>{#each getSubclassFeaturesForNextLevel(levelUpEntry) as feature}<div><b>Nivel {feature.level}: {feature.name}</b><p>{feature.description}</p></div>{/each}</div>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Guerrero'}
+                <label>Estilos de combate conocidos (lista completa; puedes sustituir uno al subir de nivel){#if normalizeLevelText(levelUpSubclass || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Subclase'))==='campeon' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1>=7} · Campeón: elige dos{/if}<textarea bind:value={levelUpFighterStyles} rows="2" placeholder="Ej. Defensa, Duelo" /></label>
+                <small>Opciones: {BUILDER_CLASS_DATA['Guerrero'].specialOptions.join(' · ')}</small>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Explorador' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===2}
+                <label>Estilo de combate<select bind:value={levelUpRangerStyle}><option value="">Elige una opción</option>{#each BUILDER_CLASS_DATA['Guerrero'].specialOptions as option}<option value={option}>{option}</option>{/each}<option value="Guerrero druídico">Guerrero druídico · aprende dos trucos de Druida</option></select></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Explorador' && (levelUpRangerStyle || getCharacterStat(levelUpEntry.sheet,'RASGOS Y DOTES','Estilo de combate'))==='Guerrero druídico'}
+                <label>Trucos de Guerrero druídico (elige dos; puedes sustituir uno al subir de nivel)<textarea bind:value={levelUpRangerCantrips} rows="2" placeholder="Ej. Guía, Voluta estelar" /></label>
+                <small>Lista de Druida: {BUILDER_SPELL_LISTS.Druida.cantrips.join(' · ')}</small>
+              {/if}
+              {#if levelUpChoice('barbarian.wildHeart.aspect') && normalizeLevelText(levelUpSubclass || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Subclase'))===levelUpChoice('barbarian.wildHeart.aspect')?.subclass && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===levelUpChoice('barbarian.wildHeart.aspect')?.level}
+                <label>{levelUpChoice('barbarian.wildHeart.aspect')?.label} — {levelUpChoice('barbarian.wildHeart.aspect')?.description}<select bind:value={levelUpBarbarianAspect}><option value="">Elige una opción</option>{#each levelUpChoice('barbarian.wildHeart.aspect')?.options || [] as option}<option value={option}>{option}</option>{/each}</select></label>
+              {/if}
+              {#if levelUpSubclass && getSubclassSpellTables(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'),levelUpSubclass).length>1}
+                <label>Elección de la subclase<select bind:value={levelUpSubclassVariant}><option value="">Selecciona una opción</option>{#each getSubclassSpellTables(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'),levelUpSubclass) as table}<option value={table.name}>{formatSubclassName(table.name)}</option>{/each}</select></label>
+              {/if}
+              {#if levelUpSubclass && getSubclassCastingTable(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'),levelUpSubclass) && (getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Guerrero' || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Pícaro')}
+                <p class="muted">La subclase usa la lista de mago. Registra la lista completa de trucos y conjuros que conoces según la tabla.</p>
+                <label>Trucos de la subclase (lista completa)<textarea bind:value={levelUpSubclassCantrips} rows="2" placeholder="Ej. Agarre electrizante, Rayo de escarcha" /></label>
+                <label>Conjuros de la subclase (lista completa)<textarea bind:value={levelUpSubclassSpells} rows="2" placeholder="Ej. Escudo, Manos ardientes, Salto" /></label>
+              {/if}
+              {#if levelUpSubclass && getSubclassCastingTable(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'),levelUpSubclass) && (getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Clérigo' || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Druida')}
+                <p class="muted">Los conjuros de dominio o círculo se incorporarán automáticamente desde la tabla de la subclase del manual.</p>
+              {/if}
+              {#if BUILDER_MAGIC_ABILITY[getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')]}
+                {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bardo' || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Brujo' || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Clérigo' || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Druida' || (getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')!=='Hechicero' && Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Trucos']) > getCharacterNumber(levelUpEntry.sheet,'CONJUROS','Trucos máximos',0))}
+                  {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bardo'}
+                    <label>Buscar trucos de Bardo<input bind:value={levelUpBardCantripSearch} placeholder="Filtra por nombre" /></label>
+                    <div class="builder-choice-wrapper"><strong>Trucos de Bardo: {splitChoiceList(levelUpClassCantrips).length}/{Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Trucos']||0)}</strong><div class="builder-checkbox-grid" style="max-height:240px;overflow:auto">{#each getBardCantripOptions().filter(spell=>!levelUpBardCantripSearch || normalizeLevelText(spell).includes(normalizeLevelText(levelUpBardCantripSearch))) as spell}<label class="builder-checkbox"><input type="checkbox" checked={splitChoiceList(levelUpClassCantrips).some(name=>normalizeLevelText(name)===normalizeLevelText(spell))} on:change={(event)=>toggleBardClassSpellChoice(spell,event,'cantrip',Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Trucos']||0))} disabled={!splitChoiceList(levelUpClassCantrips).some(name=>normalizeLevelText(name)===normalizeLevelText(spell)) && splitChoiceList(levelUpClassCantrips).length>=Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Trucos']||0)} /><span>{spell}</span></label>{/each}</div></div>
+                  {:else}
+                    <label>Trucos de clase conocidos (lista completa){#if ['Brujo','Clérigo','Druida'].includes(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'))} · puedes sustituir uno al subir de nivel{/if}<textarea bind:value={levelUpClassCantrips} rows="2" placeholder="Escribe todos los trucos de clase conocidos, separados por comas" /></label>
+                  {/if}
+                {/if}
+                {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bardo' || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Brujo' || (getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')!=='Hechicero' && Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Conjuros preparados']) > getCharacterNumber(levelUpEntry.sheet,'CONJUROS','Conjuros preparados máximos',0))}
+                  {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bardo'}
+                    <label>Buscar conjuros de Bardo<input bind:value={levelUpBardSpellSearch} placeholder="Filtra por nombre" /></label>
+                    <div class="builder-choice-wrapper"><strong>Conjuros preparados de Bardo: {splitChoiceList(levelUpClassSpells).length}/{Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Conjuros preparados']||0)}</strong><div class="builder-checkbox-grid" style="max-height:300px;overflow:auto">{#each getBardPreparedSpellOptions(Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).filter(spell=>!levelUpBardSpellSearch || normalizeLevelText(spell).includes(normalizeLevelText(levelUpBardSpellSearch))) as spell}<label class="builder-checkbox"><input type="checkbox" checked={splitChoiceList(levelUpClassSpells).some(name=>normalizeLevelText(name)===normalizeLevelText(spell))} on:change={(event)=>toggleBardClassSpellChoice(spell,event,'spell',Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Conjuros preparados']||0))} disabled={!splitChoiceList(levelUpClassSpells).some(name=>normalizeLevelText(name)===normalizeLevelText(spell)) && splitChoiceList(levelUpClassSpells).length>=Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Conjuros preparados']||0)} /><span>{spell}</span></label>{/each}</div></div>
+                  {:else}
+                    <label>Conjuros de clase preparados/conocidos (lista completa){#if ['Brujo','Bardo'].includes(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'))} · puedes sustituir uno al subir de nivel{/if}<textarea bind:value={levelUpClassSpells} rows="2" placeholder="Escribe la lista completa de conjuros de clase" /></label>
+                  {/if}
+                {/if}
+                {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Mago'}
+                  <label>Dos conjuros nuevos para el libro del mago<input bind:value={levelUpWizardBookAdditions} placeholder="Dos conjuros separados por comas" /></label>
+                  {#if levelUpSubclass && [3,5,7,9,11,13,15,17].includes(Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1)}
+                    <label>Conjuros de escuela (lista completa)<textarea bind:value={levelUpWizardSchoolSpells} rows="3" placeholder="Registra todos los conjuros de tu escuela; al nivel 3 son tres y después se añade uno al desbloquear cada nuevo nivel de espacios." /></label>
+                    <small>Escuela: {({ABJURADOR:'Abjuración',ADIVINO:'Adivinación',EVOCADOR:'Evocación',ILUSIONISTA:'Ilusionismo'})[levelUpSubclass] || levelUpSubclass}. Conserva los anteriores y añade los nuevos.</small>
+                  {/if}
+                  {#if normalizeLevelText(levelUpSubclass)==='ilusionista' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===3}
+                    {#if ([...splitChoiceList(getCharacterStat(levelUpEntry.sheet,'CONJUROS','Trucos')),...splitChoiceList(getCharacterStat(levelUpEntry.sheet,'CONJUROS','Trucos de clase'))]).some(name=>normalizeLevelText(name)==='ilusionmenor')}
+                      <label>Truco adicional de Ilusionista (porque ya conoces Ilusión menor)<input bind:value={levelUpWizardIllusionCantrip} placeholder="Otro truco de mago que aún no conozcas" /></label>
+                    {:else}
+                      <p class="muted">Ilusión menor se añadirá automáticamente como truco adicional de la subclase; no cuenta para tu límite de trucos.</p>
+                    {/if}
+                  {/if}
+                {/if}
+              {/if}
+              {#if (getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Guerrero' && Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestría con armas'] || getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestrías con armas'] || 0) > splitChoiceList(getCharacterStat(levelUpEntry.sheet,'ATAQUES','Maestrías con armas')).length) || getClassFeaturesAtLevel(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'),Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).some((feature)=>/ganas competencia en otra habilidad|ganas competencia en una habilidad|obtienes competencia en una habilidad/.test(normalizeLevelText(feature.description)))}
+                {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Guerrero'}
+                  <div class="builder-choice-wrapper"><strong>Maestrías con armas: conserva las anteriores y añade las nuevas</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Armas sencillas o marciales</strong><span>{splitChoiceList(levelUpWeaponMasteries).length}/{Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestría con armas'] || getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestrías con armas'])}</span></div><div class="builder-checkbox-grid">{#each BUILDER_WEAPON_MASTERY_OPTIONS as weapon}<label class="builder-checkbox"><input type="checkbox" checked={splitChoiceList(levelUpWeaponMasteries).some(value=>normalizeLevelText(value)===normalizeLevelText(weapon))} on:change={(event)=>toggleLevelUpWeaponMastery(weapon,event,Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestría con armas'] || getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestrías con armas']))} disabled={!splitChoiceList(levelUpWeaponMasteries).some(value=>normalizeLevelText(value)===normalizeLevelText(weapon)) && splitChoiceList(levelUpWeaponMasteries).length>=Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestría con armas'] || getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestrías con armas'])} /><span>{weapon}</span></label>{/each}</div></div></div>
+                {:else if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bárbaro'}
+                  {@const primalSkillChoice=levelUpChoice('barbarian.primalKnowledge.skill')}
+                  <label>{primalSkillChoice?.label}<select bind:value={levelUpNewSkill}><option value="">Elige una habilidad nueva</option>{#each getLevelUpChoiceOptions(primalSkillChoice,splitChoiceList(getCharacterStat(levelUpEntry.sheet,'COMPETENCIAS','Skills'))) as skill}<option value={skill}>{skill}</option>{/each}</select></label>
+                {:else}
+                  <label>Nueva competencia en habilidad<input bind:value={levelUpNewSkill} placeholder="Elige una habilidad de la lista de tu clase" /></label>
+                {/if}
+              {/if}
+              {#if getClassFeaturesAtLevel(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'),Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).some((feature)=>normalizeLevelText(feature.name).includes('pericia') || /ganas pericia/.test(normalizeLevelText(feature.description))) }
+                {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bardo'}
+                   <label>Primera habilidad para Pericia<select bind:value={levelUpBardExpertise1}><option value="">Elige una habilidad competente</option>{#each getBardExpertiseOptions(levelUpEntry.sheet,[levelUpBardExpertise2]) as skill}<option value={skill}>{skill}</option>{/each}</select></label>
+                   <label>Segunda habilidad para Pericia<select bind:value={levelUpBardExpertise2}><option value="">Elige otra habilidad competente</option>{#each getBardExpertiseOptions(levelUpEntry.sheet,[levelUpBardExpertise1]) as skill}<option value={skill}>{skill}</option>{/each}</select></label>
+                 {:else}
+                   <label>Habilidades que obtienen Pericia (elige {getClassFeaturesAtLevel(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'),Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).some((feature)=>normalizeLevelText(feature.name).includes('pericia'))?'dos':'una'})<input bind:value={levelUpExpertise} placeholder="Habilidades en las que ya tienes competencia" /></label>
+                 {/if}
+              {/if}
+              {#if getClassFeaturesAtLevel(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase'),Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).some((feature)=>/idiomas conoces dos idiomas/.test(normalizeLevelText(feature.description)))}
+                <label>Dos idiomas nuevos<input bind:value={levelUpLanguages} placeholder="Ej. Dracónico, Gigante" /></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Brujo' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1>=11}
+                <label>Arcanum místico (conjuros de niveles 6, 7, 8 y 9, en ese orden)<textarea bind:value={levelUpMysticArcanum} rows="2" placeholder="Ej. Conjuro de nivel 6, Conjuro de nivel 7, ..." /></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Brujo' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1>=2}
+                <label>Invocaciones sobrenaturales (lista completa; repite las que lo permitan con una elección después de dos puntos)<textarea bind:value={levelUpInvocations} rows="3" placeholder="Ej. Pacto de la cadena, Mente sobrenatural, Descarga agónica: Descarga sobrenatural" /></label>
+                <small>Opciones: {BUILDER_WARLOCK_INVOCATIONS.filter(item=>item.level<=(levelUpEntry?.sheet?Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1:1)).map(item=>item.name+' (nivel '+item.level+')').join(' · ')}</small>
+              {/if}
+              {#if levelUpSubclass==='MAESTRO DEL COMBATE' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===3}
+                <label>Habilidad de Estudioso de la guerra<select bind:value={levelUpSubclassSkill}><option value="">Elige una habilidad</option>{#each BUILDER_CLASS_SKILLS.Guerrero.options.filter(skill=>!splitChoiceList(getCharacterStat(levelUpEntry?.sheet||{},'COMPETENCIAS','Skills')).includes(skill)) as skill}<option>{skill}</option>{/each}</select></label>
+                <label>Herramienta de artesano de Estudioso de la guerra<select bind:value={levelUpSubclassTool}><option value="">Elige una herramienta</option>{#each BUILDER_ARTISAN_TOOLS.filter(tool=>!splitChoiceList(getCharacterStat(levelUpEntry?.sheet||{},'COMPETENCIAS','Herramientas')).includes(tool)) as tool}<option>{tool}</option>{/each}</select></label>
+              {/if}
+              {#if levelUpSubclass==='ERRANTE FEÉRICO' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===3}
+                <label>Habilidad de Glamur sobrenatural<select bind:value={levelUpSubclassSkill}><option value="">Elige una habilidad</option><option>Engaño</option><option>Interpretación</option><option>Persuasión</option></select></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Explorador' && normalizeLevelText(levelUpSubclass || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Subclase')).replace(/[\s_-]/g,'')==='cazador' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===3}
+                <label>El cazador y la presa<select bind:value={levelUpRangerHunterPrey}><option value="">Elige una opción</option><option>Azote de colosos</option><option>Destructor de hordas</option></select></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Explorador' && normalizeLevelText(levelUpSubclass || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Subclase')).replace(/[\s_-]/g,'')==='cazador' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===7}
+                <label>Tácticas defensivas<select bind:value={levelUpRangerHunterDefense}><option value="">Elige una opción</option><option>Defensa contra ataques múltiples</option><option>Escapar de la horda</option></select></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Explorador' && normalizeLevelText(levelUpSubclass || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Subclase')).replace(/[\s_-]/g,'')==='errantefeerico' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===3}
+                <label>Bendición feérica<select bind:value={levelUpRangerFeyGift}><option value="">Elige una dádiva</option>{#each BUILDER_RANGER_FEY_GIFTS as gift}<option value={gift}>{gift}</option>{/each}</select></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Explorador' && normalizeLevelText(levelUpSubclass || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Subclase')).replace(/[\s_-]/g,'')==='senordelasbestias' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===3}
+                <label>Perfil de compañero primigenio<select bind:value={levelUpRangerBeastProfile}><option value="">Elige un perfil</option>{#each Object.keys(BUILDER_RANGER_BEAST_PROFILES) as profile}<option value={profile}>{profile}</option>{/each}</select></label>
+                <label>Animal que representa a tu compañero<input bind:value={levelUpRangerBeastAnimal} placeholder="Ej. lobo, oso, águila, tiburón…" /></label>
+                {#if levelUpRangerBeastProfile}<div class="builder-info"><strong>Estadísticas del perfil</strong><p>{BUILDER_RANGER_BEAST_PROFILES[levelUpRangerBeastProfile]}</p></div>{/if}
+              {/if}
+              {#if normalizeLevelText(levelUpSubclass || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Subclase'))==='colegio del conocimiento' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===3}
+                <div class="builder-choice-wrapper"><strong>Competencias adicionales del Colegio del Conocimiento</strong>
+                  <label>Primera habilidad<select bind:value={levelUpCollegeKnowledgeSkill1}><option value="">Elige una habilidad</option>{#each getCollegeKnowledgeSkillOptions(levelUpEntry.sheet,[levelUpCollegeKnowledgeSkill2,levelUpCollegeKnowledgeSkill3]) as skill}<option value={skill}>{skill}</option>{/each}</select></label>
+                  <label>Segunda habilidad<select bind:value={levelUpCollegeKnowledgeSkill2}><option value="">Elige una habilidad</option>{#each getCollegeKnowledgeSkillOptions(levelUpEntry.sheet,[levelUpCollegeKnowledgeSkill1,levelUpCollegeKnowledgeSkill3]) as skill}<option value={skill}>{skill}</option>{/each}</select></label>
+                  <label>Tercera habilidad<select bind:value={levelUpCollegeKnowledgeSkill3}><option value="">Elige una habilidad</option>{#each getCollegeKnowledgeSkillOptions(levelUpEntry.sheet,[levelUpCollegeKnowledgeSkill1,levelUpCollegeKnowledgeSkill2]) as skill}<option value={skill}>{skill}</option>{/each}</select></label>
+                </div>
+              {/if}
+              {#if normalizeLevelText(levelUpSubclass || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Subclase'))==='colegio del conocimiento' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1>=6}
+                <div class="builder-choice-wrapper"><strong>Descubrimientos mágicos (elige dos y conserva al menos uno al sustituir)</strong>
+                  <label>Primer conjuro<select bind:value={levelUpBardDiscovery1}><option value="">Elige un truco o conjuro</option>{#each getBardMagicDiscoveryOptions(Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1) as spell}<option value={spell}>{spell}</option>{/each}</select></label>
+                  <label>Segundo conjuro<select bind:value={levelUpBardDiscovery2}><option value="">Elige un truco o conjuro</option>{#each getBardMagicDiscoveryOptions(Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1).filter(spell=>normalizeLevelText(spell)!==normalizeLevelText(levelUpBardDiscovery1)) as spell}<option value={spell}>{spell}</option>{/each}</select></label>
+                </div>
+              {/if}
+              {#if levelUpSubclass==='MAESTRO DEL COMBATE' && [3,7,10,15].includes(Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1)}
+                <label>Maniobras de Maestro del combate (lista completa)<textarea bind:value={levelUpManeuvers} rows="3" placeholder="Ej. Arremetida, Ataque preciso, Contraataque" /></label>
+                <small>Opciones: {BUILDER_BATTLE_MANEUVER_OPTIONS.join(' · ')}</small>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Paladín' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1>=2}
+                <label>Estilo de combate del paladín<select bind:value={levelUpPaladinStyle}><option value="">Conservar el estilo actual / elegir en nivel 2</option>{#each BUILDER_CLASS_DATA['Guerrero'].specialOptions as style}<option value={style}>{style}</option>{/each}</select></label>
+                <small>En nivel 2 debes elegir uno. En niveles posteriores puedes conservarlo o sustituirlo por otro estilo.</small>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Druida' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===7}
+                <label>Furia elemental<select bind:value={levelUpElementalFury}><option value="">Elige una opción</option><option>Golpe primordial</option><option>Lanzamiento potente</option></select></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Clérigo' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===7}
+                <label>Golpes benditos<select bind:value={levelUpBlessedStrikes}><option value="">Elige una opción</option><option>Golpe divino</option><option>Lanzamiento potente</option></select></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Mago' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===18}
+                <label>Maestría sobre conjuros: conjuro de nivel 1 del libro<input bind:value={levelUpWizardMastery1} placeholder="Conjuro de nivel 1 con lanzamiento de una acción" /></label>
+                <label>Maestría sobre conjuros: conjuro de nivel 2 del libro<input bind:value={levelUpWizardMastery2} placeholder="Conjuro de nivel 2 con lanzamiento de una acción" /></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Mago' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===20}
+                <label>Conjuros característicos (dos conjuros de nivel 3 de tu libro)<input bind:value={levelUpWizardSignatureSpells} placeholder="Conjuro 1, Conjuro 2" /></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Hechicero'}
+                <label>Trucos de hechicero conocidos (lista completa; puedes sustituir uno en cada subida)<textarea bind:value={levelUpClassCantrips} rows="2" placeholder="Escribe todos tus trucos de hechicero, separados por comas" /></label>
+                <label>Conjuros de hechicero preparados (lista completa; puedes sustituir uno en cada subida)<textarea bind:value={levelUpClassSpells} rows="3" placeholder="Escribe todos tus conjuros preparados, separados por comas" /></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Hechicero' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1>=2}
+                <label>Opciones de metamagia (lista completa; puedes sustituir una al subir de nivel)<input bind:value={levelUpMetamagic} placeholder="Ej. Conjuro cuidadoso, Conjuro sutil" /></label>
+              {/if}
+              {#if normalizeLevelText(levelUpSubclass || getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Subclase'))==='hechiceria draconica' && Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===6}
+                <label>Afinidad elemental dracónica<select bind:value={levelUpSorcererAffinity}><option value="">Elige un tipo de daño</option>{#each ['Ácido','Frío','Fuego','Relámpago','Veneno'] as damage}<option>{damage}</option>{/each}</select></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Druida' && [2,4,8].includes(Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1)}
+                <label>{Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===2?4:Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===4?6:8} formas de bestia conocidas (VD {Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===2?'1/4':Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===4?'1/2':'1'} o inferior{Number(getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Nivel'))+1===8?', se permite vuelo':', sin vuelo'})<textarea bind:value={levelUpWildShapeForms} rows="2" placeholder="Introduce la lista completa de formas conocidas, separadas por comas" /></label>
+              {/if}
+              {#if Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestría con armas'] || getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestrías con armas']) > splitChoiceList(getCharacterStat(levelUpEntry.sheet,'ATAQUES','Maestrías con armas')).length}
+                {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bárbaro'}
+                  <div class="builder-choice-wrapper"><strong>Maestrías con armas: conserva las anteriores y añade las nuevas</strong><div class="builder-choice-field"><div class="builder-choice-heading"><strong>Armas cuerpo a cuerpo sencillas o marciales</strong><span>{splitChoiceList(levelUpWeaponMasteries).length}/{Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestría con armas'] || getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestrías con armas'])}</span></div><div class="builder-checkbox-grid">{#each getLevelUpChoiceOptions(levelUpChoice('barbarian.weaponMastery')) as weapon}<label class="builder-checkbox"><input type="checkbox" checked={splitChoiceList(levelUpWeaponMasteries).some(value=>normalizeLevelText(value)===normalizeLevelText(weapon))} on:change={(event)=>toggleLevelUpWeaponMastery(weapon,event,Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestría con armas'] || getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestrías con armas']))} disabled={splitChoiceList(getCharacterStat(levelUpEntry.sheet,'ATAQUES','Maestrías con armas')).some(value=>normalizeLevelText(value)===normalizeLevelText(weapon)) || (!splitChoiceList(levelUpWeaponMasteries).some(value=>normalizeLevelText(value)===normalizeLevelText(weapon)) && splitChoiceList(levelUpWeaponMasteries).length>=Number(getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestría con armas'] || getNextLevelRowSafe(levelUpEntry)?.resources?.['Maestrías con armas']))} /><span>{weapon}</span></label>{/each}</div></div></div>
+                {:else}
+                  <label>Maestrías con armas (lista completa)<input bind:value={levelUpWeaponMasteries} placeholder="Escribe todas las maestrías, separadas por comas" /></label>
+                {/if}
+              {/if}
+              {#if String(getNextLevelFeatures(levelUpEntry)).toLowerCase().includes('mejora de característica')}
+                <label>Tipo de mejora<select bind:value={levelUpAsiMode}><option value="asi">Aumentar características</option><option value="feat">Elegir una dote</option></select></label>
+                {#if levelUpAsiMode==='asi'}
+                  <div class="level-up-choice-grid"><label>Primera característica<select bind:value={levelUpAbility1}>{#each LEVEL_ABILITY_NAMES as ability}<option>{ability}</option>{/each}</select></label><label>Aumento<select bind:value={levelUpIncrease1}><option value="2">+2</option><option value="1">+1</option></select></label></div>
+                  <div class="level-up-choice-grid"><label>Segunda característica<select bind:value={levelUpAbility2}>{#each LEVEL_ABILITY_NAMES as ability}<option>{ability}</option>{/each}</select></label><label>Aumento<select bind:value={levelUpIncrease2}><option value="0">No aplicar</option><option value="1">+1</option></select></label></div>
+                {:else}
+                  {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bárbaro'}
+                    <label>Dote general<select bind:value={levelUpFeat}><option value="">Elige una dote disponible</option>{#each getBarbarianGeneralFeatOptions(levelUpEntry.sheet) as feat}<option value={feat}>{feat}</option>{/each}</select></label>
+                    {#if levelUpFeat}
+                      <label>Característica que aumenta +1<select bind:value={levelUpGeneralFeatAbility}><option value="">Elige una característica</option>{#each (normalizeLevelText(levelUpFeat)==='resiliente'?getBarbarianResilientSaveOptions(levelUpEntry.sheet):getBarbarianFeatAbilityOptions(levelUpFeat)) as ability}<option value={ability}>{ability}</option>{/each}</select></label>
+                      {#if ['mente aguda','observador'].includes(normalizeLevelText(levelUpFeat))}
+                        <label>Habilidad de la dote<select bind:value={levelUpBarbarianFeatSkill}><option value="">Elige una habilidad</option>{#each getBarbarianFeatSkillOptions(levelUpFeat) as skill}<option value={skill}>{skill}</option>{/each}</select></label>
+                      {/if}
+                      {#if normalizeLevelText(levelUpFeat)==='experto en habilidades'}
+                        <label>Habilidad nueva<select bind:value={levelUpBarbarianFeatSkill}><option value="">Elige una habilidad</option>{#each BUILDER_SKILL_OPTIONS as skill}<option value={skill}>{skill}</option>{/each}</select></label>
+                        <label>Habilidad en la que obtienes Pericia<select bind:value={levelUpBarbarianFeatExpertise}><option value="">Elige una habilidad competente</option>{#each getBarbarianFeatExpertiseOptions(levelUpEntry.sheet,levelUpBarbarianFeatSkill) as skill}<option value={skill}>{skill}</option>{/each}</select></label>
+                      {/if}
+                      {#if ['influencia feerica','influencia sombria'].includes(normalizeLevelText(levelUpFeat))}
+                        <label>Conjuro de nivel 1 de la dote<select bind:value={levelUpBarbarianFeatSpell}><option value="">Elige un conjuro</option>{#each getBarbarianFeatSpellOptions(levelUpFeat) as spell}<option value={spell}>{spell}</option>{/each}</select></label>
+                      {/if}
+                      {#if normalizeLevelText(levelUpFeat)==='maestro de armas'}
+                        <label>Arma para la maestría adicional<select bind:value={levelUpBarbarianFeatWeaponMastery}><option value="">Elige un arma</option>{#each getBarbarianFeatWeaponMasteryOptions(levelUpEntry.sheet) as weapon}<option value={weapon}>{weapon}</option>{/each}</select></label>
+                      {/if}
+                    {/if}
+                  {:else}<label>Dote elegida<input bind:value={levelUpFeat} placeholder="Nombre de la dote" /></label>{/if}
+
+                {/if}
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bárbaro' && ((normalizeLevelText(levelUpFeat)==='lanzador ritual' && levelUpAsiMode==='feat') || splitChoiceList(getCharacterStat(levelUpEntry.sheet,'RASGOS Y DOTES','Dotes adicionales')).some(feat=>normalizeLevelText(feat)==='lanzador ritual'))}
+                <div class="builder-choice-wrapper"><strong>Conjuros rituales de Lanzador ritual (elige {Number(String(getNextLevelRowSafe(levelUpEntry)?.proficiency||'+2').replace('+',''))})</strong><div class="builder-checkbox-grid">{#each getBarbarianRitualSpellOptions() as spell}<label class="builder-checkbox"><input type="checkbox" checked={splitChoiceList(levelUpBarbarianFeatRituals).some(value=>normalizeLevelText(value)===normalizeLevelText(spell))} on:change={(event)=>toggleBarbarianFeatRitualSpell(spell,event,Number(String(getNextLevelRowSafe(levelUpEntry)?.proficiency||'+2').replace('+','')))} disabled={!splitChoiceList(levelUpBarbarianFeatRituals).some(value=>normalizeLevelText(value)===normalizeLevelText(spell)) && splitChoiceList(levelUpBarbarianFeatRituals).length>=Number(String(getNextLevelRowSafe(levelUpEntry)?.proficiency||'+2').replace('+',''))} /><span>{spell}</span></label>{/each}</div></div>
+              {/if}
+              {#if String(getNextLevelFeatures(levelUpEntry)).toLowerCase().includes('don épico')}
+                <label>Don épico<select bind:value={levelUpFeat}><option value="">Elige un Don épico</option>{#each (getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')==='Bárbaro'?BUILDER_EPIC_FEATS.filter(feat=>normalizeLevelText(feat)!=='don del recuerdo de conjuros'):BUILDER_EPIC_FEATS) as feat}<option value={feat}>{feat}</option>{/each}</select></label>
+                <label>Característica que aumenta +1<select bind:value={levelUpEpicFeatAbility}>{#each builderEpicFeatAbilities(levelUpFeat) as ability}<option value={ability}>{ability}</option>{/each}</select></label>
+              {/if}
+              {#if getCharacterStat(levelUpEntry.sheet,'PERSONAJE','Clase')!=='Bárbaro'}
+                <label>Otras decisiones del rasgo (pericia, invocaciones, estilo de combate, conjuros, etc.)<textarea bind:value={levelUpDecision} rows="2" placeholder="Registra las elecciones realizadas para este nivel…" /></label>
+              {/if}
+              <p class="muted">Se conservarán los datos existentes. Los rasgos, recursos, elecciones de clase y desbloqueos de especie quedarán registrados en la ficha.</p>
+              <div class="actions"><button class="secondary" on:click={closeLevelUp}>Cancelar</button><button class="primary" on:click={applyLevelUp}>Aplicar subida de nivel</button></div>
+    </section>
+  </div>
+{/if}
+
+  {#if notice}<button class="toast" on:click={() => notice = ''}>{notice}<span>×</span></button>{/if}
+  <footer><span>FORJA DE AVENTUREROS · v1.0.53</span></footer>
+</div>
+
+
