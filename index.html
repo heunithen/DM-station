@@ -184,7 +184,8 @@ function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.
 function openCampaign(id){const item=campaigns.find(x=>x.id===id);if(!item)return;activeCampaignId=id;state=item.workspace||JSON.parse(JSON.stringify(starter));if(!state.scenes?.length)state=JSON.parse(JSON.stringify(starter));ensureFolders(state);$('#campaignScreen').classList.add('hidden');$('.app').classList.remove('hidden');$('#campaignName').textContent='⌂  '+item.name+' ▾';render();persist();activateFolderMusic()}
 $('#createCampaign').onclick=()=>{const name=prompt('Nombre de la campaña');if(!name?.trim())return;const workspace=JSON.parse(JSON.stringify(starter));workspace.scenes=workspace.scenes.slice(0,1);const item={id:'campaign-'+Date.now(),name:name.trim(),workspace,updatedAt:Date.now()};campaigns.push(item);localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns));openCampaign(item.id)};
 
-function scene(){return state.scenes[state.activeScene]}\nfunction folder(){return state.folders.find(f=>f.id===state.activeFolderId)||state.folders.find(f=>f.id===scene()?.folderId)||state.folders[0]}
+function scene(){return state.scenes[state.activeScene]}
+function folder(){return state.folders.find(f=>f.id===state.activeFolderId)||state.folders.find(f=>f.id===scene()?.folderId)||state.folders[0]}
 function render(){
  ensureFolders(state);
  const s=scene();
