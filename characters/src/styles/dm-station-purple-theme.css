@@ -696,3 +696,144 @@ footer{border-color:#393a49!important;color:#9995ad!important}
     height:auto!important;
   }
 }
+
+
+/* Selector de elecciones: dotes, habilidades, herramientas, conjuros y maestrías */
+.builder-choice-wrapper{
+  gap:14px!important;
+  padding:18px!important;
+  border-color:#51466a!important;
+  background:linear-gradient(145deg,#252333 0%,#211f2d 100%)!important;
+}
+.builder-choice-wrapper>strong{
+  display:block;
+  font-size:1rem!important;
+  line-height:1.35;
+  letter-spacing:.01em;
+}
+.builder-choice-field{
+  display:grid;
+  gap:13px;
+  min-width:0;
+  padding:15px!important;
+  border-color:#40394f!important;
+  background:#1b1a26!important;
+}
+.builder-choice-heading{
+  align-items:center;
+  padding-bottom:10px;
+  border-bottom:1px solid #40394f;
+}
+.builder-choice-heading>strong{font-size:.9rem;line-height:1.35}
+.builder-choice-heading>span{
+  flex:0 0 auto;
+  min-width:42px;
+  padding:5px 10px;
+  border:1px solid #765da3;
+  border-radius:999px;
+  background:#302542;
+  text-align:center;
+  font-size:.78rem;
+}
+.builder-choice-wrapper .builder-checkbox-grid{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))!important;
+  grid-auto-rows:1fr;
+  align-items:stretch;
+  gap:9px!important;
+}
+.builder-choice-wrapper .builder-checkbox{
+  display:grid!important;
+  grid-template-columns:18px minmax(0,1fr);
+  grid-template-rows:auto 1fr;
+  align-content:start;
+  align-items:start;
+  column-gap:10px;
+  row-gap:5px;
+  min-width:0;
+  min-height:0!important;
+  height:100%;
+  padding:12px 13px!important;
+  border:1px solid #484253!important;
+  border-left:3px solid #514467!important;
+  border-radius:9px!important;
+  background:#262432!important;
+  transition:border-color .16s ease,background .16s ease,transform .16s ease;
+}
+.builder-choice-wrapper .builder-checkbox>input{
+  grid-column:1;
+  grid-row:1 / span 2;
+  margin:3px 0 0!important;
+  width:16px;
+  height:16px;
+  accent-color:#a78bfa;
+}
+.builder-choice-wrapper .builder-checkbox>span{
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+  color:#f0edf8!important;
+  font-size:.9rem;
+  font-weight:650;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+.builder-choice-wrapper .builder-checkbox>small{
+  grid-column:2;
+  min-width:0;
+  margin:0!important;
+  color:#aaa5bb!important;
+  font-size:.78rem;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.builder-choice-wrapper .builder-checkbox:has(input:checked){
+  border-color:#a78bfa!important;
+  border-left-color:#c4a8ff!important;
+  background:linear-gradient(135deg,#392d50,#30263f)!important;
+  box-shadow:inset 0 0 0 1px #a78bfa55,0 3px 12px #0003!important;
+}
+.builder-choice-wrapper .builder-checkbox:has(input:checked)>span{color:#fff!important}
+.builder-choice-wrapper .builder-checkbox:not(.builder-choice-blocked):hover{
+  border-color:#8b72b4!important;
+  background:#302a3d!important;
+  transform:translateY(-1px);
+}
+.builder-choice-wrapper .builder-checkbox:has(input:focus-visible){
+  outline:2px solid #c4a8ff;
+  outline-offset:2px;
+}
+.builder-choice-wrapper .builder-checkbox.builder-choice-blocked,
+.builder-choice-wrapper .builder-checkbox:has(input:disabled):not(:has(input:checked)){
+  opacity:.42;
+  filter:saturate(.55);
+  cursor:not-allowed;
+}
+.builder-competency-selector .builder-checkbox-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important;
+}
+.builder-competency-selector .builder-checkbox{
+  grid-template-rows:auto;
+  min-height:48px!important;
+  align-items:center;
+}
+.builder-competency-selector .builder-checkbox>input{
+  grid-row:1;
+  margin-top:0!important;
+}
+.builder-competency-selector .builder-checkbox>span{grid-row:1}
+.builder-choice-wrapper [role="radiogroup"] .builder-checkbox{
+  grid-template-rows:auto;
+}
+@media(max-width:620px){
+  .builder-choice-wrapper{padding:13px!important}
+  .builder-choice-field{padding:11px!important}
+  .builder-choice-wrapper .builder-checkbox-grid,
+  .builder-competency-selector .builder-checkbox-grid{
+    grid-template-columns:1fr!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .builder-choice-wrapper .builder-checkbox{transition:none}
+  .builder-choice-wrapper .builder-checkbox:not(.builder-choice-blocked):hover{transform:none}
+}
