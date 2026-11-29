@@ -865,3 +865,18 @@ footer{border-color:#393a49!important;color:#9995ad!important}
 .builder-choice-wrapper.builder-field-invalid .builder-checkbox:has(input:checked) {
   border-color: rgba(255, 105, 125, .75) !important;
 }
+
+
+/* Retrato seleccionado: reduce la galería para mantener visible la navegación. */
+.builder-portrait-selected {
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  border:1px solid rgba(167,139,250,.45);border-radius:12px;
+  background:rgba(83,62,125,.18);min-height:76px;
+}
+.builder-portrait-selected img {
+  width:54px;height:54px;object-fit:cover;border-radius:9px;
+  border:1px solid rgba(196,181,253,.5);
+}
+.builder-portrait-selected span {font-size:.9rem;color:#ddd6fe}
+.builder-change-portrait {font-size:.82rem;padding:7px 11px}
+.builder-portrait-picker:has(.builder-portrait-selected) {padding-bottom:10px}
