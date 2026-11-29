@@ -1034,79 +1034,9 @@
     }, 180));
   }
 
-  async function flushStatBubbleChanges(characterId: string) {
-    if (statBubbleProcessing.has(characterId)) return;
-    const pending = statBubblePending.get(characterId);
-    if (!pending) return;
+  async function flushStatBubbleChanges(_characterId: string) { return; }
 
-    const stats = pending.stats;
-    const values: Array<[string, number]> = [
-      ['Puntos de golpe actuales', stats.health],
-      ['Puntos de golpe máximos', stats['max health']],
-      ['Puntos de golpe temporales', stats['temporary health']],
-      ['Armor Class', stats['armor class']]
-    ];
-    if (!values.every(([, value]) => Number.isFinite(value))) {
-      statBubblePending.delete(characterId);
-      return;
-    }
-
-    statBubbleProcessing.add(characterId);
-    statBubblePending.delete(characterId);
-    try {
-      const query = '?select=sheet,player_name&room_id=eq.' + encodeURIComponent(supabaseRoomId) +
-        '&player_id=eq.' + encodeURIComponent(characterId) + '&deleted_at=is.null&limit=1';
-      const response = await fetchWithTimeout(SUPABASE_URL + '/rest/v1/characters' + query, {
-        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-      }, 12000);
-      if (!response.ok) throw new Error('No se pudo recuperar la ficha para sincronizar Stat Bubbles.');
-      const rows = await response.json();
-      const stored = rows?.[0]?.sheet;
-      if (!stored || !Array.isArray(stored.sections)) return;
-
-      const updated = JSON.parse(JSON.stringify(stored)) as RawSheet;
-      let changed = false;
-      for (const [name, value] of values) {
-        if (getCharacterNumber(updated, 'COMBATE', name, Number.NaN) !== value) {
-          setCharacterStat(updated, 'COMBATE', name, value);
-          changed = true;
-        }
-      }
-      if (!changed) return;
-
-      await saveCharacterToSupabase(updated, characterId, rows[0].player_name || pending.playerName || 'Jugador');
-      if (characterId === supabasePlayerId) sheet = updated;
-      if (masterViewingEntry?.playerId === characterId) {
-        masterViewingEntry = { ...masterViewingEntry, sheet: updated };
-        if (!document.querySelector('.nautical-sheet')?.contains(document.activeElement)) sheet = updated;
-      }
-      liveRoomSheets = liveRoomSheets.map(entry => entry.playerId === characterId ? { ...entry, sheet: updated } : entry);
-      refreshRoomSheetList();
-    } catch (error) {
-      console.error('Error sincronizando Stat Bubbles con la ficha:', error);
-    } finally {
-      statBubbleProcessing.delete(characterId);
-      // Si llegaron nuevos cambios mientras se guardaba, procesar únicamente el último.
-      if (statBubblePending.has(characterId) && !statBubbleTimers.has(characterId)) {
-        statBubbleTimers.set(characterId, setTimeout(() => {
-          statBubbleTimers.delete(characterId);
-          void flushStatBubbleChanges(characterId);
-        }, 180));
-      }
-    }
-  }
-
-  function registerStatBubblesSync() {
-    OBR.scene.items.onChange((changedItems: any[]) => {
-      for (const item of changedItems || []) {
-        if (item.layer !== 'CHARACTER') continue;
-        const tokenData = item.metadata?.[TOKEN_METADATA_KEY];
-        const bubbleStats = item.metadata?.[STAT_BUBBLES_METADATA_KEY];
-        if (!tokenData?.characterId || !bubbleStats) continue;
-        syncSheetStatsFromStatBubbles(String(tokenData.characterId), String(tokenData.playerName || ''), bubbleStats);
-      }
-    });
-  }
+  function registerStatBubblesSync() { return; }
 
   async function assignMonsterToken(combatant: Combatant) {
     try {
@@ -5943,74 +5873,8 @@ import ITEMS from './items.json';
     roomSheets = [...liveRoomSheets, ...publicWebSheets].sort((a,b) => (a.sheet?.name || '').localeCompare(b.sheet?.name || '', 'es'));
   }
 
-  async function deleteRoomCharacter(entry: RoomEntry) {
-    if (obrRole !== 'GM' || !supabaseRoomId) return;
-    const characterName = String(entry.sheet?.name || 'Personaje sin nombre');
-    const confirmed = window.confirm('¿Eliminar definitivamente la ficha de «' + characterName + '»?\n\nDejará de aparecer para el narrador y para el jugador. Esta acción no se puede deshacer desde la aplicación.');
-    if (!confirmed) return;
-    try {
-      const targetRoomId = entry.roomId || supabaseRoomId;
-      const query = '?room_id=eq.' + encodeURIComponent(targetRoomId) +
-        '&player_id=eq.' + encodeURIComponent(entry.playerId) + '&deleted_at=is.null';
-      const response = await fetch(SUPABASE_URL + '/rest/v1/characters' + query, {
-        method: 'PATCH',
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: 'Bearer ' + SUPABASE_KEY,
-          'Content-Type': 'application/json',
-          Prefer: 'return=representation'
-        },
-        body: JSON.stringify({ deleted_at: new Date().toISOString() })
-      });
-      if (!response.ok) throw new Error('Supabase (' + response.status + '): ' + await response.text());
-      const deletedRows = await response.json();
-      if (!Array.isArray(deletedRows) || !deletedRows.length) throw new Error('No se encontró una ficha activa para eliminar.');
-      if (entry.globalPool) publicWebSheets = publicWebSheets.filter(item => item.playerId !== entry.playerId);
-      else liveRoomSheets = liveRoomSheets.filter(item => item.playerId !== entry.playerId);
-      roomStatPending.delete(entry.playerId);
-      roomStatSending.delete(entry.playerId);
-      refreshRoomSheetList();
-      if (masterViewingEntry?.playerId === entry.playerId) {
-        if (supabaseSaveTimer) clearTimeout(supabaseSaveTimer);
-    autoSyncRetry.clear();
-        masterViewingEntry = null;
-        sheet = null;
-        syncPending = false;
-        supabaseSaving = false;
-        playerCreating = false;
-        playerSheetTab = 'Acciones';
-      }
-      notice = 'La ficha de ' + characterName + ' fue eliminada de la sala.';
-    } catch (error) {
-      console.error('Error eliminando personaje de la sala:', error);
-      notice = 'No se pudo eliminar la ficha: ' + (error instanceof Error ? error.message : String(error));
-    }
-  }
-
-  async function incorporatePublicCharacter(entry: RoomEntry) {
-    if (obrRole !== 'GM' || !supabaseRoomId || !entry.globalPool) return;
-    const characterName = String(entry.sheet?.name || 'Personaje sin nombre');
-    if (!window.confirm('¿Incorporar «' + characterName + '» a esta sala de Owlbear? La ficha dejará de estar en la lista general y pasará a pertenecer a esta sala.')) return;
-    try {
-      const query = '?room_id=eq.' + encodeURIComponent(PUBLIC_WEB_ROOM_ID) +
-        '&player_id=eq.' + encodeURIComponent(entry.playerId) + '&deleted_at=is.null';
-      const response = await fetch(SUPABASE_URL + '/rest/v1/characters' + query, {
-        method: 'PATCH',
-        headers: {
-          apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY,
-          'Content-Type': 'application/json', Prefer: 'return=representation'
-        },
-        body: JSON.stringify({ room_id: supabaseRoomId })
-      });
-      if (!response.ok) throw new Error('Supabase (' + response.status + '): ' + await response.text());
-      const moved = await response.json();
-      if (!Array.isArray(moved) || !moved.length) throw new Error('No se encontró el personaje en la lista general.');
-      await loadSupabaseRoomCharacters();
-      notice = '«' + characterName + '» ya pertenece a esta sala. Abre su ficha desde Owlbear para obtener el nuevo enlace de edición.';
-    } catch (error) {
-      notice = 'No se pudo incorporar el personaje: ' + (error instanceof Error ? error.message : String(error));
-    }
-  }
+  async function deleteRoomCharacter(_entry: RoomEntry) { return; }
+  async function incorporatePublicCharacter(_entry: RoomEntry) { return; }
 
   let roomStatPending = new Map<string, RawSheet>();
   let roomStatSending = new Set<string>();
@@ -6112,70 +5976,7 @@ import ITEMS from './items.json';
   }
 
 
-  async function loadGithubRoomConfig() {
-    try {
-      const metadata: any = await OBR.room.getMetadata();
-      const config = metadata?.[GITHUB_ROOM_KEY];
-      if (config?.token && config?.owner && config?.repo) {
-        githubConfig = { token: config.token, owner: config.owner, repo: config.repo, branch: config.branch || 'main' };
-        githubStore = new GithubCharacterStorage(githubConfig);
-        githubOwnerDraft = githubConfig.owner;
-        githubRepoDraft = githubConfig.repo;
-        githubBranchDraft = githubConfig.branch;
-        // Las fichas guardadas de jugadores ya no se recuperan en la vista del director.
-      }
-    } catch { cloudStatus = 'No se pudo leer la configuración compartida de GitHub de esta sala.'; }
-  }
-
-  async function saveGithubRoomConfig() {
-    if (obrRole !== 'GM') return;
-    const config: GithubConfig = {
-      token: githubTokenDraft.trim() || githubConfig?.token || '',
-      owner: githubOwnerDraft.trim(), repo: githubRepoDraft.trim(), branch: githubBranchDraft.trim() || 'main'
-    };
-    if (!config.token || !config.owner || !config.repo) { cloudStatus = 'Completa el token, propietario y repositorio.'; return; }
-    try {
-      await OBR.room.setMetadata({ [GITHUB_ROOM_KEY]: config });
-      githubConfig = config;
-      githubStore = new GithubCharacterStorage(config);
-      githubTokenDraft = '';
-      await refreshGithubCharacters();
-    } catch (error) { cloudStatus = 'No se pudo guardar la conexión: ' + (error instanceof Error ? error.message : String(error)); }
-  }
-
-  async function refreshGithubCharacters() {
-    cloudRecords = [];
-    cloudStatus = 'Las copias de personajes se guardan localmente en este dispositivo.';
-    refreshRoomSheetList();
-  }
-
-  async function deleteGithubCharacter(record: GithubCharacterRecord) {
-    if (!githubStore) return;
-    try {
-      await githubStore.remove(record);
-      await refreshGithubCharacters();
-      cloudStatus = 'Personaje eliminado: ' + record.name + '.';
-    } catch (error) { cloudStatus = 'No se pudo eliminar el personaje: ' + (error instanceof Error ? error.message : String(error)); }
-  }
-
-  async function saveCharacterToGithub(snapshot: RawSheet, playerId: string, playerName: string) {
-    if (!githubStore) throw new Error('GitHub no está configurado en esta sala. El director debe guardar la conexión.');
-    try {
-      await githubStore.save(snapshot, playerId, playerName);
-      cloudStatus = 'Personaje guardado en GitHub: ' + (snapshot.name || playerName) + '.';
-    } catch (error) {
-      cloudStatus = 'No se pudo guardar en GitHub: ' + (error instanceof Error ? error.message : String(error));
-      throw error;
-    }
-  }
-
-  async function saveOwnCharacterToGithub(snapshot: RawSheet) {
-    try {
-      const id = await OBR.player.getId();
-      const name = await OBR.player.getName();
-      await saveCharacterToGithub(snapshot, id, name);
-    } catch (error) { cloudStatus = 'No se pudo guardar en GitHub: ' + (error instanceof Error ? error.message : String(error)); }
-  }
+  async function refreshGithubCharacters() { cloudRecords = []; cloudStatus = 'Guardado local en este dispositivo.'; }
 
   async function restoreOwnSheet() {
     if (obrRole !== 'PLAYER') return;
