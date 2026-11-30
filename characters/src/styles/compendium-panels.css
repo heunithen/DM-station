@@ -53,3 +53,17 @@
   @media(max-width:560px){.monster-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.monster-card>summary{padding:.6rem}.monster-statblock{padding:.6rem}}
 
   .monster-attribution{margin-top:1rem;padding-top:.7rem;border-top:1px solid var(--rule);color:var(--ink-soft);font:.65rem/1.45 system-ui,sans-serif}
+
+/* Lectura editorial para el compendio de reglas, conjuros y criaturas */
+.spell-card{background:#fbf7ed;color:#25221f;border:1px solid #d6c8ae;border-left:4px solid #514467;border-radius:3px}
+.spell-name{font:700 1rem Georgia,serif;color:#514467}.spell-level{color:#8f3038;border-color:#b9a77d}
+.spell-details{font: .82rem/1.55 Arial,sans-serif}.spell-meta{background:#f1e9d9;border-color:#d3c5ac;color:#302b25}
+.spell-description{font: .83rem/1.58 Georgia,serif;color:#302b25}
+.monster-card{background:#fbf7ed;color:#25221f;border:1px solid #d6c8ae;border-left:4px solid #8f3038;border-radius:3px}
+.monster-name{font:700 1rem Georgia,serif;color:#8f3038}.monster-subtitle{color:#62594e}
+.monster-statblock{background:#fbf7ed;color:#25221f;font: .82rem/1.52 Arial,sans-serif}
+.monster-heading{border-color:#8f3038}.monster-heading h3{font:700 1.2rem Georgia,serif;color:#8f3038}
+.monster-combat-grid div,.monster-info-item{background:#f1e9d9;border-color:#d3c5ac}
+.monster-content-section{border-color:#8f3038}.monster-content-section h4{color:#8f3038}
+.monster-entry{background:#f1e9d9;border-left-color:#8f3038}.monster-entry strong{color:#25221f}
+.monster-attacks{background:#f1e9d9;border-color:#d3c5ac}
