@@ -731,14 +731,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
     <section class="dm-card"><h3>Terreno y entorno</h3><p><b>Terreno difícil:</b> cada pie de movimiento cuesta un pie adicional.</p><p>Considera obstáculos, superficies resbaladizas, escalada, natación, saltos, clima extremo y peligros ambientales.</p><p>Aplica las reglas específicas cuando una situación esté cubierta por ellas; en los demás casos, establece una CD apropiada.</p></section>
     <section class="dm-card"><h3>Descansos</h3><p><b>Corto:</b> al menos 1 hora; permite gastar Dados de Golpe para recuperar puntos de golpe y recuperar recursos que indiquen descanso corto.</p><p><b>Largo:</b> al menos 8 horas; recupera puntos de golpe y parte de los recursos según las reglas de descanso largo.</p><p>Un descanso largo tiene límites de frecuencia y puede interrumpirse por actividad extenuante.</p></section>
    </article>
-   <article class="dm-column">
-    <h2>05 <span>DIRECCIÓN</span></h2>
-    <section class="dm-card"><h3>Resolver situaciones</h3><ol><li>Describe la situación y lo que está en juego.</li><li>Determina si la acción tiene éxito automático, es imposible o requiere una tirada.</li><li>Si hay incertidumbre, elige característica, competencia y CD.</li><li>Describe el resultado y sus consecuencias.</li></ol></section>
-    <section class="dm-card"><h3>Encuentros</h3><p>Valora el número de criaturas, sus capacidades, el terreno y los recursos disponibles del grupo.</p><p>Un encuentro no tiene que terminar en combate: objetivos, negociación, persecución y obstáculos también pueden crear tensión.</p><p>La dificultad depende del grupo y del contexto; consulta las reglas de construcción de encuentros de la Guía del DM 2024.</p></section>
-    <section class="dm-card"><h3>Trampas y peligros</h3><p>Define cómo se detectan, qué las activa, qué efecto producen y cómo pueden evitarse o desactivarse.</p><p>Comunica indicios suficientes para que las decisiones de los jugadores importen. Ajusta CD y daño al peligro y al nivel del grupo.</p></section>
-    <section class="dm-card"><h3>PNJ y adjudicación</h3><p>Da a cada PNJ una motivación, algo que desea y algo que teme. Decide qué sabe y qué estaría dispuesto a ofrecer.</p><p>Usa las reglas como referencia; mantén consistencia y evita pedir tiradas cuando no haya incertidumbre significativa.</p></section>
-    <section class="dm-card dm-source-note"><b>Referencia de edición</b><p>Resumen de consulta para D&D 2024. No sustituye el texto completo del Manual del Jugador ni la Guía del Dungeon Master. Ante una duda de redacción o excepción, prevalece el manual.</p></section>
-   </article>
+
   </main>
   <footer class="dm-screen-footer"><span>DM STATION</span><span>REGLAS 2024 · CONSULTA RÁPIDA</span></footer>`;
  document.body.appendChild(screen);
@@ -823,8 +816,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .dm-screen-brand b{display:block;font-size:13px;letter-spacing:1.8px}.dm-screen-brand small{display:block;margin-top:3px;color:#a59bb8;font-size:9px;letter-spacing:1.3px}
 .dm-screen-hint{color:#aaa6b8;font-size:11px}.dm-screen-hint kbd{padding:4px 7px;border:1px solid #5c536d;border-radius:4px;background:#302a3d;color:#eee8fa;font:700 10px ui-monospace,monospace}
 .dm-screen-close{width:34px;height:34px;border:1px solid #514467;border-radius:7px;background:#30283f;color:#e8e5f1;font-size:16px}.dm-screen-close:hover{background:#49356b}
-.dm-screen-columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;flex:1;min-height:0;padding:18px 22px 14px;overflow:hidden}
-.dm-column{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:12px;border-right:1px solid #353443;padding-right:14px;scrollbar-width:thin;scrollbar-color:#62527e transparent}
+.dm-screen-columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;align-items:stretch;gap:16px;flex:1;min-height:0;padding:18px 22px 14px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#62527e transparent}
+.dm-column{min-width:0;min-height:0;overflow:visible;display:flex;flex-direction:column;gap:12px;border-right:1px solid #353443;padding-right:14px}
 .dm-column:last-child{border-right:0;padding-right:0}
 .dm-column>h2{flex:none;margin:0;padding:0 0 8px;border-bottom:2px solid #8064ad;color:#a78bfa;font-size:16px;letter-spacing:1.5px}
 .dm-column>h2 span{color:#f0edf7;margin-left:5px}
@@ -837,7 +830,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .dm-dc-list{display:grid;grid-template-columns:1fr auto;gap:0 10px}
 .dm-dc-list>div{display:contents}.dm-dc-list span,.dm-dc-list b{padding:7px 3px;border-bottom:1px solid #393747;font-size:14px}.dm-dc-list b{text-align:right;color:#d9c6ff}
 .dm-tags{display:flex;flex-wrap:wrap;gap:6px}.dm-tags span{padding:6px 8px;border:1px solid #4b435e;border-radius:4px;background:#302a3e;color:#e1d6f4;font-size:12px}
-.dm-condition-list{min-height:0;overflow:auto;display:grid;grid-template-columns:1fr;gap:8px;padding-right:4px;scrollbar-width:thin;scrollbar-color:#62527e transparent}
+.dm-condition-list{min-height:0;overflow:visible;display:grid;grid-template-columns:1fr;gap:8px;padding-right:4px}
 .dm-condition-list section{padding:10px 12px;border:1px solid #393747;border-left:3px solid #8064ad;border-radius:5px;background:#242431}
 .dm-condition-list b{display:block;margin-bottom:5px;color:#e1d3f6;font-size:14px}
 .dm-condition-list p{margin:0;color:#c9c5d2;font-size:13px;line-height:1.45}
@@ -845,7 +838,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .dm-source-note>b{font-size:9px;color:#d8c4f4;letter-spacing:.7px;text-transform:uppercase}
 .dm-screen-footer{height:25px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#14151d;color:#858196;font-size:8px;letter-spacing:1.2px}
 @media(max-width:1100px){.dm-screen-columns{gap:10px;padding:12px}.dm-column{padding-right:8px;gap:9px}.dm-card{padding:10px}.dm-card p,.dm-card li{font-size:12px}.dm-card h3{font-size:13px}.dm-condition-list p{font-size:11px}}
-@media(max-width:760px){.dm-screen-columns{grid-template-columns:repeat(5,230px);overflow-x:auto;overflow-y:hidden}.dm-screen-header{padding:0 12px}.dm-screen-hint{display:none}}
+@media(max-width:760px){.dm-screen-columns{grid-template-columns:repeat(2,minmax(230px,1fr));overflow-y:auto;overflow-x:hidden}.dm-screen-header{padding:0 12px}.dm-screen-hint{display:none}}
 
 </style>
 </body></html>
