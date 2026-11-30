@@ -37,7 +37,9 @@
   }
   if (typeof window !== 'undefined') window.addEventListener('message', async (event) => {
     if (event.origin !== window.location.origin || event.data?.type !== 'dm-station:open-character' || !event.data.id) return;
-    await refreshCharacterLibrary();\n    const character = characterLibrary.find(item => String(item.id) === String(event.data.id));\n    if (character) await openCharacterFromLibrary(character);
+    await refreshCharacterLibrary();
+    const character = characterLibrary.find(item => String(item.id) === String(event.data.id));
+    if (character) await openCharacterFromLibrary(character);
   });
   async function refreshCharacterLibrary() { characterLibrary = await CharacterStorage.list() as RawSheet[]; }
   async function returnToLibrary() {
