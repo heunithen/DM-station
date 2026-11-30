@@ -5,13 +5,13 @@
   }
   .builder-panel .builder-review-identity{
     padding:20px 22px;
-    border:1px solid #3a6870;
-    border-left:4px solid #3fb8b8;
+    border:1px solid #514467;
+    border-left:4px solid #514467;
     border-radius:12px;
-    background:linear-gradient(135deg,#13262e 0%,#0f1e26 100%);
+    background:linear-gradient(135deg,#20212c 0%,#171821 100%);
   }
   .builder-panel .builder-review-kicker{
-    color:#5fe6e0;
+    color:#a78bfa;
     font-size:.66rem;
     font-weight:800;
     letter-spacing:.14em;
@@ -24,19 +24,19 @@
   }
   .builder-panel .builder-review-identity p{
     margin:0;
-    color:#b5bec3;
+    color:#b6b2c8;
     font-size:.86rem;
   }
-  .builder-panel .builder-review-identity p span{color:#3fb8b8;padding:0 3px}
+  .builder-panel .builder-review-identity p span{color:#514467;padding:0 3px}
   .builder-panel .builder-review-section{
     padding:16px;
     border:1px solid #22333d;
     border-radius:11px;
-    background:#0f1e26;
+    background:#171821;
   }
   .builder-panel .builder-review-section h4{
     margin:0 0 12px;
-    color:#5fe6e0;
+    color:#a78bfa;
     font-size:.82rem;
     font-weight:800;
     letter-spacing:.06em;
@@ -54,13 +54,13 @@
     align-items:center;
     gap:4px;
     padding:11px 5px;
-    border:1px solid #3a4a52;
+    border:1px solid #393a49;
     border-radius:9px;
-    background:#13262e;
+    background:#20212c;
     text-align:center;
   }
   .builder-panel .builder-review-stat span{
-    color:#b5bec3;
+    color:#b6b2c8;
     font-size:.67rem;
     font-weight:700;
   }
@@ -70,7 +70,7 @@
     line-height:1.1;
   }
   .builder-panel .builder-review-stat small{
-    color:#5fe6e0;
+    color:#a78bfa;
     font-size:.85rem;
     font-weight:800;
   }
@@ -86,11 +86,11 @@
     gap:7px;
     padding:12px;
     border-radius:8px;
-    background:#13262e;
+    background:#20212c;
   }
   .builder-panel .builder-review-derived span,
   .builder-panel .builder-review-details span{
-    color:#b5bec3;
+    color:#b6b2c8;
     font-size:.72rem;
   }
   .builder-panel .builder-review-derived strong{
