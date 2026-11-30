@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const palette = { body: 0x080a0d, edge: 0xc99b3b, discarded: 0x24262a };
 let current = null;
@@ -17,12 +16,12 @@ function faceData(vertices, face) {
   return { points, center, normal };
 }
 
-function makeLabel(value, width, height) {
+function makeLabel(value, width, height, color = '#d9ad50') {
   const canvas = document.createElement('canvas');
   canvas.width = 256; canvas.height = 256;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 256, 256);
-  ctx.fillStyle = '#d9ad50';
+  ctx.fillStyle = color;
   ctx.font = (String(value).length > 2 ? '700 118px Georgia, serif' : '700 148px Georgia, serif');
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.shadowColor = '#000000'; ctx.shadowBlur = 5;
@@ -55,7 +54,7 @@ function makeDie(item) {
 
     const number = item.labelValues?.[index] ?? (sides === 100 ? String((index * 10) % 100).padStart(2, '0')
       : sides === 10 ? String((index + 1) % 10) : String(index + 1));
-    const label = makeLabel(number, sides === 6 ? 0.68 : sides === 10 ? 0.66 : 0.54, sides === 10 ? 0.44 : 0.54);
+    const label = makeLabel(number, sides === 6 ? 0.68 : sides === 10 ? 0.66 : 0.54, sides === 10 ? 0.44 : 0.54, sides === 20 ? '#ffffff' : '#d9ad50');
 
     // The face-local "up" direction is chosen so the numeral reads upright
     // after this face is rotated toward the camera.
@@ -124,115 +123,6 @@ function makeDie(item) {
 }
 
 
-function makeD20ColorTexture(sourceMap) {
-  if (!sourceMap?.image) return null;
-  const image = sourceMap.image;
-  const width = image.width || image.videoWidth || image.naturalWidth;
-  const height = image.height || image.videoHeight || image.naturalHeight;
-  if (!width || !height) return null;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  context.drawImage(image, 0, 0, width, height);
-  const pixels = context.getImageData(0, 0, width, height);
-  const data = pixels.data;
-
-  for (let i = 0; i < data.length; i += 4) {
-    if (data[i + 3] === 0) continue;
-    const red = data[i];
-    const green = data[i + 1];
-    const blue = data[i + 2];
-    const luminance = red * 0.2126 + green * 0.7152 + blue * 0.0722;
-    const isGold = red > 105 && red > green * 1.18 && green > blue * 1.18;
-
-    if (isGold) {
-      // Keep the original gold trim and vertex accents.
-      continue;
-    }
-    if (luminance < 115 || (blue > red * 1.12 && blue > green * 1.04)) {
-      // Convert the dark blue/black numeral artwork to clean white.
-      data[i] = data[i + 1] = data[i + 2] = 245;
-    } else {
-      // Remove the old pale body and white outline; use a uniform black base.
-      data[i] = 8;
-      data[i + 1] = 10;
-      data[i + 2] = 13;
-    }
-  }
-
-  context.putImageData(pixels, 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.flipY = sourceMap.flipY;
-  texture.wrapS = sourceMap.wrapS;
-  texture.wrapT = sourceMap.wrapT;
-  texture.channel = sourceMap.channel;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-let d20ModelPromise = null;
-async function makeD20Die() {
-  if (!d20ModelPromise) {
-    const loader = new GLTFLoader();
-    const modelUrl = new URL('./dungeons__dragons_d20_die.glb', import.meta.url).href;
-    d20ModelPromise = loader.loadAsync(modelUrl).then(gltf => gltf.scene).catch(error => {
-      d20ModelPromise = null;
-      throw error;
-    });
-  }
-  const source = await d20ModelPromise;
-  const model = source.clone(true);
-  const bounds = new THREE.Box3().setFromObject(model);
-  const size = bounds.getSize(new THREE.Vector3());
-  const center = bounds.getCenter(new THREE.Vector3());
-  model.position.sub(center);
-  const maxDimension = Math.max(size.x, size.y, size.z) || 1;
-  model.scale.setScalar(2.25 / maxDimension);
-  model.traverse(object => {
-    if (object.isMesh) {
-      object.frustumCulled = false;
-      object.castShadow = false;
-      object.receiveShadow = false;
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
-      const diceMaterials = materials.map(sourceMaterial => {
-        // Preserve the GLB's authored texture: it carries the white numerals
-        // and gold detailing. Refine only the physical response of the surface.
-        const material = sourceMaterial.clone();
-        const recoloredMap = makeD20ColorTexture(sourceMaterial.map);
-        if (recoloredMap) {
-          material.map = recoloredMap;
-          material.color?.set(0xffffff);
-        } else {
-          // If a mesh has no color map, keep it as the black body rather than
-          // allowing the GLB's pale default material to create white borders.
-          material.map = null;
-          material.color?.set(0x080a0d);
-        }
-        if ('roughness' in material) material.roughness = 0.42;
-        if ('metalness' in material) material.metalness = 0.12;
-        if ('clearcoat' in material) material.clearcoat = 0.18;
-        if ('clearcoatRoughness' in material) material.clearcoatRoughness = 0.34;
-        if ('emissive' in material) {
-          material.emissive.set(0x000000);
-          material.emissiveIntensity = 0;
-          material.emissiveMap = null;
-        }
-        material.needsUpdate = true;
-        return material;
-      });
-      object.material = Array.isArray(object.material) ? diceMaterials : diceMaterials[0];
-    }
-  });
-  const group = new THREE.Group();
-  group.add(model);
-  group.scale.setScalar(1.183); // 30% larger than the previous 0.91 scale.
-  group.userData.item = { sides: 20, model: true };
-  return group;
-}
-
 function dispose() {
   if (!current) return;
   cancelAnimationFrame(raf);
@@ -282,17 +172,10 @@ export async function render(container, items, onComplete, onError) {
   const rowGap = 0.98;
   current = { scene, camera, renderer, dice: [] };
   const dice = await Promise.all(items.map(async (item, index) => {
-    let group;
-    if (item.sides === 20) {
-      try {
-        group = await makeD20Die();
-      } catch (error) {
-        console.warn('No se pudo cargar el modelo GLB del d20; se usa el dado 3D integrado.', error);
-        group = makeDie(item);
-      }
-    } else {
-      group = makeDie(item);
-    }
+    // Use the same procedural die geometry for every size. The previous
+    // external GLB had conflicting layered materials and is intentionally retired.
+    const group = makeDie(item);
+    if (item.sides === 20) group.scale.multiplyScalar(1.3);
     const scale = grid ? 0.52 : items.length > 4 ? 0.68 : items.length > 2 ? 0.82 : 1;
     group.scale.multiplyScalar(scale);
     const column = grid ? index % columns : index;
