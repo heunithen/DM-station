@@ -1,20 +1,13 @@
 # DM Station
 
-DM Station publica una única aplicación oficial: la versión avanzada de gestión y creación de personajes D&D 2024.
+DM Station mantiene el **workspace como pantalla de inicio** y utiliza la aplicación avanzada de personajes D&D 2024 como módulo integrado del proyecto.
 
-## Aplicación oficial
+## Aplicaciones
 
-La aplicación se desarrolla en `characters/` con Svelte y Vite. Incluye:
+- **Workspace:** pantalla principal de DM Station, con escenas, herramientas y espacio de trabajo.
+- **Personajes:** aplicación avanzada desarrollada en `characters/`, con creador D&D 2024, biblioteca local, edición y persistencia mediante IndexedDB.
 
-- Creador de personajes compatible con las reglas de D&D 2024.
-- Biblioteca local para crear, consultar, editar y eliminar personajes.
-- Persistencia en el navegador mediante IndexedDB.
-- Borradores del creador guardados localmente.
-- Galerías locales de retratos, especies y clases.
-- Imágenes subidas por el usuario almacenadas en la ficha local.
-- Comunicación de tiradas con el módulo de dados mediante `postMessage`.
-
-La publicación de GitHub Pages compila esta aplicación directamente en la raíz del sitio. La interfaz antigua de workspace ya no forma parte del sitio publicado ni del flujo de despliegue.
+La aplicación avanzada se publica bajo `/characters/`; no reemplaza la portada del workspace.
 
 ## Desarrollo local
 
@@ -28,4 +21,4 @@ npm run build
 
 ## Publicación
 
-Cada cambio en `main` valida y compila `characters/`, y publica exclusivamente el resultado de esa compilación en GitHub Pages.
+Cada cambio en `main` valida y compila el módulo avanzado, conserva el workspace en la raíz y publica ambos en GitHub Pages.
