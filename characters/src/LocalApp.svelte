@@ -5283,7 +5283,8 @@ import ITEMS from './items.json';
         hp: getCharacterNumber(character, 'COMBATE', 'Puntos de golpe actuales', getCharacterNumber(character, 'COMBATE', 'Puntos de golpe máximos', 0)),
         maxHp: getCharacterNumber(character, 'COMBATE', 'Puntos de golpe máximos', 0),
         tempHp: getCharacterNumber(character, 'COMBATE', 'Puntos de golpe temporales', 0),
-        ac: getCharacterNumber(character, 'COMBATE', 'Armor Class', getCharacterNumber(character, 'COMBATE', 'CA', 0))
+        ac: getCharacterNumber(character, 'COMBATE', 'Armor Class', getCharacterNumber(character, 'COMBATE', 'CA', 0)),
+        initiative: getCharacterNumber(character, 'COMBATE', 'Initiative', getCharacterNumber(character, 'COMBATE', 'Iniciativa', 0))
       }));
       window.parent.postMessage({ type: 'dm-station:characters', characters }, window.location.origin);
     }).catch(() => window.parent.postMessage({ type: 'dm-station:characters', characters: [] }, window.location.origin));
