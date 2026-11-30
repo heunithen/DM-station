@@ -5070,6 +5070,7 @@ import ITEMS from './items.json';
     void CharacterStorage.list().then(records => {
       const characters = (records as RawSheet[]).map(character => ({
         id: String(character.id ?? ''),
+        traits: (character.sections || []).filter(section => /rasgo|caracter[ií]stica|habilidad/i.test(String(section.name || ''))).flatMap(section => (section.stats || []).map(stat => ({section: String(section.name || ''), name: String(stat.name || ''), value: String(stat.value ?? '')}))).filter(trait => trait.name),
         name: character.name || 'Personaje',
         portrait: typeof character.portrait === 'string' ? character.portrait : '',
         className: sheetClassName(character),
