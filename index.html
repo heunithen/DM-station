@@ -293,6 +293,7 @@ async function loadToolJson(path){const r=await fetch(path);if(!r.ok)throw new E
 async function initSpellModule(){
  const box=$('#moduleBody');box.innerHTML='<div class="spell-filters"><input id="spellSearch" class="module-input" type="search" placeholder="Buscar por nombre o descripción…"><div class="spell-filter-grid"><label>Nivel<select id="spellLevel" class="module-input"><option value="">Todos los niveles</option>'+Array.from({length:10},(_,i)=>'<option value="'+i+'">'+(i===0?'Truco':'Nivel '+i)+'</option>').join('')+'</select></label><label>Escuela<select id="spellSchool" class="module-input"><option value="">Todas las escuelas</option>'+['Abjuración','Adivinación','Conjuración','Encantamiento','Evocación','Ilusión','Nigromancia','Transmutación'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>Clase<select id="spellClass" class="module-input"><option value="">Todas las clases</option>'+['artífice','bárbaro','bardo','brujo','clérigo','druida','explorador','hechicero','mago','paladín'].map(x=>'<option value="'+x+'">'+x[0].toUpperCase()+x.slice(1)+'</option>').join('')+'</select></label></div></div><div id="spellCount" class="tool-count">Cargando catálogo…</div><div id="spellResults" class="spell-results"></div>';
  try{DM_TOOL_DATA.spells ||= await loadToolJson('./src/characters/data/spells.json')}catch(e){$('#spellCount').textContent='No se pudo cargar el catálogo de conjuros.';return}
+ let visibleSpells=[];
  const render=()=>{
   const q=$('#spellSearch').value.trim().toLocaleLowerCase('es'),level=$('#spellLevel').value,school=$('#spellSchool').value,cls=$('#spellClass').value;
   const list=DM_TOOL_DATA.spells.filter(sp=>(!q||(sp.name+' '+sp.description).toLocaleLowerCase('es').includes(q))&&(level===''||Number(sp.level)===Number(level))&&(!school||sp.school===school)&&(!cls||(sp.classes||[]).some(c=>c.toLocaleLowerCase('es')===cls)));
@@ -528,6 +529,7 @@ async function playSceneMusic(sceneId,toggle=true){
 }
 function activateFolderMusic(){
  const f=folder();if(!f)return;
+ const currentScene=scene();if(currentScene?.musicTrackId){if(window.dmMusicSceneId!==currentScene.id)playSceneMusic(currentScene.id,false);activeAudioFolder=f.id;return}
  if(activeAudioFolder===f.id)return;
  const audio=$('#folderAudio');if(!audio)return;
  activeAudioFolder=f.id;
