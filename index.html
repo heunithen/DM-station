@@ -948,4 +948,40 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
  if(observeRoot){const run=()=>emphasize(observeRoot);run();new MutationObserver(run).observe(observeRoot,{childList:true,subtree:true});}
 })();
 </script>
+
+<style>
+/* Dados rápidos con volumen y bisel; el lanzador principal ya dibuja poliedros 3D en canvas. */
+.quick-die-roll{perspective:160px}
+.die-icon{position:relative;transform:rotateX(18deg) rotateY(-13deg);filter:drop-shadow(2px 3px 2px #090711aa);background:linear-gradient(145deg,#d0b5fa 0%,#8663ba 35%,#3a294f 100%);border:1px solid #e1d0ff;text-shadow:0 1px 2px #241832,0 -1px 1px #fff8}
+.quick-die-roll:hover .die-icon{transform:translateY(-2px) rotateX(18deg) rotateY(-13deg);filter:drop-shadow(3px 5px 3px #090711bb) brightness(1.12)}
+.quick-die-roll:active .die-icon{transform:translateY(1px) rotateX(18deg) rotateY(-13deg)}
+</style>
+<script>
+(function(){
+ const menu=document.getElementById('sceneContextMenu');
+ if(!menu)return;
+ let target=null;
+ function place(e,html){menu.innerHTML=html;menu.style.display='block';menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,e.clientX))+'px';menu.style.top=Math.max(6,Math.min(innerHeight-menu.offsetHeight-6,e.clientY))+'px'}
+ document.addEventListener('contextmenu',e=>{
+  const module=e.target.closest('.module');
+  const rail=e.target.closest('[data-module]');
+  if(!module&&!rail)return;
+  e.preventDefault();e.stopPropagation();
+  if(rail){target={kind:'rail',name:rail.dataset.module};place(e,'<div class="menu-caption">'+esc(target.name)+'</div><button data-extra-action="open">Abrir herramienta</button>');return}
+  const block=e.target.closest('.spell-entry,.bestiary-entry,.rule-card,.module-row,.dm-card,.character-choice')||e.target.closest('.module-body');
+  target={kind:'module',node:block||module.querySelector('.module-body')||module,name:block?.querySelector('b,h2,h3,h4')?.textContent||'Contenido'};
+  place(e,'<div class="menu-caption">'+esc(target.name)+'</div><button data-extra-action="copy">Copiar contenido</button><button data-extra-action="note">Crear nota con este contenido</button><div class="menu-separator"></div><button data-extra-action="close">Cerrar herramienta</button>');
+ },true);
+ menu.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-extra-action]');if(!b||!target)return;
+  const action=b.dataset.extraAction,ref=target;menu.style.display='none';
+  if(action==='open'&&ref.kind==='rail'){openModule(ref.name);return}
+  if(action==='close'){closeModule();return}
+  const node=ref.node;if(!node)return;
+  const content=(node.innerText||'').trim();
+  if(action==='copy'){try{await navigator.clipboard.writeText(content);toast('Contenido copiado.')}catch(err){toast('No se pudo acceder al portapapeles.')}return}
+  if(action==='note'){const title=ref.name||'Referencia';const layer=scene().layers[selectedLayer]||scene().layers[0],v=scene().viewport||{x:2000,y:1500};layer.items.push({type:'note',name:title.slice(0,80),text:content.slice(0,1800),color:'blue',x:Math.round(v.x/50)*50,y:Math.round(v.y/50)*50});layer.visible=true;render();persist();toast('Referencia añadida como nota a la escena.')}
+ });
+})();
+</script>
 </body></html>
