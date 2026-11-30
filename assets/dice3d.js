@@ -182,17 +182,17 @@ export async function render(container, items, onComplete, onError) {
   renderer.setSize(width, height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.35;
+  renderer.toneMappingExposure = 0.82;
   renderer.domElement.className = 'dice-3d-canvas';
   renderer.domElement.setAttribute('aria-label', 'Dados tridimensionales animados');
   container.replaceChildren(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 1.35));
-  const keyLight = new THREE.DirectionalLight(0xffe2a3, 3.4);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+  const keyLight = new THREE.DirectionalLight(0xfff0d8, 1.65);
   keyLight.position.set(-3, 5, 6); scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight(0xffffff, 1.7);
+  const fillLight = new THREE.DirectionalLight(0xffffff, 0.48);
   fillLight.position.set(4, 1, 3); scene.add(fillLight);
-  const rimLight = new THREE.DirectionalLight(0xc18a2c, 2.8);
+  const rimLight = new THREE.DirectionalLight(0xc18a2c, 0.72);
   rimLight.position.set(2, -3, -4); scene.add(rimLight);
 
   const grid = items.length > 5;
