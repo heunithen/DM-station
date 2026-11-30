@@ -103,7 +103,7 @@ function makeDie(item) {
   // Small gold vertex studs reinforce the metallic vertex finish.
   const unique = new Map();
   geometry.v.forEach(v => unique.set(v.map(n => n.toFixed(5)).join(','), v));
-  const vertexGeometry = new THREE.SphereGeometry(0.035, 8, 6);
+  const vertexGeometry = new THREE.SphereGeometry(0.047, 12, 8);
   const vertexMaterial = new THREE.MeshStandardMaterial({ color: palette.edge, metalness: 0.78, roughness: 0.22 });
   unique.forEach(v => {
     const stud = new THREE.Mesh(vertexGeometry, vertexMaterial);
