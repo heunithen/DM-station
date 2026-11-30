@@ -1073,6 +1073,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .die-icon{position:relative;transform:rotateX(18deg) rotateY(-13deg);filter:drop-shadow(2px 3px 2px #090711aa);background:linear-gradient(145deg,#d0b5fa 0%,#8663ba 35%,#3a294f 100%);border:1px solid #e1d0ff;text-shadow:0 1px 2px #241832,0 -1px 1px #fff8}
 .quick-die-roll:hover .die-icon{transform:translateY(-2px) rotateX(18deg) rotateY(-13deg);filter:drop-shadow(3px 5px 3px #090711bb) brightness(1.12)}
 .quick-die-roll:active .die-icon{transform:translateY(1px) rotateX(18deg) rotateY(-13deg)}.quick-die-roll:focus:not(:focus-visible){outline:none}
+
+/* D&D 2024-inspired visual pass: bestiary, spells and rules */
+.bestiary-entry{background:#f7f1e5;color:#25221f;border:1px solid #c9bba0;border-left:4px solid #8f3038;border-radius:5px;overflow:hidden}
+.bestiary-entry>summary{color:#28231f;padding:11px 13px}.bestiary-entry>summary b{font:700 16px Georgia,serif}.bestiary-entry>summary small{color:#665e53;font:11px/1.4 Arial,sans-serif}
+.bestiary-description{padding:10px 13px 14px;background:#f7f1e5}.bestiary-description>p{font:italic 13px/1.5 Georgia,serif;color:#51483d}
+.bestiary-description pre{background:#fbf7ed;color:#25221f;border:1px solid #d6c8ae;border-top:3px solid #8f3038;border-radius:2px;padding:13px 15px;font:12px/1.5 Arial,sans-serif;max-height:none}
+.scene-statblock{width:340px;max-width:min(340px,88vw);max-height:500px;background:#fbf7ed;color:#25221f;border:1px solid #c9bba0;border-top:5px solid #8f3038;border-radius:3px}
+.scene-statblock header{display:block;padding:9px 11px;background:#fbf7ed;color:#8f3038;border-bottom:1px solid #c9bba0}.scene-statblock header b{font:700 16px Georgia,serif}.scene-statblock header small{display:block;margin-top:3px;color:#51483d;font:italic 10px Georgia,serif}.scene-statblock pre{font:10px/1.45 Arial,sans-serif;padding:9px 11px}
+.scene-spell-card{width:280px;max-width:min(280px,88vw);max-height:440px;background:#fbf7ed;color:#25221f;border:1px solid #c9bba0;border-top:5px solid #514467;border-radius:3px}
+.scene-spell-card header{background:#fbf7ed;color:#514467;border-bottom:2px solid #8f3038}.scene-spell-card header b{font:700 17px Georgia,serif}.scene-spell-card header span{color:#6b6258}.spell-card-tags i{background:#eee7dc;color:#514467;border:1px solid #d8cbb5}.spell-card-meta{background:#f2ecdf;border-color:#d3c5ac}.spell-card-meta b{color:#8f3038}.scene-spell-card>p{font:11px/1.5 Georgia,serif}.scene-spell-card footer{background:#eee7dc;color:#6b6258}
+.scene-rule-card{background:#fbf7ed;color:#25221f;border-color:#c9bba0;border-top:5px solid #514467;border-radius:3px}.scene-rule-card header{background:#fbf7ed;color:#514467;border-bottom:2px solid #8f3038}.scene-rule-card>div{font:12px/1.52 Georgia,serif}.scene-rule-card footer{color:#6b6258;border-color:#d3c5ac}
+@media(max-width:620px){.bestiary-entry>summary{align-items:flex-start;flex-direction:column}}
 </style>
 <script>
 (function(){
