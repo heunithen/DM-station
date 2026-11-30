@@ -176,7 +176,8 @@ function createEncounterFromTemplate(available, budget, template, random = Math.
   } else if (template === 'boss_minions') {
     const bossPool = pool.filter(item => item.xp <= budget * 0.7 && item.xp >= Math.min(100, budget * 0.2));
     const fallbackBosses = pool.filter(item => item.xp <= budget * 0.6);
-    const boss = randomItem(bossPool.length ? bossPool : fallbackBosses, random);
+    const bossCandidates = [...(bossPool.length ? bossPool : fallbackBosses)].sort((a,b) => Math.abs(budget * 0.6 - a.xp) - Math.abs(budget * 0.6 - b.xp));
+    const boss = randomItem(bossCandidates.slice(0, Math.min(5, bossCandidates.length)), random);
     if (!boss || !add(boss)) return {steps,encounter:null};
     bossXp = boss.xp;
     const minions = pool.filter(item => item.xp < bossXp);
@@ -189,7 +190,7 @@ function createEncounterFromTemplate(available, budget, template, random = Math.
   // posible del 100 %, dentro de una tolerancia de ±3 puntos porcentuales.
   if (template !== 'solo' && template !== 'duo' && template !== 'trio') {
     let safety = 0;
-    while (spent < targetMinimum && safety < 100 && (template !== 'horde' || creatures < 8)) {
+    while (spent < targetMinimum && safety < 100 && (template !== 'horde' && template !== 'boss_minions' || creatures < 8)) {
       safety += 1;
       const candidates = template === 'boss_minions'
         ? pool.filter(item => item.xp < bossXp)
