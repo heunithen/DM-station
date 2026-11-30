@@ -517,7 +517,7 @@ async function playSceneMusic(sceneId,toggle=true){
  const f=state.folders.find(x=>x.id===s.folderId),track=f?.musicTracks?.find(t=>t.id===s.musicTrackId);
  if(!track){await selectSceneMusic(sceneId);return}
  const a=$('#folderAudio');
- if(window.dmMusicSceneId===s.id&&dmMusicCurrentId===track.id){if(toggle){if(a.paused)a.play().catch(()=>toast('No se pudo reproducir la canción.'));else a.pause()}return}
+ if(window.dmMusicSceneId===s.id&&dmMusicCurrentId===track.id){if(toggle){const button=document.querySelector('[data-scene-play="'+sceneId+'"]');if(a.paused){a.play().then(()=>{if(button)button.textContent='Ⅱ'}).catch(()=>toast('No se pudo reproducir la canción.'))}else{a.pause();if(button)button.textContent='▶'}}return}
  try{
   const target=Number($('#musicVolume')?.value??a.volume??.6);
   const fade=async(from,to,duration)=>{const steps=12;for(let i=1;i<=steps;i++){a.volume=Math.max(0,Math.min(1,from+(to-from)*i/steps));await new Promise(resolve=>setTimeout(resolve,duration/steps))}};
@@ -526,7 +526,7 @@ async function playSceneMusic(sceneId,toggle=true){
   a.pause();if(dmMusicUrl)URL.revokeObjectURL(dmMusicUrl);dmMusicUrl=URL.createObjectURL(rec.blob);a.src=dmMusicUrl;a.loop=false;
   dmMusicCurrentId=track.id;window.dmMusicCurrentFolder=f.id;window.dmMusicSceneId=s.id;
   const nowTitle=$('#musicNowTitle'),nowMeta=$('#musicNowMeta');if(nowTitle)nowTitle.textContent=track.displayName||track.fileName;if(nowMeta)nowMeta.textContent=track.relativePath||track.fileName;
-  a.volume=0;await a.play();await fade(0,target,420);renderMusicList();
+  a.volume=0;await a.play();const button=document.querySelector('[data-scene-play="'+sceneId+'"]');if(button)button.textContent='Ⅱ';await fade(0,target,420);renderMusicList();
  }catch(e){toast(e.message||'No se pudo reproducir la música.')}
 }
 function activateFolderMusic(){
