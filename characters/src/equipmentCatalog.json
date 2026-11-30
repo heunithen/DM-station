@@ -2951,7 +2951,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Mientras lleves puesto este anillo, tendrás resistencia a un tipo de daño. La piedra preciosa engastada indica el tipo, que tu DM elige o determina al azar tirando en la siguiente tabla. INICIO TABLA: Anillo de resistencia COLUMNAS: 1d10 | Tipo de daño | Piedra preciosa FILA: 1 | Ácido | Perla FILA: 2 | Frío | Turmalina FILA: 3 | Fuego | Granate FILA: 4 | Fuerza | Zafiro FILA: 5 | Necrótico | Azabache FILA: 6 | Psíquico | Jade FILA: 7 | Radiante | Topacio FILA: 8 | Relámpago | Citrino FILA: 9 | Trueno | Espinela FILA: 10 | Veneno | Amatista FIN TABLA"
+    "description": "Mientras lleves puesto este anillo, tendrás resistencia a un tipo de daño. La piedra preciosa engastada indica el tipo, que tu DM elige o determina al azar tirando en la siguiente tabla.\n\nAnillo de resistencia\n1d10 | Tipo de daño | Piedra preciosa\n• 1 | Ácido | Perla\n• 2 | Frío | Turmalina\n• 3 | Fuego | Granate\n• 4 | Fuerza | Zafiro\n• 5 | Necrótico | Azabache\n• 6 | Psíquico | Jade\n• 7 | Radiante | Topacio\n• 8 | Relámpago | Citrino\n• 9 | Trueno | Espinela\n• 10 | Veneno | Amatista"
   },
   {
     "name": "Anillo de retorno de conjuros",
@@ -3203,7 +3203,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "El nivel del conjuro vinculado al arma determina la CD de la tirada de salvación y el bonificador de ataque del conjuro, además de la rareza del arma, como se indica en la tabla a continuación. INICIO TABLA: Arma lanzaconjuro COLUMNAS: Nivel del conjuro | Rareza | CD de salvación | Bonificador de ataque FILA: Truco | Infrecuente | 13 | +5 FILA: 1 | Infrecuente | 13 | +5 FILA: 2 | Rara | 13 | +5 FILA: 3 | Rara | 15 | +7 FILA: 4 | Muy rara | 15 | +7 FILA: 5 | Muy rara | 17 | +9 FILA: 6 | Legendaria | 17 | +9 FILA: 7 | Legendaria | 18 | +10 FILA: 8 | Legendaria | 18 | +10 FIN TABLA"
+    "description": "El nivel del conjuro vinculado al arma determina la CD de la tirada de salvación y el bonificador de ataque del conjuro, además de la rareza del arma, como se indica en la tabla a continuación.\n\nArma lanzaconjuro\nNivel del conjuro | Rareza | CD de salvación | Bonificador de ataque\n• Truco | Infrecuente | 13 | +5\n• 1 | Infrecuente | 13 | +5\n• 2 | Rara | 13 | +5\n• 3 | Rara | 15 | +7\n• 4 | Muy rara | 15 | +7\n• 5 | Muy rara | 17 | +9\n• 6 | Legendaria | 17 | +9\n• 7 | Legendaria | 18 | +10\n• 8 | Legendaria | 18 | +10"
   },
   {
     "name": "Armadura +1, +2 o +3",
@@ -3483,7 +3483,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Este bastón tiene 10 cargas. Mientras lo empuñes, puedes lanzar un conjuro de la tabla a continuación desde él empleando tu modificador por aptitud mágica. En ella se indica cuántas cargas debes gastar para lanzar el conjuro. INICIO TABLA: Bastón de curación: conjuros COLUMNAS: Conjuro | Coste en cargas FILA: Curar heridas | 1 carga por nivel del conjuro (máximo 4 para un conjuro de nivel 4) FILA: Curar heridas en masa | 5 FILA: Restablecimiento menor | 2 FIN TABLA"
+    "description": "Este bastón tiene 10 cargas. Mientras lo empuñes, puedes lanzar un conjuro de la tabla a continuación desde él empleando tu modificador por aptitud mágica. En ella se indica cuántas cargas debes gastar para lanzar el conjuro.\n\nBastón de curación: conjuros\nConjuro | Coste en cargas\n• Curar heridas | 1 carga por nivel del conjuro (máximo 4 para un conjuro de nivel 4)\n• Curar heridas en masa | 5\n• Restablecimiento menor | 2"
   },
   {
     "name": "Bastón de enjambre de insectos",
@@ -3581,7 +3581,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Este bastón de madera tiene 10 cargas. Mientras lo empuñes, puedes emplear una acción de magia y gastar 1 carga del bastón para hacer que una flor brote de él o de un espacio de tierra situado a 1,5 m o menos de ti. A menos que elijas un tipo específico de flor, el bastón creará una margarita de suave aroma. La flor es inofensiva y no mágica, y crecerá o se marchitará como lo haría una planta normal. Recuperar cargas. El bastón recupera 1d6 + 4 cargas"
+    "description": "Este bastón de madera tiene 10 cargas. Mientras lo empuñes, puedes emplear una acción de magia y gastar 1 carga del bastón para hacer que una flor brote de él o de un espacio de tierra situado a 1,5 m o menos de ti. A menos que elijas un tipo específico de flor, el bastón creará una margarita de suave aroma. La flor es inofensiva y no mágica, y crecerá o se marchitará como lo haría una planta normal.\n\nRecuperar cargas. El bastón recupera 1d6 + 4 cargas"
   },
   {
     "name": "Bastón de llamada de ave",
@@ -3595,7 +3595,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Este bastón de madera lleva aves talladas como decoración. Tiene 10 cargas. Mientras lo empuñes, puedes emplear una acción de magia para gastar 1 carga del bastón y hacer que genere uno de los siguientes sonidos, que puede escucharse hasta una distancia de 36 m: el gorjeo de un pinzón, el graznido de un cuervo, el graznido de un pato, la piada de un pollo, el graznido de un ganso, el graznido de un colimbo, el glugluteo de un pavo, el graznido de una gaviota, el ululato de un búho o el grito de un águila. Recuperar cargas. El bastón recupera 1d6 + 4 cargas empleadas cada día, al amanecer. Si gastas la última carga, tira 1d20. Con un resultado de 1, el bastón explota entre una nube inofensiva de plumas de ave y lo pierdes para siempre."
+    "description": "Este bastón de madera lleva aves talladas como decoración. Tiene 10 cargas. Mientras lo empuñes, puedes emplear una acción de magia para gastar 1 carga del bastón y hacer que genere uno de los siguientes sonidos, que puede escucharse hasta una distancia de 36 m: el gorjeo de un pinzón, el graznido de un cuervo, el graznido de un pato, la piada de un pollo, el graznido de un ganso, el graznido de un colimbo, el glugluteo de un pavo, el graznido de una gaviota, el ululato de un búho o el grito de un águila.\n\nRecuperar cargas. El bastón recupera 1d6 + 4 cargas empleadas cada día, al amanecer. Si gastas la última carga, tira 1d20. Con un resultado de 1, el bastón explota entre una nube inofensiva de plumas de ave y lo pierdes para siempre."
   },
   {
     "name": "Bastón de los bosques",
@@ -3693,7 +3693,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Este bastón tiene 10 cargas. Mientras lo empuñes, puedes usar cualquiera de sus propiedades: Lanzar conjuro. Puedes gastar 1 carga del bastón para lanzar entender idiomas, hechizar persona u orden imperiosa desde él usando tu CD de salvación de conjuros. Reflejar encantamiento. Si superas una tirada de salvación contra un conjuro de encantamiento que solo te haga objetivo a ti, podrás utilizar una reacción y gastar 1 carga del bastón para volver el conjuro en contra de su lanzador como si tú lo hubieras lanzado. Resistir encantamiento. Si fallas una tirada de salvación contra un conjuro de encantamiento que solo te haga objetivo a ti, podrás superar la tirada fallida en su lugar. No podrás volver a usar esta propiedad hasta el siguiente amanecer."
+    "description": "Este bastón tiene 10 cargas. Mientras lo empuñes, puedes usar cualquiera de sus propiedades:\n\nLanzar conjuro. Puedes gastar 1 carga del bastón para lanzar entender idiomas, hechizar persona u orden imperiosa desde él usando tu CD de salvación de conjuros.\n\nReflejar encantamiento. Si superas una tirada de salvación contra un conjuro de encantamiento que solo te haga objetivo a ti, podrás utilizar una reacción y gastar 1 carga del bastón para volver el conjuro en contra de su lanzador como si tú lo hubieras lanzado.\n\nResistir encantamiento. Si fallas una tirada de salvación contra un conjuro de encantamiento que solo te haga objetivo a ti, podrás superar la tirada fallida en su lugar. No podrás volver a usar esta propiedad hasta el siguiente amanecer."
   },
   {
     "name": "Bastón lanzaconjuro",
@@ -3945,7 +3945,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "La primera vez que se abra la botella, tu DM tira en la siguiente tabla para determinar qué pasa. INICIO TABLA: Botella de ifrit COLUMNAS: 1d10 | Efecto FILA: 1 | El ifrit te ataca. Tras luchar durante 5 asaltos, el ifrit desaparecerá y la botella perderá su magia. FILA: 2–9 | El ifrit entiende tus idiomas y obedece tus órdenes durante 1 hora, tras lo cual volverá a la botella y un nuevo tapón le impedirá salir. El tapón no se puede quitar durante 24 horas. Las dos siguientes veces que se abra la botella, ocurrirá el mismo efecto. Si la botella se abre una cuarta vez, el ifrit se escapará y desaparecerá, y la botella perderá su magia. FILA: 10 | El ifrit entiende tus idiomas y puede lanzar deseo una vez para ti. Desaparecerá cuando conceda el deseo o después de 1 hora y la botella perderá su magia. FIN TABLA"
+    "description": "La primera vez que se abra la botella, tu DM tira en la siguiente tabla para determinar qué pasa.\n\nBotella de ifrit\n1d10 | Efecto\n• 1 | El ifrit te ataca. Tras luchar durante 5 asaltos, el ifrit desaparecerá y la botella perderá su magia.\n• 2–9 | El ifrit entiende tus idiomas y obedece tus órdenes durante 1 hora, tras lo cual volverá a la botella y un nuevo tapón le impedirá salir. El tapón no se puede quitar durante 24 horas. Las dos siguientes veces que se abra la botella, ocurrirá el mismo efecto. Si la botella se abre una cuarta vez, el ifrit se escapará y desaparecerá, y la botella perderá su magia.\n• 10 | El ifrit entiende tus idiomas y puede lanzar deseo una vez para ti. Desaparecerá cuando conceda el deseo o después de 1 hora y la botella perderá su magia."
   },
   {
     "name": "Botella siemprehumeante",
@@ -4295,7 +4295,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Mientras lleves puesto este cinturón, tu Fuerza cambiará a una puntuación proporcionada por el cinturón. El tipo de gigante determina la puntuación (consulta la tabla más adelante). No tendrá ningún efecto si tu Fuerza sin el cinturón es igual o superior a la que proporciona. INICIO TABLA: Cinturón de fuerza de gigante COLUMNAS: Cinturón | Fue | Rareza FILA: Cinturón de fuerza de gigante (colinas) | 21 | Raro FILA: Cinturón de fuerza de gigante (escarcha o piedra) | 23 | Muy raro FILA: Cinturón de fuerza de gigante (fuego) | 25 | Muy raro FILA: Cinturón de fuerza de gigante (nubes) | 27 | Legendario FILA: Cinturón de fuerza de gigante (tormentas) | 29 | Legendario FIN TABLA"
+    "description": "Mientras lleves puesto este cinturón, tu Fuerza cambiará a una puntuación proporcionada por el cinturón. El tipo de gigante determina la puntuación (consulta la tabla más adelante). No tendrá ningún efecto si tu Fuerza sin el cinturón es igual o superior a la que proporciona.\n\nCinturón de fuerza de gigante\nCinturón | Fue | Rareza\n• Cinturón de fuerza de gigante (colinas) | 21 | Raro\n• Cinturón de fuerza de gigante (escarcha o piedra) | 23 | Muy raro\n• Cinturón de fuerza de gigante (fuego) | 25 | Muy raro\n• Cinturón de fuerza de gigante (nubes) | 27 | Legendario\n• Cinturón de fuerza de gigante (tormentas) | 29 | Legendario"
   },
   {
     "name": "Cinturón enano",
@@ -4365,7 +4365,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "INICIO TABLA: Collar de plegarias COLUMNAS: 1d20 | Cuenta | Conjuro FILA: 1–2 | Cuenta castigadora | Castigo brillante FILA: 3–8 | Cuenta curativa | Curar heridas (versión de nivel 2) FILA: 9–14 | Cuenta de bendición | Bendición FILA: 15 | Cuenta de caminar vientos | Viajar con el viento FILA: 16–19 | Cuenta de favor | Restablecimiento mayor FILA: 20 | Cuenta invocadora | Guardián de la fe FIN TABLA"
+    "description": "Collar de plegarias\n1d20 | Cuenta | Conjuro\n• 1–2 | Cuenta castigadora | Castigo brillante\n• 3–8 | Cuenta curativa | Curar heridas (versión de nivel 2)\n• 9–14 | Cuenta de bendición | Bendición\n• 15 | Cuenta de caminar vientos | Viajar con el viento\n• 16–19 | Cuenta de favor | Restablecimiento mayor\n• 20 | Cuenta invocadora | Guardián de la fe"
   },
   {
     "name": "Cota de escamas de dragón",
@@ -4407,7 +4407,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Este cubo Diminuto parece una caja sorpresa. Si giras la manivela como acción de magia, la caja emite una alegre melodía. La tapa se abrirá, de la caja surgirá una criatura en el espacio sin ocupar más cercano y luego la tapa se cerrará. La tapa no puede abrirse de ninguna otra forma. Tira en la tabla “Cubo de invocación” para determinar qué conjuro lanza el cubo para invocar a la criatura. El conjuro se lanza a nivel 5 (CD de salvación 17, bonificador de ataque de +9) y no requiere concentración. Por lo demás, actuarás como lanzador del conjuro. Cuando el cubo invoque a una criatura, no podrá volver a hacerlo hasta el siguiente amanecer. INICIO TABLA: Cubo de invocación COLUMNAS: 1d6 | Conjuro FILA: 1 | Invocar aberración FILA: 2 | Invocar autómata FILA: 3 | Invocar bestia FILA: 4 | Invocar dragón FILA: 5 | Invocar elemental FILA: 6 | Invocar feérico FIN TABLA"
+    "description": "Este cubo Diminuto parece una caja sorpresa. Si giras la manivela como acción de magia, la caja emite una alegre melodía. La tapa se abrirá, de la caja surgirá una criatura en el espacio sin ocupar más cercano y luego la tapa se cerrará. La tapa no puede abrirse de ninguna otra forma. Tira en la tabla “Cubo de invocación” para determinar qué conjuro lanza el cubo para invocar a la criatura. El conjuro se lanza a nivel 5 (CD de salvación 17, bonificador de ataque de +9) y no requiere concentración. Por lo demás, actuarás como lanzador del conjuro. Cuando el cubo invoque a una criatura, no podrá volver a hacerlo hasta el siguiente amanecer.\n\nCubo de invocación\n1d6 | Conjuro\n• 1 | Invocar aberración\n• 2 | Invocar autómata\n• 3 | Invocar bestia\n• 4 | Invocar dragón\n• 5 | Invocar elemental\n• 6 | Invocar feérico"
   },
   {
     "name": "Cuenco para controlar",
@@ -5905,7 +5905,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Un ojo de bruja tiene 3 cargas. Mientras lleves o sostengas este objeto, puedes gastar 1 carga para lanzar ver invisibilidad o visión en la oscuridad (solo puedes hacerte objetivo a ti). El ojo de bruja recupera todas las cargas empleadas cada día, al amanecer. Crear un ojo de bruja. Solo un aquelarre de sagas puede crear este objeto, que se elabora a partir de un ojo de verdad barnizado y a menudo se coloca en un colgante u otro accesorio que se pueda llevar puesto. Un aquelarre de sagas solo puede tener un ojo de bruja a la vez, y crear uno nuevo requiere que tres miembros del aquelarre lleven a cabo un rito especial. Este rito dura 1 hora y las sagas no pueden llevarlo a cabo si una o más tienen el estado de incapacitadas. Si las sagas efectúan otra acción durante el proceso, el rito fallará y terminará."
+    "description": "Un ojo de bruja tiene 3 cargas. Mientras lleves o sostengas este objeto, puedes gastar 1 carga para lanzar ver invisibilidad o visión en la oscuridad (solo puedes hacerte objetivo a ti). El ojo de bruja recupera todas las cargas empleadas cada día, al amanecer.\n\nCrear un ojo de bruja. Solo un aquelarre de sagas puede crear este objeto, que se elabora a partir de un ojo de verdad barnizado y a menudo se coloca en un colgante u otro accesorio que se pueda llevar puesto. Un aquelarre de sagas solo puede tener un ojo de bruja a la vez, y crear uno nuevo requiere que tres miembros del aquelarre lleven a cabo un rito especial. Este rito dura 1 hora y las sagas no pueden llevarlo a cabo si una o más tienen el estado de incapacitadas. Si las sagas efectúan otra acción durante el proceso, el rito fallará y terminará."
   },
   {
     "name": "Ojo de imitación",
@@ -6059,7 +6059,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Cada pergamino de protección funciona contra un tipo específico de criatura a elección de tu DM o determinado al azar tirando en la siguiente tabla. INICIO TABLA: Pergamino de protección COLUMNAS: 1d100 | Tipo de criatura FILA: 01–10 | Aberraciones FILA: 11–15 | Autómatas FILA: 16–20 | Bestias FILA: 21–25 | Celestiales FILA: 26–30 | Cienos FILA: 31–40 | Dragones FILA: 41–50 | Elementales FILA: 51–60 | Feéricos FILA: 61–65 | Gigantes FILA: 66–70 | Humanoides FILA: 71–80 | Infernales FILA: 81–85 | Monstruosidades FILA: 86–95 | Muertos vivientes FILA: 96–00 | Plantas FIN TABLA"
+    "description": "Cada pergamino de protección funciona contra un tipo específico de criatura a elección de tu DM o determinado al azar tirando en la siguiente tabla.\n\nPergamino de protección\n1d100 | Tipo de criatura\n• 01–10 | Aberraciones\n• 11–15 | Autómatas\n• 16–20 | Bestias\n• 21–25 | Celestiales\n• 26–30 | Cienos\n• 31–40 | Dragones\n• 41–50 | Elementales\n• 51–60 | Feéricos\n• 61–65 | Gigantes\n• 66–70 | Humanoides\n• 71–80 | Infernales\n• 81–85 | Monstruosidades\n• 86–95 | Muertos vivientes\n• 96–00 | Plantas"
   },
   {
     "name": "Perla de poder",
@@ -6395,7 +6395,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Cuando bebas esta poción, tendrás resistencia a un tipo de daño durante 1 hora. Tu DM elige el tipo o lo determina al azar tirando en la tabla a continuación. INICIO TABLA: Poción de resistencia COLUMNAS: 1d10 | Tipo de daño FILA: 1 | Ácido FILA: 2 | Frío FILA: 3 | Fuego FILA: 4 | Fuerza FILA: 5 | Necrótico FILA: 6 | Psíquico FILA: 7 | Radiante FILA: 8 | Relámpago FILA: 9 | Trueno FILA: 10 | Veneno FIN TABLA"
+    "description": "Cuando bebas esta poción, tendrás resistencia a un tipo de daño durante 1 hora. Tu DM elige el tipo o lo determina al azar tirando en la tabla a continuación.\n\nPoción de resistencia\n1d10 | Tipo de daño\n• 1 | Ácido\n• 2 | Frío\n• 3 | Fuego\n• 4 | Fuerza\n• 5 | Necrótico\n• 6 | Psíquico\n• 7 | Radiante\n• 8 | Relámpago\n• 9 | Trueno\n• 10 | Veneno"
   },
   {
     "name": "Poción de respirar bajo el agua",
@@ -6731,7 +6731,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Este talismán es un poderoso símbolo del bien. Un infernal o muerto viviente que toque el talismán sufre 8d6 de daño radiante y sufrirá el daño de nuevo cada vez que sostenga o lleve puesto el talismán al terminar su turno. Represalia pura. El talismán tiene 7 cargas. Mientras lo lleves puesto o lo sostengas, puedes emplear una acción de magia para gastar 1 carga y hacer objetivo a una criatura que puedas ver en el suelo a 36 m o menos de ti. Una grieta ardiente se abrirá bajo el objetivo, que hará una tirada de salvación de Destreza con CD 20. Si el objetivo es un infernal o un muerto viviente, tendrá desventaja en la tirada. Si la falla, caerá en la grieta y será destruido, sin dejar restos. Si la supera, no caerá en la grieta, pero sufrirá 4d6 de daño psíquico debido a la terrible experiencia. En cualquier caso, la grieta se cerrará y no quedará huella de su existencia. Cuando gastes la última carga, el talismán se diseminará en unas motas de luz dorada y se destruirá. Símbolo sagrado. Puedes emplear el talismán como símbolo sagrado. Obtendrás un bonificador de +2 a las tiradas de ataque de conjuro mientras lo lleves puesto o lo sostengas."
+    "description": "Este talismán es un poderoso símbolo del bien. Un infernal o muerto viviente que toque el talismán sufre 8d6 de daño radiante y sufrirá el daño de nuevo cada vez que sostenga o lleve puesto el talismán al terminar su turno. Represalia pura. El talismán tiene 7 cargas. Mientras lo lleves puesto o lo sostengas, puedes emplear una acción de magia para gastar 1 carga y hacer objetivo a una criatura que puedas ver en el suelo a 36 m o menos de ti. Una grieta ardiente se abrirá bajo el objetivo, que hará una tirada de salvación de Destreza con CD 20. Si el objetivo es un infernal o un muerto viviente, tendrá desventaja en la tirada. Si la falla, caerá en la grieta y será destruido, sin dejar restos. Si la supera, no caerá en la grieta, pero sufrirá 4d6 de daño psíquico debido a la terrible experiencia. En cualquier caso, la grieta se cerrará y no quedará huella de su existencia. Cuando gastes la última carga, el talismán se diseminará en unas motas de luz dorada y se destruirá.\n\nSímbolo sagrado. Puedes emplear el talismán como símbolo sagrado. Obtendrás un bonificador de +2 a las tiradas de ataque de conjuro mientras lo lleves puesto o lo sostengas."
   },
   {
     "name": "Talismán del mal definitivo",
@@ -7053,7 +7053,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes gastar hasta 3 cargas para lanzar bola de fuego (CD de salvación 15) desde ella. Si empleas 1 carga, podrás lanzar la versión de nivel 3 del conjuro. Puedes aumentar el nivel del conjuro en 1 por cada carga adicional que emplees. Recuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en cenizas y se destruye."
+    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes gastar hasta 3 cargas para lanzar bola de fuego (CD de salvación 15) desde ella. Si empleas 1 carga, podrás lanzar la versión de nivel 3 del conjuro. Puedes aumentar el nivel del conjuro en 1 por cada carga adicional que emplees.\n\nRecuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en cenizas y se destruye."
   },
   {
     "name": "Varita de detección mágica",
@@ -7081,7 +7081,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes emplear una acción de magia para gastar 1 carga. Durante 1 minuto, conocerás la dirección en la que se encuentra la criatura hostil más cercana a ti que esté a 18 m o menos, pero no la distancia exacta. La varita puede percibir la presencia de criaturas hostiles que sean etéreas o invisibles o estén disfrazadas o escondidas, así como las que se detecten a simple vista. El efecto acaba si dejas de sostener la varita. Recuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en cenizas y se destruye."
+    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes emplear una acción de magia para gastar 1 carga. Durante 1 minuto, conocerás la dirección en la que se encuentra la criatura hostil más cercana a ti que esté a 18 m o menos, pero no la distancia exacta. La varita puede percibir la presencia de criaturas hostiles que sean etéreas o invisibles o estén disfrazadas o escondidas, así como las que se detecten a simple vista. El efecto acaba si dejas de sostener la varita.\n\nRecuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en cenizas y se destruye."
   },
   {
     "name": "Varita de dirección",
@@ -7109,7 +7109,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes emplear una acción de magia para gastar 1 carga y elegir un punto a 36 m o menos de ti. Ese espacio se convertirá en el punto de origen de un conjuro u otro efecto mágico que se determina tirando en la tabla “Efectos de la varita de las maravillas”. Los conjuros lanzados desde la varita tienen una CD de salvación de 15. Si el alcance máximo habitual de un conjuro es menor de 36 m, pasará a ser de 36 m cuando se lanza desde la varita. Si un efecto tiene varios objetivos posibles, tu DM determina al azar cuáles de ellos se ven afectados. Recuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en polvo y se destruye."
+    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes emplear una acción de magia para gastar 1 carga y elegir un punto a 36 m o menos de ti. Ese espacio se convertirá en el punto de origen de un conjuro u otro efecto mágico que se determina tirando en la tabla “Efectos de la varita de las maravillas”. Los conjuros lanzados desde la varita tienen una CD de salvación de 15. Si el alcance máximo habitual de un conjuro es menor de 36 m, pasará a ser de 36 m cuando se lanza desde la varita. Si un efecto tiene varios objetivos posibles, tu DM determina al azar cuáles de ellos se ven afectados.\n\nRecuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en polvo y se destruye."
   },
   {
     "name": "Varita del mago de guerra +1, +2 o +3",
@@ -7137,7 +7137,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Conjuros. Mientras sostengas la varita, puedes lanzar desde ella un conjuro (CD de salvación 15) de la tabla a continuación. En ella se indica cuántas cargas debes gastar para lanzar el conjuro. INICIO TABLA: Varita del terror COLUMNAS: Conjuro | Coste en cargas FILA: Orden imperiosa (solo “huye” o “póstrate”) | 1 FILA: Terror (cono de 18 m) | 3 FIN TABLA"
+    "description": "Conjuros. Mientras sostengas la varita, puedes lanzar desde ella un conjuro (CD de salvación 15) de la tabla a continuación. En ella se indica cuántas cargas debes gastar para lanzar el conjuro.\n\nVarita del terror\nConjuro | Coste en cargas\n• Orden imperiosa (solo “huye” o “póstrate”) | 1\n• Terror (cono de 18 m) | 3"
   },
   {
     "name": "Varita de Orcus",
@@ -7193,7 +7193,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes gastar 1 carga para lanzar polimorfar (CD de salvación 15) desde ella. Recuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en cenizas y se destruye."
+    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes gastar 1 carga para lanzar polimorfar (CD de salvación 15) desde ella.\n\nRecuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en cenizas y se destruye."
   },
   {
     "name": "Varita de proyectiles mágicos",
@@ -7207,7 +7207,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes gastar hasta 3 cargas para lanzar proyectil mágico desde ella. Si empleas 1 carga, podrás lanzar la versión de nivel 1 del conjuro. Puedes aumentar el nivel del conjuro en 1 por cada carga adicional que emplees. Recuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en cenizas y se destruye."
+    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes gastar hasta 3 cargas para lanzar proyectil mágico desde ella. Si empleas 1 carga, podrás lanzar la versión de nivel 1 del conjuro. Puedes aumentar el nivel del conjuro en 1 por cada carga adicional que emplees.\n\nRecuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en cenizas y se destruye."
   },
   {
     "name": "Varita de relámpagos",
@@ -7221,7 +7221,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes gastar hasta 3 cargas para lanzar relámpago (CD de salvación 15) desde ella. Si empleas 1 carga, podrás lanzar la versión de nivel 3 del conjuro. Puedes aumentar el nivel del conjuro en 1 por cada carga adicional que emplees. Recuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en cenizas y se destruye."
+    "description": "Esta varita tiene 7 cargas. Mientras la sostengas, puedes gastar hasta 3 cargas para lanzar relámpago (CD de salvación 15) desde ella. Si empleas 1 carga, podrás lanzar la versión de nivel 3 del conjuro. Puedes aumentar el nivel del conjuro en 1 por cada carga adicional que emplees.\n\nRecuperar cargas. La varita recupera 1d6 + 1 cargas empleadas cada día, al amanecer. Si gastas la última carga de la varita, tira 1d20. Si el resultado es 1, la varita se convierte en cenizas y se destruye."
   },
   {
     "name": "Varita de secretos",
