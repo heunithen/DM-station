@@ -530,7 +530,7 @@ function formatMonsterStatBlock(raw,monsterName=''){
   if(!match)return null;
   const title=match[1].slice(0,-1).trim();
   if(/^(Failure|Success|Hit|Miss|Damage|D20 Test|Terrain)\b/i.test(title))return null;
-  if(/[: ,]/.test(title))return null;
+  if(/:/.test(title)||/,/.test(title.replace(/\([^)]*\)/g,'')))return null;
   if(/^(The|A|An|Each|While|When|If|At|After|Before|Until|Once|As|On|In|For|From|With|Without|This|These|Those|It|Its)\b/.test(title))return null;
   if(/\blevel\s+\d+\s+version\b/i.test(title))return null;
   const bare=title.replace(/\([^)]*\)/g,' ').trim();
