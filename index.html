@@ -309,6 +309,21 @@ async function initRulesModule(){
  const box=$('#moduleBody');
  try{DM_TOOL_DATA.rules ||= await loadToolJson('./src/tools-data/rules.json')}catch(e){box.innerHTML='<p class="tool-count">No se pudo cargar el compendio de reglas.</p>';return}
  const rules=DM_TOOL_DATA.rules;
+ const ruleByName=new Map(rules.map(rule=>[String(rule.name).toLocaleLowerCase('es'),rule]));
+ const uniqueTraitNames=new Map();
+ rules.filter(rule=>rule.category==='Rasgos de clase'||rule.category==='Rasgos de subclase').forEach(rule=>{
+  const shortName=String(rule.name).split(' — ').slice(-1)[0].toLocaleLowerCase('es');
+  if(uniqueTraitNames.has(shortName))uniqueTraitNames.set(shortName,null);else uniqueTraitNames.set(shortName,rule);
+ });
+ let migratedRuleNotes=false;
+ state.scenes.forEach(sc=>(sc.layers||[]).forEach(layer=>(layer.items||[]).forEach(item=>{
+  if(item.type!=='note'||item.color!=='blue')return;
+  const rule=ruleByName.get(String(item.name||'').toLocaleLowerCase('es'))||uniqueTraitNames.get(String(item.name||'').toLocaleLowerCase('es'));
+  if(!rule)return;
+  item.type='rule-card';item.name=rule.name;item.category=rule.category;item.source=rule.source||'Manual del Jugador 2024';item.description=item.text||rule.description||'';
+  delete item.text;delete item.color;migratedRuleNotes=true;
+ })));
+ if(migratedRuleNotes){persist();refreshSceneCanvas()}
  const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const title=value=>String(value||'').toLocaleLowerCase('es').replace(/^./,c=>c.toLocaleUpperCase('es'));
