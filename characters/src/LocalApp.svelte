@@ -1,20 +1,8 @@
 <script lang="ts">
-  import './styles/character-library.css';
   import { onMount } from 'svelte';
+  import './styles/modules.css';
   import { createRetryScheduler } from './retryScheduler';
 
-  import './styles/creator-and-sheet-polish.css';
-  import './styles/character-sheet-core.css';
-  import './styles/character-progression-controls.css';
-  import './styles/character-sheet-nautical-layout.css';
-  import './styles/director-combat-tracker.css';
-  import './styles/director-item-catalog.css';
-  import './styles/monster-statblock.css';
-  import './styles/character-spell-slots.css';
-  import './styles/character-sheet-stats.css';
-  import './styles/character-editorial-cards.css';
-  import './styles/director-layers.css';
-  import './styles/character-spells.css';
   import { CharacterStorage } from '../../src/character-storage.js';
   
     import { ELF_BONUS_SKILLS, getAllowedWeaponMasteries, getStandardArrayAssignments, isOriginFeatDistinct, isSpeciesSkillAllowed, isValidAbilityIncreases, isValidUniqueSelection } from './builderRules.mjs';
@@ -5108,17 +5096,6 @@ import ITEMS from './items.json';
     });
   });
 
-import './styles/character-backgrounds.css';  import './styles/director-appearance-controls.css';
-  import './styles/character-creator-review.css';
-import './styles/character-creator-choice-details.css';
-import './styles/character-creator-utilities.css';
-import './styles/character-portrait-picker.css';
-  import './styles/character-creator-redesign.css';
-  import './styles/app-global-theme-overrides.css';
-  import './styles/app-final-visual-overrides.css';
-  import './styles/character-sheet-layout-overrides.css';
-  import './styles/compendium-panels.css';
-  import './styles/application-base-controls.css';
 </script>
 <svelte:window on:pointermove={trackChoiceCursor} />
 {#if choiceCursorProgress && playerCreating}
