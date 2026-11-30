@@ -36,8 +36,18 @@ jobs:
       - name: Build advanced character app under /characters
         working-directory: characters
         run: npm run build
-      - name: Restore workspace as the site home page
-        run: cp index.html dist/index.html
+      - name: Restore workspace and its data files
+        run: |
+          cp index.html dist/index.html
+          mkdir -p dist/src/tools-data dist/src/characters/data dist/assets
+          cp -R src/tools-data/. dist/src/tools-data/
+          cp -R src/characters/data/. dist/src/characters/data/
+          cp -R assets/. dist/assets/
+      - name: Verify workspace data and 3D assets
+        run: |
+          node -e "for (const file of ['dist/src/tools-data/rules.json','dist/src/tools-data/monsters.json','dist/src/characters/data/spells.json']) { const data = require('./' + file); if (!Array.isArray(data) || !data.length) throw new Error('Invalid or empty data file: ' + file); console.log(file + ': ' + data.length + ' records'); }"
+          test -s dist/assets/dungeons__dragons_d20_die.glb
+          test -s dist/assets/dice3d.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
