@@ -497,28 +497,28 @@ async function initRulesModule(){
 
 function encounterBudget(level,size,diff){return window.DMEncounterRules.ENCOUNTER_BUDGETS[level][diff]*size}
 function formatMonsterStatBlock(raw){
- const lines=String(raw||'').split(/\\r?\\n/);
+ const lines=String(raw||'').split(/\r?\n/);
  const sizes={'Tiny':'Diminuto','Small':'Pequeño','Medium':'Mediano','Large':'Grande','Huge':'Enorme','Gargantuan':'Gargantuesco'};
  const types={'Aberration':'Aberración','Beast':'Bestia','Celestial':'Celestial','Construct':'Autómata','Dragon':'Dragón','Elemental':'Elemental','Fey':'Feérico','Fiend':'Infernal','Giant':'Gigante','Humanoid':'Humanoide','Monstrosity':'Monstruosidad','Ooze':'Cieno','Plant':'Planta','Undead':'Muerto viviente'};
  const alignments={'Lawful Good':'Legal bueno','Neutral Good':'Neutral bueno','Chaotic Good':'Caótico bueno','Lawful Neutral':'Legal neutral','Neutral':'Neutral','Chaotic Neutral':'Caótico neutral','Lawful Evil':'Legal maligno','Neutral Evil':'Neutral maligno','Chaotic Evil':'Caótico maligno','Unaligned':'Sin alineamiento'};
  if(lines[0]){
-  lines[0]=lines[0].replace(/^(Tiny|Small|Medium|Large|Huge|Gargantuan)\\b/g,size=>sizes[size]||size);
-  for(const [en,es] of Object.entries(types))lines[0]=lines[0].replace(new RegExp('\\\\b'+en+'\\\\b','g'),es);
-  for(const [en,es] of Object.entries(alignments))lines[0]=lines[0].replace(new RegExp('\\\\b'+en+'\\\\b','g'),es);
+  lines[0]=lines[0].replace(/^(Tiny|Small|Medium|Large|Huge|Gargantuan)\b/g,size=>sizes[size]||size);
+  for(const [en,es] of Object.entries(types))lines[0]=lines[0].replace(new RegExp('\\b'+en+'\\b','g'),es);
+  for(const [en,es] of Object.entries(alignments))lines[0]=lines[0].replace(new RegExp('\\b'+en+'\\b','g'),es);
  }
  const replacements=[
-  [/^AC\\b/g,'CA'],[/^Initiative\\b/g,'Iniciativa'],[/^HP\\b/g,'PG'],[/^Speed\\b/g,'Velocidad'],
-  [/^STR\\b/g,'FUE'],[/^DEX\\b/g,'DES'],[/^CON\\b/g,'CON'],[/^INT\\b/g,'INT'],[/^WIS\\b/g,'SAB'],[/^CHA\\b/g,'CAR'],
-  [/\\bSave\\b/g,'Salv.'],[/^Skills\\b/g,'Habilidades'],[/^Resistances\\b/g,'Resistencias'],[/^Immunities\\b/g,'Inmunidades'],
-  [/^Gear\\b/g,'Equipo'],[/^Senses\\b/g,'Sentidos'],[/^Languages\\b/g,'Idiomas'],[/^CR\\b/g,'VD'],
-  [/\\bXP\\b/g,'PX'],[/\\bPB\\b/g,'BC'],[/^TRAITS$/g,'RASGOS'],[/^ACTIONS$/g,'ACCIONES'],
+  [/^AC\b/g,'CA'],[/^Initiative\b/g,'Iniciativa'],[/^HP\b/g,'PG'],[/^Speed\b/g,'Velocidad'],
+  [/^STR\b/g,'FUE'],[/^DEX\b/g,'DES'],[/^CON\b/g,'CON'],[/^INT\b/g,'INT'],[/^WIS\b/g,'SAB'],[/^CHA\b/g,'CAR'],
+  [/\bSave\b/g,'Salv.'],[/^Skills\b/g,'Habilidades'],[/^Resistances\b/g,'Resistencias'],[/^Immunities\b/g,'Inmunidades'],
+  [/^Gear\b/g,'Equipo'],[/^Senses\b/g,'Sentidos'],[/^Languages\b/g,'Idiomas'],[/^CR\b/g,'VD'],
+  [/\bXP\b/g,'PX'],[/\bPB\b/g,'BC'],[/^TRAITS$/g,'RASGOS'],[/^ACTIONS$/g,'ACCIONES'],
   [/^BONUS ACTIONS$/g,'ACCIONES ADICIONALES'],[/^REACTIONS$/g,'REACCIONES'],[/^LEGENDARY ACTIONS$/g,'ACCIONES LEGENDARIAS'],
   [/Melee or Ranged Attack Roll:/g,'Tirada de ataque cuerpo a cuerpo o a distancia:'],
   [/Melee Attack Roll:/g,'Tirada de ataque cuerpo a cuerpo:'],[/Ranged Attack Roll:/g,'Tirada de ataque a distancia:'],
-  [/Hit:/g,'Impacto:'],[/\\breach\\b/g,'alcance'],[/\\brange\\b/g,'distancia'],
-  [/\\bft\\./g,'pies']
+  [/Hit:/g,'Impacto:'],[/\breach\b/g,'alcance'],[/\brange\b/g,'distancia'],
+  [/\bft\./g,'pies']
  ];
- return lines.map(line=>replacements.reduce((value,[pattern,replacement])=>value.replace(pattern,replacement),line)).join('\\n');
+ return lines.map(line=>replacements.reduce((value,[pattern,replacement])=>value.replace(pattern,replacement),line)).join('\n');
 }
 function initBestiaryModule(){
  const box=$('#moduleBody');
