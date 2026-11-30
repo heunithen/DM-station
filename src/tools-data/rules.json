@@ -444,7 +444,7 @@
   {
     "name": "Armadura acolchada",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 5 po\nPeso: 4 kg\nClase de armadura base: 11 (máximo de Destreza +99)"
+    "description": "Armadura ligera. CA 11 + modificador de Destreza. Desventaja en pruebas de Sigilo."
   },
   {
     "name": "Armadura adamantina",
@@ -454,17 +454,17 @@
   {
     "name": "Armadura de bandas",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 200 po\nPeso: 30 kg\nClase de armadura base: 17 (máximo de Destreza +0)"
+    "description": "Armadura pesada. CA 17. Requiere Fuerza 15. Desventaja en pruebas de Sigilo."
   },
   {
     "name": "Armadura de cuero",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 10 po\nPeso: 5 kg\nClase de armadura base: 11 (máximo de Destreza +99)"
+    "description": "Armadura ligera. CA 11 + modificador de Destreza."
   },
   {
     "name": "Armadura de cuero tachonado",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 45 po\nPeso: 6,5 kg\nClase de armadura base: 12 (máximo de Destreza +99)"
+    "description": "Armadura ligera. CA 12 + modificador de Destreza."
   },
   {
     "name": "Armadura de invulnerabilidad",
@@ -484,12 +484,12 @@
   {
     "name": "Armadura de pieles",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 10 po\nPeso: 6 kg\nClase de armadura base: 12 (máximo de Destreza +2)"
+    "description": "Armadura media. CA 12 + modificador de Destreza (máximo +2)."
   },
   {
     "name": "Armadura de placas",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 1500 po\nPeso: 32,5 kg\nClase de armadura base: 18 (máximo de Destreza +0)"
+    "description": "Armadura pesada. CA 18. Requiere Fuerza 15. Desventaja en pruebas de Sigilo."
   },
   {
     "name": "Armadura de placas de etereidad",
@@ -1208,7 +1208,7 @@
   {
     "name": "Camisa de malla",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 50 po\nPeso: 10 kg\nClase de armadura base: 13 (máximo de Destreza +2)"
+    "description": "Armadura media. CA 13 + modificador de Destreza (máximo +2)."
   },
   {
     "name": "Campana",
@@ -1641,7 +1641,7 @@
   {
     "name": "Coraza",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 400 po\nPeso: 10 kg\nClase de armadura base: 14 (máximo de Destreza +2)"
+    "description": "Armadura media. CA 14 + modificador de Destreza (máximo +2)."
   },
   {
     "name": "Cordel",
@@ -1659,7 +1659,7 @@
   {
     "name": "Cota de escamas",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 50 po\nPeso: 22,5 kg\nClase de armadura base: 14 (máximo de Destreza +2)"
+    "description": "Armadura media. CA 14 + modificador de Destreza (máximo +2). Desventaja en pruebas de Sigilo."
   },
   {
     "name": "Cota de escamas de dragón",
@@ -1669,12 +1669,12 @@
   {
     "name": "Cota de malla",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 75 po\nPeso: 27,5 kg\nClase de armadura base: 16 (máximo de Destreza +0)"
+    "description": "Armadura pesada. CA 16. Requiere Fuerza 13. Desventaja en pruebas de Sigilo."
   },
   {
     "name": "Cota guarnecida",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 30 po\nPeso: 20 kg\nClase de armadura base: 14 (máximo de Destreza +0)"
+    "description": "Armadura pesada. CA 14. Desventaja en pruebas de Sigilo."
   },
   {
     "name": "CRIATURA",
@@ -2108,7 +2108,7 @@
   {
     "name": "Escudo",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Escudo\nPrecio: 10 po\nPeso: 3 kg\nBonificador: +2 a la CA si tienes entrenamiento con escudos. Equiparlo o quitarlo requiere la acción Utilizar."
+    "description": "Escudo. Otorga +2 a la CA si tienes entrenamiento con escudos. Equiparlo o quitarlo requiere la acción Utilizar."
   },
   {
     "name": "Escudo +1, +2 o +3",
@@ -2665,7 +2665,7 @@
   {
     "name": "Guja",
     "category": "Armas",
-    "description": "Tipo: Arma\nPrecio: 20 po\nPeso: 3 kg\nConsulta las propiedades y el perfil de daño específico en las reglas de armas."
+    "description": "Tipo: Arma\nPrecio: 20 po\nPeso: 3 kg\nConsulta las propiedades y el perfil de daño específico en las reglas de armas.\nDaño: 1d10 cortante\nPropiedades: Pesada, alcance, a dos manos\nMaestría: Rozar"
   },
   {
     "name": "HABILIDAD",
@@ -2688,7 +2688,7 @@
   {
     "name": "Hacha de guerra",
     "category": "Armas",
-    "description": "Tipo: Arma\nPrecio: 10 po\nPeso: 2 kg\nConsulta las propiedades y el perfil de daño específico en las reglas de armas."
+    "description": "Tipo: Arma\nPrecio: 10 po\nPeso: 2 kg\nConsulta las propiedades y el perfil de daño específico en las reglas de armas.\nDaño: 1d8 cortante (versátil 1d10)\nPropiedades: Versátil\nMaestría: Derribar"
   },
   {
     "name": "Hacha de los señores enanos",
@@ -3142,7 +3142,7 @@
   {
     "name": "Lucero del alba",
     "category": "Armas",
-    "description": "Tipo: Arma\nPrecio: 15 po\nPeso: 2 kg\nConsulta las propiedades y el perfil de daño específico en las reglas de armas."
+    "description": "Tipo: Arma\nPrecio: 15 po\nPeso: 2 kg\nConsulta las propiedades y el perfil de daño específico en las reglas de armas.\nDaño: 1d8 perforante\nPropiedades: —\nMaestría: Debilitar"
   },
   {
     "name": "Lupa",
@@ -3360,7 +3360,7 @@
   {
     "name": "Maza a dos manos",
     "category": "Armas",
-    "description": "Tipo: Arma\nPrecio: 10 po\nPeso: 5 kg\nConsulta las propiedades y el perfil de daño específico en las reglas de armas."
+    "description": "Tipo: Arma\nPrecio: 10 po\nPeso: 5 kg\nConsulta las propiedades y el perfil de daño específico en las reglas de armas.\nDaño: 2d6 contundente\nPropiedades: Pesada, a dos manos\nMaestría: Derribar"
   },
   {
     "name": "Maza castigadora",
@@ -3385,7 +3385,7 @@
   {
     "name": "Media armadura",
     "category": "Armaduras y escudos",
-    "description": "Tipo: Armadura\nPrecio: 750 po\nPeso: 20 kg\nClase de armadura base: 15 (máximo de Destreza +2)"
+    "description": "Armadura media. CA 15 + modificador de Destreza (máximo +2). Desventaja en pruebas de Sigilo."
   },
   {
     "name": "Militar",
