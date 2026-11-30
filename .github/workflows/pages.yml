@@ -36,6 +36,7 @@ jobs:
           cp index.html dist/index.html
           cp src/tools-data/encounter-rules.js dist/src/tools-data/encounter-rules.js
           cp src/tools-data/monsters.json dist/src/tools-data/monsters.json
+          cp src/tools-data/rules.json dist/src/tools-data/rules.json
           cp src/characters/data/spells.json dist/src/characters/data/spells.json
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
