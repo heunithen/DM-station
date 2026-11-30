@@ -704,7 +704,7 @@ async function show(x){
  const engine=await dice3DReady;
  if(engine){await new Promise(resolve=>engine.render(stage,motions,resolve));finish();return;}
  stage.innerHTML=x.values.map(v=>'<div class="dice-canvas-wrap"><canvas width="480" height="480"></canvas></div>').join('');
- const canvases=[...stage.querySelectorAll('canvas')],start=performance.now(),duration=reduced?0:1650;
+ const canvases=[...stage.querySelectorAll('canvas')],start=performance.now(),duration=reduced?1200:2300;
  function frame(now){const t=duration?Math.min(1,(now-start)/duration):1,idx=Math.min(48,Math.round(t*48));canvases.forEach((canvas,i)=>paint(canvas,x.values[i].sides,x.values[i].value,motions[i].frames[Math.min(idx,motions[i].frames.length-1)],t===1,!x.values[i].kept));if(t<1)frames.push(requestAnimationFrame(frame));else finish()}
  frames.push(requestAnimationFrame(frame));
 }
