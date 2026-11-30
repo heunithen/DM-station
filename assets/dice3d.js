@@ -166,7 +166,7 @@ export function render(container, items, onComplete) {
 
   current = { scene, camera, renderer, dice };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = reduced ? 0 : 2300;
+  const duration = reduced ? 1200 : 2300;
   const start = performance.now();
   const frame = now => {
     if (!current || current.scene !== scene) return;
@@ -178,7 +178,7 @@ export function render(container, items, onComplete) {
       group.quaternion.set(q[1], q[2], q[3], q[0]);
       group.userData.meshMaterial.color.setHex(items[i].kept ? palette.body : palette.discarded);
       group.userData.labels.forEach(label => {
-        label.material.color.setHex(items[i].kept ? 0xffffff : 0x777777);
+        label.material.color.setHex(0xffffff);
       });
     });
     renderer.render(scene, camera);
