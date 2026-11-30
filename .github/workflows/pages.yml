@@ -33,7 +33,7 @@ jobs:
         run: |
           npm run check
           npm test
-      - name: Build advanced app as the entire site
+      - name: Build advanced character app under /characters
         working-directory: characters
         run: npm run build
       - name: Restore workspace as the site home page
