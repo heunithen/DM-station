@@ -241,3 +241,10 @@
   .builder-class-emblem-frame{width:64px!important}
   .builder-class-emblem{width:60px!important;height:60px!important;max-width:60px!important}
 }
+
+@media(max-width:620px){
+  .builder-class-learn{display:flex!important;align-items:stretch!important}
+  .builder-class-emblem-button{align-self:center!important;width:100%!important;max-width:76px!important}
+  .builder-class-emblem-frame{width:76px!important;margin:0 auto .25rem!important}
+  .builder-class-learn>span,.builder-class-learn h5,.builder-class-flyer-description,.builder-class-select-action{width:100%!important}
+}
