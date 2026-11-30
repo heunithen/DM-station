@@ -36,7 +36,6 @@ function makeDie(item) {
   const { sides, value, geometry } = item;
   const group = new THREE.Group();
   const positions = [];
-  const faceMats = [];
   geometry.f.forEach((face, index) => {
     const { normal, center } = faceNormal(geometry.v, face);
     const points = face.map(i => new THREE.Vector3(...geometry.v[i]));
@@ -47,7 +46,6 @@ function makeDie(item) {
       color: palette.active, roughness: 0.34, metalness: 0.22,
       flatShading: true, side: THREE.DoubleSide
     });
-    faceMats.push(mat);
     const number = sides === 100 ? String((index * 10) % 100).padStart(2, '0') : sides === 10 ? String((index + 1) % 10) : String(index + 1);
     const label = makeLabel(number, '#fff9ed');
     const edge = new THREE.Vector3().subVectors(points[1], points[0]).normalize();
