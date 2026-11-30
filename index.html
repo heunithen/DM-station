@@ -13,7 +13,7 @@
 .stage:active{cursor:grabbing}
 .stage-world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform;overflow:visible}
 .stage-art{position:absolute;left:0;top:0;width:4000px;height:3000px;background-size:cover;background-position:center;pointer-events:none}
-.stage-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff24 1px,transparent 1px),linear-gradient(90deg,#ffffff24 1px,transparent 1px);background-size:50px 50px;opacity:0}
+.stage-context-menu{position:fixed;z-index:10000;min-width:205px;padding:6px;background:#20232b;border:1px solid #555b68;border-radius:8px;box-shadow:0 12px 32px #0008;color:#f5f2e9;font:13px system-ui;display:none}.stage-context-menu button{display:block;width:100%;padding:9px 11px;border:0;border-radius:5px;background:transparent;color:inherit;text-align:left;cursor:pointer}.stage-context-menu button:hover{background:#3b4050}.stage-context-menu button:disabled{opacity:.35;cursor:default}.stage-context-menu .menu-separator{height:1px;background:#ffffff24;margin:5px 3px}.stage-context-menu .menu-caption{padding:5px 10px;color:#b8bdc8;font-size:10px;text-transform:uppercase;letter-spacing:1px}.stage-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff24 1px,transparent 1px),linear-gradient(90deg,#ffffff24 1px,transparent 1px);background-size:50px 50px;opacity:0}
 .stage.grid-on .stage-grid{opacity:1}
 #sceneElements{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none}
 #sceneElements>*{pointer-events:auto}
@@ -256,7 +256,6 @@ function render(){
  s.layers.forEach((l,li)=>{if(l.visible)(l.items||[]).forEach((it,ii)=>{if(it.type==='image'&&it.dataUrl)html+='<img class="canvas-image" data-object="'+li+':'+ii+'" alt="'+esc(it.name)+'" src="'+it.dataUrl+'" style="left:'+Number(it.x||2000)+'px;top:'+Number(it.y||1500)+'px;width:'+(Number(it.width)||1000)+'px">';})});
  $('#sceneElements').innerHTML=html;
  applySceneCamera();
- document.querySelectorAll('#sceneElements [data-object]').forEach(el=>{const del=document.createElement('button');del.type='button';del.className='scene-object-delete';del.title='Eliminar de la escena';del.textContent='×';del.onclick=e=>{e.stopPropagation();removeSceneObject(el)};if(el.tagName==='IMG'){del.style.left='calc('+el.style.left+' + '+el.style.width+')';del.style.top=el.style.top;$('#sceneElements').appendChild(del);del.dataset.deleteRef=el.dataset.object}else{el.appendChild(del)}});
  document.querySelectorAll('[data-object]').forEach(el=>{el.classList.toggle('object-selected',!!selectedItem&&el.dataset.object===selectedItem.layer+':'+selectedItem.item)});document.querySelectorAll('[data-edit-note]').forEach(b=>b.onclick=e=>{e.stopPropagation();const [li,ii]=b.dataset.editNote.split(':').map(Number);openModule('Notas');editSceneNote(li,ii)});
  document.querySelectorAll('.canvas-note,.token,.character-mini-card,.canvas-image').forEach(el=>{el.onpointerdown=e=>{if(e.target.closest('button'))return;e.stopPropagation();el.setPointerCapture(e.pointerId);const startX=e.clientX,startY=e.clientY,left=parseFloat(el.style.left),top=parseFloat(el.style.top),scale=scene().viewport?.zoom||1;let move=ev=>{el.style.left=(left+(ev.clientX-startX)/scale)+'px';el.style.top=(top+(ev.clientY-startY)/scale)+'px'};let end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);const ref=el.dataset.object;if(ref){const [li,ii]=ref.split(':').map(Number),item=scene().layers[li]?.items[ii];if(item){item.x=Math.round(parseFloat(el.style.left)/50)*50;item.y=Math.round(parseFloat(el.style.top)/50)*50;render();persist()}}};el.addEventListener('pointermove',move);el.addEventListener('pointerup',end)}});
 }
@@ -272,6 +271,11 @@ function zoomAt(next,cx,cy){const st=$('#stage'),v=scene().viewport,rect=st.getB
 $('#zoomIn').onclick=()=>zoomAt((scene().viewport?.zoom||1)*1.2);
 $('#zoomOut').onclick=()=>zoomAt((scene().viewport?.zoom||1)/1.2);
 $('#zoomLabel').onclick=()=>{scene().viewport={x:2000,y:1500,zoom:1};applySceneCamera();saveCamera()};
+const sceneMenu=document.createElement('div');sceneMenu.id='sceneContextMenu';sceneMenu.className='stage-context-menu';document.body.appendChild(sceneMenu);
+$('#stage').addEventListener('contextmenu',showSceneContextMenu);
+sceneMenu.addEventListener('click',e=>{const b=e.target.closest('[data-scene-action]');if(b&&!b.disabled)handleSceneContextAction(b.dataset.sceneAction)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sceneContextMenu'))closeSceneContextMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneContextMenu()});
 let cameraDrag=null;
 $('#stage').addEventListener('pointerdown',e=>{if(e.target.closest('.stage-tools,.canvas-note,.token,.character-mini-card,.canvas-image,button'))return;if(e.button!==0&&e.button!==1)return;cameraDrag={x:e.clientX,y:e.clientY,cx:scene().viewport.x,cy:scene().viewport.y,id:e.pointerId};$('#stage').setPointerCapture(e.pointerId)});
 $('#stage').addEventListener('pointermove',e=>{if(!cameraDrag||cameraDrag.id!==e.pointerId)return;const z=scene().viewport.zoom||1;scene().viewport.x=cameraDrag.cx-(e.clientX-cameraDrag.x)/z;scene().viewport.y=cameraDrag.cy-(e.clientY-cameraDrag.y)/z;applySceneCamera()});
@@ -405,6 +409,28 @@ function initEncounterModule(){
   const crs=[...new Set(monsters.map(x=>x.cr))].sort((a,b)=>R.numericCr(a)-R.numericCr(b));$('#encCr').innerHTML='<option value="">Todos los VD</option>'+crs.map(x=>'<option>'+x+'</option>').join('');$('#encCr').onchange=renderCatalog;
   renderBudget();renderCatalog();renderSelected();renderSaved();
  })();
+}
+let sceneClipboard=[];
+let contextMenuObject=null,contextMenuWorld={x:2000,y:1500};
+function sceneWorldPoint(clientX,clientY){const st=$('#stage'),v=scene().viewport||{x:2000,y:1500,zoom:1},r=st.getBoundingClientRect(),z=v.zoom||1;return{x:Math.round((v.x+(clientX-r.left-st.clientWidth/2)/z)/50)*50,y:Math.round((v.y+(clientY-r.top-st.clientHeight/2)/z)/50)*50}}
+function closeSceneContextMenu(){const m=$('#sceneContextMenu');if(m)m.style.display='none';contextMenuObject=null}
+function showSceneContextMenu(e){
+ e.preventDefault();const stage=$('#stage'),target=e.target.closest('[data-object]'),m=$('#sceneContextMenu');if(!m)return;
+ contextMenuObject=target?.dataset.object||null;contextMenuWorld=sceneWorldPoint(e.clientX,e.clientY);
+ const parts=contextMenuObject?contextMenuObject.split(':').map(Number):null,item=parts?scene().layers[parts[0]]?.items[parts[1]]:null;
+ const canCopy=!!item;const hasTokens=scene().layers.some(l=>l.visible&&(l.items||[]).some(x=>x.type==='token'));
+ m.innerHTML=(item?'<div class="menu-caption">'+esc(item.name||({note:'Nota',token:'Token','character-card':'Mini ficha',image:'Imagen'}[item.type]||'Objeto'))+'</div><button data-scene-action="delete">Eliminar</button><button data-scene-action="copy">Copiar este objeto</button>':'<div class="menu-caption">Crear en esta posición</div><button data-scene-action="note">＋ Nueva nota</button><button data-scene-action="token">＋ Token de personaje</button><button data-scene-action="beast">＋ Token de criatura</button>')+'<div class="menu-separator"></div><button data-scene-action="copy-layer" '+(!hasTokens?'disabled':'')+'>Copiar todos los tokens visibles de la escena</button><button data-scene-action="paste" '+(!sceneClipboard.length?'disabled':'')+'>Pegar'+(sceneClipboard.length?' ('+sceneClipboard.length+')':'')+'</button>';
+ m.style.display='block';const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(6,Math.min(innerWidth-w-6,e.clientX))+'px';m.style.top=Math.max(6,Math.min(innerHeight-h-6,e.clientY))+'px';
+}
+function handleSceneContextAction(action){
+ const pos=contextMenuWorld,ref=contextMenuObject?.split(':').map(Number),source=ref?scene().layers[ref[0]]?.items[ref[1]]:null;
+ if(action==='delete'&&source){if(confirm('¿Eliminar este elemento de la escena?')){scene().layers[ref[0]].items.splice(ref[1],1);render();persist()}}
+ if(action==='copy'&&source){sceneClipboard=[JSON.parse(JSON.stringify(source))];toast('Objeto copiado.')}
+ if(action==='copy-layer'){sceneClipboard=scene().layers.filter(l=>l.visible).flatMap(l=>(l.items||[]).filter(x=>x.type==='token').map(x=>JSON.parse(JSON.stringify(x))));toast(sceneClipboard.length+' tokens copiados.')}
+ if(action==='paste'&&sceneClipboard.length){const base=sceneClipboard[0],dx=pos.x-(Number(base.x)||0),dy=pos.y-(Number(base.y)||0),layer=scene().layers[selectedLayer]||scene().layers[0];sceneClipboard.forEach((x,i)=>{const copy=JSON.parse(JSON.stringify(x));copy.x=(Number(copy.x)||0)+dx+i*50;copy.y=(Number(copy.y)||0)+dy+i*50;layer.items.push(copy)});layer.visible=true;render();persist();toast(sceneClipboard.length+' elemento(s) pegado(s).')}
+ if(action==='note'){const title=prompt('Título de la nota');if(title?.trim()){const body=prompt('Contenido de la nota','')||'';const l=scene().layers[selectedLayer]||scene().layers[0];l.items.push({type:'note',name:title.trim(),text:body,color:'yellow',x:pos.x,y:pos.y});l.visible=true;render();persist()}}
+ if(action==='token'||action==='beast'){const name=prompt(action==='beast'?'Nombre de la criatura':'Nombre del personaje');if(name?.trim()){const l=scene().layers[selectedLayer]||scene().layers[0];l.items.push({type:'token',name:name.trim(),foe:action==='beast',x:pos.x,y:pos.y,hp:0,maxHp:0,tempHp:0,ac:10});l.visible=true;render();persist()}}
+ closeSceneContextMenu();
 }
 function removeSceneObject(el){
  const ref=el.dataset.object||el.dataset.deleteRef;if(!ref)return;const [li,ii]=ref.split(':').map(Number),layer=scene().layers[li];if(!layer||!layer.items[ii])return;
