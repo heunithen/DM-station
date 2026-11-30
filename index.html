@@ -524,14 +524,27 @@ function formatMonsterStatBlock(raw,monsterName=''){
  // El nombre ya está en el encabezado de la ficha: no repetirlo dentro del stat block.
  if(lines.length&&monsterName&&lines[0].toLocaleLowerCase('en')===String(monsterName).trim().toLocaleLowerCase('en'))lines.shift();
  const sections=new Set(['TRAITS','ACTIONS','BONUS ACTIONS','REACTIONS','LEGENDARY ACTIONS','MYTHIC ACTIONS']);
- const statLabels=/^(AC|Initiative|HP|Speed|STR|DEX|CON|INT|WIS|CHA|Saving Throws|Skills|Resistances|Immunities|Condition Immunities|Gear|Senses|Languages|CR|Environment|Treasure)\b/;
+ const statLabels=/^(AC|Initiative|HP|Speed|STR|DEX|CON|INT|WIS|CHA|Saving Throws|Skills|Resistances|Immunities|Condition Immunities|Gear|Senses|Passive Perception|Languages|CR|Environment|Treasure)\b/;
+ const actionHeading=value=>{
+  const match=String(value||'').match(/^([A-Z][^.!?]{1,55}\.)\s+(.+)$/);
+  if(!match)return null;
+  const title=match[1].slice(0,-1).trim();
+  if(/^(Failure|Success|Hit|Miss|Damage)\b/i.test(title))return null;
+  if(/^(The|A|An|Each|While|When|If|At|After|Before|Until|Once|As|On|In|For|From|With|Without|This|These|Those|It|Its)\b/.test(title))return null;
+  if(/\blevel\s+\d+\s+version\b/i.test(title))return null;
+  const bare=title.replace(/\([^)]*\)/g,' ').trim();
+  const words=bare.match(/[A-Za-zÀ-ÿ]+(?:['’][A-Za-zÀ-ÿ]+)?/g)||[];
+  const connectors=new Set(['of','the','and','or','in','on','to','a','an','with','for','from','by','at','per','into','as']);
+  if(!words.length||words.some((word,index)=>index>0&&!connectors.has(word.toLowerCase())&&!(word[0]===word[0].toUpperCase()&&word.slice(1)===word.slice(1).toLowerCase())))return null;
+  return match;
+ };
  const output=[];
  let inSection=false,pending=[],pendingAction=false;
  const flush=()=>{
   if(!pending.length)return;
   const text=pending.join(' ');
   if(pendingAction){
-   const action=text.match(/^([A-Z][^.!?]{1,55}\.)\s+(.+)$/);
+   const action=actionHeading(text);
    output.push('<p class="monster-statblock-action">'+(action?'<strong>'+escapeHtml(action[1])+'</strong>'+(action[2]?' '+escapeHtml(action[2]):''):escapeHtml(text))+'</p>');
   }else output.push('<p class="monster-statblock-text">'+escapeHtml(text)+'</p>');
   pending=[];pendingAction=false;
@@ -543,13 +556,11 @@ function formatMonsterStatBlock(raw,monsterName=''){
   if(!inSection){
    flush();
    if(index===0)output.push('<div class="monster-statblock-profile">'+escapeHtml(line)+'</div>');
-   else if(statLabels.test(line))output.push('<div class="monster-statblock-line">'+escapeHtml(line)+'</div>');
    else output.push('<div class="monster-statblock-line">'+escapeHtml(line)+'</div>');
    return;
   }
   if(statLabels.test(line)){flush();output.push('<div class="monster-statblock-line">'+escapeHtml(line)+'</div>');return;}
-  const action=line.match(/^([A-Z][^.!?]{1,55}\.)\s+(.+)$/);
-  if(action){
+  if(actionHeading(line)){
    flush();pending=[line];pendingAction=true;
   }else pending.push(line);
  });
