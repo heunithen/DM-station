@@ -160,9 +160,26 @@ function createEncounterFromTemplate(available, budget, template, random = Math.
     add(randomItem(finalists, random));
   } else if (template === 'duo' || template === 'trio') {
     const count = template === 'duo' ? 2 : 3;
-    for (let i=0;i<count;i++) {
-      if (!addBestFit(pool, count - i)) break;
-    }
+    const buckets = [...new Map(pool.map(item => [item.xp, null])).keys()].sort((a,b) => a-b)
+      .map(xp => ({xp, items:pool.filter(item => item.xp === xp)}));
+    const combinations = [];
+    const searchFixed = (start, remaining, chosen, total) => {
+      if (remaining === 0) { combinations.push({chosen:[...chosen],total}); return; }
+      for (let i=start;i<buckets.length;i++) {
+        const next = total + buckets[i].xp;
+        if (next > maximumSpend) break;
+        chosen.push(buckets[i]);
+        searchFixed(i, remaining - 1, chosen, next);
+        chosen.pop();
+      }
+    };
+    searchFixed(0, count, [], 0);
+    if (!combinations.length) return {steps,encounter:null};
+    combinations.sort((a,b) => Math.abs(budget-a.total) - Math.abs(budget-b.total));
+    const bestDistance = Math.abs(budget-combinations[0].total);
+    const finalists = combinations.filter(x => Math.abs(budget-x.total) <= bestDistance + budget*0.005).slice(0,8);
+    const composition = randomItem(finalists, random);
+    composition.chosen.forEach(bucket => add(randomItem(bucket.items, random)));
     if (creatures !== count) return {steps,encounter:null};
   } else if (template === 'horde') {
     const target = 6 + Math.floor(random() * 3);
