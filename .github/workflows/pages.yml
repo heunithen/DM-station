@@ -25,6 +25,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check workspace JavaScript syntax
+        run: node --check debug-main.js
       - name: Install dependencies
         working-directory: characters
         run: npm install
