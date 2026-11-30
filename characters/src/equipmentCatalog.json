@@ -10,7 +10,8 @@
     "priceLabel": "0,2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma contundente de madera, útil tanto para golpear como para apoyarse o tantear el terreno."
   },
   {
     "name": "Daga",
@@ -23,7 +24,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma corta de hoja ligera, adecuada para ataques rápidos y para lanzarla a corta distancia."
   },
   {
     "name": "Garrote",
@@ -36,7 +38,8 @@
     "priceLabel": "0,1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma contundente sencilla hecha de madera, manejable con una sola mano."
   },
   {
     "name": "Garrote grande",
@@ -49,7 +52,8 @@
     "priceLabel": "0,2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma contundente de gran tamaño que requiere ambas manos para blandirla."
   },
   {
     "name": "Hacha de mano",
@@ -62,7 +66,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Hacha compacta que puede blandirse en combate cuerpo a cuerpo o arrojarse."
   },
   {
     "name": "Hoz",
@@ -75,7 +80,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Hoja curva y ligera, concebida como herramienta de siega y utilizable como arma."
   },
   {
     "name": "Jabalina",
@@ -88,7 +94,8 @@
     "priceLabel": "0,5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de asta ligera diseñada para arrojarse contra un objetivo."
   },
   {
     "name": "Lanza",
@@ -101,7 +108,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de asta con punta perforante; puede usarse a una o dos manos y también arrojarse."
   },
   {
     "name": "Martillo ligero",
@@ -114,7 +122,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Martillo pequeño y equilibrado que puede emplearse en combate o arrojarse."
   },
   {
     "name": "Maza",
@@ -127,7 +136,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma contundente de cabeza pesada, diseñada para transmitir fuerza al impacto."
   },
   {
     "name": "Arco corto",
@@ -140,7 +150,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma a distancia compacta que dispara flechas mediante la tensión de una cuerda."
   },
   {
     "name": "Ballesta ligera",
@@ -153,7 +164,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma a distancia que dispara virotes mediante un mecanismo de tensión y requiere recarga."
   },
   {
     "name": "Dardo",
@@ -166,7 +178,8 @@
     "priceLabel": "0,05 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Proyectil pequeño y ligero que se lanza con la mano."
   },
   {
     "name": "Honda",
@@ -179,7 +192,8 @@
     "priceLabel": "0,1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma sencilla que permite lanzar piedras u otras pequeñas municiones a distancia."
   },
   {
     "name": "Alabarda",
@@ -192,7 +206,8 @@
     "priceLabel": "20 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de asta larga con hoja de hacha y punta, eficaz para mantener distancia."
   },
   {
     "name": "Cimitarra",
@@ -205,7 +220,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Espada de hoja curva, ligera y rápida, diseñada para cortar."
   },
   {
     "name": "Espada corta",
@@ -218,7 +234,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Espada de hoja corta, fácil de manejar y adecuada para el combate cercano."
   },
   {
     "name": "Espada larga",
@@ -231,7 +248,8 @@
     "priceLabel": "15 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Espada de hoja recta que puede utilizarse con una o dos manos."
   },
   {
     "name": "Espadón",
@@ -244,7 +262,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Espada de gran tamaño que exige ambas manos para realizar golpes potentes."
   },
   {
     "name": "Estoque",
@@ -257,7 +276,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Espada estrecha y rígida, especializada en estocadas precisas."
   },
   {
     "name": "Guja",
@@ -270,7 +290,8 @@
     "priceLabel": "20 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de asta con una larga hoja cortante en su extremo."
   },
   {
     "name": "Hacha a dos manos",
@@ -283,7 +304,8 @@
     "priceLabel": "30 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Hacha de combate pesada que se maneja con ambas manos."
   },
   {
     "name": "Hacha de guerra",
@@ -296,7 +318,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Hacha robusta de combate, equilibrada para usarse con una o dos manos."
   },
   {
     "name": "Lanza de caballería",
@@ -309,7 +332,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Lanza larga diseñada para acometer, especialmente desde una montura."
   },
   {
     "name": "Látigo",
@@ -322,7 +346,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma flexible de alcance extendido que permite golpear sin acercarse demasiado."
   },
   {
     "name": "Lucero del alba",
@@ -335,7 +360,8 @@
     "priceLabel": "15 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma contundente con cabeza provista de púas, diseñada para perforar."
   },
   {
     "name": "Mangual",
@@ -348,7 +374,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma contundente formada por una cabeza unida a un mango mediante una articulación."
   },
   {
     "name": "Martillo de guerra",
@@ -361,7 +388,8 @@
     "priceLabel": "15 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Martillo de combate con cabeza pesada, utilizable con una o dos manos."
   },
   {
     "name": "Maza a dos manos",
@@ -374,7 +402,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma contundente de gran peso que se blande con ambas manos."
   },
   {
     "name": "Pica",
@@ -387,7 +416,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Asta de gran longitud rematada en una punta, pensada para mantener alejados a los enemigos."
   },
   {
     "name": "Pico de guerra",
@@ -400,7 +430,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma con una punta metálica concentrada para perforar armaduras."
   },
   {
     "name": "Tridente",
@@ -413,7 +444,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de asta con tres puntas, utilizable en combate o arrojadiza."
   },
   {
     "name": "Arco largo",
@@ -426,7 +458,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de 1d8 perforante. Sus propiedades son: A dos manos, munición (alcance 45/180; flecha), pesado. Su maestría es ralentizar."
   },
   {
     "name": "Ballesta de mano",
@@ -439,7 +472,8 @@
     "priceLabel": "75 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de 1d6 perforante. Sus propiedades son: Ligera, munición (alcance 9/36; virote), recarga. Su maestría es molestar."
   },
   {
     "name": "Ballesta pesada",
@@ -452,7 +486,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de 1d10 perforante. Sus propiedades son: A dos manos, munición (alcance 30/120; virote), pesada, recarga. Su maestría es empujar."
   },
   {
     "name": "Cerbatana",
@@ -465,7 +500,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de 1 perforante. Sus propiedades son: Munición (alcance 7,5/30; dardo), recarga. Su maestría es molestar."
   },
   {
     "name": "Mosquete",
@@ -478,7 +514,8 @@
     "priceLabel": "500 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de 1d12 perforante. Sus propiedades son: A dos manos, munición (alcance 12/36; bala), recarga. Su maestría es ralentizar."
   },
   {
     "name": "Pistola",
@@ -491,7 +528,8 @@
     "priceLabel": "250 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de 1d10 perforante. Sus propiedades son: Munición (alcance 9/27; bala), recarga. Su maestría es molestar."
   },
   {
     "name": "Armadura acolchada",
@@ -504,7 +542,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": 11,
-    "armorMaxDex": 99
+    "armorMaxDex": 99,
+    "description": "Protección corporal. 11 + modificador por Des; —; Desventaja; 4 kg; 5 po."
   },
   {
     "name": "Armadura de cuero",
@@ -517,7 +556,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": 11,
-    "armorMaxDex": 99
+    "armorMaxDex": 99,
+    "description": "Protección corporal. 11 + modificador por Des; —; —; 5 kg; 10 po."
   },
   {
     "name": "Armadura de cuero tachonado",
@@ -530,7 +570,8 @@
     "priceLabel": "45 po",
     "magical": false,
     "armorBase": 12,
-    "armorMaxDex": 99
+    "armorMaxDex": 99,
+    "description": "Protección corporal. 12 + modificador por Des; —; —; 6,5 kg; 45 po."
   },
   {
     "name": "Armadura de pieles",
@@ -543,7 +584,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": 12,
-    "armorMaxDex": 2
+    "armorMaxDex": 2,
+    "description": "Protección corporal. 12 + modificador por Des (máx. 2); —; —; 6 kg; 10 po."
   },
   {
     "name": "Camisa de malla",
@@ -556,7 +598,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": 13,
-    "armorMaxDex": 2
+    "armorMaxDex": 2,
+    "description": "Protección corporal. 13 + modificador por Des (máx. 2); —; —; 10 kg; 50 po."
   },
   {
     "name": "Cota de escamas",
@@ -569,7 +612,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": 14,
-    "armorMaxDex": 2
+    "armorMaxDex": 2,
+    "description": "Protección corporal. 14 + modificador por Des (máx. 2); —; Desventaja; 22,5 kg; 50 po."
   },
   {
     "name": "Coraza",
@@ -582,7 +626,8 @@
     "priceLabel": "400 po",
     "magical": false,
     "armorBase": 14,
-    "armorMaxDex": 2
+    "armorMaxDex": 2,
+    "description": "Protección corporal. 14 + modificador por Des (máx. 2); —; —; 10 kg; 400 po."
   },
   {
     "name": "Media armadura",
@@ -595,7 +640,8 @@
     "priceLabel": "750 po",
     "magical": false,
     "armorBase": 15,
-    "armorMaxDex": 2
+    "armorMaxDex": 2,
+    "description": "Protección corporal. 15 + modificador por Des (máx. 2); —; Desventaja; 20 kg; 750 po."
   },
   {
     "name": "Cota guarnecida",
@@ -608,7 +654,8 @@
     "priceLabel": "30 po",
     "magical": false,
     "armorBase": 14,
-    "armorMaxDex": 0
+    "armorMaxDex": 0,
+    "description": "Protección corporal. 14; —; Desventaja; 20 kg; 30 po."
   },
   {
     "name": "Cota de malla",
@@ -621,7 +668,8 @@
     "priceLabel": "75 po",
     "magical": false,
     "armorBase": 16,
-    "armorMaxDex": 0
+    "armorMaxDex": 0,
+    "description": "Protección corporal. 16; Fue 13; Desventaja; 27,5 kg; 75 po."
   },
   {
     "name": "Armadura de bandas",
@@ -634,7 +682,8 @@
     "priceLabel": "200 po",
     "magical": false,
     "armorBase": 17,
-    "armorMaxDex": 0
+    "armorMaxDex": 0,
+    "description": "Protección corporal. 17; Fue 15; Desventaja; 30 kg; 200 po."
   },
   {
     "name": "Armadura de placas",
@@ -647,7 +696,8 @@
     "priceLabel": "1.500 po",
     "magical": false,
     "armorBase": 18,
-    "armorMaxDex": 0
+    "armorMaxDex": 0,
+    "description": "Protección corporal. 18; Fue 15; Desventaja; 32,5 kg; 1500 po."
   },
   {
     "name": "Escudo",
@@ -660,7 +710,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Abrojos",
@@ -2987,7 +3038,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura adamantina",
@@ -3000,7 +3052,8 @@
     "priceLabel": "400 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de invulnerabilidad",
@@ -3013,7 +3066,8 @@
     "priceLabel": "200.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de marinero",
@@ -3026,7 +3080,8 @@
     "priceLabel": "400 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de mithral",
@@ -3039,7 +3094,8 @@
     "priceLabel": "400 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de placas de etereidad",
@@ -3052,7 +3108,8 @@
     "priceLabel": "200.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de placas enana",
@@ -3065,7 +3122,8 @@
     "priceLabel": "40.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de quita y pon",
@@ -3078,7 +3136,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de rescoldos",
@@ -3091,7 +3150,8 @@
     "priceLabel": "100 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de resistencia",
@@ -3104,7 +3164,8 @@
     "priceLabel": "4.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de vulnerabilidad",
@@ -3117,7 +3178,8 @@
     "priceLabel": "4.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura demoníaca",
@@ -3130,7 +3192,8 @@
     "priceLabel": "40.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura lanzaconjuro",
@@ -3143,7 +3206,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura resplandeciente",
@@ -3156,7 +3220,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Babuchas de trepar cual arácnido",
@@ -4066,7 +4131,8 @@
     "priceLabel": "40.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Cubo de fuerza",
@@ -4365,7 +4431,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo animado",
@@ -4378,7 +4445,8 @@
     "priceLabel": "40.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo atrapaflechas",
@@ -4391,7 +4459,8 @@
     "priceLabel": "4.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo centinela",
@@ -4404,7 +4473,8 @@
     "priceLabel": "400 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo de atraer proyectiles",
@@ -4417,7 +4487,8 @@
     "priceLabel": "4.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo de caballero",
@@ -4430,7 +4501,8 @@
     "priceLabel": "40.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo de guarda contra conjuros",
@@ -4443,7 +4515,8 @@
     "priceLabel": "40.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo expresivo",
@@ -4456,7 +4529,8 @@
     "priceLabel": "100 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Esfera de aniquilación",
