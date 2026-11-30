@@ -2480,7 +2480,7 @@
   {
     "name": "Cuero tachonado encantado",
     "category": "Equipo",
-    "description": "Mientras lleves esta armadura, obtendrás un bonificador\nde +1 a la clase de armadura. También puedes usar una\nacción adicional para hacer que la armadura adopte el\naspecto de una vestimenta normal o de otro tipo de\narmadura. Tú decides su apariencia, incluidos el color,\nestilo y accesorios, pero la armadura mantiene su peso\ny tamaño normales. La apariencia ilusoria dura hasta que\nemplees esta propiedad de nuevo o te quites la armadura.\n\nTipo: Arma\nPrecio: —\nPeso: —",
+    "description": "Mientras lleves esta armadura, obtendrás un bonificador\nde +1 a la clase de armadura. También puedes usar una\nacción adicional para hacer que la armadura adopte el\naspecto de una vestimenta normal o de otro tipo de\narmadura. Tú decides su apariencia, incluidos el color,\nestilo y accesorios, pero la armadura mantiene su peso\ny tamaño normales. La apariencia ilusoria dura hasta que\nemplees esta propiedad de nuevo o te quites la armadura.\n\nTipo: Armadura\nPrecio: —\nPeso: —",
     "source": "Guía del Dungeon Master 2024"
   },
   {
@@ -4788,13 +4788,13 @@
   {
     "name": "Malla de Ifrit",
     "category": "Equipo",
-    "description": "Mientras lleves esta armadura, obtendrás un bonificador\nde +3 a la clase de armadura, tendrás inmunidad al daño\nde fuego y conocerás el idioma primordial. Además, puedes estar de pie y andar sobre roca fundida como si fuera\nterreno firme.\n\nTipo: Arma\nPrecio: —\nPeso: —",
+    "description": "Mientras lleves esta armadura, obtendrás un bonificador\nde +3 a la clase de armadura, tendrás inmunidad al daño\nde fuego y conocerás el idioma primordial. Además, puedes estar de pie y andar sobre roca fundida como si fuera\nterreno firme.\n\nTipo: Armadura\nPrecio: —\nPeso: —",
     "source": "Guía del Dungeon Master 2024"
   },
   {
     "name": "Malla élfica",
     "category": "Equipo",
-    "description": "Mientras lleves esta armadura, obtendrás un bonificador\nde +1 a la clase de armadura. Se considera que tienes\nentrenamiento con esta armadura aunque normalmente\nno lo tuvieras con armaduras medias o pesadas.\n\nTipo: Arma\nPrecio: —\nPeso: —",
+    "description": "Mientras lleves esta armadura, obtendrás un bonificador\nde +1 a la clase de armadura. Se considera que tienes\nentrenamiento con esta armadura aunque normalmente\nno lo tuvieras con armaduras medias o pesadas.\n\nTipo: Armadura\nPrecio: —\nPeso: —",
     "source": "Guía del Dungeon Master 2024"
   },
   {
