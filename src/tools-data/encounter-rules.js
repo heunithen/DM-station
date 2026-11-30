@@ -161,16 +161,13 @@ function createEncounterFromTemplate(available, budget, template, random = Math.
   } else if (template === 'duo' || template === 'trio') {
     const count = template === 'duo' ? 2 : 3;
     for (let i=0;i<count;i++) {
-      const distinctAffordable = pool.filter(item => !items.some(existing => existing.monster.name === item.monster.name));
-      if (!addBestFit(distinctAffordable, count - i)) break;
+      if (!addBestFit(pool, count - i)) break;
     }
     if (creatures !== count) return {steps,encounter:null};
   } else if (template === 'horde') {
     const target = 6 + Math.floor(random() * 3);
     for (let i=0;i<target;i++) {
-      const affordable = pool.filter(item => item.xp <= budget - spent);
-      const candidate = randomItem(affordable, random);
-      if (!candidate || !add(candidate)) break;
+      if (!addBestFit(pool, target - i)) break;
     }
     if (creatures < 6) return {steps,encounter:null};
   } else if (template === 'boss_minions') {
