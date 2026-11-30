@@ -502,12 +502,12 @@ function formatMonsterStatBlock(raw){
  const types={'Aberration':'Aberración','Beast':'Bestia','Celestial':'Celestial','Construct':'Autómata','Dragon':'Dragón','Elemental':'Elemental','Fey':'Feérico','Fiend':'Infernal','Giant':'Gigante','Humanoid':'Humanoide','Monstrosity':'Monstruosidad','Ooze':'Cieno','Plant':'Planta','Undead':'Muerto viviente'};
  const alignments={'Lawful Good':'Legal bueno','Neutral Good':'Neutral bueno','Chaotic Good':'Caótico bueno','Lawful Neutral':'Legal neutral','Neutral':'Neutral','Chaotic Neutral':'Caótico neutral','Lawful Evil':'Legal maligno','Neutral Evil':'Neutral maligno','Chaotic Evil':'Caótico maligno','Unaligned':'Sin alineamiento'};
  if(lines[0]){
-  lines[0]=lines[0].replace(/^(Tiny|Small|Medium|Large|Huge|Gargantuan)\b/g,size=>sizes[size]||size);
+  lines[0]=lines[0].replace(/\b(Tiny|Small|Medium|Large|Huge|Gargantuan)\b/g,size=>sizes[size]||size).replace(/\bor\b/g,'o');
   for(const [en,es] of Object.entries(types))lines[0]=lines[0].replace(new RegExp('\\b'+en+'\\b','g'),es);
   for(const [en,es] of Object.entries(alignments))lines[0]=lines[0].replace(new RegExp('\\b'+en+'\\b','g'),es);
  }
  const replacements=[
-  [/^AC\b/g,'CA'],[/^Initiative\b/g,'Iniciativa'],[/^HP\b/g,'PG'],[/^Speed\b/g,'Velocidad'],
+  [/^AC\b/g,'CA'],[/^Initiative\b/g,'Iniciativa'],[/^HP\b/g,'PG'],[/^Speed\b/g,'Velocidad'],[/\bFly\b/g,'Vuelo'],[/\bClimb\b/g,'Trepar'],[/\bSwim\b/g,'Nadar'],[/\bBurrow\b/g,'Excavar'],
   [/^STR\b/g,'FUE'],[/^DEX\b/g,'DES'],[/^CON\b/g,'CON'],[/^INT\b/g,'INT'],[/^WIS\b/g,'SAB'],[/^CHA\b/g,'CAR'],
   [/\bSave\b/g,'Salv.'],[/^Skills\b/g,'Habilidades'],[/^Resistances\b/g,'Resistencias'],[/^Immunities\b/g,'Inmunidades'],
   [/^Gear\b/g,'Equipo'],[/^Senses\b/g,'Sentidos'],[/^Languages\b/g,'Idiomas'],[/^CR\b/g,'VD'],
