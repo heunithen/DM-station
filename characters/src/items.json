@@ -4,357 +4,408 @@
     "type": "Arma",
     "price": "2 pp",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma contundente de madera, útil tanto para golpear como para apoyarse o tantear el terreno."
   },
   {
     "name": "Daga",
     "type": "Arma",
     "price": "2 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma corta de hoja ligera, adecuada para ataques rápidos y para lanzarla a corta distancia."
   },
   {
     "name": "Garrote",
     "type": "Arma",
     "price": "1 pp",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma contundente sencilla hecha de madera, manejable con una sola mano."
   },
   {
     "name": "Garrote grande",
     "type": "Arma",
     "price": "2 pp",
     "weight": "5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma contundente de gran tamaño que requiere ambas manos para blandirla."
   },
   {
     "name": "Hacha de mano",
     "type": "Arma",
     "price": "5 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Hacha compacta que puede blandirse en combate cuerpo a cuerpo o arrojarse."
   },
   {
     "name": "Hoz",
     "type": "Arma",
     "price": "1 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Hoja curva y ligera, concebida como herramienta de siega y utilizable como arma."
   },
   {
     "name": "Jabalina",
     "type": "Arma",
     "price": "5 pp",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de asta ligera diseñada para arrojarse contra un objetivo."
   },
   {
     "name": "Lanza",
     "type": "Arma",
     "price": "1 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de asta con punta perforante; puede usarse a una o dos manos y también arrojarse."
   },
   {
     "name": "Martillo ligero",
     "type": "Arma",
     "price": "2 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Martillo pequeño y equilibrado que puede emplearse en combate o arrojarse."
   },
   {
     "name": "Maza",
     "type": "Arma",
     "price": "5 po",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma contundente de cabeza pesada, diseñada para transmitir fuerza al impacto."
   },
   {
     "name": "Arco corto",
     "type": "Arma",
     "price": "25 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma a distancia compacta que dispara flechas mediante la tensión de una cuerda."
   },
   {
     "name": "Ballesta ligera",
     "type": "Arma",
     "price": "25 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma a distancia que dispara virotes mediante un mecanismo de tensión y requiere recarga."
   },
   {
     "name": "Dardo",
     "type": "Arma",
     "price": "5 pc",
     "weight": "125 g",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Proyectil pequeño y ligero que se lanza con la mano."
   },
   {
     "name": "Honda",
     "type": "Arma",
     "price": "1 pp",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma sencilla que permite lanzar piedras u otras pequeñas municiones a distancia."
   },
   {
     "name": "Alabarda",
     "type": "Arma",
     "price": "20 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de asta larga con hoja de hacha y punta, eficaz para mantener distancia."
   },
   {
     "name": "Cimitarra",
     "type": "Arma",
     "price": "25 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Espada de hoja curva, ligera y rápida, diseñada para cortar."
   },
   {
     "name": "Espada corta",
     "type": "Arma",
     "price": "10 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Espada de hoja corta, fácil de manejar y adecuada para el combate cercano."
   },
   {
     "name": "Espada larga",
     "type": "Arma",
     "price": "15 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Espada de hoja recta que puede utilizarse con una o dos manos."
   },
   {
     "name": "Espadón",
     "type": "Arma",
     "price": "50 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Espada de gran tamaño que exige ambas manos para realizar golpes potentes."
   },
   {
     "name": "Estoque",
     "type": "Arma",
     "price": "25 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Espada estrecha y rígida, especializada en estocadas precisas."
   },
   {
     "name": "Guja",
     "type": "Arma",
     "price": "20 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de asta con una larga hoja cortante en su extremo."
   },
   {
     "name": "Hacha a dos manos",
     "type": "Arma",
     "price": "30 po",
     "weight": "3,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Hacha de combate pesada que se maneja con ambas manos."
   },
   {
     "name": "Hacha de guerra",
     "type": "Arma",
     "price": "10 po",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Hacha robusta de combate, equilibrada para usarse con una o dos manos."
   },
   {
     "name": "Lanza de caballería",
     "type": "Arma",
     "price": "10 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Lanza larga diseñada para acometer, especialmente desde una montura."
   },
   {
     "name": "Látigo",
     "type": "Arma",
     "price": "2 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma flexible de alcance extendido que permite golpear sin acercarse demasiado."
   },
   {
     "name": "Lucero del alba",
     "type": "Arma",
     "price": "15 po",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma contundente con cabeza provista de púas, diseñada para perforar."
   },
   {
     "name": "Mangual",
     "type": "Arma",
     "price": "10 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma contundente formada por una cabeza unida a un mango mediante una articulación."
   },
   {
     "name": "Martillo de guerra",
     "type": "Arma",
     "price": "15 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Martillo de combate con cabeza pesada, utilizable con una o dos manos."
   },
   {
     "name": "Maza a dos manos",
     "type": "Arma",
     "price": "10 po",
     "weight": "5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma contundente de gran peso que se blande con ambas manos."
   },
   {
     "name": "Pica",
     "type": "Arma",
     "price": "5 po",
     "weight": "9 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Asta de gran longitud rematada en una punta, pensada para mantener alejados a los enemigos."
   },
   {
     "name": "Pico de guerra",
     "type": "Arma",
     "price": "5 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma con una punta metálica concentrada para perforar armaduras."
   },
   {
     "name": "Tridente",
     "type": "Arma",
     "price": "5 po",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de asta con tres puntas, utilizable en combate o arrojadiza."
   },
   {
     "name": "Arco largo",
     "type": "Arma",
     "price": "50 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de 1d8 perforante. Sus propiedades son: A dos manos, munición (alcance 45/180; flecha), pesado. Su maestría es ralentizar."
   },
   {
     "name": "Ballesta de mano",
     "type": "Arma",
     "price": "75 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de 1d6 perforante. Sus propiedades son: Ligera, munición (alcance 9/36; virote), recarga. Su maestría es molestar."
   },
   {
     "name": "Ballesta pesada",
     "type": "Arma",
     "price": "50 po",
     "weight": "9 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de 1d10 perforante. Sus propiedades son: A dos manos, munición (alcance 30/120; virote), pesada, recarga. Su maestría es empujar."
   },
   {
     "name": "Cerbatana",
     "type": "Arma",
     "price": "10 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de 1 perforante. Sus propiedades son: Munición (alcance 7,5/30; dardo), recarga. Su maestría es molestar."
   },
   {
     "name": "Mosquete",
     "type": "Arma",
     "price": "500 po",
     "weight": "5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de 1d12 perforante. Sus propiedades son: A dos manos, munición (alcance 12/36; bala), recarga. Su maestría es ralentizar."
   },
   {
     "name": "Pistola",
     "type": "Arma",
     "price": "250 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Arma de 1d10 perforante. Sus propiedades son: Munición (alcance 9/27; bala), recarga. Su maestría es molestar."
   },
   {
     "name": "Armadura acolchada",
     "type": "Armadura",
     "price": "5 po",
     "weight": "4 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 11 + modificador por Des; —; Desventaja; 4 kg; 5 po."
   },
   {
     "name": "Armadura de cuero",
     "type": "Armadura",
     "price": "10 po",
     "weight": "5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 11 + modificador por Des; —; —; 5 kg; 10 po."
   },
   {
     "name": "Armadura de cuero tachonado",
     "type": "Armadura",
     "price": "45 po",
     "weight": "6,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 12 + modificador por Des; —; —; 6,5 kg; 45 po."
   },
   {
     "name": "Armadura de pieles",
     "type": "Armadura",
     "price": "10 po",
     "weight": "6 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 12 + modificador por Des (máx. 2); —; —; 6 kg; 10 po."
   },
   {
     "name": "Camisa de malla",
     "type": "Armadura",
     "price": "50 po",
     "weight": "10 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 13 + modificador por Des (máx. 2); —; —; 10 kg; 50 po."
   },
   {
     "name": "Cota de escamas",
     "type": "Armadura",
     "price": "50 po",
     "weight": "22,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 14 + modificador por Des (máx. 2); —; Desventaja; 22,5 kg; 50 po."
   },
   {
     "name": "Coraza",
     "type": "Armadura",
     "price": "400 po",
     "weight": "10 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 14 + modificador por Des (máx. 2); —; —; 10 kg; 400 po."
   },
   {
     "name": "Media armadura",
     "type": "Armadura",
     "price": "750 po",
     "weight": "20 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 15 + modificador por Des (máx. 2); —; Desventaja; 20 kg; 750 po."
   },
   {
     "name": "Cota guarnecida",
     "type": "Armadura",
     "price": "30 po",
     "weight": "20 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 14; —; Desventaja; 20 kg; 30 po."
   },
   {
     "name": "Cota de malla",
     "type": "Armadura",
     "price": "75 po",
     "weight": "27,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 16; Fue 13; Desventaja; 27,5 kg; 75 po."
   },
   {
     "name": "Armadura de bandas",
     "type": "Armadura",
     "price": "200 po",
     "weight": "30 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 17; Fue 15; Desventaja; 30 kg; 200 po."
   },
   {
     "name": "Armadura de placas",
     "type": "Armadura",
     "price": "1500 po",
     "weight": "32,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección corporal. 18; Fue 15; Desventaja; 32,5 kg; 1500 po."
   },
   {
     "name": "Escudo",
     "type": "Escudo",
     "price": "10 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Abrojos",
@@ -1607,98 +1658,112 @@
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura adamantina",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de invulnerabilidad",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de marinero",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de mithral",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de placas de etereidad",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de placas enana",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de quita y pon",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de rescoldos",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de resistencia",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura de vulnerabilidad",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura demoníaca",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura lanzaconjuro",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Armadura resplandeciente",
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Babuchas de trepar cual arácnido",
@@ -2188,7 +2253,8 @@
     "type": "Armadura",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección que se viste para reducir el daño recibido en combate."
   },
   {
     "name": "Cubo de fuerza",
@@ -2349,56 +2415,64 @@
     "type": "Escudo",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo animado",
     "type": "Escudo",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo atrapaflechas",
     "type": "Escudo",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo centinela",
     "type": "Escudo",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo de atraer proyectiles",
     "type": "Escudo",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo de caballero",
     "type": "Escudo",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo de guarda contra conjuros",
     "type": "Escudo",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Escudo expresivo",
     "type": "Escudo",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Protección portátil que se lleva en una mano para aumentar la defensa frente a ataques."
   },
   {
     "name": "Esfera de aniquilación",
