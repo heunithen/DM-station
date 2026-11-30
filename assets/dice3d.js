@@ -1,73 +1,106 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 
-const palette = { active: 0x8868b7, settled: 0xc09555, discarded: 0x625d70 };
+const palette = { body: 0x080a0d, edge: 0xc99b3b, discarded: 0x24262a };
 let current = null;
 let raf = 0;
 
-function faceNormal(vertices, face) {
-  const a = new THREE.Vector3(...vertices[face[0]]);
-  const b = new THREE.Vector3(...vertices[face[1]]);
-  const c = new THREE.Vector3(...vertices[face[2]]);
-  const normal = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)).normalize();
-  const center = face.reduce((p, index) => p.add(new THREE.Vector3(...vertices[index])), new THREE.Vector3()).divideScalar(face.length);
+function faceData(vertices, face) {
+  const points = face.map(i => new THREE.Vector3(...vertices[i]));
+  const center = points.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(points.length);
+  const normal = new THREE.Vector3().crossVectors(
+    new THREE.Vector3().subVectors(points[1], points[0]),
+    new THREE.Vector3().subVectors(points[2], points[0])
+  ).normalize();
   if (normal.dot(center) < 0) normal.negate();
-  return { normal, center };
+  return { points, center, normal };
 }
 
-function makeLabel(text, color) {
+function makeLabel(value, width, height) {
   const canvas = document.createElement('canvas');
   canvas.width = 256; canvas.height = 256;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 256, 256);
-  ctx.fillStyle = color;
+  ctx.fillStyle = '#d9ad50';
   ctx.font = '700 112px Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = '#17101f'; ctx.shadowBlur = 7;
-  ctx.fillText(String(text), 128, 132);
+  ctx.shadowColor = '#000000'; ctx.shadowBlur = 5;
+  ctx.fillText(String(value), 128, 132);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), material);
+  const material = new THREE.MeshBasicMaterial({
+    map: texture, transparent: true, depthWrite: false,
+    side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2
+  });
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
   plane.userData.texture = texture;
   return plane;
 }
 
 function makeDie(item) {
-  const { sides, value, geometry } = item;
+  const { sides, geometry } = item;
   const group = new THREE.Group();
   const positions = [];
+  const edgePositions = [];
   geometry.f.forEach((face, index) => {
-    const { normal, center } = faceNormal(geometry.v, face);
-    const points = face.map(i => new THREE.Vector3(...geometry.v[i]));
+    const { points, center, normal } = faceData(geometry.v, face);
     for (let i = 1; i < points.length - 1; i++) {
       positions.push(...points[0].toArray(), ...points[i].toArray(), ...points[i + 1].toArray());
     }
-    const mat = new THREE.MeshStandardMaterial({
-      color: palette.active, roughness: 0.34, metalness: 0.22,
-      flatShading: true, side: THREE.DoubleSide
+    points.forEach((p, i) => {
+      const next = points[(i + 1) % points.length];
+      edgePositions.push(...p.toArray(), ...next.toArray());
     });
-    const number = sides === 100 ? String((index * 10) % 100).padStart(2, '0') : sides === 10 ? String((index + 1) % 10) : String(index + 1);
-    const label = makeLabel(number, '#fff9ed');
-    const edge = new THREE.Vector3().subVectors(points[1], points[0]).normalize();
-    const up = new THREE.Vector3().crossVectors(normal, edge).normalize();
-    const basis = new THREE.Matrix4().makeBasis(edge, up, normal);
+
+    const number = sides === 100 ? String((index * 10) % 100).padStart(2, '0')
+      : sides === 10 ? String((index + 1) % 10) : String(index + 1);
+    const label = makeLabel(number, 0.48, 0.48);
+
+    // The face-local "up" direction is chosen so the numeral reads upright
+    // after this face is rotated toward the camera.
+    let up = new THREE.Vector3(0, 1, 0).addScaledVector(normal, -normal.y);
+    if (up.lengthSq() < 0.0001) up.set(1, 0, 0).addScaledVector(normal, -normal.x);
+    up.normalize();
+    const right = new THREE.Vector3().crossVectors(up, normal).normalize();
+    up = new THREE.Vector3().crossVectors(normal, right).normalize();
+    const basis = new THREE.Matrix4().makeBasis(right, up, normal);
     label.quaternion.setFromRotationMatrix(basis);
-    label.position.copy(center).addScaledVector(normal, 0.018);
+    label.position.copy(center).addScaledVector(normal, 0.012);
     group.add(label);
   });
+
   const meshGeometry = new THREE.BufferGeometry();
   meshGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   meshGeometry.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({
-    color: palette.active, roughness: 0.32, metalness: 0.2,
+    color: palette.body, roughness: 0.27, metalness: 0.42,
     flatShading: true, side: THREE.DoubleSide
   });
   const mesh = new THREE.Mesh(meshGeometry, material);
-  mesh.scale.setScalar(0.91);
-  group.children.forEach(child => { child.scale.setScalar(0.91); });
   group.add(mesh);
-  group.userData.faceMaterials = [material];
+
+  const edgeGeometry = new THREE.BufferGeometry();
+  edgeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(edgePositions, 3));
+  const edgeMaterial = new THREE.LineBasicMaterial({ color: palette.edge, transparent: true, opacity: 0.98 });
+  const edges = new THREE.LineSegments(edgeGeometry, edgeMaterial);
+  edges.scale.setScalar(1.002);
+  group.add(edges);
+
+  // Small gold vertex studs reinforce the metallic vertex finish.
+  const unique = new Map();
+  geometry.v.forEach(v => unique.set(v.map(n => n.toFixed(5)).join(','), v));
+  const vertexGeometry = new THREE.SphereGeometry(0.035, 8, 6);
+  const vertexMaterial = new THREE.MeshStandardMaterial({ color: palette.edge, metalness: 0.78, roughness: 0.22 });
+  unique.forEach(v => {
+    const stud = new THREE.Mesh(vertexGeometry, vertexMaterial);
+    stud.position.set(...v);
+    group.add(stud);
+  });
+
+  group.scale.setScalar(0.91);
   group.userData.labels = group.children.filter(child => child.userData.texture);
+  group.userData.meshMaterial = material;
+  group.userData.edgeMaterial = edgeMaterial;
+  group.userData.vertexMaterial = vertexMaterial;
   group.userData.item = item;
   return group;
 }
@@ -90,25 +123,27 @@ function dispose() {
 export function render(container, items, onComplete) {
   dispose();
   const width = Math.max(180, container.clientWidth || 300);
-  const height = Math.max(100, container.clientHeight || 112);
+  const height = Math.max(120, container.clientHeight || 180);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-  camera.position.set(0, 0.2, 7.2);
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+  camera.position.set(0, 0.1, 7.4);
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(width, height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 1.35;
   renderer.domElement.className = 'dice-3d-canvas';
   renderer.domElement.setAttribute('aria-label', 'Dados tridimensionales animados');
   container.replaceChildren(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 1.7));
-  const keyLight = new THREE.DirectionalLight(0xffedcf, 3.2);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+  const keyLight = new THREE.DirectionalLight(0xffe2a3, 3.4);
   keyLight.position.set(-3, 5, 6); scene.add(keyLight);
-  const rimLight = new THREE.DirectionalLight(0xbda0ff, 2.1);
-  rimLight.position.set(4, -2, -3); scene.add(rimLight);
+  const fillLight = new THREE.DirectionalLight(0xffffff, 1.7);
+  fillLight.position.set(4, 1, 3); scene.add(fillLight);
+  const rimLight = new THREE.DirectionalLight(0xc18a2c, 2.8);
+  rimLight.position.set(2, -3, -4); scene.add(rimLight);
 
   const grid = items.length > 5;
   const columns = grid ? Math.min(6, Math.ceil(Math.sqrt(items.length * 1.8))) : items.length;
@@ -118,7 +153,7 @@ export function render(container, items, onComplete) {
   const dice = items.map((item, index) => {
     const group = makeDie(item);
     const scale = grid ? 0.52 : items.length > 4 ? 0.68 : items.length > 2 ? 0.82 : 1;
-    group.scale.setScalar(scale);
+    group.scale.multiplyScalar(scale);
     const column = grid ? index % columns : index;
     const row = grid ? Math.floor(index / columns) : 0;
     const rowCount = grid ? Math.min(columns, items.length - row * columns) : items.length;
@@ -130,7 +165,8 @@ export function render(container, items, onComplete) {
   });
 
   current = { scene, camera, renderer, dice };
-  const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1650;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration = reduced ? 0 : 2300;
   const start = performance.now();
   const frame = now => {
     if (!current || current.scene !== scene) return;
@@ -140,10 +176,9 @@ export function render(container, items, onComplete) {
       const frames = items[i].frames;
       const q = frames[Math.min(index, frames.length - 1)];
       group.quaternion.set(q[1], q[2], q[3], q[0]);
-      const material = group.userData.faceMaterials[0];
-      material.color.setHex(items[i].kept ? (progress >= 1 ? palette.settled : palette.active) : palette.discarded);
+      group.userData.meshMaterial.color.setHex(items[i].kept ? palette.body : palette.discarded);
       group.userData.labels.forEach(label => {
-        label.material.color.setHex(items[i].kept ? 0xffffff : 0xbab5c5);
+        label.material.color.setHex(items[i].kept ? 0xffffff : 0x777777);
       });
     });
     renderer.render(scene, camera);
