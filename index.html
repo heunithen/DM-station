@@ -496,6 +496,30 @@ async function initRulesModule(){
 
 
 function encounterBudget(level,size,diff){return window.DMEncounterRules.ENCOUNTER_BUDGETS[level][diff]*size}
+function formatMonsterStatBlock(raw){
+ const lines=String(raw||'').split(/\\r?\\n/);
+ const sizes={'Tiny':'Diminuto','Small':'Pequeño','Medium':'Mediano','Large':'Grande','Huge':'Enorme','Gargantuan':'Gargantuesco'};
+ const types={'Aberration':'Aberración','Beast':'Bestia','Celestial':'Celestial','Construct':'Autómata','Dragon':'Dragón','Elemental':'Elemental','Fey':'Feérico','Fiend':'Infernal','Giant':'Gigante','Humanoid':'Humanoide','Monstrosity':'Monstruosidad','Ooze':'Cieno','Plant':'Planta','Undead':'Muerto viviente'};
+ const alignments={'Lawful Good':'Legal bueno','Neutral Good':'Neutral bueno','Chaotic Good':'Caótico bueno','Lawful Neutral':'Legal neutral','Neutral':'Neutral','Chaotic Neutral':'Caótico neutral','Lawful Evil':'Legal maligno','Neutral Evil':'Neutral maligno','Chaotic Evil':'Caótico maligno','Unaligned':'Sin alineamiento'};
+ if(lines[0]){
+  lines[0]=lines[0].replace(/^(Tiny|Small|Medium|Large|Huge|Gargantuan)\\b/g,size=>sizes[size]||size);
+  for(const [en,es] of Object.entries(types))lines[0]=lines[0].replace(new RegExp('\\\\b'+en+'\\\\b','g'),es);
+  for(const [en,es] of Object.entries(alignments))lines[0]=lines[0].replace(new RegExp('\\\\b'+en+'\\\\b','g'),es);
+ }
+ const replacements=[
+  [/^AC\\b/g,'CA'],[/^Initiative\\b/g,'Iniciativa'],[/^HP\\b/g,'PG'],[/^Speed\\b/g,'Velocidad'],
+  [/^STR\\b/g,'FUE'],[/^DEX\\b/g,'DES'],[/^CON\\b/g,'CON'],[/^INT\\b/g,'INT'],[/^WIS\\b/g,'SAB'],[/^CHA\\b/g,'CAR'],
+  [/\\bSave\\b/g,'Salv.'],[/^Skills\\b/g,'Habilidades'],[/^Resistances\\b/g,'Resistencias'],[/^Immunities\\b/g,'Inmunidades'],
+  [/^Gear\\b/g,'Equipo'],[/^Senses\\b/g,'Sentidos'],[/^Languages\\b/g,'Idiomas'],[/^CR\\b/g,'VD'],
+  [/\\bXP\\b/g,'PX'],[/\\bPB\\b/g,'BC'],[/^TRAITS$/g,'RASGOS'],[/^ACTIONS$/g,'ACCIONES'],
+  [/^BONUS ACTIONS$/g,'ACCIONES ADICIONALES'],[/^REACTIONS$/g,'REACCIONES'],[/^LEGENDARY ACTIONS$/g,'ACCIONES LEGENDARIAS'],
+  [/Melee or Ranged Attack Roll:/g,'Tirada de ataque cuerpo a cuerpo o a distancia:'],
+  [/Melee Attack Roll:/g,'Tirada de ataque cuerpo a cuerpo:'],[/Ranged Attack Roll:/g,'Tirada de ataque a distancia:'],
+  [/Hit:/g,'Impacto:'],[/\\breach\\b/g,'alcance'],[/\\brange\\b/g,'distancia'],
+  [/\\bft\\./g,'pies']
+ ];
+ return lines.map(line=>replacements.reduce((value,[pattern,replacement])=>value.replace(pattern,replacement),line)).join('\\n');
+}
 function initBestiaryModule(){
  const box=$('#moduleBody');
  (async()=>{
@@ -518,10 +542,10 @@ function initBestiaryModule(){
    if(!ids.some(id=>val(id).trim()!=='')){filteredMonsters=[];$('#bestiaryCount').textContent=monsters.length+' criaturas disponibles';$('#bestiaryResults').innerHTML='<p class="tool-empty">Aplica al menos un filtro para consultar criaturas.</p>';return}
    const list=monsters.filter(x=>(!q||(x.monster.name+' '+x.monster.group+' '+x.monster.description+' '+x.type).toLocaleLowerCase('es').includes(q))&&(!cr||x.cr===cr)&&(!group||x.monster.group===group)&&(!size||x.size===size)&&(!type||x.type===type));
    filteredMonsters=list;$('#bestiaryCount').textContent=list.length+' de '+monsters.length+' criaturas';
-   $('#bestiaryResults').innerHTML=list.slice(0,160).map((x,i)=>'<details class="bestiary-entry"><summary><span><b>'+esc(x.monster.name)+'</b><small>'+esc(x.size+' '+x.type)+' · VD '+esc(x.cr)+' · '+x.xp.toLocaleString('es-CL')+' PX · CA '+(x.ac||'—')+' · PG '+(x.hp||'—')+'</small></span><span class="bestiary-actions"><button class="module-btn bestiary-token" data-bestiary-token="'+i+'" type="button">Añadir token</button><button class="module-btn bestiary-statblock" data-bestiary-statblock="'+i+'" type="button">Statblock</button></span></summary><div class="bestiary-description">'+(x.monster.description?'<p>'+esc(x.monster.description)+'</p>':'')+'<pre>'+esc(x.monster.statBlock||'Sin bloque de estadísticas disponible.')+'</pre></div></details>').join('')||'<p>No hay criaturas que coincidan con esos filtros.</p>';
+   $('#bestiaryResults').innerHTML=list.slice(0,160).map((x,i)=>'<details class="bestiary-entry"><summary><span><b>'+esc(x.monster.name)+'</b><small>'+esc(x.size+' '+x.type)+' · VD '+esc(x.cr)+' · '+x.xp.toLocaleString('es-CL')+' PX · CA '+(x.ac||'—')+' · PG '+(x.hp||'—')+'</small></span><span class="bestiary-actions"><button class="module-btn bestiary-token" data-bestiary-token="'+i+'" type="button">Añadir token</button><button class="module-btn bestiary-statblock" data-bestiary-statblock="'+i+'" type="button">Statblock</button></span></summary><div class="bestiary-description">'+(x.monster.description?'<p>'+esc(x.monster.description)+'</p>':'')+'<pre>'+esc(formatMonsterStatBlock(x.monster.statBlock||'Sin bloque de estadísticas disponible.'))+'</pre></div></details>').join('')||'<p>No hay criaturas que coincidan con esos filtros.</p>';
    $('#bestiaryResults').querySelectorAll('[data-bestiary-token]').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const item=filteredMonsters[+b.dataset.bestiaryToken];if(!item)return;const layer=scene().layers.find(x=>x.kind==='Tokens')||scene().layers[selectedLayer]||scene().layers[0],v=scene().viewport||{x:2000,y:1500};layer.items.push({type:'token',name:item.monster.name,hp:item.hp,maxHp:item.hp,ac:item.ac,foe:true,x:Math.round((v.x+(Math.random()-.5)*300)/50)*50,y:Math.round((v.y+(Math.random()-.5)*250)/50)*50});layer.visible=true;render();persist();toast(item.monster.name+' añadido a la escena.')});
   };
-  $('#bestiaryResults').addEventListener('click',ev=>{const b=ev.target.closest('[data-bestiary-statblock]');if(!b)return;ev.preventDefault();ev.stopPropagation();const x=filteredMonsters[+b.dataset.bestiaryStatblock];if(!x)return;const layer=scene().layers.find(l=>l.kind==='Tokens')||scene().layers[selectedLayer]||scene().layers[0],v=scene().viewport||{x:2000,y:1500};layer.items.push({type:'statblock',name:x.monster.name,cr:x.cr,x:Math.round(v.x/50)*50,y:Math.round(v.y/50)*50,statBlock:x.monster.statBlock||x.monster.description||''});layer.visible=true;refreshSceneCanvas();persist();toast('Statblock de '+x.monster.name+' añadido a la escena.')});
+  $('#bestiaryResults').addEventListener('click',ev=>{const b=ev.target.closest('[data-bestiary-statblock]');if(!b)return;ev.preventDefault();ev.stopPropagation();const x=filteredMonsters[+b.dataset.bestiaryStatblock];if(!x)return;const layer=scene().layers.find(l=>l.kind==='Tokens')||scene().layers[selectedLayer]||scene().layers[0],v=scene().viewport||{x:2000,y:1500};layer.items.push({type:'statblock',name:x.monster.name,cr:x.cr,x:Math.round(v.x/50)*50,y:Math.round(v.y/50)*50,statBlock:formatMonsterStatBlock(x.monster.statBlock||x.monster.description||'')});layer.visible=true;refreshSceneCanvas();persist();toast('Statblock de '+x.monster.name+' añadido a la escena.')});
   ids.forEach(id=>$('#'+id).addEventListener(id==='bestiarySearch'?'input':'change',renderBestiary));
   renderBestiary();
  })();
