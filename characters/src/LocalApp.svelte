@@ -5119,7 +5119,6 @@ import './styles/character-portrait-picker.css';
   import './styles/character-sheet-layout-overrides.css';
   import './styles/compendium-panels.css';
   import './styles/application-base-controls.css';
-import './styles/design-system.css';
 </script>
 <svelte:window on:pointermove={trackChoiceCursor} />
 {#if choiceCursorProgress && playerCreating}
