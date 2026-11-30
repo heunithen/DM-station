@@ -21,7 +21,7 @@ function makeLabel(value, width, height) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, 256, 256);
   ctx.fillStyle = '#d9ad50';
-  ctx.font = '700 112px Georgia, serif';
+  ctx.font = (String(value).length > 2 ? '700 118px Georgia, serif' : '700 148px Georgia, serif');
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.shadowColor = '#000000'; ctx.shadowBlur = 5;
   ctx.fillText(String(value), 128, 132);
@@ -53,7 +53,7 @@ function makeDie(item) {
 
     const number = item.labelValues?.[index] ?? (sides === 100 ? String((index * 10) % 100).padStart(2, '0')
       : sides === 10 ? String((index + 1) % 10) : String(index + 1));
-    const label = makeLabel(number, sides === 10 ? 0.62 : 0.48, sides === 10 ? 0.42 : 0.48);
+    const label = makeLabel(number, sides === 6 ? 0.68 : sides === 10 ? 0.66 : 0.54, sides === 10 ? 0.44 : 0.54);
 
     // The face-local "up" direction is chosen so the numeral reads upright
     // after this face is rotated toward the camera.
@@ -64,15 +64,30 @@ function makeDie(item) {
     up = new THREE.Vector3().crossVectors(normal, right).normalize();
     const basis = new THREE.Matrix4().makeBasis(right, up, normal);
     label.quaternion.setFromRotationMatrix(basis);
-    label.position.copy(center).addScaledVector(normal, 0.012);
+    label.position.copy(center).addScaledVector(normal, 0.018);
     group.add(label);
   });
 
   const meshGeometry = new THREE.BufferGeometry();
   meshGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   meshGeometry.computeVertexNormals();
+  const plasticCanvas = document.createElement('canvas');
+  plasticCanvas.width = plasticCanvas.height = 128;
+  const plasticCtx = plasticCanvas.getContext('2d');
+  plasticCtx.fillStyle = '#808080'; plasticCtx.fillRect(0, 0, 128, 128);
+  const noise = plasticCtx.createImageData(128, 128);
+  for (let i = 0; i < noise.data.length; i += 4) {
+    const grain = 112 + Math.random() * 32;
+    noise.data[i] = noise.data[i + 1] = noise.data[i + 2] = grain;
+    noise.data[i + 3] = 255;
+  }
+  plasticCtx.putImageData(noise, 0, 0);
+  const grainTexture = new THREE.CanvasTexture(plasticCanvas);
+  grainTexture.wrapS = grainTexture.wrapT = THREE.RepeatWrapping;
+  grainTexture.repeat.set(2, 2);
   const material = new THREE.MeshStandardMaterial({
-    color: palette.body, roughness: 0.27, metalness: 0.42,
+    color: palette.body, roughness: 0.36, metalness: 0.16,
+    bumpMap: grainTexture, bumpScale: 0.018,
     flatShading: true, side: THREE.DoubleSide
   });
   const mesh = new THREE.Mesh(meshGeometry, material);
@@ -99,6 +114,7 @@ function makeDie(item) {
   group.scale.setScalar(0.91);
   group.userData.labels = group.children.filter(child => child.userData.texture);
   group.userData.meshMaterial = material;
+  group.userData.grainTexture = grainTexture;
   group.userData.edgeMaterial = edgeMaterial;
   group.userData.vertexMaterial = vertexMaterial;
   group.userData.item = item;
@@ -113,7 +129,7 @@ function dispose() {
     if (obj.geometry) obj.geometry.dispose();
     if (obj.material) {
       const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
-      materials.forEach(mat => { if (mat.map) mat.map.dispose(); mat.dispose(); });
+      materials.forEach(mat => { if (mat.map) mat.map.dispose(); if (mat.bumpMap) mat.bumpMap.dispose(); mat.dispose(); });
     }
   });
   current.renderer.domElement.remove();
@@ -168,6 +184,13 @@ export function render(container, items, onComplete, onError) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const duration = reduced ? 1200 : 2300;
   const start = performance.now();
+  let completed = false;
+  const watchdog = setTimeout(() => {
+    if (completed || current?.scene !== scene) return;
+    completed = true;
+    dispose();
+    if (typeof onError === 'function') onError(new Error('La animación 3D superó el tiempo límite.'));
+  }, 3900);
   const frame = now => {
     if (!current || current.scene !== scene) return;
     try {
@@ -181,9 +204,9 @@ export function render(container, items, onComplete, onError) {
       });
       renderer.render(scene, camera);
       if (progress < 1) raf = requestAnimationFrame(frame);
-      else if (typeof onComplete === 'function') onComplete();
+      else { completed = true; clearTimeout(watchdog); if (typeof onComplete === 'function') onComplete(); }
     } catch (error) {
-      dispose();
+      completed = true; clearTimeout(watchdog); dispose();
       if (typeof onError === 'function') onError(error);
       else console.error('Dice renderer failed:', error);
     }
@@ -269,4 +292,5 @@ export function mountDieIcons(container, items) {
   }
 }
 
+export function cancelRender() { dispose(); }
 export function clear() { dispose(); }
