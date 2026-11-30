@@ -2351,8 +2351,8 @@
     if(armorFormula) {
       const dexMod=Math.floor((scores.Destreza-10)/2),conMod=Math.floor((scores.Constitución-10)/2),wisMod=Math.floor((scores.Sabiduría-10)/2),chaMod=Math.floor((scores.Carisma-10)/2);
       let ac:number|null=null;
-      const shopArmorMatch=armorFormula.match(/^SHOP_ARMOR:(\d+):(-?\d+):(\d+)$/);
-      if(shopArmorMatch) ac=Number(shopArmorMatch[1])+(Number(shopArmorMatch[2])<0?0:Math.min(Number(shopArmorMatch[2]),dexMod))+Number(shopArmorMatch[3]);
+      const equipmentArmorMatch=armorFormula.match(/^(?:SHOP_ARMOR|EQUIPMENT_ARMOR):(\d+):(-?\d+):(\d+)$/);
+      if(equipmentArmorMatch) ac=Number(equipmentArmorMatch[1])+(Number(equipmentArmorMatch[2])<0?0:Math.min(Number(equipmentArmorMatch[2]),dexMod))+Number(equipmentArmorMatch[3]);
       else if(armorFormula.startsWith('10 + DES + CON')) ac=10+dexMod+conMod;
       else if(armorFormula.startsWith('10 + DES + CAR')) ac=10+dexMod+chaMod;
       else if(armorFormula.startsWith('10 + DES + SAB')) ac=10+dexMod+wisMod;
@@ -3280,7 +3280,7 @@ import ITEMS from './items.json';
     const base=armor && typeof armor.armorBase==='number' ? armor.armorBase : 10;
     const maxDex=armor && typeof armor.armorMaxDex==='number' ? armor.armorMaxDex : 99;
     const shieldBonus=shieldName ? 2 : 0;
-    setCharacterStat(target,'COMBATE','Fórmula de clase de armadura',`SHOP_ARMOR:${base}:${maxDex}:${shieldBonus}`);
+    setCharacterStat(target,'COMBATE','Fórmula de clase de armadura',`EQUIPMENT_ARMOR:${base}:${maxDex}:${shieldBonus}`);
     refreshDerivedCharacterSheet(target);
   }
   function inventoryEnsureDefaultArmor(target:RawSheet) {
@@ -5807,7 +5807,7 @@ import './styles/character-portrait-picker.css';
                         <button type="submit" disabled={!inventorySelectedName}>Añadir al inventario</button>
                       </form>
                     {/if}
-                    {#if inventoryNotice}<p class="shop-notice" role="status">{inventoryNotice}</p>{/if}
+                    {#if inventoryNotice}<p class="inventory-notice" role="status">{inventoryNotice}</p>{/if}
                     {#if inventoryItems.length}
                       <div class="inventory-slot-grid">
                         {#each inventoryItems as owned (owned.name)}
