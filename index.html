@@ -702,7 +702,7 @@ async function show(x){
   else if(x.cd!==null){E('diceVerdict').textContent=x.success?'ÉXITO':'FRACASO';E('diceVerdict').classList.add(x.success?'success':'failure')}
   if(diceBannerTimer)clearTimeout(diceBannerTimer);diceBannerTimer=setTimeout(close,3000);
  }
- let rendered=false;const engine=await dice3DReady;
+ let rendered=false;const engine=await Promise.race([dice3DReady,new Promise(resolve=>setTimeout(()=>resolve(null),1800))]);
  if(engine){try{rendered=await new Promise(resolve=>{let settled=false;const done=value=>{if(settled)return;settled=true;clearTimeout(watchdog);resolve(value)};const watchdog=setTimeout(()=>{console.warn('La animación 3D excedió el tiempo esperado; se activa el modo alternativo.');done(false);engine.cancelRender?.()},4200);engine.render(stage,motions,()=>done(true),error=>{console.error('Falló el render 3D de dados:',error);done(false)})})}catch(error){console.error('No se pudo iniciar el render 3D:',error)}}
  if(rendered){finish();return}
  stage.innerHTML=motions.map(()=>'<div class="dice-canvas-wrap"><canvas width="480" height="480"></canvas></div>').join('');
