@@ -186,7 +186,7 @@ function createEncounterFromTemplate(available, budget, template, random = Math.
 
   // Todas las plantillas salvo jefe individual reciben refuerzos hasta quedar lo más cerca
   // posible del 100 %, dentro de una tolerancia de ±3 puntos porcentuales.
-  if (template !== 'solo') {
+  if (template !== 'solo' && template !== 'duo' && template !== 'trio') {
     let safety = 0;
     while (spent < targetMinimum && safety < 100) {
       safety += 1;
