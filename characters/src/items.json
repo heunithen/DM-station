@@ -412,903 +412,1032 @@
     "type": "Equipo",
     "price": "1 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pequeñas piezas metálicas con varias puntas, diseñadas para dispersarse por el suelo. Una criatura que atraviese una zona cubierta de abrojos puede pincharse y ver dificultado su avance."
   },
   {
     "name": "Aceite",
     "type": "Equipo",
     "price": "1 pp",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Frasco de aceite combustible que sirve para alimentar lámparas o extender una sustancia resbaladiza e inflamable sobre una superficie."
   },
   {
     "name": "Ácido",
     "type": "Equipo",
     "price": "25 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Vial de líquido corrosivo que puede arrojarse para dañar a una criatura u objeto."
   },
   {
     "name": "Agua bendita",
     "type": "Equipo",
     "price": "25 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Líquido consagrado que puede utilizarse contra criaturas vulnerables a la energía sagrada."
   },
   {
     "name": "Aljaba",
     "type": "Equipo",
     "price": "1 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Estuche que se lleva al hombro o a la espalda para transportar flechas y tenerlas a mano."
   },
   {
     "name": "Antitoxina",
     "type": "Equipo",
     "price": "50 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Preparado alquímico que ayuda al organismo a resistir los efectos de sustancias venenosas."
   },
   {
     "name": "Antorcha",
     "type": "Equipo",
     "price": "1 pc",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Fuente portátil de luz que arde durante un tiempo limitado y puede utilizarse también como arma improvisada."
   },
   {
     "name": "Ariete portátil",
     "type": "Equipo",
     "price": "4 po",
     "weight": "17,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Viga pesada y reforzada, manejada por varias personas para golpear y derribar puertas u otras barreras."
   },
   {
     "name": "Barril",
     "type": "Equipo",
     "price": "2 po",
     "weight": "35 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Recipiente cilíndrico de madera, reforzado con aros, utilizado para almacenar o transportar líquidos y mercancías."
   },
   {
     "name": "Bolas de metal",
     "type": "Equipo",
     "price": "1 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pequeñas esferas metálicas que pueden dispersarse sobre el suelo para dificultar el paso de quienes las atraviesen."
   },
   {
     "name": "Bolsa",
     "type": "Equipo",
     "price": "5 pp",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pequeño recipiente flexible para guardar monedas y objetos de uso cotidiano."
   },
   {
     "name": "Botella de cristal",
     "type": "Equipo",
     "price": "2 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Recipiente de vidrio con cuello estrecho, apropiado para guardar líquidos."
   },
   {
     "name": "Cadena",
     "type": "Equipo",
     "price": "5 po",
     "weight": "5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de eslabones metálicos unidos, útil para sujetar, asegurar o arrastrar objetos."
   },
   {
     "name": "Campana",
     "type": "Equipo",
     "price": "1 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pequeño instrumento metálico que produce un sonido claro al agitarlo o golpearlo."
   },
   {
     "name": "Canalizador arcano",
     "type": "Equipo",
     "price": "Variable",
     "weight": "Variable",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Objeto utilizado por un lanzador de conjuros para canalizar su magia; puede adoptar distintas formas, como un cristal, un orbe, una vara o una varita."
   },
   {
     "name": "Canalizador druídico",
     "type": "Equipo",
     "price": "Variable",
     "weight": "Variable",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Objeto natural empleado por un druida para canalizar su magia, como una rama de muérdago, un bastón de madera o una varita de tejo."
   },
   {
     "name": "Cantimplora",
     "type": "Equipo",
     "price": "2 pp",
     "weight": "2,5 kg (llena)",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Recipiente resistente y portátil para transportar agua u otras bebidas durante un viaje."
   },
   {
     "name": "Catalejo",
     "type": "Equipo",
     "price": "1000 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento óptico de lentes que permite observar objetos y lugares lejanos con mayor detalle."
   },
   {
     "name": "Cerradura",
     "type": "Equipo",
     "price": "10 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Mecanismo metálico que mantiene cerrados cofres, puertas y otros recipientes; requiere una llave o herramientas adecuadas para abrirse."
   },
   {
     "name": "Cesta",
     "type": "Equipo",
     "price": "4 pp",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Recipiente abierto, normalmente tejido con fibras, utilizado para transportar y almacenar objetos."
   },
   {
     "name": "Cofre",
     "type": "Equipo",
     "price": "5 po",
     "weight": "12,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Caja grande y resistente, normalmente de madera reforzada, que sirve para guardar objetos y provisiones."
   },
   {
     "name": "Cordel",
     "type": "Equipo",
     "price": "1 pp",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Cuerda fina y ligera, útil para atar paquetes, asegurar objetos pequeños o realizar trabajos delicados."
   },
   {
     "name": "Cubo",
     "type": "Equipo",
     "price": "5 pc",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Recipiente rígido con asa que sirve para transportar líquidos, tierra y otros materiales."
   },
   {
     "name": "Cuerda",
     "type": "Equipo",
     "price": "1 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Tramo de fibra trenzada que permite atar, sujetar, escalar o asegurar objetos y personas."
   },
   {
     "name": "Disfraz",
     "type": "Equipo",
     "price": "5 po",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de prendas y accesorios que altera la apariencia de quien lo lleva para ocultar su identidad o representar otro papel."
   },
   {
     "name": "Escalera",
     "type": "Equipo",
     "price": "1 pp",
     "weight": "12,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Estructura portátil con peldaños que permite alcanzar lugares elevados o descender por desniveles."
   },
   {
     "name": "Espejo",
     "type": "Equipo",
     "price": "5 po",
     "weight": "250 g",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Superficie pulida y reflectante que permite observar el propio aspecto o mirar alrededor de una esquina con cuidado."
   },
   {
     "name": "Esposas",
     "type": "Equipo",
     "price": "2 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Dispositivo metálico de sujeción que mantiene juntas las muñecas de una criatura."
   },
   {
     "name": "Estuche para mapas o pergaminos",
     "type": "Equipo",
     "price": "1 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Tubo o funda rígida que protege mapas, documentos y pergaminos durante el transporte."
   },
   {
     "name": "Estuche para virotes de ballesta",
     "type": "Equipo",
     "price": "1 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Contenedor diseñado para guardar y transportar virotes de ballesta."
   },
   {
     "name": "Frasco",
     "type": "Equipo",
     "price": "2 pc",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pequeño recipiente de vidrio o cerámica para contener líquidos, polvos o sustancias alquímicas."
   },
   {
     "name": "Fuego de alquimista",
     "type": "Equipo",
     "price": "50 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Líquido alquímico inflamable que se adhiere a aquello que alcanza y arde con intensidad."
   },
   {
     "name": "Garfio de escalada",
     "type": "Equipo",
     "price": "2 po",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Gancho metálico con varias puntas que puede fijarse a salientes o estructuras para asegurar una cuerda."
   },
   {
     "name": "Jarro",
     "type": "Equipo",
     "price": "2 pc",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Recipiente con asa y abertura ancha para contener y servir líquidos."
   },
   {
     "name": "Lámpara",
     "type": "Equipo",
     "price": "5 pp",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Fuente de iluminación alimentada con aceite, protegida por una estructura que resguarda la llama."
   },
   {
     "name": "Libro",
     "type": "Equipo",
     "price": "25 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto encuadernado de páginas escritas o ilustradas, utilizado para registrar conocimientos, relatos o información."
   },
   {
     "name": "Linterna de ojo de buey",
     "type": "Equipo",
     "price": "10 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Linterna con una abertura que concentra la luz en una dirección, iluminando un área estrecha y distante."
   },
   {
     "name": "Linterna sorda",
     "type": "Equipo",
     "price": "5 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Linterna con cubierta y obturador que permite ocultar o revelar la luz según se necesite."
   },
   {
     "name": "Lupa",
     "type": "Equipo",
     "price": "100 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Lente de aumento que permite examinar detalles pequeños, inscripciones y objetos diminutos."
   },
   {
     "name": "Manta",
     "type": "Equipo",
     "price": "5 pp",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pieza gruesa de tela destinada a cubrirse y conservar el calor durante el descanso."
   },
   {
     "name": "Mapa",
     "type": "Equipo",
     "price": "1 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Representación gráfica de una región, sus caminos, accidentes geográficos y otros lugares relevantes."
   },
   {
     "name": "Mochila",
     "type": "Equipo",
     "price": "2 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Bolsa con correas para llevar equipo y provisiones a la espalda, dejando las manos libres."
   },
   {
     "name": "Munición",
     "type": "Equipo",
     "price": "Variable",
     "weight": "Variable",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Proyectiles consumibles compatibles con un arma a distancia, como flechas, virotes, balas o proyectiles de honda."
   },
   {
     "name": "Olla de hierro",
     "type": "Equipo",
     "price": "2 po",
     "weight": "5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Recipiente metálico resistente, adecuado para cocinar alimentos sobre el fuego."
   },
   {
     "name": "Pala",
     "type": "Equipo",
     "price": "2 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Herramienta con una hoja ancha y mango largo, utilizada para cavar, remover tierra o recoger materiales."
   },
   {
     "name": "Palanqueta",
     "type": "Equipo",
     "price": "2 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Barra rígida de metal que permite hacer palanca para forzar, levantar o separar objetos."
   },
   {
     "name": "Papel",
     "type": "Equipo",
     "price": "2 pp",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Hojas destinadas a escribir, dibujar o registrar información."
   },
   {
     "name": "Paquete de artista",
     "type": "Equipo",
     "price": "40 po",
     "weight": "29,25 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de equipo y materiales para viajar y trabajar como artista, incluyendo objetos útiles para actuaciones y alojamiento."
   },
   {
     "name": "Paquete de diplomático",
     "type": "Equipo",
     "price": "39 po",
     "weight": "19,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de ropa, documentos y accesorios apropiados para viajes y encuentros formales."
   },
   {
     "name": "Paquete de erudito",
     "type": "Equipo",
     "price": "40 po",
     "weight": "11 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de materiales de escritura, lectura y estudio para investigar y registrar conocimientos."
   },
   {
     "name": "Paquete de explorador",
     "type": "Equipo",
     "price": "10 po",
     "weight": "27,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de equipo básico para viajar, orientarse, transportar provisiones y afrontar peligros en el camino."
   },
   {
     "name": "Paquete de explorador de mazmorras",
     "type": "Equipo",
     "price": "12 po",
     "weight": "27,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de equipo para explorar lugares subterráneos, con iluminación, cuerda, herramientas y provisiones."
   },
   {
     "name": "Paquete de ladrón",
     "type": "Equipo",
     "price": "16 po",
     "weight": "21 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de herramientas y equipo ligero para infiltrarse, trepar, abrir cerraduras y sortear obstáculos."
   },
   {
     "name": "Paquete de sacerdote",
     "type": "Equipo",
     "price": "33 po",
     "weight": "14,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de objetos de viaje y materiales de uso religioso para un clérigo o sacerdote."
   },
   {
     "name": "Perfume",
     "type": "Equipo",
     "price": "5 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Esencia aromática concentrada que se aplica sobre el cuerpo o la ropa."
   },
   {
     "name": "Pergamino",
     "type": "Equipo",
     "price": "1 pp",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Hoja preparada para escribir, dibujar o conservar un documento."
   },
   {
     "name": "Pergamino de conjuro (nivel 1)",
     "type": "Equipo",
     "price": "50 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pergamino mágico que contiene un conjuro de nivel 1. Su lectura permite intentar lanzar el conjuro siguiendo las reglas de los pergaminos de conjuro."
   },
   {
     "name": "Pergamino de conjuro (truco)",
     "type": "Equipo",
     "price": "30 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pergamino mágico que contiene un truco. Su lectura permite intentar lanzar el conjuro siguiendo las reglas de los pergaminos de conjuro."
   },
   {
     "name": "Petate",
     "type": "Equipo",
     "price": "1 po",
     "weight": "3,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Saco o rollo de tela acolchada que sirve como cama portátil durante los viajes."
   },
   {
     "name": "Pluma",
     "type": "Equipo",
     "price": "2 pc",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento de escritura que se utiliza con tinta para redactar notas y documentos."
   },
   {
     "name": "Poción de curación",
     "type": "Equipo",
     "price": "50 po",
     "weight": "250 g",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Brebaje mágico que restaura puntos de golpe cuando se bebe."
   },
   {
     "name": "Polipasto",
     "type": "Equipo",
     "price": "1 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Sistema de poleas y cuerda que facilita levantar o mover cargas pesadas."
   },
   {
     "name": "Puntas de hierro",
     "type": "Equipo",
     "price": "1 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Clavos largos y resistentes que pueden fijarse en madera o roca para asegurar cuerdas, bloquear mecanismos o reforzar estructuras."
   },
   {
     "name": "Raciones",
     "type": "Equipo",
     "price": "5 pp",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Alimentos secos y conservables preparados para alimentar a una persona durante un día de viaje."
   },
   {
     "name": "Red",
     "type": "Equipo",
     "price": "1 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Malla con plomos y cuerdas diseñada para envolver y atrapar criaturas."
   },
   {
     "name": "Ropas de calidad",
     "type": "Equipo",
     "price": "15 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Vestimenta elegante y bien confeccionada, adecuada para actos formales y situaciones sociales importantes."
   },
   {
     "name": "Ropas de viaje",
     "type": "Equipo",
     "price": "2 po",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Vestimenta resistente y práctica, pensada para soportar desplazamientos y condiciones variadas."
   },
   {
     "name": "Saco",
     "type": "Equipo",
     "price": "1 pc",
     "weight": "250 g",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Bolsa sencilla de tela resistente para transportar o almacenar objetos."
   },
   {
     "name": "Saquito de componentes",
     "type": "Equipo",
     "price": "25 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Bolsa con compartimentos que contiene los pequeños materiales no costosos necesarios para lanzar determinados conjuros."
   },
   {
     "name": "Silbato de supervivencia",
     "type": "Equipo",
     "price": "5 pc",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pequeño silbato que produce un sonido agudo para alertar o comunicarse a distancia."
   },
   {
     "name": "Símbolo sagrado",
     "type": "Equipo",
     "price": "Variable",
     "weight": "Variable",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Emblema de una deidad que puede llevarse como amuleto, mostrarse en un escudo o sostenerse para canalizar magia divina."
   },
   {
     "name": "Tienda",
     "type": "Equipo",
     "price": "2 po",
     "weight": "10 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Refugio portátil de tela que se monta con varillas y cuerdas para protegerse de la intemperie durante el descanso."
   },
   {
     "name": "Tinta",
     "type": "Equipo",
     "price": "10 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Líquido pigmentado utilizado para escribir o dibujar sobre papel y pergamino."
   },
   {
     "name": "Trampa para cazar",
     "type": "Equipo",
     "price": "5 po",
     "weight": "12,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Mecanismo metálico con mordazas y resorte que se activa cuando una criatura lo pisa o acciona."
   },
   {
     "name": "Túnica",
     "type": "Equipo",
     "price": "1 po",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Prenda amplia que cubre el torso y llega hasta las piernas, utilizada como vestimenta cotidiana o ceremonial."
   },
   {
     "name": "Útiles de escalada",
     "type": "Equipo",
     "price": "25 po",
     "weight": "6 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Equipo de sujeción y apoyo, como arneses, pitones y elementos similares, que facilita trepar y asegurar ascensos."
   },
   {
     "name": "Útiles de sanador",
     "type": "Equipo",
     "price": "5 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de vendas, ungüentos y material médico básico para tratar heridas y estabilizar a criaturas."
   },
   {
     "name": "Vara",
     "type": "Equipo",
     "price": "5 pc",
     "weight": "3,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pieza recta de madera, metal u otro material, utilizada como herramienta sencilla o apoyo."
   },
   {
     "name": "Vela",
     "type": "Equipo",
     "price": "1 pc",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pequeña fuente de luz formada por una mecha rodeada de cera o grasa combustible."
   },
   {
     "name": "Veneno básico",
     "type": "Equipo",
     "price": "100 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Sustancia tóxica que puede aplicarse a un arma o utilizarse de otra manera para envenenar a una criatura."
   },
   {
     "name": "Vial",
     "type": "Equipo",
     "price": "1 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pequeño recipiente de vidrio con tapón, destinado a contener dosis de líquidos o sustancias alquímicas."
   },
   {
     "name": "Yesquero",
     "type": "Equipo",
     "price": "5 pp",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de pedernal, acero y material inflamable que permite encender fuego mediante chispas."
   },
   {
     "name": "Cristal",
     "type": "Equipo",
     "price": "10 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Cristal pulido que sirve como canalizador arcano para enfocar la magia."
   },
   {
     "name": "Orbe",
     "type": "Equipo",
     "price": "20 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Esfera de cristal u otro material pulido que sirve como canalizador arcano."
   },
   {
     "name": "Varita",
     "type": "Equipo",
     "price": "10 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pequeña pieza alargada que puede utilizarse como canalizador arcano."
   },
   {
     "name": "Bastón de madera (también bastón)",
     "type": "Equipo",
     "price": "5 po",
     "weight": "2 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Bastón de madera empleado como canalizador druídico y también como apoyo o arma sencilla."
   },
   {
     "name": "Rama de muérdago",
     "type": "Equipo",
     "price": "1 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Rama natural de muérdago utilizada como canalizador druídico."
   },
   {
     "name": "Varita de tejo",
     "type": "Equipo",
     "price": "10 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Varita fabricada con madera de tejo, utilizada como canalizador druídico."
   },
   {
     "name": "Amuleto (puesto o sostenido)",
     "type": "Equipo",
     "price": "5 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Símbolo sagrado en forma de amuleto, que se lleva puesto o se sostiene para canalizar magia divina."
   },
   {
     "name": "Emblema (en tela o en escudo)",
     "type": "Equipo",
     "price": "5 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Símbolo sagrado bordado o fijado a una tela o escudo, utilizado como foco para la magia divina."
   },
   {
     "name": "Relicario (sostenido)",
     "type": "Equipo",
     "price": "5 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Pequeño contenedor que guarda una reliquia sagrada y sirve como canalizador de magia divina."
   },
   {
     "name": "Caballo de guerra",
     "type": "Montura",
     "price": "400 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Caballo robusto y entrenado para soportar el combate, transportar a un jinete equipado y mantener la calma ante el peligro."
   },
   {
     "name": "Caballo de monta",
     "type": "Montura",
     "price": "75 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Caballo criado y entrenado para transportar jinetes durante los desplazamientos."
   },
   {
     "name": "Caballo de tiro",
     "type": "Montura",
     "price": "50 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Caballo fuerte utilizado para arrastrar vehículos y cargas pesadas."
   },
   {
     "name": "Camello",
     "type": "Montura",
     "price": "50 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Animal de monta y carga adaptado a recorrer largas distancias en regiones áridas."
   },
   {
     "name": "Elefante",
     "type": "Montura",
     "price": "200 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Animal enorme y poderoso que puede transportar criaturas y cargas, además de servir como montura imponente."
   },
   {
     "name": "Mastín",
     "type": "Montura",
     "price": "25 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Perro grande y robusto, capaz de acompañar a sus dueños, vigilar y proteger."
   },
   {
     "name": "Mula",
     "type": "Montura",
     "price": "8 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Animal resistente de carga, adecuado para transportar equipo por caminos difíciles."
   },
   {
     "name": "Poni",
     "type": "Montura",
     "price": "30 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Caballo pequeño que puede servir como montura para criaturas de tamaño apropiado o como animal de carga."
   },
   {
     "name": "Alimento por día",
     "type": "Vehículo y transporte",
     "price": "5 pc",
     "weight": "5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Ración de alimento para mantener a una montura o animal durante un día."
   },
   {
     "name": "Carreta",
     "type": "Vehículo y transporte",
     "price": "15 po",
     "weight": "100 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Vehículo ligero de dos ruedas, normalmente tirado por animales, para transportar mercancías."
   },
   {
     "name": "Carro",
     "type": "Vehículo y transporte",
     "price": "35 po",
     "weight": "200 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Vehículo de transporte de cuatro ruedas, tirado por animales, destinado a llevar cargas y pasajeros."
   },
   {
     "name": "Carro de guerra",
     "type": "Vehículo y transporte",
     "price": "250 po",
     "weight": "50 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Vehículo ligero y reforzado diseñado para transportar combatientes en un enfrentamiento."
   },
   {
     "name": "Carruaje",
     "type": "Vehículo y transporte",
     "price": "100 po",
     "weight": "300 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Vehículo cerrado o parcialmente cubierto, tirado por animales, destinado al transporte de pasajeros."
   },
   {
     "name": "Estabulado por día",
     "type": "Vehículo y transporte",
     "price": "5 pp",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Servicio diario de alojamiento, cuidado y alimentación de una montura en un establo."
   },
   {
     "name": "De monta",
     "type": "Vehículo y transporte",
     "price": "10 po",
     "weight": "12,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Silla y equipo de montar convencional para controlar y transportar cómodamente a un jinete."
   },
   {
     "name": "Exótica",
     "type": "Vehículo y transporte",
     "price": "60 po",
     "weight": "20 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Silla de montar adaptada a una criatura poco común o de anatomía distinta a la de un caballo."
   },
   {
     "name": "Militar",
     "type": "Vehículo y transporte",
     "price": "20 po",
     "weight": "15 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Silla de montar reforzada, diseñada para ofrecer estabilidad al jinete durante el combate."
   },
   {
     "name": "Trineo",
     "type": "Vehículo y transporte",
     "price": "20 po",
     "weight": "150 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Vehículo sin ruedas que se desliza sobre nieve o hielo y puede ser arrastrado por animales."
   },
   {
     "name": "Herramientas de albañil",
     "type": "Herramienta",
     "price": "10 po",
     "weight": "4 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos para trabajar piedra, ladrillo y mortero, levantar muros y realizar reparaciones de mampostería."
   },
   {
     "name": "Herramientas de alfarero",
     "type": "Herramienta",
     "price": "10 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos para moldear, dar forma y trabajar arcilla y cerámica."
   },
   {
     "name": "Herramientas de carpintero",
     "type": "Herramienta",
     "price": "8 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos para cortar, perforar, ensamblar y reparar piezas de madera."
   },
   {
     "name": "Herramientas de cartógrafo",
     "type": "Herramienta",
     "price": "15 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos de medición y dibujo para elaborar mapas y representar terrenos."
   },
   {
     "name": "Herramientas de curtidor",
     "type": "Herramienta",
     "price": "5 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos y productos para tratar pieles, eliminar restos y convertirlas en cuero."
   },
   {
     "name": "Herramientas de ebanista",
     "type": "Herramienta",
     "price": "1 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos de precisión para fabricar y decorar muebles y objetos de madera fina."
   },
   {
     "name": "Herramientas de herrero",
     "type": "Herramienta",
     "price": "20 po",
     "weight": "4 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos para calentar, sujetar, golpear y dar forma a metales."
   },
   {
     "name": "Herramientas de joyero",
     "type": "Herramienta",
     "price": "25 po",
     "weight": "5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos de precisión para cortar, pulir, engastar y valorar gemas y metales preciosos."
   },
   {
     "name": "Herramientas de manitas",
     "type": "Herramienta",
     "price": "50 po",
     "weight": "5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de herramientas variadas para reparar mecanismos y fabricar o ajustar objetos pequeños."
   },
   {
     "name": "Herramientas de tejedor",
     "type": "Herramienta",
     "price": "1 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos para hilar, tejer y reparar tejidos y prendas."
   },
   {
     "name": "Herramientas de zapatero",
     "type": "Herramienta",
     "price": "5 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos para fabricar, reparar y modificar calzado."
   },
   {
     "name": "Útiles de cocinero",
     "type": "Herramienta",
     "price": "1 po",
     "weight": "4 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Utensilios para preparar y cocinar alimentos, comprobar su estado y mejorar su sabor."
   },
   {
     "name": "Herramientas de ladrón",
     "type": "Herramienta",
     "price": "25 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Juego de ganzúas y herramientas finas para forzar cerraduras y desarmar trampas."
   },
   {
     "name": "Herramientas de navegante",
     "type": "Herramienta",
     "price": "25 po",
     "weight": "variable",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos para trazar rumbos, orientarse y determinar la posición durante un viaje."
   },
   {
     "name": "Instrumento musical",
     "type": "Herramienta",
     "price": "variable",
     "weight": "variable",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento utilizado para interpretar melodías, acompañar actuaciones y producir música."
   },
   {
     "name": "Juego",
     "type": "Herramienta",
     "price": "variable",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Conjunto de piezas o materiales necesarios para participar en un juego de mesa, cartas o azar."
   },
   {
     "name": "Útiles de envenenador",
     "type": "Herramienta",
     "price": "50 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Materiales y herramientas para preparar, manipular y aplicar venenos con cuidado."
   },
   {
     "name": "Útiles de herborista",
     "type": "Herramienta",
     "price": "5 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumentos para identificar, recolectar y preparar plantas con propiedades medicinales o alquímicas."
   },
   {
     "name": "Útiles para disfrazarse",
     "type": "Herramienta",
     "price": "25 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Cosméticos, tintes, prótesis y accesorios para alterar la apariencia de una persona."
   },
   {
     "name": "Útiles para falsificar",
     "type": "Herramienta",
     "price": "15 po",
     "weight": "2,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Materiales para imitar documentos, sellos y escrituras, o detectar falsificaciones."
   },
   {
     "name": "Abalorio de nutrición",
@@ -1387,7 +1516,8 @@
     "type": "Objeto maravilloso",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Mientras lo llevas puesto, este amuleto impide que la magia utilizada para localizarte o detectarte te encuentre."
   },
   {
     "name": "Amuleto de la esquirla oscura",
@@ -1426,7 +1556,8 @@
     "type": "Anillo",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Este anillo almacena conjuros que pueden lanzarse más adelante desde él, según las reglas de su capacidad de almacenamiento."
   },
   {
     "name": "Anillo de caída de pluma",
@@ -2161,7 +2292,8 @@
     "type": "Objeto maravilloso",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Broche mágico que protege a quien lo lleva frente a determinados ataques de fuerza y puede absorber energía de proyectiles mágicos."
   },
   {
     "name": "Caldero de renacimiento",
@@ -3480,7 +3612,8 @@
     "type": "Poción",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Poción que concede invisibilidad mejorada durante su duración, de acuerdo con el efecto mágico descrito para esta variante."
   },
   {
     "name": "Poción de invulnerabilidad",
@@ -3567,7 +3700,8 @@
     "type": "Poción",
     "price": "—",
     "weight": "—",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Poción que concede una velocidad volando durante el tiempo que dura su efecto."
   },
   {
     "name": "Polvo de desaparición",
@@ -4094,154 +4228,176 @@
     "type": "Instrumento musical",
     "price": "2 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento de viento de lengüeta doble, de sonido penetrante."
   },
   {
     "name": "Cuerno (instrumento musical)",
     "type": "Instrumento musical",
     "price": "3 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento de viento fabricado con un cuerno o material similar, utilizado para emitir llamadas y melodías."
   },
   {
     "name": "Dulcémele",
     "type": "Instrumento musical",
     "price": "25 po",
     "weight": "5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento de cuerda cuyas cuerdas se golpean con pequeños macillos."
   },
   {
     "name": "Flauta",
     "type": "Instrumento musical",
     "price": "2 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento de viento en el que el sonido se produce al dirigir aire a través de una abertura."
   },
   {
     "name": "Flauta de pan",
     "type": "Instrumento musical",
     "price": "12 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento de viento formado por varios tubos de distinta longitud que producen diferentes notas."
   },
   {
     "name": "Gaita",
     "type": "Instrumento musical",
     "price": "30 po",
     "weight": "3 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento de viento con depósito de aire y tubos sonoros, utilizado para interpretar melodías continuas."
   },
   {
     "name": "Laúd",
     "type": "Instrumento musical",
     "price": "35 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento de cuerda pulsada con caja de resonancia y mástil."
   },
   {
     "name": "Lira",
     "type": "Instrumento musical",
     "price": "30 po",
     "weight": "1 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento antiguo de cuerda, con dos brazos y cuerdas que se pulsan con los dedos o una púa."
   },
   {
     "name": "Tambor",
     "type": "Instrumento musical",
     "price": "6 po",
     "weight": "1,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento de percusión cuya membrana produce sonido al golpearla con las manos o baquetas."
   },
   {
     "name": "Viola",
     "type": "Instrumento musical",
     "price": "30 po",
     "weight": "0,5 kg",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Instrumento de cuerda frotada, similar al violín pero de tamaño algo mayor y sonido más grave."
   },
   {
     "name": "Ajedrez dragón",
     "type": "Juego",
     "price": "1 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Juego estratégico de tablero en el que los participantes mueven piezas con funciones distintas para derrotar al adversario."
   },
   {
     "name": "Apuesta de los tres dragones",
     "type": "Juego",
     "price": "1 po",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Juego de cartas de azar y apuestas en el que los participantes intentan superar a sus rivales mediante combinaciones de cartas."
   },
   {
     "name": "Dados",
     "type": "Juego",
     "price": "1 pp",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Juego de azar que utiliza dados poliédricos para generar resultados aleatorios."
   },
   {
     "name": "Naipes",
     "type": "Juego",
     "price": "5 pp",
     "weight": "—",
-    "source": "Manual del jugador"
+    "source": "Manual del jugador",
+    "description": "Baraja de cartas utilizada para juegos de azar, estrategia y entretenimiento."
   },
   {
     "name": "Escopeta",
     "type": "Arma",
     "price": "—",
     "weight": "3,5 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Arma de fuego moderna que dispara una carga de perdigones o un proyectil a corta distancia."
   },
   {
     "name": "Pistola semiautomática",
     "type": "Arma",
     "price": "—",
     "weight": "1,5 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Arma de fuego moderna de una mano que dispara un cartucho por cada presión del gatillo y recarga automáticamente la siguiente bala."
   },
   {
     "name": "Revólver",
     "type": "Arma",
     "price": "—",
     "weight": "1,5 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Arma de fuego de una mano que utiliza un cilindro giratorio con varias cámaras para alojar la munición."
   },
   {
     "name": "Rifle automático",
     "type": "Arma",
     "price": "—",
     "weight": "4 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Arma de fuego larga capaz de disparar en modo automático, consumiendo varias unidades de munición en una ráfaga."
   },
   {
     "name": "Rifle de caza",
     "type": "Arma",
     "price": "—",
     "weight": "4 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Arma de fuego larga diseñada para realizar disparos precisos a distancia."
   },
   {
     "name": "Pistola láser",
     "type": "Arma",
     "price": "—",
     "weight": "1 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Arma futurista de una mano que dispara un haz concentrado de energía."
   },
   {
     "name": "Rifle de antimateria",
     "type": "Arma",
     "price": "—",
     "weight": "5 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Arma futurista de largo alcance que dispara un proyectil energético de enorme potencia."
   },
   {
     "name": "Rifle láser",
     "type": "Arma",
     "price": "—",
     "weight": "3,5 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Arma futurista larga que dispara haces concentrados de energía."
   },
   {
     "name": "Bomba",
@@ -4256,42 +4412,48 @@
     "type": "Explosivo",
     "price": "—",
     "weight": "0,5 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Explosivo en forma de barra que se activa mediante una mecha y detona tras un intervalo."
   },
   {
     "name": "Granada de fragmentación",
     "type": "Explosivo",
     "price": "—",
     "weight": "0,5 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Explosivo arrojadizo que estalla y dispersa fragmentos peligrosos en un área alrededor del punto de detonación."
   },
   {
     "name": "Granada de humo",
     "type": "Explosivo",
     "price": "50 po",
     "weight": "1 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Dispositivo arrojadizo que libera una nube densa de humo para ocultar la visión."
   },
   {
     "name": "Lanzagranadas",
     "type": "Explosivo",
     "price": "—",
     "weight": "3,5 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Arma diseñada para disparar granadas a distancia."
   },
   {
     "name": "Pólvora (barril)",
     "type": "Explosivo",
     "price": "250 po",
     "weight": "10 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Gran cantidad de pólvora almacenada en un barril; puede provocar una explosión si se enciende o recibe daño suficiente."
   },
   {
     "name": "Pólvora (cuerno)",
     "type": "Explosivo",
     "price": "35 po",
     "weight": "1 kg",
-    "source": "Guía del Dungeon Master"
+    "source": "Guía del Dungeon Master",
+    "description": "Pequeña cantidad de pólvora guardada en un recipiente portátil, utilizada principalmente para cargar armas de fuego."
   },
   {
     "name": "Ariete",
