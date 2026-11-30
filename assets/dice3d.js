@@ -148,18 +148,24 @@ async function makeD20Die() {
       object.castShadow = false;
       object.receiveShadow = false;
       const materials = Array.isArray(object.material) ? object.material : [object.material];
-      const brighterMaterials = materials.map(sourceMaterial => {
-        const material = sourceMaterial.clone();
-        if ('metalness' in material) material.metalness = Math.min(material.metalness, 0.28);
-        if ('roughness' in material) material.roughness = Math.max(material.roughness, 0.38);
-        if ('emissive' in material) {
-          material.emissive.set(0x292929);
-          material.emissiveIntensity = 0.42;
-        }
+      const cleanMaterials = materials.map(sourceMaterial => {
+        // Keep the model's base color and geometry, but remove image-based
+        // surface maps so the die reads as a clean, uniformly shaded object.
+        const material = new THREE.MeshPhysicalMaterial({
+          color: sourceMaterial.color?.clone() ?? new THREE.Color(0x292929),
+          vertexColors: sourceMaterial.vertexColors ?? false,
+          roughness: 0.32,
+          metalness: 0.16,
+          clearcoat: 0.38,
+          clearcoatRoughness: 0.24,
+          side: sourceMaterial.side ?? THREE.FrontSide,
+          flatShading: false
+        });
+        material.name = sourceMaterial.name || 'Dice+ clean physical material';
         material.needsUpdate = true;
         return material;
       });
-      object.material = Array.isArray(object.material) ? brighterMaterials : brighterMaterials[0];
+      object.material = Array.isArray(object.material) ? cleanMaterials : cleanMaterials[0];
     }
   });
   const group = new THREE.Group();
