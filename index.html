@@ -356,7 +356,7 @@ function initBestiaryModule(){
  })();
 }
 function initInitiativeModule(){
- const data=scene();data.initiativeParticipants ||= [];data.initiativeRound ||= 1;data.initiativeTurn ||= 0;
+ const data=scene();data.initiativeParticipants ||= [];data.initiativeRound ||= 1;data.initiativeTurn ||= 0;const activeInitiativeId=data.initiativeParticipants[data.initiativeTurn]?.id;data.initiativeParticipants.sort((a,b)=>(Number(b.initiative)||0)-(Number(a.initiative)||0));data.initiativeTurn=Math.max(0,data.initiativeParticipants.findIndex(p=>p.id===activeInitiativeId));
  const source=$('#initiativeSource'),list=$('#initiativeList');
  const candidates=[];
  (window.dmStationCharacters||[]).forEach(ch=>candidates.push({key:'character:'+ch.id,label:'Personaje · '+ch.name,participant:{id:'character:'+ch.id,name:ch.name,initiative:readInitiativeNumber(ch.initiative),kind:'character',characterId:ch.id}}));
