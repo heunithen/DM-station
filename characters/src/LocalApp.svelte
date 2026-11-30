@@ -2777,34 +2777,7 @@ import ITEMS from './items.json';
   $: groupedRules = ruleLetters.map(letter => ({letter, rules: filteredRules.filter((rule:any) => rule.name.charAt(0).toLocaleUpperCase('es') === letter)}));
 
   function rollableParts(value: string): { text: string; rollable: boolean; notation: string }[] {
-    const parts: { text: string; rollable: boolean; notation: string }[] = [];
-    // Detecta dados (incluido d20 sin cantidad) y modificadores aislados como +1/-2.
-    // El modificador aislado se interpreta como una prueba d20 con ese bonificador.
-    const pattern = /(?<![\w])(?:[+-]?\s*\d+\s*)?d\s*(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\s*\d+)?(?:\s*[+-]\s*\d+(?!\s*d))?|[+\-−]\s*\d+/gi;
-    let last = 0;
-    let match: RegExpExecArray | null;
-    while ((match = pattern.exec(value)) !== null) {
-      if (match.index > last) parts.push({ text: value.slice(last, match.index), rollable: false, notation: '' });
-      const token = match[0].replace(/\s+/g, '').replace(/−/g, '-');
-      let notation = token;
-      if (/^[+\-]\d+$/.test(token)) notation = '1d20' + token;
-      else {
-        notation = notation.replace(/^\+/, '');
-        if (/^d/i.test(notation)) notation = '1' + notation;
-      }
-      parts.push({ text: match[0], rollable: true, notation });
-      last = match.index + match[0].length;
-    }
-    if (last < value.length) parts.push({ text: value.slice(last), rollable: false, notation: '' });
-    return parts.length ? parts : [{ text: value, rollable: false, notation: '' }];
-  }
-
-  async function sendSheetRoll(notation: string, label: string) {
-    if (!/^[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?(?:[+-]\d+)?$/i.test(notation)) {
-      notice = 'La notación de dados no es válida: ' + notation; return;
-    }
-    window.parent.postMessage({ type: 'dm-station:roll', notation, label }, window.location.origin);
-    notice = 'Tirada preparada en Dados de DM Station.';
+    return [{ text: value, rollable: false, notation: '' }];
   }
 
   async function performCustomRoll(group: CustomRoll, roll: RollPart, mode: 'normal' | 'advantage' | 'disadvantage') {
@@ -5792,7 +5765,7 @@ import './styles/character-portrait-picker.css';
                   <div class="builder-review-derived">
                     <div><span>Puntos de golpe</span><strong>{BUILDER_HIT_DIE[builderData.className] + builderModifier(builderAdjustedAbilities().Constitución)} <small>PG</small></strong></div>
                     <div><span>Clase de armadura</span><strong>{builderStartingAC()}</strong></div>
-                    <div><span>Iniciativa</span><button type="button" class="inline-roll" title={'Tirar 1d20' + signedBonus(builderModifier(builderAdjustedAbilities().Destreza)) + ' en Dice+'} on:click={() => sendSheetRoll('1d20' + signedBonus(builderModifier(builderAdjustedAbilities().Destreza)), 'Initiative')}>{signedBonus(builderModifier(builderAdjustedAbilities().Destreza))}</button></div>
+                    <div><span>Iniciativa</span><strong>{signedBonus(builderModifier(builderAdjustedAbilities().Destreza))}</strong></div>
                     <div><span>Dado de golpe</span><strong>d{BUILDER_HIT_DIE[builderData.className]}</strong></div>
                   </div>
                 </section>
@@ -5827,9 +5800,7 @@ import './styles/character-portrait-picker.css';
                       {#each pair.heading.stats || [] as stat, i}
                         <div class="sheet-stat">
                           <span class="stat-label">{stat.name || ''}</span>
-                          <div class="stat-value sheet-readonly-value">{#each rollableParts(displayValue(pair.values?.stats?.[i]?.value) || displayValue(stat.value)) as part, partIndex}
-                            {#if part.rollable}<button type="button" class="inline-roll" title="Tirar {part.notation} en Dice+" on:click={() => sendSheetRoll(part.notation, String(stat.name || pair.heading.name || 'Tirada'))}>{part.text}</button>{:else}<span>{part.text}</span>{/if}
-                          {/each}</div>
+                          <div class="stat-value sheet-readonly-value">{displayValue(pair.values?.stats?.[i]?.value) || displayValue(stat.value)}</div>
                         </div>
                       {/each}
                     </div>
@@ -5898,14 +5869,14 @@ import './styles/character-portrait-picker.css';
                     <span>{stat.name || ''}</span>
                     <strong class="ability-score inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" aria-label={'Puntuación de '+String(stat.name || 'característica')} spellcheck="false" on:blur={(e)=>editInlineStat(pair,stat,i,e)}>{score ?? '—'}</strong>
                     {#if modifier !== null}
-                      <button type="button" class="inline-roll ability-bonus-roll" title="Tirar 1d20{signedBonus(modifier)} en Dice+" on:click={() => sendSheetRoll('1d20' + signedBonus(modifier), String(stat.name || 'Característica'))}>{signedBonus(modifier)}</button>
+                      <strong class="ability-bonus-roll">{signedBonus(modifier)}</strong>
                     {:else}
                       <span class="ability-bonus-empty">—</span>
                     {/if}
                     <div class="saving-throw-line" class:proficient={savingThrowIsProficient(String(stat.name || ''), sheet.sections || [])}>
                       <span>Salvación</span>
                       {#if saveBonus !== null}
-                        <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" aria-label={'Salvación de '+String(stat.name || '')} spellcheck="false" on:blur={(e)=>editSavingThrow(String(stat.name || ''),e)}>{signedBonus(saveBonus)}</span><button type="button" class="inline-roll" title="Tirar 1d20{signedBonus(saveBonus)} en Dice+" on:click={() => sendSheetRoll('1d20' + signedBonus(saveBonus), 'Salvación de ' + String(stat.name || ''))}>🎲</button>
+                        <span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" aria-label={'Salvación de '+String(stat.name || '')} spellcheck="false" on:blur={(e)=>editSavingThrow(String(stat.name || ''),e)}>{signedBonus(saveBonus)}</span>
                       {:else}
                         <strong>—</strong>
                       {/if}
@@ -5942,7 +5913,7 @@ import './styles/character-portrait-picker.css';
                     {#each pair.heading.stats || [] as stat, i}
                       {@const skillValue = (displayValue(pair.values?.stats?.[i]?.value) || displayValue(stat.value)).replace(/\s*[·,]?\s*(Competente|Pericia)\b/gi, '').replace(/\s*\(Competencia\)/gi, '')}
                       {@const skillBonus = skillBonusNumber(skillValue)}
-                      <div class="sheet-stat" class:proficient={skillIsProficient(String(stat.name || ''), sheet)} class:expertise={skillIsExpertise(String(stat.name || ''), sheet)}><span class="stat-label">{stat.name || ''}</span><div class="stat-value sheet-readonly-value skill-number"><span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" aria-label={'Valor de '+String(stat.name || 'habilidad')} spellcheck="false" on:blur={(e)=>editInlineStat(pair,stat,i,e)}>{skillBonus !== null ? signedBonus(skillBonus) : skillValue}</span>{#if skillBonus !== null}<button type="button" class="inline-roll" class:proficient={skillIsProficient(String(stat.name || ''), sheet)} class:expertise={skillIsExpertise(String(stat.name || ''), sheet)} title="Tirar 1d20{signedBonus(skillBonus)} en Dice+" on:click={() => sendSheetRoll('1d20' + signedBonus(skillBonus), String(stat.name || 'Habilidad'))}>🎲</button>{/if}</div></div>
+                      <div class="sheet-stat" class:proficient={skillIsProficient(String(stat.name || ''), sheet)} class:expertise={skillIsExpertise(String(stat.name || ''), sheet)}><span class="stat-label">{stat.name || ''}</span><div class="stat-value sheet-readonly-value skill-number"><span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" aria-label={'Valor de '+String(stat.name || 'habilidad')} spellcheck="false" on:blur={(e)=>editInlineStat(pair,stat,i,e)}>{skillBonus !== null ? signedBonus(skillBonus) : skillValue}</span></div></div>
                     {/each}
                   </div>
                 </section>
@@ -5996,8 +5967,8 @@ import './styles/character-portrait-picker.css';
                   <article class="weapon-attack-card">
                   <h4>{weapon.name}</h4>
                   <div class="weapon-attack-values">
-                  <div><span>Bono para atacar</span>{#if weapon.attackBonus !== null}<button type="button" class="inline-roll" class:proficient={weapon.proficient} title="Tirar 1d20{signedBonus(weapon.attackBonus)} en Dice+" on:click={() => sendSheetRoll('1d20' + signedBonus(Number(weapon.attackBonus)), 'Ataque con ' + weapon.name)}>{signedBonus(weapon.attackBonus)}</button>{:else}<strong>—</strong>{/if}</div>
-                  <div><span>Daño</span>{#if /^\d*d(?:4|6|8|10|12|20|100)/i.test(weapon.damage)}<button type="button" class="inline-roll" title="Tirar daño de {weapon.name}" on:click={() => sendSheetRoll(weapon.damage, 'Daño de ' + weapon.name)}>{weapon.damage}</button>{:else}<strong>{weapon.damage}</strong>{/if}</div>
+                  <div><span>Bono para atacar</span>{#if weapon.attackBonus !== null}<strong>{signedBonus(weapon.attackBonus)}</strong>{:else}<strong>—</strong>{/if}</div>
+                  <div><span>Daño</span><strong>{weapon.damage}</strong></div>
                   <div><span>Alcance</span><strong>{weapon.range}</strong></div>
                   <div><span>Tipo de daño</span><strong>{weapon.damageType}</strong></div>
                   </div>
@@ -6095,7 +6066,7 @@ import './styles/character-portrait-picker.css';
                     <div class="spellcasting-summary-grid">
                       <div><span>Aptitud mágica</span><strong class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Aptitud mágica'],e)}>{sheetValueByNames(sheet, ['Aptitud mágica']) || '—'}</strong></div>
                       <div><span>CD de salvación</span><strong class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['CD de salvación'],e)}>{sheetValueByNames(sheet, ['CD de salvación']) || '—'}</strong></div>
-                       <div><span>Ataque de conjuro</span>{#if skillBonusNumber(sheetValueByNames(sheet, ['Ataque de conjuro'])) !== null}<span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Ataque de conjuro'],e)}>{sheetValueByNames(sheet, ['Ataque de conjuro'])}</span><button type="button" class="inline-roll proficient" title="Tirar ataque de conjuro" on:click={() => sendSheetRoll('1d20' + signedBonus(skillBonusNumber(sheetValueByNames(sheet, ['Ataque de conjuro'])) ?? 0), 'Ataque de conjuro')}>🎲</button>{:else}<strong>—</strong>{/if}</div>
+                       <div><span>Ataque de conjuro</span>{#if skillBonusNumber(sheetValueByNames(sheet, ['Ataque de conjuro'])) !== null}<span class="inline-edit-value" contenteditable={!webReadOnly && !demoPreview} role="textbox" spellcheck="false" on:blur={(e)=>editNamedSheetValue(['Ataque de conjuro'],e)}>{sheetValueByNames(sheet, ['Ataque de conjuro'])}</span>{:else}<strong>—</strong>{/if}</div>
                       <div class="spell-slot-summary"><span>Espacios de conjuros</span>
                         <div class="spell-slot-tracker">
                           {#each Object.entries(SPELL_SLOT_TRACKER_COUNTS) as [level,maximum]}
