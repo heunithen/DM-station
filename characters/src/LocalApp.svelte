@@ -5045,6 +5045,20 @@ import ITEMS from './items.json';
     return String(value).trim() === '' ? '' : String(value);
   }
 
+  // Traduce etiquetas heredadas sin modificar las claves internas ni los datos guardados.
+  function displayStatLabel(value: unknown) {
+    const label = String(value ?? '').trim();
+    const key = label.toLocaleLowerCase('es');
+    const labels: Record<string,string> = {
+      'armor class': 'Clase de armadura',
+      'initiative': 'Iniciativa',
+      'speed': 'Velocidad',
+      'skills': 'Habilidades',
+      'languages': 'Idiomas'
+    };
+    return labels[key] || label;
+  }
+
   async function deleteSheet() {
     if (!sheet?.id || !window.confirm('¿Eliminar este personaje de la biblioteca local?')) return;
     await CharacterStorage.remove(String(sheet.id));
@@ -5603,7 +5617,7 @@ import ITEMS from './items.json';
                     <div class="stats-list">
                       {#each pair.heading.stats || [] as stat, i}
                         <div class="sheet-stat">
-                          <span class="stat-label">{stat.name || ''}</span>
+                          <span class="stat-label">{displayStatLabel(stat.name)}</span>
                           <div class="stat-value sheet-readonly-value">{displayValue(pair.values?.stats?.[i]?.value) || displayValue(stat.value)}</div>
                         </div>
                       {/each}
