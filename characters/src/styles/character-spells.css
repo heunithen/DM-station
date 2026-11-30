@@ -38,3 +38,11 @@
     .player-spell-card{grid-template-columns:minmax(0,1fr);gap:.45rem}
     .player-spell-checks{flex-direction:row;flex-wrap:wrap;gap:.8rem}
   }
+
+/* Fichas de conjuro con jerarquía editorial del compendio */
+.player-spell-card{border-color:#514467;background:#20212c}
+.player-spell-name{font:700 .98rem/1.25 Georgia,serif;color:#eee8fa}
+.player-spell-level{border-color:#a78bfa;color:#c9b4ec;background:#292536}
+.player-spell-description{font: .84rem/1.58 Georgia,serif;color:#e4deec}
+.player-spell-description .spell-meta{background:#292536;border-color:#514467;color:#d8d0e4}
+.player-spell-description .spell-meta strong{color:#c9b4ec}
