@@ -529,7 +529,8 @@ function formatMonsterStatBlock(raw,monsterName=''){
   const match=String(value||'').match(/^([A-Z][^.!?]{1,55}\.)\s+(.+)$/);
   if(!match)return null;
   const title=match[1].slice(0,-1).trim();
-  if(/^(Failure|Success|Hit|Miss|Damage)\b/i.test(title))return null;
+  if(/^(Failure|Success|Hit|Miss|Damage|D20 Test|Terrain)\b/i.test(title))return null;
+  if(/[: ,]/.test(title))return null;
   if(/^(The|A|An|Each|While|When|If|At|After|Before|Until|Once|As|On|In|For|From|With|Without|This|These|Those|It|Its)\b/.test(title))return null;
   if(/\blevel\s+\d+\s+version\b/i.test(title))return null;
   const bare=title.replace(/\([^)]*\)/g,' ').trim();
@@ -549,25 +550,30 @@ function formatMonsterStatBlock(raw,monsterName=''){
   }else output.push('<p class="monster-statblock-text">'+escapeHtml(text)+'</p>');
   pending=[];pendingAction=false;
  };
- lines.forEach((line,index)=>{
+ for(let index=0;index<lines.length;index++){
+  const line=lines[index];
   if(sections.has(line.toUpperCase())){
-   flush();inSection=true;output.push('<h4 class="monster-statblock-section">'+escapeHtml(line)+'</h4>');return;
+   flush();inSection=true;output.push('<h4 class="monster-statblock-section">'+escapeHtml(line)+'</h4>');continue;
   }
   if(!inSection){
    flush();
    if(index===0)output.push('<div class="monster-statblock-profile">'+escapeHtml(line)+'</div>');
    else output.push('<div class="monster-statblock-line">'+escapeHtml(line)+'</div>');
-   return;
+   continue;
   }
-  if(statLabels.test(line)){flush();output.push('<div class="monster-statblock-line">'+escapeHtml(line)+'</div>');return;}
+  if(statLabels.test(line)){flush();output.push('<div class="monster-statblock-line">'+escapeHtml(line)+'</div>');continue;}
+  const next=lines[index+1]||'';
+  if(/^[A-Z][^.!?]{1,55}\.$/.test(line)&&next){
+   const combined=line+' '+next;
+   if(actionHeading(combined)){flush();pending=[combined];pendingAction=true;index++;continue;}
+  }
   if(actionHeading(line)){
    flush();pending=[line];pendingAction=true;
   }else pending.push(line);
- });
+ }
  flush();
  return '<div class="monster-statblock">'+output.join('')+'</div>';
-}
-function initBestiaryModule(){
+}function initBestiaryModule(){
  const box=$('#moduleBody');
  (async()=>{
   try{DM_TOOL_DATA.monsters ||= await loadToolJson('./src/tools-data/monsters.json')}catch(e){$('#bestiaryCount').textContent='No se pudo cargar el bestiario.';return}
