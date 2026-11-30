@@ -525,7 +525,7 @@ async function playSceneMusic(sceneId,toggle=true){
   const rec=await musicGet(track.id);if(!rec?.blob)throw Error('Archivo no disponible. Vuelve a elegir la carpeta.');
   a.pause();if(dmMusicUrl)URL.revokeObjectURL(dmMusicUrl);dmMusicUrl=URL.createObjectURL(rec.blob);a.src=dmMusicUrl;a.loop=false;
   dmMusicCurrentId=track.id;window.dmMusicCurrentFolder=f.id;window.dmMusicSceneId=s.id;
-  $('#musicNowTitle').textContent=track.displayName||track.fileName;$('#musicNowMeta').textContent=track.relativePath||track.fileName;
+  const nowTitle=$('#musicNowTitle'),nowMeta=$('#musicNowMeta');if(nowTitle)nowTitle.textContent=track.displayName||track.fileName;if(nowMeta)nowMeta.textContent=track.relativePath||track.fileName;
   a.volume=0;await a.play();await fade(0,target,420);renderMusicList();
  }catch(e){toast(e.message||'No se pudo reproducir la música.')}
 }
