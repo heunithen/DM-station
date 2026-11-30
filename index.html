@@ -549,7 +549,7 @@ function renderSceneCharacterList(characters){
 function placeCharacterInScene(id,mode){
  const ch=(window.dmStationCharacters||[]).find(x=>String(x.id)===String(id));if(!ch)return;
  const layer=scene().layers.find(x=>x.kind==='Tokens')||scene().layers[selectedLayer]||scene().layers[0];
- layer.items.push({type:mode==='token'?'token':'character-card',characterId:ch.id,name:ch.name,portrait:ch.portrait||'',className:ch.className||'',level:ch.level||1,hp:Number(ch.hp)||0,maxHp:Number(ch.maxHp)||0,tempHp:Number(ch.tempHp)||0,ac:Number(ch.ac)||0,foe:false,x:2000+Math.round((Math.random()-.5)*8)*50,y:1500+Math.round((Math.random()-.5)*6)*50});
+ const v=scene().viewport||{x:2000,y:1500};layer.items.push({type:mode==='token'?'token':'character-card',characterId:ch.id,name:ch.name,portrait:ch.portrait||'',className:ch.className||'',level:ch.level||1,hp:Number(ch.hp)||0,maxHp:Number(ch.maxHp)||0,tempHp:Number(ch.tempHp)||0,ac:Number(ch.ac)||0,foe:false,x:Math.round((v.x+(Math.random()-.5)*400)/50)*50,y:Math.round((v.y+(Math.random()-.5)*300)/50)*50});
  layer.visible=true;render();persist();toast((mode==='token'?'Token':'Mini ficha')+' de '+ch.name+' añadido a la escena.');
 }
 function addTokenFromModule(name){let l=scene().layers.find(x=>x.kind==='Tokens')||scene().layers[0];l.items.push({type:'token',name,foe:true,x:2000,y:1500});render();persist();toast(name+' añadido a la escena.')}
