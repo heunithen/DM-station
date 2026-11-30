@@ -113,3 +113,13 @@ small{line-height:1.4}
 .brand small{font-size:.7rem!important;letter-spacing:.1em}
 .section-heading h2,.panel h2{text-wrap:balance}
 .builder-panel p,.character-card p,.monster-card p,.trait-view p,.spell-description,.monster-description{max-width:72ch}
+
+/* Últimos metadatos compactos detectados en el creador, la ficha y el compendio. */
+.count,.free-tag,.builder-step-nav b,.builder-step-nav small,.builder-review-kicker,.builder-review-stat span{font-size:.75rem!important;line-height:1.4}
+.brand strong{font-size:.72rem!important}
+.builder-class-topline,.builder-class-info-section>span,.builder-species-info-section>span{font-size:.75rem!important;line-height:1.4}
+.builder-panel .builder-checkbox:has(input:checked)::after{font-size:.7rem!important}
+.attributes-section .stat-label,.nautical-quick-stats>div>strong,.nautical-quick-stats .attribute-plaque .saving-throw-line strong{font-size:.75rem!important;line-height:1.4}
+.nautical-tabs button,.weapon-attack-values span,.skill-column-labels,.nautical-quick-stats>.quick-stats-row>div>span,.nautical-columns .skill-column-labels,.inventory-equip-button{font-size:.75rem!important;line-height:1.4}
+.spell-source,.spell-change-options label small,.monster-combat-grid small,.monster-source,.monster-info-item small{font-size:.75rem!important;line-height:1.45}
+.builder-species-info-section>span,.builder-class-topline{letter-spacing:.04em}
