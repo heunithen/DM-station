@@ -1,4 +1,5 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const palette = { body: 0x080a0d, edge: 0xc99b3b, discarded: 0x24262a };
 let current = null;
@@ -121,6 +122,39 @@ function makeDie(item) {
   return group;
 }
 
+
+let d20ModelPromise = null;
+async function makeD20Die() {
+  if (!d20ModelPromise) {
+    const loader = new GLTFLoader();
+    const modelUrl = new URL('./dungeons__dragons_d20_die.glb', import.meta.url).href;
+    d20ModelPromise = loader.loadAsync(modelUrl).then(gltf => gltf.scene).catch(error => {
+      d20ModelPromise = null;
+      throw error;
+    });
+  }
+  const source = await d20ModelPromise;
+  const model = source.clone(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  model.position.sub(center);
+  const maxDimension = Math.max(size.x, size.y, size.z) || 1;
+  model.scale.setScalar(2.25 / maxDimension);
+  model.traverse(object => {
+    if (object.isMesh) {
+      object.frustumCulled = false;
+      object.castShadow = false;
+      object.receiveShadow = false;
+    }
+  });
+  const group = new THREE.Group();
+  group.add(model);
+  group.scale.setScalar(0.91);
+  group.userData.item = { sides: 20, model: true };
+  return group;
+}
+
 function dispose() {
   if (!current) return;
   cancelAnimationFrame(raf);
@@ -136,7 +170,7 @@ function dispose() {
   current = null;
 }
 
-export function render(container, items, onComplete, onError) {
+export async function render(container, items, onComplete, onError) {
   dispose();
   const width = Math.max(180, container.clientWidth || 300);
   const height = Math.max(120, container.clientHeight || 180);
@@ -166,8 +200,18 @@ export function render(container, items, onComplete, onError) {
   const rows = grid ? Math.ceil(items.length / columns) : 1;
   const gap = grid ? 1.02 : 1.72;
   const rowGap = 0.98;
-  const dice = items.map((item, index) => {
-    const group = makeDie(item);
+  const dice = await Promise.all(items.map(async (item, index) => {
+    let group;
+    if (item.sides === 20) {
+      try {
+        group = await makeD20Die();
+      } catch (error) {
+        console.warn('No se pudo cargar el modelo GLB del d20; se usa el dado 3D integrado.', error);
+        group = makeDie(item);
+      }
+    } else {
+      group = makeDie(item);
+    }
     const scale = grid ? 0.52 : items.length > 4 ? 0.68 : items.length > 2 ? 0.82 : 1;
     group.scale.multiplyScalar(scale);
     const column = grid ? index % columns : index;
@@ -178,7 +222,7 @@ export function render(container, items, onComplete, onError) {
     group.rotation.set(Math.random() * 5, Math.random() * 5, Math.random() * 5);
     scene.add(group);
     return group;
-  });
+  }));
 
   current = { scene, camera, renderer, dice };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -200,7 +244,7 @@ export function render(container, items, onComplete, onError) {
         const frames = items[i].frames;
         const q = frames[Math.min(index, frames.length - 1)];
         group.quaternion.set(q[1], q[2], q[3], q[0]);
-        group.userData.meshMaterial.color.setHex(items[i].kept ? palette.body : palette.discarded);
+        if (group.userData.meshMaterial) group.userData.meshMaterial.color.setHex(items[i].kept ? palette.body : palette.discarded);
       });
       renderer.render(scene, camera);
       if (progress < 1) raf = requestAnimationFrame(frame);
