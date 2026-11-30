@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const palette = { body: 0x080a0d, edge: 0xc99b3b, discarded: 0x24262a };
 let current = null;
 let raf = 0;
+let renderSequence = 0;
 
 function faceData(vertices, face) {
   const points = face.map(i => new THREE.Vector3(...vertices[i]));
@@ -171,6 +172,7 @@ function dispose() {
 }
 
 export async function render(container, items, onComplete, onError) {
+  const sequence = ++renderSequence;
   dispose();
   const width = Math.max(180, container.clientWidth || 300);
   const height = Math.max(120, container.clientHeight || 180);
@@ -200,6 +202,7 @@ export async function render(container, items, onComplete, onError) {
   const rows = grid ? Math.ceil(items.length / columns) : 1;
   const gap = grid ? 1.02 : 1.72;
   const rowGap = 0.98;
+  current = { scene, camera, renderer, dice: [] };
   const dice = await Promise.all(items.map(async (item, index) => {
     let group;
     if (item.sides === 20) {
@@ -224,7 +227,16 @@ export async function render(container, items, onComplete, onError) {
     return group;
   }));
 
-  current = { scene, camera, renderer, dice };
+  if (sequence !== renderSequence || current?.scene !== scene) {
+    scene.traverse(obj => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(mat => mat.dispose());
+    });
+    renderer.dispose();
+    renderer.domElement.remove();
+    return;
+  }
+  current.dice = dice;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const duration = reduced ? 1200 : 2300;
   const start = performance.now();
@@ -336,5 +348,5 @@ export function mountDieIcons(container, items) {
   }
 }
 
-export function cancelRender() { dispose(); }
-export function clear() { dispose(); }
+export function cancelRender() { renderSequence++; dispose(); }
+export function clear() { renderSequence++; dispose(); }
