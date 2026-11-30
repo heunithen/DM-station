@@ -278,14 +278,14 @@ function initBestiaryModule(){
   const monsters=DM_TOOL_DATA.monsters.map(monster=>({monster,cr:R.crValue(monster),xp:R.monsterXp(monster),ac:Number((monster.statBlock||'').match(/\\bAC\\s+(\\d+)/i)?.[1]||0),hp:Number((monster.statBlock||'').match(/\\bHP\\s+(\\d+)/i)?.[1]||0)})).sort((a,b)=>R.numericCr(a.cr)-R.numericCr(b.cr)||a.monster.name.localeCompare(b.monster.name,'es'));
   const crs=[...new Set(monsters.map(x=>x.cr))].sort((a,b)=>R.numericCr(a)-R.numericCr(b));
   $('#bestiaryCr').innerHTML='<option value="">Todos los VD</option>'+crs.map(x=>'<option value="'+esc(x)+'">VD '+esc(x)+'</option>').join('');
-  const render=()=>{
+  const renderBestiary=()=>{
    const q=$('#bestiarySearch').value.trim().toLocaleLowerCase('es'),cr=$('#bestiaryCr').value;
    const list=monsters.filter(x=>(!q||(x.monster.name+' '+x.monster.group+' '+x.monster.description).toLocaleLowerCase('es').includes(q))&&(!cr||x.cr===cr));
    $('#bestiaryCount').textContent=list.length+' de '+monsters.length+' criaturas';
    $('#bestiaryResults').innerHTML=list.slice(0,120).map((x,i)=>'<details class="bestiary-entry"><summary><span><b>'+esc(x.monster.name)+'</b><small>VD '+esc(x.cr)+' · '+x.xp.toLocaleString('es-CL')+' PX · CA '+(x.ac||'—')+' · PG '+(x.hp||'—')+'</small></span><button class="module-btn bestiary-token" data-bestiary-token="'+i+'" type="button">Añadir token</button></summary><div class="bestiary-description">'+(x.monster.description?'<p>'+esc(x.monster.description)+'</p>':'')+'<pre>'+esc(x.monster.statBlock||'Sin bloque de estadísticas disponible.')+'</pre></div></details>').join('')||'<p>No hay criaturas que coincidan con esos filtros.</p>';
    $('#bestiaryResults').querySelectorAll('[data-bestiary-token]').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const item=list[+b.dataset.bestiaryToken];if(!item)return;const layer=scene().layers.find(x=>x.kind==='Tokens')||scene().layers[selectedLayer]||scene().layers[0];layer.items.push({type:'token',name:item.monster.name,hp:item.hp,maxHp:item.hp,ac:item.ac,foe:true,x:50+Math.random()*12,y:42+Math.random()*16});layer.visible=true;render();persist();toast(item.monster.name+' añadido a la escena.')});
   };
-  $('#bestiarySearch').oninput=render;$('#bestiaryCr').onchange=render;render();
+  $('#bestiarySearch').oninput=renderBestiary;$('#bestiaryCr').onchange=renderBestiary;renderBestiary();
  })();
 }
 function initEncounterModule(){
