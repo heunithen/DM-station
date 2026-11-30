@@ -148,29 +148,28 @@ async function makeD20Die() {
       object.castShadow = false;
       object.receiveShadow = false;
       const materials = Array.isArray(object.material) ? object.material : [object.material];
-      const cleanMaterials = materials.map(sourceMaterial => {
-        // Keep the model's base color and geometry, but remove image-based
-        // surface maps so the die reads as a clean, uniformly shaded object.
-        const material = new THREE.MeshPhysicalMaterial({
-          color: sourceMaterial.color?.clone() ?? new THREE.Color(0x292929),
-          vertexColors: sourceMaterial.vertexColors ?? false,
-          roughness: 0.32,
-          metalness: 0.16,
-          clearcoat: 0.38,
-          clearcoatRoughness: 0.24,
-          side: sourceMaterial.side ?? THREE.FrontSide,
-          flatShading: false
-        });
-        material.name = sourceMaterial.name || 'Dice+ clean physical material';
+      const diceMaterials = materials.map(sourceMaterial => {
+        // Preserve the GLB's authored texture: it carries the white numerals
+        // and gold detailing. Refine only the physical response of the surface.
+        const material = sourceMaterial.clone();
+        material.color?.set(0xffffff);
+        if ('roughness' in material) material.roughness = 0.34;
+        if ('metalness' in material) material.metalness = 0.22;
+        if ('clearcoat' in material) material.clearcoat = 0.42;
+        if ('clearcoatRoughness' in material) material.clearcoatRoughness = 0.22;
+        if ('emissive' in material) {
+          material.emissive.set(0x000000);
+          material.emissiveIntensity = 0;
+        }
         material.needsUpdate = true;
         return material;
       });
-      object.material = Array.isArray(object.material) ? cleanMaterials : cleanMaterials[0];
+      object.material = Array.isArray(object.material) ? diceMaterials : diceMaterials[0];
     }
   });
   const group = new THREE.Group();
   group.add(model);
-  group.scale.setScalar(0.91);
+  group.scale.setScalar(1.183); // 30% larger than the previous 0.91 scale.
   group.userData.item = { sides: 20, model: true };
   return group;
 }
