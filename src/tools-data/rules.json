@@ -4788,7 +4788,7 @@
   {
     "name": "Malla de Ifrit",
     "category": "Equipo",
-    "description": "legendaria (requiere sintonización)\n\nMientras lleves esta armadura, obtendrás un bonificador\nde +3 a la clase de armadura, tendrás inmunidad al daño\nde fuego y conocerás el idioma primordial. Además, puedes estar de pie y andar sobre roca fundida como si fuera\nterreno firme.\n\nTipo: Arma\nPrecio: —\nPeso: —",
+    "description": "Mientras lleves esta armadura, obtendrás un bonificador\nde +3 a la clase de armadura, tendrás inmunidad al daño\nde fuego y conocerás el idioma primordial. Además, puedes estar de pie y andar sobre roca fundida como si fuera\nterreno firme.\n\nTipo: Arma\nPrecio: —\nPeso: —",
     "source": "Guía del Dungeon Master 2024"
   },
   {
@@ -7116,7 +7116,7 @@
   {
     "name": "Vara del pacto",
     "category": "Equipo",
-    "description": "(requiere sintonización por parte de un brujo)\n\nMientras sostienes esta vara, obtienes un bonificador\na las tiradas de ataque de conjuro y a las CD de las tiradas\nde salvación de tus conjuros de brujo. El bonificador\ndepende de la rareza de la vara.\n\nAdemás, mientras sostienes la vara, puedes emplear una\nacción de magia para recuperar un espacio de conjuro.\nNo podrás volver a utilizar esta propiedad hasta que\nfinalices un descanso largo.\n\nTipo: Vara\nPrecio: —\nPeso: —",
+    "description": "Mientras sostienes esta vara, obtienes un bonificador\na las tiradas de ataque de conjuro y a las CD de las tiradas\nde salvación de tus conjuros de brujo. El bonificador\ndepende de la rareza de la vara.\n\nAdemás, mientras sostienes la vara, puedes emplear una\nacción de magia para recuperar un espacio de conjuro.\nNo podrás volver a utilizar esta propiedad hasta que\nfinalices un descanso largo.\n\nTipo: Vara\nPrecio: —\nPeso: —",
     "source": "Guía del Dungeon Master 2024"
   },
   {
@@ -7326,7 +7326,7 @@
   {
     "name": "Vengadora sagrada",
     "category": "Equipo",
-    "description": "legendaria (requiere sintonización por parte de un paladín)\nRecibes un bonificador de +3 a las tiradas de ataque y de\ndaño que hagas con esta arma mágica. Cuando aciertes\na un infernal o muerto viviente con ella, esa criatura\nrecibirá 2d10 de daño radiante adicional.\n\nMientras empuñes el arma desenvainada, esta crea\nuna emanación de 3 m que se origina en ti. Tú y todas\nlas criaturas amistosas contigo dentro de la emanación\ntendréis ventaja en las tiradas de salvación contra\nconjuros y otros efectos mágicos. Si tienes 17 o más\nniveles en la clase paladín, el tamaño de la emanación\naumentará a 9 m.\n\nTipo: Arma\nPrecio: —\nPeso: —",
+    "description": "Recibes un bonificador de +3 a las tiradas de ataque y de\ndaño que hagas con esta arma mágica. Cuando aciertes\na un infernal o muerto viviente con ella, esa criatura\nrecibirá 2d10 de daño radiante adicional.\n\nMientras empuñes el arma desenvainada, esta crea\nuna emanación de 3 m que se origina en ti. Tú y todas\nlas criaturas amistosas contigo dentro de la emanación\ntendréis ventaja en las tiradas de salvación contra\nconjuros y otros efectos mágicos. Si tienes 17 o más\nniveles en la clase paladín, el tamaño de la emanación\naumentará a 9 m.\n\nTipo: Arma\nPrecio: —\nPeso: —",
     "source": "Guía del Dungeon Master 2024"
   },
   {
