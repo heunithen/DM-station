@@ -405,7 +405,7 @@ function initBestiaryModule(){
   const unique=(key)=>[...new Set(monsters.map(x=>x[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
   const fill=(id,label,values)=>$('#'+id).innerHTML='<option value="">'+label+'</option>'+values.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
   fill('bestiaryCr','Todos los VD',[...new Set(monsters.map(x=>x.cr))].sort((a,b)=>R.numericCr(a)-R.numericCr(b)));
-  fill('bestiaryGroup','Todos los grupos',unique('monster').map(x=>x.group).filter((v,i,a)=>v&&a.indexOf(v)===i).sort());
+  fill('bestiaryGroup','Todos los grupos',[...new Set(monsters.map(x=>x.monster.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')));
   fill('bestiarySize','Todos los tamaños',unique('size'));
   fill('bestiaryType','Todos los tipos',unique('type'));
   let filteredMonsters=[];
