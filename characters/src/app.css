@@ -1,0 +1,131 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&display=swap');
+@import './styles/tokens.css';
+
+*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#20212c 0,#171821 38%,#171821 75%)}button,input,textarea{font:inherit}button{cursor:pointer}::selection{background:#a78bfa;color:#ffffff}
+.app-shell{max-width:1180px;margin:auto;padding:0 28px}.topbar{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}.brand{display:flex;gap:12px;align-items:center;color:#b6b2c8;text-decoration:none}.brand-icon{display:block;width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:7px}.brand strong,.brand small{display:block;letter-spacing:.12em}.brand strong{font-size:12px}.brand small{font-size:9px;color:#b6b2c8;margin-top:5px}.topbar nav{display:flex;gap:8px}.topbar nav button,.secondary{background:#171821;border:1px solid #514467;color:#b6b2c8;padding:10px 15px;border-radius:7px}.topbar nav button.active{background:#a78bfa;color:#ffffff;border-color:#a78bfa}
+.main{padding:48px 0 70px;max-width:960px;margin:auto}.eyebrow{font-size:10px;letter-spacing:.16em;color:#a78bfa;font-weight:700}.eyebrow span{color:#b6b2c8;margin-left:12px}h1{font:400 clamp(34px,5vw,54px) 'Libre Baskerville',serif;margin:14px 0 10px;color:#b6b2c8}h1 em{color:#a78bfa}.intro{color:#b6b2c8;line-height:1.7;max-width:720px;margin:0 0 28px}.connection{font-size:11px;color:#b6b2c8;margin-bottom:20px;display:flex;align-items:center;gap:8px}.connection>span{width:7px;height:7px;border-radius:50%;background:#20212c}.connection>span.connected{background:#a78bfa}
+.panel{background:#171821;border:1px solid #20212c;border-radius:12px;padding:26px;margin:18px 0}.form-panel{max-width:850px}.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.section-heading h2,.panel h2{font:400 22px 'Libre Baskerville',serif;margin:6px 0 0}.free-tag,.count{font-size:11px;color:#b6b2c8;border:1px solid #514467;border-radius:30px;padding:7px 11px}.subheading{margin:28px 0 12px;padding-top:20px;border-top:1px solid #20212c}.subheading h2{font-size:19px}
+label{display:block;color:#b6b2c8;font-size:12px;font-weight:600;margin:15px 0}input,textarea{display:block;width:100%;margin-top:8px;padding:12px 13px;background:#171821;border:1px solid #20212c;border-radius:7px;color:#b6b2c8;outline:none;font-size:13px}input:focus,textarea:focus{border-color:#a78bfa}textarea{resize:vertical;line-height:1.55}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ability-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ability{background:#171821;border:1px solid #20212c;border-radius:8px;padding:12px;margin:0}.ability span{font-size:11px;color:#a78bfa}.ability input{margin-top:7px}.hint,.muted{font-size:12px;line-height:1.65;color:#b6b2c8}.actions{display:flex;justify-content:space-between;gap:12px;margin-top:24px}.primary{background:#a78bfa;border:1px solid #a78bfa;color:#ffffff;padding:12px 18px;border-radius:7px;font-weight:700}.primary:hover{background:#a78bfa}.full{width:100%;margin-top:12px}.saved{margin-top:40px}.saved h2{font:400 23px 'Libre Baskerville',serif;margin:6px 0}.character-grid,.monster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.character-card,.monster-card{background:#171821;border:1px solid #20212c;border-radius:9px;padding:16px}.character-card{display:grid;grid-template-columns:30px 1fr;gap:10px}.card-symbol{font-size:24px;color:#a78bfa}.character-card h3,.monster-card h3{margin:2px 0 6px;font-size:15px}.character-card p,.monster-card p{font-size:11px;color:#b6b2c8;line-height:1.55;margin:4px 0}.card-actions{grid-column:2;display:flex;gap:8px}.card-actions button,.danger-text{background:none;border:0;color:#a78bfa;font-size:11px;padding:4px 0}.danger-text{color:#a78bfa}.monster-panel{margin-top:24px}.monster-top{display:flex;justify-content:space-between;align-items:center}.monster-stats{display:flex;gap:16px;padding:10px 0;color:#b6b2c8;font-size:11px}.monster-stats b{color:#b6b2c8}.toast{position:fixed;bottom:20px;right:20px;background:#20212c;border:1px solid #514467;color:#b6b2c8;padding:13px 18px;border-radius:8px}footer{border-top:1px solid #ffffff18;padding:20px 0 28px;display:flex;justify-content:space-between;color:#b6b2c8;font-size:9px;letter-spacing:.12em}
+@media(max-width:650px){.app-shell{padding:0 16px}.topbar{height:auto;min-height:76px;gap:12px;align-items:flex-start;padding:16px 0;flex-direction:column}.topbar nav{width:100%}.topbar nav button{flex:1;padding:9px 5px;font-size:11px}.main{padding-top:30px}.panel{padding:18px}.two{grid-template-columns:1fr;gap:0}.ability-grid{grid-template-columns:repeat(2,1fr)}footer{gap:12px;flex-direction:column}}
+
+.player-tabs{display:flex;gap:8px;margin:0 0 16px}.player-tabs button{background:#171821;border:1px solid #514467;color:#b6b2c8;padding:11px 22px;border-radius:7px}.player-tabs button.active{background:#a78bfa;border-color:#a78bfa;color:#ffffff}
+.import-row{display:flex;align-items:center;gap:14px;margin:0 0 14px}.import-row .hint{margin:0}.import-box{background:#171821;border:1px solid #514467;border-radius:8px;padding:14px;margin-bottom:18px}
+.dice-status{margin-left:auto;color:#b6b2c8}.dice-status.connected{color:#a78bfa}
+.rolls-panel,.roll-history{max-width:850px}.roll-entry{padding:14px 0;border-top:1px solid #20212c}.roll-entry-top{display:flex;justify-content:space-between;gap:12px}.roll-entry-top strong{font-size:13px;color:#b6b2c8}.roll-entry-top span,.roll-entry p{font-size:10px;color:#b6b2c8}.roll-entry p{margin:7px 0}.roll-result{display:flex;align-items:center;gap:12px}.roll-result b{font:700 24px 'Libre Baskerville',serif;color:#a78bfa}.roll-result span{font-size:11px;color:#b6b2c8}
+select{display:block;width:100%;margin-top:8px;padding:12px 13px;background:#171821;border:1px solid #20212c;border-radius:7px;color:#b6b2c8;font:inherit;font-size:13px}select:focus{outline:1px solid #a78bfa}.primary:disabled{opacity:.5;cursor:not-allowed}
+
+.gm-tabs{margin-top:20px}.monster-source{margin-top:12px;padding-top:10px;border-top:1px solid #20212c;color:#b6b2c8;font-size:11px}.monster-source summary{cursor:pointer;color:#b6b2c8}.monster-source pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55;margin-top:10px;color:#b6b2c8}
+
+.character-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.character-tabs button{min-width:0;padding:11px 8px;font-size:12px;white-space:nowrap}
+@media(max-width:650px){.character-tabs{grid-template-columns:repeat(4,minmax(112px,1fr));overflow-x:auto;padding-bottom:6px}.character-tabs button{font-size:11px;padding:10px 7px}}
+
+.add-trait{margin:0 0 18px}.trait-editor{background:#171821;border:1px solid #514467;border-radius:9px;padding:16px;margin:14px 0}.trait-editor-head{display:flex;justify-content:space-between;align-items:center;color:#b6b2c8;font-size:12px}.trait-editor label{margin:12px 0}.traits-preview{border-top:1px solid #20212c;margin-top:26px;padding-top:22px}.trait-group{margin-top:18px}.trait-group h3{font:400 17px 'Libre Baskerville',serif;color:#b6b2c8;margin:0 0 8px}.trait-view{padding:12px 0;border-top:1px solid #20212c}.trait-view strong{font-size:13px;color:#b6b2c8}.trait-view p{white-space:pre-wrap;font-size:12px;line-height:1.6;color:#b6b2c8;margin:7px 0 0}.trait-level{margin-left:10px;color:#a78bfa;font-size:10px}
+
+
+/* Tema global: una única capa de contraste para toda la aplicación. */
+html,
+body {
+  background: var(--color-background) !important;
+  color: var(--color-text) !important;
+}
+
+body {
+  background: radial-gradient(ellipse at 50% 0%, #18343a 0, #171821 42%, var(--color-background) 100%) !important;
+}
+
+::selection {
+  background: var(--color-accent) !important;
+  color: #171821 !important;
+}
+
+.topbar {
+  background: #171821 !important;
+  border-color: var(--color-border) !important;
+}
+
+.brand small,
+.intro,
+.connection,
+.hint,
+.muted,
+.monster-source,
+.character-card p,
+.monster-card p,
+.roll-entry-top span,
+.roll-entry p,
+.trait-view p {
+  color: var(--color-text-muted) !important;
+}
+
+.brand-mark,
+.eyebrow,
+.card-symbol,
+.roll-result b,
+.trait-group h3 {
+  color: var(--color-accent) !important;
+}
+
+.panel,
+.character-card,
+.monster-card,
+.trait-editor,
+.import-box,
+.ability,
+.rolls-panel,
+.roll-history {
+  background: var(--color-surface) !important;
+  color: var(--color-text) !important;
+  border: 1px solid var(--color-border-accent) !important;
+}
+
+input,
+textarea,
+select {
+  background: var(--color-background) !important;
+  color: var(--color-text) !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+button,
+.secondary,
+.topbar nav button,
+.player-tabs button {
+  background: var(--color-surface-raised) !important;
+  color: var(--color-text-muted) !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+button.active,
+.topbar nav button.active,
+.player-tabs button.active,
+.primary,
+button.primary {
+  background: var(--color-accent) !important;
+  color: #171821 !important;
+  border-color: var(--color-accent) !important;
+}
+
+.roll-entry,
+.trait-view,
+.traits-preview,
+.subheading {
+  border-color: var(--color-border) !important;
+}
+
+.toast {
+  background: var(--color-surface-raised) !important;
+  color: var(--color-text) !important;
+  border-color: var(--color-accent-strong) !important;
+}
+
+/* El retrato del personaje se muestra únicamente en la cabecera de la hoja. */
+.nautical-sheet .portrait-frame {
+  display:none!important;
+}
+.nautical-sheet .nautical-header .portrait-frame {
+  display:grid!important;
+}
+
+/* Las competencias ya concedidas permanecen visibles, pero no se pueden volver a elegir. */
+.builder-choice-blocked{opacity:.42;cursor:not-allowed}

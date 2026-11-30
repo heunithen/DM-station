@@ -1,29 +1,41 @@
 # DM Station
 
-Prototipo visual 0.1 de una estación de trabajo para Dungeon Masters, pensada para campañas presenciales.
+DM Station es una estación de trabajo para dirigir campañas presenciales de D&D. Permite organizar campañas y escenas, preparar material de referencia y gestionar personajes desde una interfaz integrada.
 
-## Estado
+## Módulo de personajes D&D 2024
 
-Esta primera versión es una maqueta interactiva para validar navegación, jerarquía y dirección visual. Todavía no implementa almacenamiento real de campañas, sincronización de personajes ni conexión con reglas o bestiario.
+La aplicación de personajes se encuentra en `characters/` y está construida con Svelte y Vite. Incluye:
 
-## Ejecutar en Kubuntu
+- Creador de personajes compatible con las reglas de D&D 2024.
+- Biblioteca local para crear, consultar, editar y eliminar personajes.
+- Persistencia en el navegador mediante IndexedDB.
+- Borradores del creador guardados localmente.
+- Galerías de retratos, especies y clases alojadas en el propio repositorio.
+- Imágenes subidas por el usuario almacenadas en la ficha local.
+- Comunicación de tiradas con el módulo de dados de DM Station mediante `postMessage`.
 
-No requiere instalación ni dependencias:
+La rama `feature/dnd2024-character-integration` contiene el desarrollo de esta integración. Su publicación depende del flujo de despliegue configurado para la rama correspondiente.
 
-1. Clona el repositorio.
-2. Abre `index.html` en Firefox o Chromium.
+## Desarrollo local
 
-Para trabajar en la interfaz, basta editar el HTML y recargar el navegador.
+La interfaz principal puede abrirse desde `index.html`.
 
-## Funciones demostrativas
+Para desarrollar y validar el módulo de personajes:
 
-- Biblioteca de campañas.
-- Creación local de campañas (se guarda en el navegador mediante localStorage).
-- Espacio de campaña con navegación lateral.
-- Vistas conceptuales de personajes, escenas, encuentros, bestiario, conjuros, reglas y mapas.
-- Búsqueda de muestra y tiradas de dados.
+```bash
+cd characters
+npm install
+npm run check
+npm test
+npm run build
+```
 
-## Dirección del proyecto
+La compilación de Vite genera los archivos de distribución del módulo en `dist/characters` cuando se ejecuta con la configuración de publicación del repositorio.
 
-Aplicación de escritorio multiplataforma (objetivo: Tauri), con campañas como eje organizador. Preparada para dirigir partidas presenciales: el mapa y la grilla son referencias para la mesa física, no un VTT.
+## Arquitectura
 
+DM Station está diseñada como una aplicación de escritorio multiplataforma, con Tauri como objetivo de empaquetado. El mapa y la cuadrícula sirven como referencias visuales para la mesa física; la aplicación no pretende sustituir a un VTT.
+
+## Validación automatizada
+
+El workflow `Character app validation` valida el módulo de personajes cuando se ejecuta en el contexto de integración configurado. Incluye comprobaciones de tipos y componentes Svelte, pruebas de persistencia CRUD con IndexedDB, pruebas de navegador con Chromium y compilación de Vite. La comunicación de tiradas dentro del panel integrado requiere además una comprobación manual.

@@ -1,0 +1,8 @@
+.character-library{position:fixed;inset:0;z-index:40;overflow:auto;font-family:Inter,system-ui,sans-serif}
+.character-library .primary{background:#7251a8;border:1px solid #8b6abd;color:#fff;border-radius:6px;padding:10px 14px;font-size:11px;font-weight:650;cursor:pointer}
+.character-library .primary:hover{background:#8663bb}
+.character-library .danger-text{background:transparent;border:0;color:#d68b98;font-size:11px;cursor:pointer}
+.local-portrait-upload{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #55476e;border-radius:6px;background:#30283f;color:#e8e1f7;font-size:11px;cursor:pointer}
+.local-portrait-upload input{max-width:180px;color:#c9c3d5;font-size:10px}
+.character-library-header .sheet-kicker{font-size:9px;letter-spacing:2px;color:#b49ae8}
+.character-library .muted{color:#aaa8ba}

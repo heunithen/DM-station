@@ -1,7 +1,7 @@
 name: Deploy preview to GitHub Pages
 on:
   push:
-    branches: [main]
+    branches: [main, feature/dnd2024-character-integration]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,10 +21,32 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build character application
+        working-directory: characters
+        run: |
+          npm install
+          npm run build
+      - name: Assemble DM Station site
+        run: |
+          mkdir -p dist/src/tools-data dist/src/characters/data
+          cp index.html dist/index.html
+          mkdir -p dist/assets
+          cp assets/dice3d.js dist/assets/dice3d.js
+          cp src/tools-data/encounter-rules.js dist/src/tools-data/encounter-rules.js
+          cp src/tools-data/monsters.json dist/src/tools-data/monsters.json
+          cp src/tools-data/rules.json dist/src/tools-data/rules.json
+          cp src/characters/data/spells.json dist/src/characters/data/spells.json
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
