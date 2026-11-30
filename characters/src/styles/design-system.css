@@ -99,17 +99,17 @@ small{line-height:1.4}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
-/* Legibilidad: sustituye microtexto heredado por tamaños cómodos sin alterar iconos. */
-:where(.builder-panel>.section-heading .count,.builder-step-track b,.builder-step-track small){font-size:.75rem;line-height:1.4;letter-spacing:.02em}
-:where(.builder-panel>h4,.builder-panel label:not(.builder-class-card):not(.builder-checkbox),.builder-actions button){font-size:.8125rem;line-height:1.45}
-:where(.builder-panel .builder-class-card-heading>span,.builder-panel .builder-class-meta>span,.builder-panel .builder-class-meta>strong){font-size:.75rem;line-height:1.4}
-:where(.builder-panel .builder-class-description,.builder-panel .builder-ability-card,.builder-panel .builder-checkbox>span){font-size:.875rem;line-height:1.5}
-:where(.builder-panel .builder-ability-card small){font-size:.8125rem;line-height:1.45}
-:where(.spell-source,.monster-source,.monster-combat-grid small,.monster-info-item small,.monster-entry strong,.monster-info-item strong){font-size:.75rem;line-height:1.45}
-:where(.attributes-section .stat-label,.nautical-quick-stats>.quick-stats-row>div>span,.character-sheet .skill-column-labels){font-size:.75rem;line-height:1.4}
-:where(.roster-stat-control>span,.roster-stat-control small,.layers-panel .layer-item-info small,.layers-panel .layer-item-actions button,.layers-panel .layers-toolbar label){font-size:.75rem;line-height:1.4}
-:where(.character-library-header .sheet-kicker){font-size:.7rem;line-height:1.4}
-:where(.combatant-card .combat-damage-tools button,.combatant-card .combat-action-row button){font-size:.75rem;line-height:1.35}
-:where(.brand small){font-size:.7rem;letter-spacing:.1em}
-:where(.section-heading h2,.panel h2){text-wrap:balance}
-:where(.builder-panel p,.character-card p,.monster-card p,.trait-view p,.spell-description,.monster-description){max-width:72ch}
+/* Legibilidad: tamaños mínimos explícitos para los textos heredados más pequeños. */
+.builder-panel>.section-heading .count,.builder-step-track b,.builder-step-track small{font-size:.75rem!important;line-height:1.4;letter-spacing:.02em}
+.builder-panel>h4,.builder-panel label:not(.builder-class-card):not(.builder-checkbox),.builder-actions button{font-size:.8125rem!important;line-height:1.45}
+.builder-panel .builder-class-card-heading>span,.builder-panel .builder-class-meta>span,.builder-panel .builder-class-meta>strong{font-size:.75rem!important;line-height:1.4}
+.builder-panel .builder-class-description,.builder-panel .builder-ability-card,.builder-panel .builder-checkbox>span{font-size:.875rem!important;line-height:1.5}
+.builder-panel .builder-ability-card small{font-size:.8125rem!important;line-height:1.45}
+.spell-source,.monster-source,.monster-combat-grid small,.monster-info-item small,.monster-entry strong,.monster-info-item strong{font-size:.75rem!important;line-height:1.45}
+.attributes-section .stat-label,.nautical-quick-stats>.quick-stats-row>div>span,.character-sheet .skill-column-labels{font-size:.75rem!important;line-height:1.4}
+.roster-stat-control>span,.roster-stat-control small,.layers-panel .layer-item-info small,.layers-panel .layer-item-actions button,.layers-panel .layers-toolbar label{font-size:.75rem!important;line-height:1.4}
+.character-library-header .sheet-kicker{font-size:.7rem!important;line-height:1.4}
+.combatant-card .combat-damage-tools button,.combatant-card .combat-action-row button{font-size:.75rem!important;line-height:1.35}
+.brand small{font-size:.7rem!important;letter-spacing:.1em}
+.section-heading h2,.panel h2{text-wrap:balance}
+.builder-panel p,.character-card p,.monster-card p,.trait-view p,.spell-description,.monster-description{max-width:72ch}
