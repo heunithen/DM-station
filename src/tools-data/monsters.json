@@ -924,7 +924,7 @@
     "printedPage": 351,
     "cr": "1/4 (XP 50; PB +2)",
     "description": "",
-    "statBlock": "SNAKE\nLarge Beast, Unaligned\nAC 13 Initiative +2 (12)\nHP 13 (2d10 + 2)\nSpeed 30 ft., Swim 30 ft.\nSTR 15 (+2); Save +2\nDEX 14 (+2); Save +2\nCON 12 (+1); Save +1\nINT 1 (-5); Save -5\nWIS 10 (+0); Save +0\nCHA 3 (-4); Save -4\nSkills Perception +2, Stealth +4\nSenses Blindsight 10 ft.; Passive Perception 12\nLanguages None\nCR 1/4 (XP 50; PB +2)\nACTIONS\nBite. Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2)\nPiercing damage.\nConstrict. Strength Saving Throw: DC 12, one Medium\nor smaller creature the snake can see within 5 feet. Failure: 7 (3d4) Bludgeoning damage, and the target has\nthe Grappled condition (escape DC 12)."
+    "statBlock": "Large Beast, Unaligned\nAC 13 Initiative +2 (12)\nHP 13 (2d10 + 2)\nSpeed 30 ft., Swim 30 ft.\nSTR 15 (+2); Save +2\nDEX 14 (+2); Save +2\nCON 12 (+1); Save +1\nINT 1 (-5); Save -5\nWIS 10 (+0); Save +0\nCHA 3 (-4); Save -4\nSkills Perception +2, Stealth +4\nSenses Blindsight 10 ft.; Passive Perception 12\nLanguages None\nCR 1/4 (XP 50; PB +2)\nACTIONS\nBite. Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2)\nPiercing damage.\nConstrict. Strength Saving Throw: DC 12, one Medium\nor smaller creature the snake can see within 5 feet. Failure: 7 (3d4) Bludgeoning damage, and the target has\nthe Grappled condition (escape DC 12)."
   },
   {
     "name": "Copper Dragon Wyrmling",
