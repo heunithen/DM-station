@@ -1,41 +1,31 @@
 # DM Station
 
-DM Station es una estación de trabajo para dirigir campañas presenciales de D&D. Permite organizar campañas y escenas, preparar material de referencia y gestionar personajes desde una interfaz integrada.
+DM Station publica una única aplicación oficial: la versión avanzada de gestión y creación de personajes D&D 2024.
 
-## Módulo de personajes D&D 2024
+## Aplicación oficial
 
-La aplicación de personajes se encuentra en `characters/` y está construida con Svelte y Vite. Incluye:
+La aplicación se desarrolla en `characters/` con Svelte y Vite. Incluye:
 
 - Creador de personajes compatible con las reglas de D&D 2024.
 - Biblioteca local para crear, consultar, editar y eliminar personajes.
 - Persistencia en el navegador mediante IndexedDB.
 - Borradores del creador guardados localmente.
-- Galerías de retratos, especies y clases alojadas en el propio repositorio.
+- Galerías locales de retratos, especies y clases.
 - Imágenes subidas por el usuario almacenadas en la ficha local.
-- Comunicación de tiradas con el módulo de dados de DM Station mediante `postMessage`.
+- Comunicación de tiradas con el módulo de dados mediante `postMessage`.
 
-La rama `feature/dnd2024-character-integration` contiene el desarrollo de esta integración. Su publicación depende del flujo de despliegue configurado para la rama correspondiente.
+La publicación de GitHub Pages compila esta aplicación directamente en la raíz del sitio. La interfaz antigua de workspace ya no forma parte del sitio publicado ni del flujo de despliegue.
 
 ## Desarrollo local
 
-La interfaz principal puede abrirse desde `index.html`.
-
-Para desarrollar y validar el módulo de personajes:
-
 ```bash
 cd characters
-npm install
+npm ci
 npm run check
 npm test
 npm run build
 ```
 
-La compilación de Vite genera los archivos de distribución del módulo en `dist/characters` cuando se ejecuta con la configuración de publicación del repositorio.
+## Publicación
 
-## Arquitectura
-
-DM Station está diseñada como una aplicación de escritorio multiplataforma, con Tauri como objetivo de empaquetado. El mapa y la cuadrícula sirven como referencias visuales para la mesa física; la aplicación no pretende sustituir a un VTT.
-
-## Validación automatizada
-
-El workflow `Character app validation` valida el módulo de personajes cuando se ejecuta en el contexto de integración configurado. Incluye comprobaciones de tipos y componentes Svelte, pruebas de persistencia CRUD con IndexedDB, pruebas de navegador con Chromium y compilación de Vite. La comunicación de tiradas dentro del panel integrado requiere además una comprobación manual.
+Cada cambio en `main` valida y compila `characters/`, y publica exclusivamente el resultado de esa compilación en GitHub Pages.
