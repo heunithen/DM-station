@@ -147,6 +147,19 @@ async function makeD20Die() {
       object.frustumCulled = false;
       object.castShadow = false;
       object.receiveShadow = false;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      const brighterMaterials = materials.map(sourceMaterial => {
+        const material = sourceMaterial.clone();
+        if ('metalness' in material) material.metalness = Math.min(material.metalness, 0.28);
+        if ('roughness' in material) material.roughness = Math.max(material.roughness, 0.38);
+        if ('emissive' in material) {
+          material.emissive.set(0x292929);
+          material.emissiveIntensity = 0.42;
+        }
+        material.needsUpdate = true;
+        return material;
+      });
+      object.material = Array.isArray(object.material) ? brighterMaterials : brighterMaterials[0];
     }
   });
   const group = new THREE.Group();
@@ -184,17 +197,18 @@ export async function render(container, items, onComplete, onError) {
   renderer.setSize(width, height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.82;
+  renderer.toneMappingExposure = 1.02;
   renderer.domElement.className = 'dice-3d-canvas';
   renderer.domElement.setAttribute('aria-label', 'Dados tridimensionales animados');
   container.replaceChildren(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.62));
-  const keyLight = new THREE.DirectionalLight(0xfff0d8, 1.65);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x777b88, 1.25));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
   keyLight.position.set(-3, 5, 6); scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight(0xffffff, 0.48);
+  const fillLight = new THREE.DirectionalLight(0xdce8ff, 0.82);
   fillLight.position.set(4, 1, 3); scene.add(fillLight);
-  const rimLight = new THREE.DirectionalLight(0xc18a2c, 0.72);
+  const rimLight = new THREE.DirectionalLight(0xffffff, 0.42);
   rimLight.position.set(2, -3, -4); scene.add(rimLight);
 
   const grid = items.length > 5;
