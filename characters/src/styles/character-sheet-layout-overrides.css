@@ -42,7 +42,7 @@
   .character-sheet>.ddb-section-nav button{flex:0 0 auto;width:100%;min-height:38px;padding:.55rem .65rem;border:0;border-left:3px solid transparent;border-radius:3px;background:transparent;color:#b5bec3;text-align:left;font:600 .76rem/1.25 system-ui,sans-serif;white-space:normal}
   .character-sheet>.ddb-section-nav button.active{border-left-color:#5fe6e0;background:#0f1e26;color:#ffffff}
   .character-sheet>.ddb-section-nav button:hover{background:#0f1e26}
-  .character-sheet>.sheet-grid,.character-sheet>.progression-panel,.character-sheet>.spellbook-panel,.character-sheet>.custom-rolls,.character-sheet>.rules-panel,.character-sheet>.ddb-content-panel{grid-column:2;min-width:0}
+  .character-sheet>.sheet-grid,.character-sheet>.progression-panel,.character-sheet>.spellbook-panel,.character-sheet>.custom-rolls,.character-sheet>.ddb-content-panel{grid-column:2;min-width:0}
   .character-sheet>.sheet-grid{grid-template-columns:minmax(0,1fr);align-content:start}
   .character-sheet>.sheet-grid .sheet-section{min-width:0}
   .ddb-content-panel{padding:1rem;border:1px solid #13262e;border-radius:7px;background:#0f1e26;color:#ffffff}
@@ -53,7 +53,7 @@
     .character-sheet{grid-template-columns:minmax(0,1fr);row-gap:.7rem}
     .character-sheet>.ddb-section-nav{grid-column:1;position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
     .character-sheet>.ddb-section-nav button{min-height:42px}
-    .character-sheet>.sheet-grid,.character-sheet>.progression-panel,.character-sheet>.spellbook-panel,.character-sheet>.custom-rolls,.character-sheet>.rules-panel,.character-sheet>.ddb-content-panel{grid-column:1}
+    .character-sheet>.sheet-grid,.character-sheet>.progression-panel,.character-sheet>.spellbook-panel,.character-sheet>.custom-rolls,.character-sheet>.ddb-content-panel{grid-column:1}
     .sheet-quick-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
 
@@ -63,7 +63,7 @@
   .character-sheet>.sheet-banner,.character-sheet>.sheet-quick-stats,
   .character-sheet>.sheet-grid,.character-sheet>.progression-panel,
   .character-sheet>.spellbook-panel,.character-sheet>.custom-rolls,
-  .character-sheet>.rules-panel,.character-sheet>.ddb-content-panel{grid-column:auto!important;grid-row:auto!important;min-width:0}
+  .character-sheet>.ddb-content-panel{grid-column:auto!important;grid-row:auto!important;min-width:0}
   .character-sheet>.sheet-grid.continuous-sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;align-items:start}
   .continuous-sheet-grid>.attributes-section{grid-column:1/-1}
   .continuous-sheet-grid>.combat-section{grid-column:span 1}
@@ -80,9 +80,6 @@
  
 
 
-  .rules-panel .rule-card,.rules-panel .rule-description,.rules-panel .rule-details,.rules-panel .rule-source{color:#fff!important}
-  .rules-panel .rule-card{background:#13262e!important}
-  .rules-panel .rule-description{white-space:pre-wrap}
   /* La hoja mantiene dos columnas superiores: habilidades y acciones.
      El contenido con pestañas ocupa todo el ancho en una fila inferior. */
   /* Se conserva la distribución original de la ficha: habilidades a un lado y contenido por pestañas al otro. */
