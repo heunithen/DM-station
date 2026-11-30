@@ -141,10 +141,11 @@ function createEncounterFromTemplate(available, budget, template, random = Math.
   const pickDistinct = (remaining, excluded = []) => randomItem(
     pool.filter(item => item.xp <= remaining && !excluded.includes(item.monster.name)), random
   );
-  const addBestFit = (candidates) => {
+  const addBestFit = (candidates, slotsRemaining = 1) => {
     const affordable = candidates.filter(item => item.xp > 0 && spent + item.xp <= maximumSpend);
     if (!affordable.length) return false;
-    const ranked = [...affordable].sort((a,b) => Math.abs(budget - (spent + a.xp)) - Math.abs(budget - (spent + b.xp)));
+    const idealCost = (budget - spent) / Math.max(1, slotsRemaining);
+    const ranked = [...affordable].sort((a,b) => Math.abs(idealCost - a.xp) - Math.abs(idealCost - b.xp));
     // Prioriza la compra que deje el total más cerca del 100 %, permitiendo una desviación máxima del 3 %.
     const bestDistance = Math.abs(budget - (spent + ranked[0].xp));
     const finalists = ranked.filter(item => Math.abs(budget - (spent + item.xp)) <= bestDistance + budget * 0.01).slice(0, 3);
@@ -160,8 +161,8 @@ function createEncounterFromTemplate(available, budget, template, random = Math.
   } else if (template === 'duo' || template === 'trio') {
     const count = template === 'duo' ? 2 : 3;
     for (let i=0;i<count;i++) {
-      const candidate = pickDistinct(budget - spent, items.map(item => item.monster.name));
-      if (!candidate || !add(candidate)) break;
+      const distinctAffordable = pool.filter(item => !items.some(existing => existing.monster.name === item.monster.name));
+      if (!addBestFit(distinctAffordable, count - i)) break;
     }
     if (creatures !== count) return {steps,encounter:null};
   } else if (template === 'horde') {
@@ -188,12 +189,12 @@ function createEncounterFromTemplate(available, budget, template, random = Math.
   // posible del 100 %, dentro de una tolerancia de ±3 puntos porcentuales.
   if (template !== 'solo' && template !== 'duo' && template !== 'trio') {
     let safety = 0;
-    while (spent < targetMinimum && safety < 100) {
+    while (spent < targetMinimum && safety < 100 && (template !== 'horde' || creatures < 8)) {
       safety += 1;
       const candidates = template === 'boss_minions'
         ? pool.filter(item => item.xp < bossXp)
         : pool;
-      if (!addBestFit(candidates)) break;
+      if (!addBestFit(candidates, template === 'horde' ? 8 - creatures : 1)) break;
     }
   }
 
