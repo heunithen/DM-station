@@ -476,6 +476,19 @@ async function initRulesModule(){
  const paragraphs=value=>String(value||'').replace(/\r/g,'').split(/\n\s*\n+/).map(x=>x.replace(/\n/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
  const formatRuleDescription=value=>String(value||'').replace(/\r/g,'').split(/\n\s*\n+/).map(block=>{
   const lines=block.split('\n').map(line=>line.trim()).filter(Boolean);
+  const tableAt=lines.findIndex(line=>line.startsWith('INICIO TABLA:'));
+  if(tableAt>=0){
+   const before=lines.slice(0,tableAt);
+   const title=lines[tableAt].replace(/^INICIO TABLA:\s*/,'');
+   const endAt=lines.findIndex((line,index)=>index>tableAt&&line==='FIN TABLA');
+   const tableLines=lines.slice(tableAt+1,endAt>=0?endAt:lines.length);
+   const header=tableLines.find(line=>line.startsWith('COLUMNAS:'));
+   const rows=tableLines.filter(line=>line.startsWith('FILA:')).map(line=>line.replace(/^FILA:\s*/,'').split('|').map(cell=>cell.trim()));
+   const cells=header?header.replace(/^COLUMNAS:\s*/,'').split('|').map(cell=>cell.trim()):[];
+   const table='<p class="rule-table-title"><strong>'+escape(title)+'</strong></p><div class="rule-table-scroll"><table class="rule-inline-table">'+(cells.length?'<thead><tr>'+cells.map(cell=>'<th>'+escape(cell)+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escape(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+   const after=lines.slice(endAt>=0?endAt+1:lines.length);
+   return (before.length?'<p>'+escape(before.join(' '))+'</p>':'')+table+(after.length?'<p>'+escape(after.join(' '))+'</p>':'');
+  }
   const bulletAt=lines.findIndex(line=>line.startsWith('• '));
   if(bulletAt>=0){
    const heading=lines.slice(0,bulletAt).filter(line=>!line.includes('|')).join(' ');
