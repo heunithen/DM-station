@@ -10,7 +10,6 @@
   import './styles/director-combat-tracker.css';
   import './styles/director-item-catalog.css';
   import './styles/monster-statblock.css';
-  import './styles/rules-reference.css';
   import './styles/character-spell-slots.css';
   import './styles/character-sheet-stats.css';
   import './styles/character-editorial-cards.css';
@@ -69,8 +68,6 @@
   let inventoryItemSearch = '';
   let inventorySelectedName = '';
   let spellLetterFilter = '';
-  let rulesSearch = '';
-  let rulesCategoryFilter = '';
   let spellLevelFilter = '';
   let spellClassFilter = '';
   let spellSchoolFilter = '';
@@ -2693,11 +2690,10 @@
   }
 
   import MONSTERS from './monsters.json';
-  import RULES from './rules.json';
 import SPELLS from './spells.json';
 import ITEMS from './items.json';
-  import SHOP_CATALOG from './shopItems.json';
-  import { currencyToCopper, copperToCurrency, parsePriceToCopper, parseInventoryLine, formatInventoryLine } from './shopRules.mjs';
+  import EQUIPMENT_CATALOG from './equipmentCatalog.json';
+  import { parseInventoryLine, formatInventoryLine } from './inventoryRules.mjs';
 
 
   function startsWithLetter(name: string, letter: string) {
@@ -2743,39 +2739,6 @@ import ITEMS from './items.json';
     (!spellSchoolFilter || spell.school === spellSchoolFilter) && startsWithLetter(spell.name, spellLetterFilter) &&
     (!spellSearch.trim() || (spell.name + ' ' + spell.description).toLocaleLowerCase('es').includes(spellSearch.trim().toLocaleLowerCase('es')))
   ).sort((a,b) => a.name.localeCompare(b.name,'en',{sensitivity:'base'})) : [];
-  const RULE_CATEGORIES = ['General', 'Acción', 'Estado', 'Área de efecto', 'Actitud', 'Peligro', 'Abreviatura'];
-  let openRuleName = '';
-  const normalizeRuleText = (value: string) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
-  const ruleNameCase = (value: string) => value ? value.charAt(0).toLocaleUpperCase('es') + value.slice(1).toLocaleLowerCase('es') : '';
-  const escapeRuleHtml = (value: string) => value.replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char] || char));
-  function highlightedRuleName(value: string) {
-    const query = rulesSearch.trim(), original = ruleNameCase(value), normalized = normalizeRuleText(value);
-    if (query.length < 2) return escapeRuleHtml(original);
-    const index = normalized.indexOf(normalizeRuleText(query));
-    return index < 0 ? escapeRuleHtml(original) : escapeRuleHtml(original.slice(0,index)) + '<mark>' + escapeRuleHtml(original.slice(index,index+query.length)) + '</mark>' + escapeRuleHtml(original.slice(index+query.length));
-  }
-  function ruleRelatedNames(rule: any): string[] {
-    const matches = [...String(rule.description || '').matchAll(/[“"«]([^”"»]+)[”"»]/g)].map(match => match[1].trim());
-    return [...new Set(matches)].filter(name => RULES.some((candidate:any) => normalizeRuleText(candidate.name) === normalizeRuleText(name) && normalizeRuleText(candidate.name) !== normalizeRuleText(rule.name))).slice(0,8);
-  }
-  function ruleTextParagraphs(value: string): string[] {
-    return String(value || '').replace(/\r/g,'').split(/\n\s*\n+/).map(block => block.replace(/\n/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
-  }
-  function jumpToRule(name: string) {
-    rulesSearch = ''; rulesCategoryFilter = ''; openRuleName = name;
-    setTimeout(() => document.getElementById('rule-' + encodeURIComponent(name))?.scrollIntoView({behavior:'smooth',block:'center'}), 80);
-  }
-  function handleRuleToggle(event: Event, name: string) {
-    if ((event.currentTarget as HTMLDetailsElement).open && openRuleName !== '*') openRuleName = name;
-  }
-  $: normalizedRuleQuery = normalizeRuleText(rulesSearch);
-  $: filteredRules = RULES.filter((rule:any) => (!rulesCategoryFilter || rule.category === rulesCategoryFilter) && (normalizedRuleQuery.length < 2 || normalizeRuleText(rule.name + ' ' + rule.description + ' ' + rule.category).includes(normalizedRuleQuery))).sort((a:any,b:any) => {
-    if (normalizedRuleQuery.length >= 2) { const aa = normalizeRuleText(a.name).startsWith(normalizedRuleQuery) ? 0 : 1; const bb = normalizeRuleText(b.name).startsWith(normalizedRuleQuery) ? 0 : 1; if (aa !== bb) return aa - bb; }
-    return a.name.localeCompare(b.name,'es',{sensitivity:'base'});
-  });
-  $: ruleLetters = [...new Set(filteredRules.map((rule:any) => rule.name.charAt(0).toLocaleUpperCase('es')))].sort((a,b)=>a.localeCompare(b,'es'));
-  $: groupedRules = ruleLetters.map(letter => ({letter, rules: filteredRules.filter((rule:any) => rule.name.charAt(0).toLocaleUpperCase('es') === letter)}));
-
   function rollableParts(value: string): { text: string; rollable: boolean; notation: string }[] {
     return [{ text: value, rollable: false, notation: '' }];
   }
@@ -3195,50 +3158,15 @@ import ITEMS from './items.json';
     return Array.isArray((sheet as any)?.progressionChangeLog)?(sheet as any).progressionChangeLog.slice().reverse():[];
   }
   const PROGRESSION_CURRENCIES=[{key:'PC',label:'Cobre'},{key:'PP',label:'Plata'},{key:'PE',label:'Electro'},{key:'PO',label:'Oro'},{key:'PPt',label:'Platino'}];
+  let inventoryNotice = '';
+  let inventorySearch = '';
+  let inventoryItems: any[] = [];
+  $: inventoryItems = sheet ? getInventoryItems(sheet) : [];
+  $: if (sheet) inventoryEnsureDefaultArmor(sheet);
 
-  let shopMode: 'Comprar' | 'Vender' = 'Comprar';
-  let shopSearch = '';
-  let shopCategory = 'Todos';
-  let shopQuantities: Record<string, number> = {};
-  let shopNotice = '';
-  let shopFilteredItems: any[] = [];
-  let shopOwnedItems: any[] = [];
-  let shopCategories: string[] = [];
-  $: shopCategories = ['Todos', ...Array.from(new Set((SHOP_CATALOG as any[]).map((item:any) => String(item.type || 'Otros')))).sort((a,b)=>a.localeCompare(b,'es'))];
-  $: shopFilteredItems = (SHOP_CATALOG as any[]).filter((item:any) => {
-    const query = normalizeLevelText(shopSearch);
-    const matchesQuery = !query || normalizeLevelText(item.name + ' ' + item.type + ' ' + (item.rarity || '')).includes(query);
-    return matchesQuery && (shopCategory === 'Todos' || item.type === shopCategory);
-  });
-  $: shopOwnedItems = sheet ? getShopOwnedItems(sheet) : [];
-  $: if (sheet) shopEnsureDefaultArmor(sheet);
   $: spellLearnOptions = SPELLS.filter((spell:any) => !spellIsKnown(sheet,spell) && normalizeLevelText(spell.name+' '+spell.school+' '+spell.level).includes(normalizeLevelText(spellLearnSearch))).slice(0,12);
 
-  function setShopQuantity(name:string,event:Event,max=999) {
-    const value=Number((event.currentTarget as HTMLInputElement).value)||1;
-    shopQuantities={...shopQuantities,[name]:Math.max(1,Math.min(max,value))};
-  }
-  function shopDisplayCurrencyValue(key:string):number {
-    return copperToCurrency(shopCurrencyCopper())[key] || 0;
-  }
-  function shopCurrencyCopper(): number {
-    return currencyToCopper({ PC: progressionCurrencyValue('PC'), PP: progressionCurrencyValue('PP'), PE: progressionCurrencyValue('PE'), PO: progressionCurrencyValue('PO'), PPt: progressionCurrencyValue('PPt') });
-  }
-  function shopFormatCopper(value:number): string {
-    return (Math.max(0,value)/100).toLocaleString('es-CL',{minimumFractionDigits:value%100?2:0,maximumFractionDigits:2}) + ' po';
-  }
-  function shopSetCurrencyCopper(value:number) {
-    if (!sheet) return;
-    const coins = copperToCurrency(value);
-    for (const key of ['PC','PP','PE','PO','PPt']) setCharacterStat(sheet,'ECONOMÍA',key,String(coins[key] || 0));
-  }
-  function shopItemPriceCopper(item:any): number | null {
-    return typeof item.priceCopper === 'number' && Number.isFinite(item.priceCopper) ? item.priceCopper : null;
-  }
-  function shopPriceLabel(item:any): string {
-    return shopItemPriceCopper(item) === null ? 'Agotado' : (item.priceLabel || shopFormatCopper(shopItemPriceCopper(item)!));
-  }
-  function shopInventoryFields() { return ['Equipo de clase','Equipo de trasfondo','Equipo adicional']; }
+  function inventoryFields() { return ['Equipo de clase','Equipo de trasfondo','Equipo adicional']; }
   function pluralInventoryName(name:string): string {
     return String(name || '').replace(/^([a-záéíóúñ]+)/i,(_match,word:string)=>{
       const lower=word.toLocaleLowerCase('es');
@@ -3249,7 +3177,7 @@ import ITEMS from './items.json';
   }
   function canonicalInventoryName(name:string,target:RawSheet): string {
     const normalized=normalizeLevelText(name);
-    const catalogs=[...(SHOP_CATALOG as any[]),...(ITEMS as any[])];
+    const catalogs=[...(EQUIPMENT_CATALOG as any[]),...(ITEMS as any[])];
     const exact=catalogs.find((entry:any)=>normalizeLevelText(entry.name)===normalized);
     if(exact) return exact.name;
     const plural=catalogs.find((entry:any)=>normalizeLevelText(pluralInventoryName(entry.name))===normalized);
@@ -3257,16 +3185,16 @@ import ITEMS from './items.json';
     const custom=(target as any).customInventoryItems?.[normalized];
     return String(custom?.name || name).trim();
   }
-  function getShopOwnedItems(target:RawSheet) {
+  function getInventoryItems(target:RawSheet) {
     const totals = new Map<string,any>();
-    for (const field of shopInventoryFields()) {
+    for (const field of inventoryFields()) {
       const lines = String(getCharacterStat(target,'INVENTARIO',field) || '').split(/\n/);
       for (const line of lines) {
         const parsed = parseInventoryLine(line);
         if (!parsed) continue;
         const canonicalName=canonicalInventoryName(parsed.name,target);
         const key = normalizeLevelText(canonicalName);
-        const item = (SHOP_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===key) || (ITEMS as any[]).find((entry:any)=>normalizeLevelText(entry.name)===key) || (target as any).customInventoryItems?.[key] || {name:canonicalName,type:'Equipo',rarity:null,priceCopper:null,priceLabel:'Agotado',armorBase:null,armorMaxDex:null};
+        const item = (EQUIPMENT_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===key) || (ITEMS as any[]).find((entry:any)=>normalizeLevelText(entry.name)===key) || (target as any).customInventoryItems?.[key] || {name:canonicalName,type:'Equipo',rarity:null,priceCopper:null,priceLabel:'Agotado',armorBase:null,armorMaxDex:null};
         const current = totals.get(key) || {name:canonicalName,item,quantity:0};
         current.quantity += parsed.quantity;
         totals.set(key,current);
@@ -3274,10 +3202,10 @@ import ITEMS from './items.json';
     }
     return [...totals.values()].sort((a,b)=>a.name.localeCompare(b.name,'es'));
   }
-  function shopOwnedQuantity(name:string): number {
-    return sheet ? (getShopOwnedItems(sheet).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(name))?.quantity || 0) : 0;
+  function inventoryQuantity(name:string): number {
+    return sheet ? (getInventoryItems(sheet).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(name))?.quantity || 0) : 0;
   }
-  function shopAddInventoryItem(item:any,quantity:number) {
+  function inventoryAddItem(item:any,quantity:number) {
     if (!sheet) return;
     const target=sheet;
     const lines = String(getCharacterStat(target,'INVENTARIO','Equipo adicional') || '').split(/\n/).map(value=>value.trim()).filter(Boolean);
@@ -3288,10 +3216,10 @@ import ITEMS from './items.json';
     } else lines.push(formatInventoryLine(item.name,quantity));
     setCharacterStat(target,'INVENTARIO','Equipo adicional',lines.join('\n'));
   }
-  function shopRemoveInventoryItem(name:string,quantity:number): boolean {
+  function inventoryRemoveItem(name:string,quantity:number): boolean {
     if (!sheet || quantity < 1) return false;
     let remaining = quantity;
-    for (const field of shopInventoryFields()) {
+    for (const field of inventoryFields()) {
       const lines = String(getCharacterStat(sheet,'INVENTARIO',field) || '').split(/\n/).map(value=>value.trim()).filter(Boolean);
       let changed = false;
       for (let i=lines.length-1;i>=0 && remaining>0;i--) {
@@ -3309,17 +3237,17 @@ import ITEMS from './items.json';
     }
     return remaining===0;
   }
-  function shopWeaponBase(name:string): string {
+  function inventoryWeaponBase(name:string): string {
     return name.replace(/\s*\+\d+$/,'').trim();
   }
-  function shopUpdateWeaponList(item:any,remove=false) {
+  function inventoryUpdateWeaponList(item:any,remove=false) {
     if (!sheet) return;
     // El inventario unificado entrega {name,item,quantity}; la tienda entrega directamente el objeto del catálogo.
     const catalogItem=item?.item || item;
     const itemName=String(item?.name || catalogItem?.name || '').trim();
     if (catalogItem?.type!=='Arma' || !itemName) return;
     const names=splitChoiceList(getCharacterStat(sheet,'ATAQUES','Armas incluidas en el equipo'));
-    const hasMore=shopOwnedQuantity(itemName)>0;
+    const hasMore=inventoryQuantity(itemName)>0;
     const exists=names.some(value=>normalizeLevelText(value)===normalizeLevelText(itemName));
     if (!remove && !exists) names.push(itemName);
     if (remove && !hasMore) {
@@ -3330,7 +3258,7 @@ import ITEMS from './items.json';
     setCharacterStat(sheet,'ATAQUES','Armas incluidas en el equipo',names.join(', '));
     refreshDerivedCharacterSheet(sheet);
   }
-  function shopApplyArmorClass(target:RawSheet) {
+  function inventoryApplyArmorClass(target:RawSheet) {
     const armorName=getCharacterStat(target,'EQUIPO','Armadura equipada en tienda');
     const shieldName=getCharacterStat(target,'EQUIPO','Escudo equipado en tienda');
     if (!armorName && !shieldName) {
@@ -3348,32 +3276,32 @@ import ITEMS from './items.json';
       setCharacterStat(target,'EQUIPO','CA previa a tienda',getCharacterStat(target,'COMBATE','Armor Class'));
       setCharacterStat(target,'EQUIPO','Estado CA previa a tienda','guardada');
     }
-    const armor=(SHOP_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(armorName));
+    const armor=(EQUIPMENT_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(armorName));
     const base=armor && typeof armor.armorBase==='number' ? armor.armorBase : 10;
     const maxDex=armor && typeof armor.armorMaxDex==='number' ? armor.armorMaxDex : 99;
     const shieldBonus=shieldName ? 2 : 0;
     setCharacterStat(target,'COMBATE','Fórmula de clase de armadura',`SHOP_ARMOR:${base}:${maxDex}:${shieldBonus}`);
     refreshDerivedCharacterSheet(target);
   }
-  function shopEnsureDefaultArmor(target:RawSheet) {
+  function inventoryEnsureDefaultArmor(target:RawSheet) {
     if(getCharacterStat(target,'EQUIPO','Armadura equipada en tienda') || getCharacterStat(target,'EQUIPO','Estado CA previa a tienda')==='guardada') return;
     const original=String(getCharacterStat(target,'INVENTARIO','Equipo de clase')||'').split(/\n/);
     for(const line of original) {
       const parsed=parseInventoryLine(line);
       if(!parsed) continue;
-      const armor=(SHOP_CATALOG as any[]).find((entry:any)=>entry.type==='Armadura' && normalizeLevelText(entry.name)===normalizeLevelText(parsed.name) && typeof entry.armorBase==='number');
+      const armor=(EQUIPMENT_CATALOG as any[]).find((entry:any)=>entry.type==='Armadura' && normalizeLevelText(entry.name)===normalizeLevelText(parsed.name) && typeof entry.armorBase==='number');
       if(armor) {
         setCharacterStat(target,'EQUIPO','Armadura equipada en tienda',armor.name);
-        shopApplyArmorClass(target);
+        inventoryApplyArmorClass(target);
         return;
       }
     }
   }
-  function shopToggleEquip(item:any) {
+  function inventoryToggleEquip(item:any) {
     if(!sheet || (item.type!=='Arma' && item.type!=='Escudo' && typeof item.armorBase!=='number')) return;
-    if(shopOwnedQuantity(item.name)<1) { shopNotice='Debes tener el objeto en el inventario para equiparlo.'; return; }
+    if(inventoryQuantity(item.name)<1) { inventoryNotice='Debes tener el objeto en el inventario para equiparlo.'; return; }
     const before=captureProgressionSections();
-    const wasEquipped=shopItemIsEquipped(item);
+    const wasEquipped=inventoryItemIsEquipped(item);
     if(item.type==='Arma') {
       const current=splitChoiceList(getCharacterStat(sheet,'EQUIPO','Armas equipadas'));
       const exists=current.some((name:string)=>normalizeLevelText(name)===normalizeLevelText(item.name));
@@ -3385,12 +3313,12 @@ import ITEMS from './items.json';
       const current=getCharacterStat(sheet,'EQUIPO','Armadura equipada en tienda');
       setCharacterStat(sheet,'EQUIPO','Armadura equipada en tienda',normalizeLevelText(current)===normalizeLevelText(item.name)?'':item.name);
     }
-    if(item.type!=='Arma') shopApplyArmorClass(sheet);
+    if(item.type!=='Arma') inventoryApplyArmorClass(sheet);
     sheet={...sheet};
     recordProgressionChange('Equipo: '+item.name,before);
-    shopNotice=wasEquipped?'Se desequipó '+item.name+'.':'Se equipó '+item.name+'.';
+    inventoryNotice=wasEquipped?'Se desequipó '+item.name+'.':'Se equipó '+item.name+'.';
   }
-  function shopItemIsEquipped(item:any): boolean {
+  function inventoryItemIsEquipped(item:any): boolean {
     if(!sheet)return false;
     if(item.type==='Arma') return splitChoiceList(getCharacterStat(sheet,'EQUIPO','Armas equipadas')).some((name:string)=>normalizeLevelText(name)===normalizeLevelText(item.name));
     return normalizeLevelText(getCharacterStat(sheet,'EQUIPO',item.type==='Escudo'?'Escudo equipado en tienda':'Armadura equipada en tienda'))===normalizeLevelText(item.name);
@@ -3399,29 +3327,29 @@ import ITEMS from './items.json';
   function addInventoryCatalogItem() {
     if(!sheet) return;
     const selected=(ITEMS as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(inventorySelectedName));
-    if(!selected) { shopNotice='Selecciona un objeto del compendio.'; return; }
-    const item=(SHOP_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(selected.name)) || selected;
+    if(!selected) { inventoryNotice='Selecciona un objeto del compendio.'; return; }
+    const item=(EQUIPMENT_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(selected.name)) || selected;
     const before=captureProgressionSections();
-    shopAddInventoryItem(item,1);
-    shopUpdateWeaponList(item,false);
+    inventoryAddItem(item,1);
+    inventoryUpdateWeaponList(item,false);
     sheet={...sheet};
     recordProgressionChange('Añadido al inventario: '+item.name,before);
     saveSheetMutation();
     inventoryItemSearch='';
     inventorySelectedName='';
     inventoryAddOpen=false;
-    shopNotice='Objeto del compendio añadido: '+item.name+'.';
+    inventoryNotice='Objeto del compendio añadido: '+item.name+'.';
   }
   function removeInventoryItem(item:any) {
     if(!sheet || !window.confirm('¿Estás seguro? Se eliminará definitivamente este objeto del inventario.')) return;
     const before=captureProgressionSections();
-    if(!shopRemoveInventoryItem(item.name,item.quantity)) return;
-    if(shopItemIsEquipped(item)) {
+    if(!inventoryRemoveItem(item.name,item.quantity)) return;
+    if(inventoryItemIsEquipped(item)) {
       if(item.type==='Arma') {
         setCharacterStat(sheet,'EQUIPO','Armas equipadas',splitChoiceList(getCharacterStat(sheet,'EQUIPO','Armas equipadas')).filter((name:string)=>normalizeLevelText(name)!==normalizeLevelText(item.name)).join(', '));
       } else {
         setCharacterStat(sheet,'EQUIPO',item.type==='Escudo'?'Escudo equipado en tienda':'Armadura equipada en tienda','');
-        shopApplyArmorClass(sheet);
+        inventoryApplyArmorClass(sheet);
       }
     }
     if((sheet as any).customInventoryItems) {
@@ -3429,9 +3357,9 @@ import ITEMS from './items.json';
       delete customItems[normalizeLevelText(item.name)];
       (sheet as any).customInventoryItems=customItems;
     }
-    shopUpdateWeaponList(item,true); sheet={...sheet};
+    inventoryUpdateWeaponList(item,true); sheet={...sheet};
     recordProgressionChange('Eliminación: '+item.name,before);
-    shopNotice='Objeto eliminado definitivamente.';
+    inventoryNotice='Objeto eliminado definitivamente.';
   }
   function learnSpellByName(name:string) {
     if(!sheet) return;
@@ -3454,53 +3382,6 @@ import ITEMS from './items.json';
     }
     saveSheetMutation(); notice='Conjuro eliminado definitivamente.';
   }
-  function shopBuyItem(item:any) {
-    if(!sheet)return;
-    const quantity=Math.max(1,Math.min(999,Number(shopQuantities[item.name])||1));
-    const price=shopItemPriceCopper(item);
-    if(price===null || price<0){shopNotice='Agotado: no hay un precio de referencia en el manual.';return;}
-    const total=price*quantity, balance=shopCurrencyCopper();
-    if(balance<total){shopNotice='No tienes monedas suficientes para esta compra.';return;}
-    const before=captureProgressionSections();
-    shopSetCurrencyCopper(balance-total);
-    shopAddInventoryItem(item,quantity);
-    shopUpdateWeaponList(item,false);
-    sheet={...sheet};
-    recordProgressionChange('Compra: '+item.name+' ×'+quantity,before);
-    shopNotice='Compra realizada: '+item.name+' ×'+quantity+'.';
-    shopReturnToBalance();
-  }
-  function shopSellItem(item:any,ownedQuantity:number) {
-    if(!sheet)return;
-    const quantity=Math.max(1,Math.min(ownedQuantity,Number(shopQuantities[item.name])||1));
-    if(quantity>ownedQuantity){shopNotice='No tienes esa cantidad en el inventario.';return;}
-    const price=shopItemPriceCopper(item);
-    if(price===null || price<0){shopNotice='No se puede vender: el manual no indica un precio de referencia.';return;}
-    const payout=Math.floor(price*quantity*0.8);
-    const before=captureProgressionSections();
-    if(!shopRemoveInventoryItem(item.name,quantity)){shopNotice='No se encontró el objeto en el inventario.';return;}
-    if(shopItemIsEquipped(item) && shopOwnedQuantity(item.name)===0) {
-      setCharacterStat(sheet,'EQUIPO',item.type==='Escudo'?'Escudo equipado en tienda':'Armadura equipada en tienda','');
-      shopApplyArmorClass(sheet);
-    }
-    shopSetCurrencyCopper(shopCurrencyCopper()+payout);
-    shopUpdateWeaponList(item,true);
-    sheet={...sheet};
-    recordProgressionChange('Venta: '+item.name+' ×'+quantity,before);
-    shopNotice='Venta realizada: '+item.name+' ×'+quantity+'. Recibiste '+shopFormatCopper(payout)+'.';
-    shopReturnToBalance();
-  }
-  function shopSalePriceLabel(item:any): string {
-    const price=shopItemPriceCopper(item);
-    return price===null ? 'Agotado' : shopFormatCopper(Math.floor(price*0.8))+' (80 %)';
-  }
-  function shopReturnToBalance() {
-    requestAnimationFrame(() => document.querySelector('.shop-balance')?.scrollIntoView({behavior:'smooth',block:'start'}));
-  }
-  function shopEquipLabel(item:any): string {
-    return shopItemIsEquipped(item) ? 'Desequipar' : 'Equipar';
-  }
-
   function progressionCurrencyValue(key:string):number {
     const stored=getCharacterStat(sheet as RawSheet,'ECONOMÍA',key);
     if(stored!=='') return Math.max(0,Number(stored)||0);
@@ -4902,100 +4783,7 @@ import ITEMS from './items.json';
   let builderPreviewTab = 'Características y salvaciones';
   const builderPreviewTabs = ['Características y salvaciones','Velocidad y defensas','Skills','Acciones','Inventario','Conjuros','Rasgos y competencias','Trasfondo','Notas','Extras'];
   let playerSheetTab = 'Acciones';
-  const playerSheetTabs = ['Acciones', 'Conjuros', 'Reglas', 'Botones', 'Inventario', 'Subir nivel', 'Tiendita'];
-  type QuickButton = { name: string; attack: string; damage: string; mode: 'normal'|'advantage'|'disadvantage' };
-  type QuickRollResult = { id:number; name:string; attack:string; damage:string; attackResult:string; damageResult:string; mode:string; critical:boolean; fumble:boolean; };
-  let editingQuickButton = -1;
-  let quickRollHistory: QuickRollResult[] = [];
-  const emptyQuickButton = (): QuickButton => ({ name:'Vacío', attack:'1d20', damage:'', mode:'normal' });
-  function getQuickButtons(target: RawSheet): QuickButton[] {
-    const current = Array.isArray((target as any).quickButtons) ? (target as any).quickButtons : [];
-    const normalized = Array.from({length:10},(_,i) => ({...emptyQuickButton(), ...(current[i] || {})}));
-    (target as any).quickButtons = normalized;
-    return normalized;
-  }
-  function updateQuickButton(index:number, key:keyof QuickButton, event:Event) {
-    if (!sheet) return;
-    const buttons = getQuickButtons(sheet);
-    buttons[index] = {...buttons[index], [key]:(event.currentTarget as HTMLInputElement).value};
-    (sheet as any).quickButtons = [...buttons];
-    sheet = {...sheet};
-    scheduleAutoSync();
-  }
-  function cycleQuickMode(index:number) {
-    if (!sheet) return;
-    const buttons = getQuickButtons(sheet);
-    if (!/d20/i.test(buttons[index].attack)) return;
-    const modes:QuickButton['mode'] = buttons[index].mode === 'normal' ? 'advantage' : buttons[index].mode === 'advantage' ? 'disadvantage' : 'normal';
-    buttons[index] = {...buttons[index],mode:modes};
-    (sheet as any).quickButtons = [...buttons];
-    sheet = {...sheet};
-    scheduleAutoSync();
-  }
-  function rollFormula(formula:string, doubleDice=false): {detail:string; total:number} {
-    const source = formula.replace(/\s+/g,'').replace(/−/g,'-');
-    if (!source || !/^(?:[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)|[+-]?\d+)(?:(?:[+-])(?:(?:\d+)?d(?:4|6|8|10|12|20|100)|\d+))*$/i.test(source)) throw new Error('Fórmula no válida');
-    const terms = source.match(/[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)|[+-]?\d+/gi) || [];
-    let total=0;
-    const details:string[]=[];
-    for (const term of terms) {
-      const sign = term.startsWith('-') ? -1 : 1;
-      const clean = term.replace(/^[+-]/,'');
-      const die = clean.match(/^(\d*)d(4|6|8|10|12|20|100)$/i);
-      if (die) {
-        const count = Math.max(1,Number(die[1] || 1)) * (doubleDice ? 2 : 1);
-        const sides = Number(die[2]);
-        const rolls = Array.from({length:count},()=>Math.floor(Math.random()*sides)+1);
-        const subtotal = rolls.reduce((a,b)=>a+b,0)*sign;
-        total += subtotal;
-        details.push((sign<0?'-':'')+'('+rolls.join('+')+')');
-      } else {
-        const value=Number(clean)*sign;
-        total+=value;
-        details.push((value>0?'+':'')+value);
-      }
-    }
-    return {detail:details.join(' '),total};
-  }
-  function quickFormulaForDicePlus(formula:string, mode:'normal'|'advantage'|'disadvantage'='normal', critical=false): string {
-    let notation=formula.replace(/\s+/g,'').replace(/−/g,'-');
-    if (!/^(?:[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?|[+-]?\d+)(?:(?:[+-])(?:(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?|\d+))*$/i.test(notation)) {
-      throw new Error('Fórmula no válida: '+formula);
-    }
-    if (critical) notation=notation.replace(/(\d*)d(4|6|8|10|12|20|100)/gi,(_,count,sides)=>(Number(count||1)*2)+'d'+sides);
-    if (mode!=='normal') {
-      if (!/^\d*d20/i.test(notation)) throw new Error('Ventaja y desventaja requieren un d20 en el ataque.');
-      notation=notation.replace(/^\d*d20/i, '2d20'+(mode==='advantage'?'kh1':'kl1'));
-    }
-    return notation;
-  }
-
-  async function rollQuickDicePlus(notation:string,label:string): Promise<string> {
-    const valid=/^[+-]?(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?(?:(?:[+-])(?:(?:\d+)?d(?:4|6|8|10|12|20|100)(?:(?:kh|kl)\d+)?|\d+))*$/i.test(notation);
-    if (!valid) throw new Error('Notación no válida: '+notation);
-    window.parent.postMessage({type:'dm-station:roll',notation,label},window.location.origin);
-    return 'Tirada preparada en Dados de DM Station.';
-  }
-
-  async function rollQuickButton(index:number) {
-    if (!sheet) return;
-    const button=getQuickButtons(sheet)[index];
-    try {
-      const attackNotation=quickFormulaForDicePlus(button.attack,button.mode);
-      const damageNotation=button.damage.trim()?quickFormulaForDicePlus(button.damage):'';
-      notice='Esperando resultado de Dice+…';
-      const attackResult=await rollQuickDicePlus(attackNotation,(button.name||'Tirada')+' · Ataque');
-      const damageResult=damageNotation?await rollQuickDicePlus(damageNotation,(button.name||'Tirada')+' · Daño'):'';
-      quickRollHistory=[{
-        id:Date.now(),name:button.name||'Tirada',attack:attackNotation,damage:damageNotation,
-        attackResult,damageResult,mode:button.mode,critical:false,fumble:false
-      },...quickRollHistory].slice(0,10);
-      notice='Resultado recibido de Dice+ y guardado en el registro.';
-    } catch (error) {
-      notice=error instanceof Error?error.message:'No se pudo realizar la tirada.';
-    }
-  }
-
+  const playerSheetTabs = ['Acciones', 'Conjuros', 'Inventario', 'Subir nivel'];
   function playerFeatureGroups(target: RawSheet) {
     const className = sheetClassName(target);
     const level = sheetLevel(target);
@@ -5153,10 +4941,10 @@ import ITEMS from './items.json';
   }
 
   function playerWeaponAttacks(target: RawSheet) {
-    const inventoryWeaponNames = getShopOwnedItems(target).filter((entry:any)=>{
+    const inventoryWeaponNames = getInventoryItems(target).filter((entry:any)=>{
       const type=normalizeLevelText(entry.item?.type || entry.item?.category || '');
       const weaponType=['arma','armas','weapon','weapons'].includes(type);
-      const knownProfile=Boolean(WEAPON_PROFILES[entry.name] || WEAPON_PROFILES[shopWeaponBase(entry.name)]);
+      const knownProfile=Boolean(WEAPON_PROFILES[entry.name] || WEAPON_PROFILES[inventoryWeaponBase(entry.name)]);
       return weaponType || knownProfile;
     }).map((entry:any)=>entry.name);
     // Acciones refleja únicamente las armas que siguen en el inventario; evita conservar armas eliminadas en el registro histórico.
@@ -5166,7 +4954,7 @@ import ITEMS from './items.json';
     const dexterityMod = Math.floor((getCharacterNumber(target,'ATRIBUTOS','Destreza',10)-10)/2);
     const profText = normalizeLevelText(getCharacterStat(target,'COMPETENCIAS','Armas'));
     return [...new Set(names.split(/[,;\n]+/).map(name=>name.trim()).filter(Boolean))].map(name=>{
-      const profile = WEAPON_PROFILES[name] || WEAPON_PROFILES[shopWeaponBase(name)];
+      const profile = WEAPON_PROFILES[name] || WEAPON_PROFILES[inventoryWeaponBase(name)];
       if (!profile) return {name, attackBonus:null as number|null, damage:'—', damageType:'No disponible', range:'—'};
       const abilityMod = profile.ability==='finesse' ? Math.max(strengthMod,dexterityMod) : profile.ability==='dexterity' ? dexterityMod : strengthMod;
       const normalizedName = normalizeLevelText(name);
@@ -5997,46 +5785,9 @@ import './styles/character-portrait-picker.css';
                   </div>
                   </section>
 
-                {:else if playerSheetTab === 'Botones'}
-                  <section class="sheet-section quick-buttons-section">
-                    <div class="sheet-section-title"><h3>Botonera de tiradas</h3></div>
-                    <div class="quick-buttons-grid">
-                      {#each getQuickButtons(sheet) as quickButton, i}
-                        <div class="quick-button-cell" style={`--quick-hue:${(i*37+185)%360}`}>
-                          <button type="button" class="quick-roll-button" disabled={!quickButton.attack.trim()} on:click={() => rollQuickButton(i)}>{quickButton.name || 'Botón '+(i+1)}</button>
-                          <small>{quickButton.attack}{#if quickButton.damage} · {quickButton.damage}{/if}</small>
-                          <div class="quick-button-controls">
-                            <button type="button" class:mode-active={quickButton.mode==='advantage'} class:mode-disadvantage={quickButton.mode==='disadvantage'} disabled={!/d20/i.test(quickButton.attack)} title="Cambiar modo: normal, ventaja, desventaja" on:click={() => cycleQuickMode(i)}>{quickButton.mode==='advantage'?'▲ Ventaja':quickButton.mode==='disadvantage'?'▼ Desventaja':'● Normal'}</button>
-                            <button type="button" title="Configurar botón" on:click={() => editingQuickButton=editingQuickButton===i?-1:i}>⚙</button>
-                          </div>
-                          {#if editingQuickButton===i}
-                            <div class="quick-button-editor">
-                              <label>Nombre<input value={quickButton.name} on:input={(e)=>updateQuickButton(i,'name',e)} /></label>
-                              <label>Ataque<input value={quickButton.attack} placeholder="1d20+3" on:input={(e)=>updateQuickButton(i,'attack',e)} /></label>
-                              <label>Daño (opcional)<input value={quickButton.damage} placeholder="1d6+2" on:input={(e)=>updateQuickButton(i,'damage',e)} /></label>
-                              <small>El modo ventaja/desventaja solo funciona si el ataque contiene d20.</small>
-                            </div>
-                          {/if}
-                        </div>
-                      {/each}
-                    </div>
-                    <div class="quick-roll-results">
-                      <div class="quick-roll-results-header">
-                        <h4>Registro de tiradas ({quickRollHistory.length}/10)</h4>
-                        <button type="button" class="quick-roll-clear" disabled={!quickRollHistory.length} on:click={() => quickRollHistory=[]}>Limpiar registro</button>
-                      </div>
-                      {#each quickRollHistory as result (result.id)}
-                          <article class="quick-roll-result">
-                            <strong>{result.name}</strong>
-                            <p><b>Ataque</b> {#if result.mode==='advantage'}<span class="quick-mode-label">Ventaja</span>{:else if result.mode==='disadvantage'}<span class="quick-mode-label">Desventaja</span>{/if}<br />{result.attack}<br /><strong class="quick-result-value">{result.attackResult}</strong></p>
-                            {#if result.damage}<p><b>Daño</b><br />{result.damage}<br /><strong class="quick-result-value">{result.damageResult}</strong></p>{/if}
-                          </article>
-                      {/each}
-                    </div>
-                  </section>
                 {:else if playerSheetTab === 'Inventario'}
                   <section class="sheet-section player-inventory-panel">
-                    <div class="sheet-section-title"><h3>Inventario unificado</h3><span class="count">{shopOwnedItems.length} objetos</span></div>
+                    <div class="sheet-section-title"><h3>Inventario unificado</h3><span class="count">{inventoryItems.length} objetos</span></div><input class="inventory-search" type="search" bind:value={inventorySearch} placeholder="Buscar en el inventario…" aria-label="Buscar en el inventario" />
                     <p class="muted">Todo tu equipo aparece en una sola lista, sin separar su procedencia. Las armas, armaduras y escudos pueden equiparse o desequiparse desde cada casilla.</p>
                     <div class="inventory-toolbar"><button type="button" class="inventory-add-button" on:click={()=>inventoryAddOpen=!inventoryAddOpen}>{inventoryAddOpen?'Cancelar':'＋ Agregar objeto'}</button></div>
                     {#if inventoryAddOpen}
@@ -6056,10 +5807,10 @@ import './styles/character-portrait-picker.css';
                         <button type="submit" disabled={!inventorySelectedName}>Añadir al inventario</button>
                       </form>
                     {/if}
-                    {#if shopNotice}<p class="shop-notice" role="status">{shopNotice}</p>{/if}
-                    {#if shopOwnedItems.length}
+                    {#if inventoryNotice}<p class="shop-notice" role="status">{inventoryNotice}</p>{/if}
+                    {#if inventoryItems.length}
                       <div class="inventory-slot-grid">
-                        {#each shopOwnedItems as owned (owned.name)}
+                        {#each inventoryItems as owned (owned.name)}
                           <article class="inventory-slot">
                             <button type="button" class="inventory-remove" aria-label={'Eliminar '+owned.name} title="Eliminar definitivamente" on:click={()=>removeInventoryItem(owned)}>×</button>
                             <div class="inventory-slot-icon">{owned.item.type==='Arma'?'⚔':owned.item.type==='Armadura'?'▣':owned.item.type==='Escudo'?'⬡':owned.item.type==='Consumible'?'◈':'◇'}</div>
@@ -6071,7 +5822,7 @@ import './styles/character-portrait-picker.css';
                             {#if owned.item.weight}<span class="inventory-slot-detail">Peso {owned.item.weight}</span>{/if}
                             {#if owned.item.description}<p class="inventory-slot-description">{owned.item.description}</p>{/if}
                             {#if owned.item.type==='Arma' || owned.item.type==='Escudo' || typeof owned.item.armorBase==='number'}
-                              <button type="button" class:equipped={shopItemIsEquipped(owned.item)} class="inventory-equip-button" on:click={()=>shopToggleEquip(owned.item)}>{shopItemIsEquipped(owned.item)?'Equipado':'Desequipado'}</button>
+                              <button type="button" class:equipped={inventoryItemIsEquipped(owned.item)} class="inventory-equip-button" on:click={()=>inventoryToggleEquip(owned.item)}>{inventoryItemIsEquipped(owned.item)?'Equipado':'Desequipado'}</button>
                             {/if}
                           </article>
                         {/each}
@@ -6140,85 +5891,6 @@ import './styles/character-portrait-picker.css';
                       </div>
                     {:else}
                       <p class="muted nautical-empty">No hay conjuros conocidos registrados.</p>
-                    {/if}
-                  </section>
-                {:else if playerSheetTab === 'Reglas'}
-<section class="sheet-section rules-panel">
-          <div class="sheet-section-title"><h3>Reglas</h3><span class="count">{filteredRules.length} / {RULES.length}</span></div>
-          <p class="muted">Glosario del Apéndice C. Fuente: Manual del Jugador 2024 · Las páginas indicadas corresponden a la numeración del PDF.</p>
-          <div class="rules-toolbar">
-            <label class="rules-search">Buscar regla
-              <div class="rules-search-input"><input type="search" bind:value={rulesSearch} placeholder="Escribe al menos dos letras..." /><button type="button" on:click={() => rulesSearch = ''} disabled={!rulesSearch}>Limpiar</button></div>
-            </label>
-            <label class="rules-category-filter">Tipo de regla
-              <select bind:value={rulesCategoryFilter}><option value="">Todos los tipos</option>{#each RULE_CATEGORIES as category}<option value={category}>{category}</option>{/each}</select>
-            </label>
-            <div class="rules-toolbar-actions"><span>{filteredRules.length} resultados</span><button type="button" on:click={() => openRuleName = openRuleName === '*' ? '' : '*'}>{openRuleName === '*' ? 'Cerrar todas' : 'Abrir todas'}</button></div>
-          </div>
-          <div class="rules-navigation"><span>Ir a:</span>{#each ruleLetters as letter}<a href={'#rules-letter-' + letter}>{letter}</a>{/each}</div>
-          <div class="rules-list">
-            {#if filteredRules.length === 0}<p class="muted">No hay reglas que coincidan con los filtros.</p>{:else}
-            {#each groupedRules as group (group.letter)}
-              <h3 class="rules-letter" id={'rules-letter-' + group.letter}>{group.letter}</h3>
-              {#each group.rules as rule (rule.name)}
-                {#if rule.category === 'Abreviatura'}
-                  <div class="rule-abbreviation"><strong>{ruleNameCase(rule.name)}</strong><span class="rule-category category-abreviatura">{rule.category}</span><span class="rule-abbreviation-meaning">→ {ruleTextParagraphs(rule.description).join(' ')}</span><span class="rule-page">p. {rule.pdfPage ?? '—'}</span></div>
-                {:else}
-                  <details class="rule-card" id={'rule-' + encodeURIComponent(rule.name)} open={openRuleName === '*' || openRuleName === rule.name} on:toggle={(event) => handleRuleToggle(event, rule.name)}>
-                    <summary><span class="rule-name">{@html highlightedRuleName(rule.name)}</span><span class={'rule-category category-' + normalizeRuleText(rule.category).replace(/\s+/g,'-')}>{rule.category}</span><span class="rule-page">p. {rule.pdfPage}</span></summary>
-                    <div class="rule-details"><div class="rule-description">{#each ruleTextParagraphs(rule.description) as paragraph}<p>{paragraph}</p>{/each}</div>
-                      {#if ruleRelatedNames(rule).length}<div class="rule-related"><strong>Ver también:</strong>{#each ruleRelatedNames(rule) as related,index}<button type="button" on:click={() => jumpToRule(related)}>{related}</button>{index < ruleRelatedNames(rule).length - 1 ? ' · ' : ''}{/each}</div>{/if}
-                      
-                    </div>
-                  </details>
-                {/if}
-              {/each}
-            {/each}
-            {/if}
-          </div>
-        </section>
-                {:else if playerSheetTab === 'Tiendita'}
-                  <section class="sheet-section player-shop-section">
-                    <div class="shopkeeper-banner">
-                      <div class="shopkeeper-placeholder" aria-hidden="true">✦</div>
-                      <div><h3>La Tiendita</h3><p>Compra equipo para tus aventuras o vende lo que ya no necesites. Los objetos mágicos siguen los valores de rareza de la Guía del Dungeon Master 2024.</p></div>
-                    </div>
-                    <div class="shop-balance">
-                      <div><span>Dinero disponible</span><strong>{shopFormatCopper(shopCurrencyCopper())}</strong></div>
-                      {#each PROGRESSION_CURRENCIES as currency}
-                        <div class="shop-coin"><small>{currency.label}</small><b>{shopDisplayCurrencyValue(currency.key).toLocaleString('es-CL')}</b><small>{currency.key}</small></div>
-                      {/each}
-                    </div>
-                    {#if shopNotice}<p class="shop-notice" role="status">{shopNotice}</p>{/if}
-                    <div class="shop-toolbar">
-                      <div class="shop-mode-switch"><button type="button" class:active={shopMode==='Comprar'} on:click={()=>shopMode='Comprar'}>Comprar</button><button type="button" class:active={shopMode==='Vender'} on:click={()=>shopMode='Vender'}>Vender</button></div>
-                      <input type="search" bind:value={shopSearch} placeholder="Buscar objeto..." aria-label="Buscar objeto en la tienda" />
-                      {#if shopMode==='Comprar'}<select bind:value={shopCategory} aria-label="Filtrar por categoría">{#each shopCategories as category}<option value={category}>{category}</option>{/each}</select>{/if}
-                    </div>
-                    {#if shopMode==='Comprar'}
-                      <p class="shop-caption">{shopFilteredItems.length} objetos en el catálogo · Los precios son fijos y corresponden al manual. Los objetos sin precio de referencia aparecen agotados.</p>
-                      <div class="shop-item-grid">
-                        {#each shopFilteredItems as item (item.name)}
-                          <article class="shop-item-card">
-                            <div class="shop-item-title"><div><h4>{item.name}</h4><small>{item.type}</small></div>{#if item.rarity}<span class:shop-artifact={item.rarity==='Artefacto'} class="shop-rarity">{item.rarity}</span>{/if}</div>
-                            <div class="shop-item-price"><strong>{shopPriceLabel(item)}</strong>{#if item.source}<small>{item.source}</small>{/if}</div>
-                            <div class="shop-item-actions"><label>Cantidad<input type="number" min="1" max="999" value={shopQuantities[item.name]||1} on:input={(event)=>setShopQuantity(item.name,event,999)} /></label><button type="button" disabled={shopItemPriceCopper(item)===null} on:click={()=>shopBuyItem(item)}>Comprar</button></div>
-                          </article>
-                        {/each}
-                        {#if !shopFilteredItems.length}<p class="muted">No se encontraron objetos.</p>{/if}
-                      </div>
-                    {:else}
-                      <p class="shop-caption">La tienda compra los objetos al 80 % de su precio fijo de referencia. Los objetos sin precio en el manual no se compran.</p>
-                      <div class="shop-owned-list">
-                        {#each shopOwnedItems.filter((entry)=>!shopSearch || normalizeLevelText(entry.name).includes(normalizeLevelText(shopSearch))) as owned (owned.name)}
-                          <article class="shop-owned-card">
-                            <div class="shop-owned-info"><h4>{owned.name}</h4><small>{owned.item.type} · Cantidad: {owned.quantity}</small><strong>Venta: {shopSalePriceLabel(owned.item)}</strong></div>
-                            <div class="shop-item-actions"><label>Cantidad<input type="number" min="1" max={owned.quantity} value={Math.min(owned.quantity,shopQuantities[owned.name]||1)} on:input={(event)=>setShopQuantity(owned.name,event,owned.quantity)} /></label><button type="button" disabled={shopItemPriceCopper(owned.item)===null} on:click={()=>shopSellItem(owned.item,owned.quantity)}>Vender</button></div>
-                            {#if owned.item.type==='Escudo' || typeof owned.item.armorBase==='number'}<button type="button" class="shop-equip-button" on:click={()=>shopToggleEquip(owned.item)}>{shopEquipLabel(owned.item)}</button>{/if}
-                          </article>
-                        {/each}
-                        {#if !shopOwnedItems.length}<p class="muted">No tienes objetos reconocidos en el inventario.</p>{/if}
-                      </div>
                     {/if}
                   </section>
                 {:else if playerSheetTab === 'Subir nivel'}
