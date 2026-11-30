@@ -5271,7 +5271,26 @@ import ITEMS from './items.json';
     notice = 'Personaje eliminado de este dispositivo.';
   }
 
+  function handleCharacterTokenRequest(event: MessageEvent) {
+    if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'dm-station:request-characters') return;
+    void CharacterStorage.list().then(records => {
+      const characters = (records as RawSheet[]).map(character => ({
+        id: String(character.id ?? ''),
+        name: character.name || 'Personaje',
+        portrait: typeof character.portrait === 'string' ? character.portrait : '',
+        className: sheetClassName(character),
+        level: sheetLevel(character),
+        hp: getCharacterNumber(character, 'COMBATE', 'Puntos de golpe actuales', getCharacterNumber(character, 'COMBATE', 'Puntos de golpe máximos', 0)),
+        maxHp: getCharacterNumber(character, 'COMBATE', 'Puntos de golpe máximos', 0),
+        tempHp: getCharacterNumber(character, 'COMBATE', 'Puntos de golpe temporales', 0),
+        ac: getCharacterNumber(character, 'COMBATE', 'Armor Class', getCharacterNumber(character, 'COMBATE', 'CA', 0))
+      }));
+      window.parent.postMessage({ type: 'dm-station:characters', characters }, window.location.origin);
+    }).catch(() => window.parent.postMessage({ type: 'dm-station:characters', characters: [] }, window.location.origin));
+  }
+
   onMount(() => {
+    window.addEventListener('message', handleCharacterTokenRequest);
     window.addEventListener('pagehide', persistBuilderDraftNow);
     void CharacterStorage.list().then(records => {
       characterLibrary = records as RawSheet[]; libraryView = true; characterStorageReady = true;
