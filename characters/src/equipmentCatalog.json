@@ -2657,7 +2657,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Mientras lo llevas puesto, este amuleto impide que la magia utilizada para localizarte o detectarte te encuentre."
+    "description": "Mientras lo llevas puesto, quedas protegido frente a la magia de adivinación: los efectos mágicos no pueden localizarte ni percibirte a distancia."
   },
   {
     "name": "Amuleto de la esquirla oscura",
@@ -2727,7 +2727,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Este anillo almacena conjuros que pueden lanzarse más adelante desde él, según las reglas de su capacidad de almacenamiento."
+    "description": "El anillo puede almacenar hasta cinco niveles de conjuros. Una criatura puede introducir en él un conjuro y otra puede lanzarlo más tarde desde el anillo, utilizando la aptitud mágica y la CD del lanzador original."
   },
   {
     "name": "Anillo de caída de pluma",
@@ -4015,7 +4015,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Broche mágico que protege a quien lo lleva frente a determinados ataques de fuerza y puede absorber energía de proyectiles mágicos."
+    "description": "Mientras lo llevas prendido, tienes resistencia al daño de fuerza e inmunidad al daño del conjuro proyectil mágico."
   },
   {
     "name": "Caldero de renacimiento",
@@ -6325,7 +6325,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Poción que concede invisibilidad mejorada durante su duración, de acuerdo con el efecto mágico descrito para esta variante."
+    "description": "Brebaje mágico que concede una forma mejorada de invisibilidad. La entrada de esta variante no aparece desarrollada en el manual consultado, por lo que no se especifican aquí duración ni condiciones adicionales."
   },
   {
     "name": "Poción de invulnerabilidad",
@@ -6479,7 +6479,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Poción que concede una velocidad volando durante el tiempo que dura su efecto."
+    "description": "Al beberla, obtienes una velocidad volando igual a tu velocidad durante 1 hora y puedes levitar. Si el efecto termina mientras vuelas, caes salvo que otro medio te mantenga en el aire."
   },
   {
     "name": "Polvo de desaparición",
@@ -7725,7 +7725,7 @@
     "magical": false,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Explosivo en forma de barra que se activa mediante una mecha y detona tras un intervalo."
+    "description": "Como acción, puedes encender la barra y arrojarla hasta 18 m. Explota en una esfera de 1,5 m de radio; las criaturas en el área hacen una salvación de Destreza CD 12 y reciben 3d6 de daño de fuerza si fallan, o la mitad si tienen éxito."
   },
   {
     "name": "Granada de fragmentación",
@@ -7739,7 +7739,7 @@
     "magical": false,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Explosivo arrojadizo que estalla y dispersa fragmentos peligrosos en un área alrededor del punto de detonación."
+    "description": "Puede arrojarse hasta 18 m o dispararse con un lanzagranadas hasta 300 m. Explota en una esfera de 6 m de radio; las criaturas en el área hacen una salvación de Destreza CD 15 y reciben 5d6 de daño perforante si fallan, o la mitad si tienen éxito."
   },
   {
     "name": "Granada de humo",
@@ -7753,7 +7753,7 @@
     "magical": false,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Dispositivo arrojadizo que libera una nube densa de humo para ocultar la visión."
+    "description": "Puede arrojarse hasta 18 m o dispararse con un lanzagranadas hasta 300 m. Genera una esfera de humo de 6 m de radio que deja la zona muy oscura durante 1 minuto; un viento fuerte dispersa el humo."
   },
   {
     "name": "Lanzagranadas",
@@ -7767,7 +7767,7 @@
     "magical": false,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Arma diseñada para disparar granadas a distancia."
+    "description": "Arma que propulsa granadas hasta un punto situado a 300 m. La granada produce su efecto en una esfera de 6 m de radio."
   },
   {
     "name": "Pólvora (barril)",
@@ -7781,7 +7781,7 @@
     "magical": false,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Gran cantidad de pólvora almacenada en un barril; puede provocar una explosión si se enciende o recibe daño suficiente."
+    "description": "Un barril de pólvora explota si su contenido prende fuego. Las criaturas en una esfera de 3 m de radio hacen una salvación de Destreza CD 12 y reciben 7d6 de daño de fuego si fallan, o la mitad si tienen éxito."
   },
   {
     "name": "Pólvora (cuerno)",
@@ -7795,7 +7795,7 @@
     "magical": false,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Pequeña cantidad de pólvora guardada en un recipiente portátil, utilizada principalmente para cargar armas de fuego."
+    "description": "Un cuerno de pólvora explota si su contenido prende fuego. Las criaturas en una esfera de 3 m de radio hacen una salvación de Destreza CD 12 y reciben 3d6 de daño de fuego si fallan, o la mitad si tienen éxito."
   },
   {
     "name": "Ariete",
