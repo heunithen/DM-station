@@ -289,6 +289,7 @@ function initBestiaryModule(){
  })();
 }
 function initInitiativeModule(){
+ $('#characterAppOverlay iframe').contentWindow.postMessage({type:'dm-station:request-characters'},window.location.origin);
  const data=scene();data.initiativeParticipants ||= [];data.initiativeRound ||= 1;data.initiativeTurn ||= 0;
  const source=$('#initiativeSource'),list=$('#initiativeList');
  const candidates=[];
@@ -376,7 +377,7 @@ window.addEventListener('message',event=>{
   window.rollDiceFromExternal?.(data.notation,data.label||'');
  }
  if(data?.type==='dm-station:characters' && Array.isArray(data.characters)){
-  window.dmStationCharacters=data.characters;renderSceneCharacterList(data.characters);
+  window.dmStationCharacters=data.characters;renderSceneCharacterList(data.characters);if($('#moduleTitle')?.textContent==='Iniciativa')initInitiativeModule();
  }
 });
 function openModule(name){
