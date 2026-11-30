@@ -100,32 +100,6 @@
   .github-status{padding:.55rem .7rem;border-left:3px solid var(--gold);background:#1b2a33}
   @media(min-width:700px){.github-character-row{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
 
-.quick-buttons-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .quick-button-cell{--quick-color:hsl(var(--quick-hue) 68% 58%);min-width:0;padding:9px;border:1px solid hsl(var(--quick-hue) 48% 42%);border-radius:8px;background:hsl(var(--quick-hue) 34% 13%);display:grid;gap:5px}
-  .quick-roll-button{min-height:42px;padding:8px;border:1px solid var(--quick-color);border-radius:6px;background:hsl(var(--quick-hue) 48% 25%);color:#fff;font-weight:800;overflow-wrap:anywhere}
-  .quick-button-cell>small{color:hsl(var(--quick-hue) 55% 82%);font-size:11px;overflow-wrap:anywhere}
-  .quick-button-controls{display:flex;gap:5px}
-  .quick-button-controls button{flex:1;min-width:0;padding:5px;border:1px solid hsl(var(--quick-hue) 45% 42%);border-radius:5px;background:hsl(var(--quick-hue) 38% 19%);color:#fff;font-size:11px}
-  .quick-button-controls button:disabled{opacity:.35}
-  .quick-button-controls .mode-active{border-color:#e6b83f;color:#ffe08a}
-  .quick-button-controls .mode-disadvantage{border-color:#d66b6b;color:#ffaaaa}
-  .quick-button-editor{display:grid;gap:6px;padding:7px;border:1px solid hsl(var(--quick-hue) 45% 35%);border-radius:6px;background:hsl(var(--quick-hue) 32% 16%)}
-  .quick-button-editor label{display:grid;gap:3px;color:hsl(var(--quick-hue) 55% 85%);font-size:11px}
-  .quick-button-editor input{box-sizing:border-box;width:100%;min-width:0;padding:6px;border:1px solid hsl(var(--quick-hue) 45% 42%);border-radius:5px;background:hsl(var(--quick-hue) 35% 10%);color:#fff}
-  .quick-button-editor small{color:hsl(var(--quick-hue) 45% 80%);font-size:10px}
-  .quick-roll-results{display:grid;gap:7px;margin-top:15px}
-  .quick-roll-results-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .quick-roll-results h4{margin:0;color:#5fe6e0}
-  .quick-roll-clear{padding:6px 10px;border:1px solid #a65c5c;border-radius:5px;background:#492727;color:#ffdada;font-size:11px;font-weight:700}
-  .quick-roll-clear:disabled{opacity:.4}
-
-  .quick-roll-result{padding:9px;border:1px solid #3a6870;border-radius:7px;background:#0f1e26}
-  .quick-roll-result strong{color:#fff}\n  .quick-result-value{display:block;margin-top:4px;color:#8de5a8!important;font-size:13px}
-  .quick-roll-result p{margin:6px 0 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
-  .quick-critical{color:#ffd166;font-style:normal;font-weight:900}
-  .quick-fumble{color:#ff8585;font-style:normal;font-weight:900}
-  .quick-mode-label{padding:2px 5px;border-radius:4px;background:#243b45;color:#9fe9e5;font-size:10px;font-weight:800}
-  @media(max-width:420px){.quick-buttons-grid{grid-template-columns:1fr}}
   html,body,#app{box-sizing:border-box;width:100%;min-width:0;max-width:100vw;height:auto;min-height:0;margin:0;padding:0;overflow-x:hidden;overflow-y:auto}
   /* Bonificadores de habilidades: competencia en amarillo y pericia en rojo. */
   .nautical-skills .sheet-stat.proficient .skill-number,
