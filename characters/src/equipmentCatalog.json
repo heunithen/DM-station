@@ -4635,7 +4635,7 @@
   },
   {
     "name": "Elixir de salud",
-    "type": "Objeto maravilloso",
+    "type": "Poción",
     "price": "—",
     "weight": "—",
     "source": "Guía del Dungeon Master",
@@ -4645,7 +4645,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "El líquido rojo claro tiene pequeñas burbujas de luz."
+    "description": "Cuando bebes esta poción, te curas de cualquier enfermedad mágica. Además, dejas de sufrir los estados cegado, ensordecido, envenenado y paralizado. El líquido rojo claro tiene pequeñas burbujas de luz."
   },
   {
     "name": "Escarabajo protector",
@@ -6339,7 +6339,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "Esta poción, espesa como el sirope, parece hierro líquido."
+    "description": "Durante 1 minuto después de beber esta poción, tienes resistencia a todo el daño. Es espesa como el sirope y parece hierro líquido."
   },
   {
     "name": "Poción de leer mentes",
@@ -6381,7 +6381,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "El líquido espeso y verdoso de esta poción sabe a espinacas."
+    "description": "Durante 10 minutos después de beber esta poción, cada ataque sin armas que acierte causa 1d6 de daño de fuerza adicional. El líquido espeso y verdoso sabe a espinacas."
   },
   {
     "name": "Poción de resistencia",
@@ -7305,7 +7305,7 @@
     "magical": true,
     "armorBase": null,
     "armorMaxDex": null,
-    "description": "o su tipo de daño normal, a tu elección."
+    "description": "Mientras lleves puestas estas vendas, obtienes un bonificador a las tiradas de ataque y de daño que hagas con ataques sin armas. El bonificador depende de su rareza: +1 (infrecuentes), +2 (raras) o +3 (muy raras). Además, tus ataques sin armas pueden causar daño de fuerza o su tipo de daño normal, a tu elección."
   },
   {
     "name": "Vengadora sagrada",
