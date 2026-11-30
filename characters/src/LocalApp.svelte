@@ -5079,7 +5079,19 @@ import ITEMS from './items.json';
         maxHp: getCharacterNumber(character, 'COMBATE', 'Puntos de golpe máximos', 0),
         tempHp: getCharacterNumber(character, 'COMBATE', 'Puntos de golpe temporales', 0),
         ac: getCharacterNumber(character, 'COMBATE', 'Armor Class', getCharacterNumber(character, 'COMBATE', 'CA', 0)),
-        initiative: getCharacterNumber(character, 'COMBATE', 'Initiative', getCharacterNumber(character, 'COMBATE', 'Iniciativa', 0))
+        initiative: getCharacterNumber(character, 'COMBATE', 'Initiative', getCharacterNumber(character, 'COMBATE', 'Iniciativa', 0)),
+        species: getCharacterStat(character, 'PERSONAJE', 'Especie'),
+        background: getCharacterStat(character, 'PERSONAJE', 'Trasfondo'),
+        subclass: getCharacterStat(character, 'PERSONAJE', 'Subclase'),
+        proficiencyBonus: getCharacterStat(character, 'COMBATE', 'Bonificador por competencia'),
+        speed: getCharacterStat(character, 'COMBATE', 'Speed'),
+        passivePerception: getCharacterStat(character, 'HABILIDADES', 'Percepción pasiva'),
+        abilities: Object.fromEntries(['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'].map(name => [name, getCharacterStat(character, 'ATRIBUTOS', name)])),
+        savingThrows: Object.fromEntries(['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'].map(name => [name, getCharacterStat(character, 'SALVACIONES', name)])),
+        skills: (character.sections || []).filter(section => normalizeLevelText(section.name) === normalizeLevelText('HABILIDADES')).flatMap(section => (section.stats || []).map(stat => ({name:String(stat.name || ''),value:String(stat.value ?? '')}))).filter(item => item.name && item.value && !/^[-—]+$/.test(item.value)),
+        attacks: (character.sections || []).filter(section => normalizeLevelText(section.name) === normalizeLevelText('ATAQUES')).flatMap(section => (section.stats || []).map(stat => ({name:String(stat.name || ''),value:String(stat.value ?? '')}))).filter(item => item.name && item.value && !/^[-—]+$/.test(item.value)),
+        features: (character.sections || []).filter(section => normalizeLevelText(section.name) === normalizeLevelText('RASGOS Y DOTES')).flatMap(section => (section.stats || []).map(stat => ({name:String(stat.name || ''),value:String(stat.value ?? '')}))).filter(item => item.name && item.value && !/^[-—]+$/.test(item.value)),
+        equipment: getCharacterStat(character, 'EQUIPO', 'Equipo inicial')
       }));
       window.parent.postMessage({ type: 'dm-station:characters', characters }, window.location.origin);
     }).catch(() => window.parent.postMessage({ type: 'dm-station:characters', characters: [] }, window.location.origin));
