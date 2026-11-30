@@ -1,24 +1,22 @@
 # DM Station
 
-Estación de trabajo para dirigir campañas presenciales. Las campañas y escenas se organizan desde la aplicación principal; las fichas D&D 2024 se gestionan en un módulo independiente integrado en la misma interfaz.
+DM Station es una estación de trabajo para dirigir campañas presenciales de D&D. Permite organizar campañas y escenas, preparar material de referencia y gestionar personajes desde una interfaz integrada.
 
-## Integración de personajes D&D 2024
+## Módulo de personajes D&D 2024
 
-La rama `feature/dnd2024-character-integration` incorpora:
+La aplicación de personajes se encuentra en `characters/` y está construida con Svelte y Vite. Incluye:
 
-- Creador de personajes D&D 2024 dentro de DM Station, abierto como panel integrado.
-- Biblioteca local de personajes con creación, edición, consulta y eliminación.
-- Persistencia mediante IndexedDB, sin depender de Owlbear Rodeo ni de un servicio remoto para guardar fichas.
-- La biblioteca gráfica completa de 204 imágenes del repositorio original está trasladada a `characters/public/`, conservando sus carpetas y rutas: retratos, ilustraciones de especie, emblemas de clase, iconos y demás recursos. Los 176 archivos de la carpeta de retratos están incorporados a las galerías de selección de la ficha y del creador. Todos los recursos se sirven desde el propio módulo, sin depender del sitio original ni de una conexión externa. Las imágenes subidas por el usuario quedan guardadas dentro de la ficha local.
-- Conservación de borradores del creador en el navegador.
-- Retirada de la integración heredada de Owlbear Rodeo, sincronización de salas, tracker de combate del director y generador de encuentros.
-- Tiradas de características durante la creación con 4d6, descartando el dado menor.
-- Envío de las tiradas solicitadas desde la ficha al módulo de dados de DM Station mediante `postMessage`.
-- Aplicación independiente en `characters/`, construida con Svelte y Vite.
+- Creador de personajes compatible con las reglas de D&D 2024.
+- Biblioteca local para crear, consultar, editar y eliminar personajes.
+- Persistencia en el navegador mediante IndexedDB.
+- Borradores del creador guardados localmente.
+- Galerías de retratos, especies y clases alojadas en el propio repositorio.
+- Imágenes subidas por el usuario almacenadas en la ficha local.
+- Comunicación de tiradas con el módulo de dados de DM Station mediante `postMessage`.
 
-La integración se mantiene en una rama de trabajo; todavía no está publicada en la versión principal de GitHub Pages.
+La rama `feature/dnd2024-character-integration` contiene el desarrollo de esta integración. Su publicación depende del flujo de despliegue configurado para la rama correspondiente.
 
-## Ejecutar localmente
+## Desarrollo local
 
 La interfaz principal puede abrirse desde `index.html`.
 
@@ -32,13 +30,12 @@ npm test
 npm run build
 ```
 
-El resultado del módulo se genera en `dist/characters` cuando se ejecuta desde el flujo de publicación configurado.
+La compilación de Vite genera los archivos de distribución del módulo en `dist/characters` cuando se ejecuta con la configuración de publicación del repositorio.
 
 ## Arquitectura
 
-DM Station está pensada como aplicación de escritorio multiplataforma (objetivo: Tauri) para dirigir partidas presenciales. El mapa y la grilla son referencias para la mesa física, no un VTT.
-
+DM Station está diseñada como una aplicación de escritorio multiplataforma, con Tauri como objetivo de empaquetado. El mapa y la cuadrícula sirven como referencias visuales para la mesa física; la aplicación no pretende sustituir a un VTT.
 
 ## Validación automatizada
 
-El workflow `Character app validation` se ejecuta en cada Pull Request que modifica el módulo. Comprueba las operaciones CRUD de IndexedDB, los tipos y componentes Svelte, una prueba de navegador con Chromium para abrir el creador y recuperar una ficha tras recargar, y la compilación de Vite. La prueba automatizada cubre la persistencia y reapertura de fichas; la comunicación real de tiradas dentro del panel integrado todavía requiere una prueba manual.
+El workflow `Character app validation` valida el módulo de personajes cuando se ejecuta en el contexto de integración configurado. Incluye comprobaciones de tipos y componentes Svelte, pruebas de persistencia CRUD con IndexedDB, pruebas de navegador con Chromium y compilación de Vite. La comunicación de tiradas dentro del panel integrado requiere además una comprobación manual.
