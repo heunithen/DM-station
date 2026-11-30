@@ -180,7 +180,31 @@ let selectedLayer=0,selectedItem=null,zoom=100,grid=false;
 function persist(){if(activeCampaignId){const item=campaigns.find(x=>x.id===activeCampaignId);if(item){item.workspace=state;item.updatedAt=Date.now();localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns))}}localStorage.setItem('dmstation-workspace-v4',JSON.stringify(state));$('.status').innerHTML='<i></i> Guardado local'}
 function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map((x,i)=>{const themes=[['#66627d','#252a3b','✦','FANTASÍA'],['#6b5a50','#29232a','♜','AVENTURA'],['#4d6670','#202a35','◇','MISTERIO'],['#655477','#282337','⚔','CAMPAÑA']];const t=themes[i%themes.length];const desc=x.description||'Una aventura por descubrir. Continúa donde quedó la última sesión.';return '<button class="campaign-card" data-campaign="'+esc(x.id)+'"><div class="campaign-cover" style="background:linear-gradient(135deg,'+t[0]+','+t[1]+')"><span class="cover-tag">'+t[3]+'</span><span class="cover-symbol">'+t[2]+'</span></div><div class="campaign-card-body"><b>'+esc(x.name)+'</b><span class="campaign-description">'+esc(desc)+'</span><div class="campaign-meta"><span>'+(x.workspace?.scenes?.length||0)+' escenas</span><strong>Última sesión · '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</strong></div></div></button>'}).join(''):'<div class="campaign-empty">Todavía no hay campañas guardadas.<br>Crea una campaña para comenzar a preparar tu partida.</div>';box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign))}
 function openCampaign(id){const item=campaigns.find(x=>x.id===id);if(!item)return;activeCampaignId=id;state=item.workspace||JSON.parse(JSON.stringify(starter));if(!state.scenes?.length)state=JSON.parse(JSON.stringify(starter));ensureFolders(state);$('#campaignScreen').classList.add('hidden');$('.app').classList.remove('hidden');$('#campaignName').textContent='⌂  '+item.name+' ▾';render();persist();activateFolderMusic()}
-$('#createCampaign').onclick=()=>{const name=prompt('Nombre de la campaña');if(!name?.trim())return;const workspace=JSON.parse(JSON.stringify(starter));workspace.scenes=workspace.scenes.slice(0,1);const item={id:'campaign-'+Date.now(),name:name.trim(),workspace,updatedAt:Date.now()};campaigns.push(item);localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns));openCampaign(item.id)};
+function showCreateCampaignDialog(){
+ const overlay=document.createElement('div');
+ overlay.id='createCampaignDialog';
+ overlay.style.cssText='position:fixed;inset:0;z-index:200;background:#080810bb;display:grid;place-items:center;padding:20px;color:#eeeaf7';
+ overlay.innerHTML='<form style="width:min(420px,100%);background:#252633;border:1px solid #514765;border-radius:10px;padding:22px;box-shadow:0 18px 60px #0009"><h2 style="font:500 22px Georgia,serif;margin:0 0 8px">Nueva campaña</h2><p style="font-size:12px;color:#aaa8ba;margin:0 0 18px">Escribe el nombre de tu nueva aventura.</p><label for="newCampaignName" style="display:block;font-size:11px;color:#c5c1d2;margin-bottom:6px">Nombre</label><input id="newCampaignName" maxlength="80" required autofocus placeholder="Nombre de la campaña" style="box-sizing:border-box;width:100%;padding:11px;border:1px solid #514765;border-radius:6px;background:#1d1e29;color:#fff;font:inherit;outline:none"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button type="button" id="cancelCreateCampaign" style="padding:9px 13px;border:1px solid #514765;border-radius:6px;background:#30313f;color:#e6e3ef;cursor:pointer">Cancelar</button><button type="submit" style="padding:9px 13px;border:1px solid #8664bd;border-radius:6px;background:#7251a8;color:white;font-weight:650;cursor:pointer">Crear campaña</button></div></form>';
+ document.body.append(overlay);
+ const form=overlay.querySelector('form'),input=overlay.querySelector('#newCampaignName');
+ const close=()=>overlay.remove();
+ overlay.querySelector('#cancelCreateCampaign').onclick=close;
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const name=input.value.trim();
+  if(!name){input.focus();return}
+  const workspace=JSON.parse(JSON.stringify(starter));
+  workspace.scenes=workspace.scenes.slice(0,1);
+  const item={id:'campaign-'+Date.now(),name,workspace,updatedAt:Date.now()};
+  campaigns.push(item);
+  localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns));
+  close();
+  openCampaign(item.id);
+ };
+ input.focus();
+}
+$('#createCampaign').onclick=showCreateCampaignDialog;
 
 function scene(){return state.scenes[state.activeScene]}
 
