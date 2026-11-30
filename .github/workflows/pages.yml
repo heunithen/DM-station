@@ -1,7 +1,7 @@
-name: Deploy preview to GitHub Pages
+name: Deploy advanced DM Station to GitHub Pages
 on:
   push:
-    branches: [main, feature/dnd2024-character-integration]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,21 +25,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Build character application
+          cache: npm
+          cache-dependency-path: characters/package-lock.json
+      - name: Install dependencies
+        working-directory: characters
+        run: npm ci
+      - name: Validate advanced app
         working-directory: characters
         run: |
-          npm install
-          npm run build
-      - name: Assemble DM Station site
-        run: |
-          mkdir -p dist/src/tools-data dist/src/characters/data
-          cp index.html dist/index.html
-          mkdir -p dist/assets
-          cp assets/dice3d.js dist/assets/dice3d.js
-          cp src/tools-data/encounter-rules.js dist/src/tools-data/encounter-rules.js
-          cp src/tools-data/monsters.json dist/src/tools-data/monsters.json
-          cp src/tools-data/rules.json dist/src/tools-data/rules.json
-          cp src/characters/data/spells.json dist/src/characters/data/spells.json
+          npm run check
+          npm test
+      - name: Build advanced app as the entire site
+        working-directory: characters
+        run: npm run build
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
