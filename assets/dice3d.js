@@ -51,9 +51,9 @@ function makeDie(item) {
       edgePositions.push(...p.toArray(), ...next.toArray());
     });
 
-    const number = sides === 100 ? String((index * 10) % 100).padStart(2, '0')
-      : sides === 10 ? String((index + 1) % 10) : String(index + 1);
-    const label = makeLabel(number, 0.48, 0.48);
+    const number = item.labelValues?.[index] ?? (sides === 100 ? String((index * 10) % 100).padStart(2, '0')
+      : sides === 10 ? String((index + 1) % 10) : String(index + 1));
+    const label = makeLabel(number, sides === 10 ? 0.62 : 0.48, sides === 10 ? 0.42 : 0.48);
 
     // The face-local "up" direction is chosen so the numeral reads upright
     // after this face is rotated toward the camera.
@@ -120,7 +120,7 @@ function dispose() {
   current = null;
 }
 
-export function render(container, items, onComplete) {
+export function render(container, items, onComplete, onError) {
   dispose();
   const width = Math.max(180, container.clientWidth || 300);
   const height = Math.max(120, container.clientHeight || 180);
@@ -170,22 +170,103 @@ export function render(container, items, onComplete) {
   const start = performance.now();
   const frame = now => {
     if (!current || current.scene !== scene) return;
-    const progress = duration ? Math.min(1, (now - start) / duration) : 1;
-    const index = Math.min(48, Math.round(progress * 48));
-    dice.forEach((group, i) => {
-      const frames = items[i].frames;
-      const q = frames[Math.min(index, frames.length - 1)];
-      group.quaternion.set(q[1], q[2], q[3], q[0]);
-      group.userData.meshMaterial.color.setHex(items[i].kept ? palette.body : palette.discarded);
-      group.userData.labels.forEach(label => {
-        label.material.color.setHex(0xffffff);
+    try {
+      const progress = duration ? Math.min(1, (now - start) / duration) : 1;
+      const index = Math.min(48, Math.round(progress * 48));
+      dice.forEach((group, i) => {
+        const frames = items[i].frames;
+        const q = frames[Math.min(index, frames.length - 1)];
+        group.quaternion.set(q[1], q[2], q[3], q[0]);
+        group.userData.meshMaterial.color.setHex(items[i].kept ? palette.body : palette.discarded);
       });
-    });
-    renderer.render(scene, camera);
-    if (progress < 1) raf = requestAnimationFrame(frame);
-    else if (typeof onComplete === 'function') onComplete();
+      renderer.render(scene, camera);
+      if (progress < 1) raf = requestAnimationFrame(frame);
+      else if (typeof onComplete === 'function') onComplete();
+    } catch (error) {
+      dispose();
+      if (typeof onError === 'function') onError(error);
+      else console.error('Dice renderer failed:', error);
+    }
   };
   raf = requestAnimationFrame(frame);
+}
+
+
+let iconMount = null;
+export function mountDieIcons(container, items) {
+  if (!container || iconMount?.container === container) return;
+  try {
+    if (iconMount) {
+      iconMount.observer?.disconnect();
+      iconMount.renderer.dispose();
+      iconMount.canvas.remove();
+      iconMount = null;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.className = 'quick-dice-3d-icons';
+    Object.assign(canvas.style, {
+      position: 'absolute', left: '0', top: '0', pointerEvents: 'none',
+      zIndex: '2', display: 'block'
+    });
+    container.appendChild(canvas);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.35;
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(0, 1, 1, 0, 0.1, 100);
+    camera.position.set(0, 0, 40);
+    camera.lookAt(0, 0, 0);
+    scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+    const key = new THREE.DirectionalLight(0xffe2a3, 3.1);
+    key.position.set(-3, 5, 8); scene.add(key);
+    const fill = new THREE.DirectionalLight(0xffffff, 1.4);
+    fill.position.set(4, 1, 3); scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xc18a2c, 2.2);
+    rim.position.set(2, -3, -4); scene.add(rim);
+    const models = [];
+    items.forEach(item => {
+      const icon = container.querySelector('[data-die-preview="' + item.id + '"]');
+      if (!icon) return;
+      const dice = item.id === 100 ? [-1, 1] : [0];
+      dice.forEach((side, index) => {
+        const dieItem = item.id === 100 ? { ...item, sides: 10, geometry: item.geometry } : item;
+        const group = makeDie(dieItem);
+        const scale = item.id === 100 ? 4.8 : 9.3;
+        group.scale.setScalar(scale);
+        group.rotation.set(0.52 + index * 0.08, -0.48 + index * 0.1, 0.12);
+        scene.add(group);
+        models.push({ group, icon, offset: item.id === 100 ? side * 5.5 : 0 });
+      });
+      icon.style.opacity = '0';
+    });
+    const update = () => {
+      const width = Math.max(1, container.scrollWidth);
+      const height = Math.max(1, container.clientHeight);
+      renderer.setSize(width, height, false);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      camera.left = 0; camera.right = width; camera.top = height; camera.bottom = 0;
+      camera.updateProjectionMatrix();
+      const bounds = container.getBoundingClientRect();
+      models.forEach(({ group, icon, offset }) => {
+        const rect = icon.getBoundingClientRect();
+        group.position.set(rect.left - bounds.left + container.scrollLeft + rect.width / 2 + offset,
+          height - (rect.top - bounds.top + rect.height / 2), 0);
+      });
+      renderer.render(scene, camera);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(container);
+    container.addEventListener('scroll', update, { passive: true });
+    iconMount = { container, canvas, renderer, observer, update };
+    container.classList.add('dice-icons-3d');
+    update();
+  } catch (error) {
+    console.error('No se pudieron montar los iconos 3D:', error);
+    container.querySelectorAll('[data-die-preview]').forEach(icon => { icon.style.opacity = '1'; });
+  }
 }
 
 export function clear() { dispose(); }
