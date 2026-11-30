@@ -5330,7 +5330,6 @@ import './styles/character-portrait-picker.css';
 <div class="app-shell" class:web-readonly={webReadOnly}>
   <header class="topbar">
     <a class="brand" href="#inicio"><img class="brand-icon" src="./icono.webp" alt="" /><span><strong>FORJA DE AVENTUREROS</strong><small>D&D · 2024</small></span></a>
-    <button class="secondary" type="button" on:click={returnToLibrary}>Biblioteca</button>
 
   </header>
 
