@@ -2601,7 +2601,7 @@
   {
     "name": "Elixir de salud",
     "category": "Equipo",
-    "description": "El líquido rojo claro tiene pequeñas burbujas de luz.\n\nTipo: Objeto maravilloso\nPrecio: —\nPeso: —"
+    "description": "Cuando bebes esta poción, te curas de cualquier enfermedad mágica. Además, dejas de sufrir los estados cegado, ensordecido, envenenado y paralizado. El líquido rojo claro tiene pequeñas burbujas de luz.\n\nTipo: Poción\nPrecio: —\nPeso: —"
   },
   {
     "name": "EMANACIÓN",
@@ -5635,7 +5635,7 @@
   {
     "name": "Poción de invulnerabilidad",
     "category": "Equipo",
-    "description": "Esta poción, espesa como el sirope, parece hierro líquido.\n\nTipo: Poción\nPrecio: —\nPeso: —"
+    "description": "Durante 1 minuto después de beber esta poción, tienes resistencia a todo el daño. Es espesa como el sirope y parece hierro líquido.\n\nTipo: Poción\nPrecio: —\nPeso: —"
   },
   {
     "name": "Poción de leer mentes",
@@ -5650,7 +5650,7 @@
   {
     "name": "Poción de pugilismo",
     "category": "Equipo",
-    "description": "El líquido espeso y verdoso de esta poción sabe a espinacas.\n\nTipo: Poción\nPrecio: —\nPeso: —"
+    "description": "Durante 10 minutos después de beber esta poción, cada ataque sin armas que acierte causa 1d6 de daño de fuerza adicional. El líquido espeso y verdoso sabe a espinacas.\n\nTipo: Poción\nPrecio: —\nPeso: —"
   },
   {
     "name": "Poción de resistencia",
@@ -6580,7 +6580,7 @@
   {
     "name": "Vendas de poder sin armas",
     "category": "Equipo",
-    "description": "o su tipo de daño normal, a tu elección.\n\nTipo: Objeto maravilloso\nPrecio: —\nPeso: —"
+    "description": "Mientras lleves puestas estas vendas, obtienes un bonificador a las tiradas de ataque y de daño que hagas con ataques sin armas. El bonificador depende de su rareza: +1 (infrecuentes), +2 (raras) o +3 (muy raras). Además, tus ataques sin armas pueden causar daño de fuerza o su tipo de daño normal, a tu elección.\n\nTipo: Objeto maravilloso\nPrecio: —\nPeso: —"
   },
   {
     "name": "Veneno básico",
