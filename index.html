@@ -701,7 +701,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
     <h2>02 <span>COMBATE</span></h2>
     <section class="dm-card"><h3>Orden del combate</h3><ol><li>Determina sorpresa, si corresponde.</li><li>Establece iniciativa para participantes.</li><li>Los participantes actúan en orden descendente de iniciativa.</li><li>Al terminar los turnos, comienza una nueva ronda.</li></ol></section>
     <section class="dm-card"><h3>En tu turno</h3><ul><li>Muévete hasta tu velocidad, repartiendo el movimiento antes y después de acciones.</li><li>Realiza tu acción.</li><li>Usa una acción adicional si una regla o capacidad te la concede.</li><li>Interactúa con un objeto; una interacción adicional puede requerir la acción Utilizar.</li></ul><p><b>Reacción:</b> respuesta a un desencadenante. Se recupera al inicio de tu siguiente turno.</p></section>
-    <section class="dm-card"><h3>Acciones habituales</h3><div class="dm-tags"><span>Atacar</span><span>Conjurar</span><span>Correr</span><span>Destrabarse</span><span>Esquivar</span><span>Ayudar</span><span>Esconderse</span><span>Preparar</span><span>Buscar</span><span>Estudiar</span><span>Influir</span><span>Utilizar</span></div></section>
+    <section class="dm-card"><h3>Acciones habituales</h3><div class="dm-tags"><span>Atacar</span><span>Magia</span><span>Correr</span><span>Destrabarse</span><span>Esquivar</span><span>Ayudar</span><span>Esconderse</span><span>Preparar</span><span>Buscar</span><span>Estudiar</span><span>Influir</span><span>Utilizar</span></div></section>
     <section class="dm-card"><h3>Cobertura</h3><p><b>Media:</b> +2 a CA y salvaciones de Destreza.</p><p><b>Tres cuartos:</b> +5 a CA y salvaciones de Destreza.</p><p><b>Total:</b> no puede ser objetivo directo de ataques o conjuros, aunque algunos efectos pueden alcanzarlo.</p></section>
    </article>
    <article class="dm-column">
@@ -713,13 +713,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
      <section><b>Asustado</b><p>Desventaja en pruebas y ataques mientras la fuente del miedo esté a la vista; no puede acercarse voluntariamente a ella.</p></section>
      <section><b>Agarrado</b><p>Velocidad 0. Termina si quien agarra queda incapacitado o si un efecto aleja al objetivo.</p></section>
      <section><b>Incapacitado</b><p>No puede realizar acciones ni reacciones.</p></section>
-     <section><b invisible="true">Invisible</b><p>No puede ser visto sin ayuda especial; tiene ventaja en sus ataques y los ataques contra él tienen desventaja.</p></section>
-     <section><b>Paralizado</b><p>Incapacitado, no puede moverse ni hablar; falla salvaciones de Fuerza y Destreza. Ataques cercanos que lo impacten son críticos.</p></section>
+     <section><b>Invisible</b><p>No puede ser visto sin ayuda especial; tiene ventaja en sus ataques y en iniciativa. Los ataques contra él tienen desventaja.</p></section>
+     <section><b>Paralizado</b><p>Incapacitado, velocidad 0 y no puede hablar. Falla salvaciones de Fuerza y Destreza; los ataques contra él tienen ventaja y los impactos desde 5 pies son críticos.</p></section>
      <section><b>Petrificado</b><p>Se transforma en sustancia inanimada; queda incapacitado, no puede moverse ni hablar y no percibe su entorno.</p></section>
      <section><b>Envenenado</b><p>Desventaja en tiradas de ataque y pruebas de característica.</p></section>
      <section><b>Derribado</b><p>Solo puede arrastrarse o levantarse; ataques cercanos contra él tienen ventaja y los ataques a distancia, desventaja.</p></section>
      <section><b>Restringido</b><p>Velocidad 0; desventaja en ataques y salvaciones de Destreza. Ataques contra él tienen ventaja.</p></section>
-     <section><b>Aturdido</b><p>Incapacitado, no puede moverse y solo puede hablar con dificultad; falla salvaciones de Fuerza y Destreza.</p></section>
+     <section><b>Aturdido</b><p>Incapacitado, no puede moverse y solo puede hablar con dificultad. Falla salvaciones de Fuerza y Destreza; los ataques contra él tienen ventaja.</p></section>
      <section><b>Inconsciente</b><p>Incapacitado, no puede moverse ni hablar y no percibe; cae derribado. Falla salvaciones de Fuerza y Destreza. Ataques cercanos que lo impacten son críticos.</p></section>
      <section><b>Agotamiento</b><p>Cada nivel impone −2 a pruebas d20 y reduce la velocidad en 5 pies. A nivel 6, la criatura muere.</p></section>
     </div>
@@ -827,7 +827,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .dm-screen-hint{color:#aaa6b8;font-size:11px}.dm-screen-hint kbd{padding:4px 7px;border:1px solid #5c536d;border-radius:4px;background:#302a3d;color:#eee8fa;font:700 10px ui-monospace,monospace}
 .dm-screen-close{width:34px;height:34px;border:1px solid #514467;border-radius:7px;background:#30283f;color:#e8e5f1;font-size:16px}.dm-screen-close:hover{background:#49356b}
 .dm-screen-columns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;flex:1;min-height:0;padding:15px 18px 12px;overflow:hidden}
-.dm-column{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:9px;border-right:1px solid #353443;padding-right:11px}
+.dm-column{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:9px;border-right:1px solid #353443;padding-right:11px;scrollbar-width:thin;scrollbar-color:#62527e transparent}
 .dm-column:last-child{border-right:0;padding-right:0}
 .dm-column>h2{flex:none;margin:0;padding:0 0 8px;border-bottom:2px solid #8064ad;color:#a78bfa;font-size:11px;letter-spacing:1.5px}
 .dm-column>h2 span{color:#f0edf7;margin-left:5px}
