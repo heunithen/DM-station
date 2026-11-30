@@ -9,11 +9,11 @@
   --color-surface:#20212c;
   --color-surface-raised:#292a38;
   --color-text:#e9e7f2;
-  --color-text-muted:#c2bfd0;
-  --color-text-subtle:#a39fb4;
+  --color-text-muted:#b6b2c8;
+  --color-text-subtle:#9995ad;
   --color-border:#393a49;
   --color-border-accent:#514467;
-  --color-accent:#b99cff;
+  --color-accent:#a78bfa;
   --color-accent-strong:#8060c2;
   --color-success:#82c99b;
   --color-warning:#e6bd72;
@@ -38,7 +38,7 @@
   --radius-md:11px;
   --radius-lg:15px;
   --shadow-card:0 10px 28px rgba(0,0,0,.2);
-  --focus-ring:0 0 0 3px rgba(185,156,255,.25);
+  --focus-ring:0 0 0 3px rgba(167,139,250,.25);
   /* Alias antiguos */
   --paper:var(--color-surface);
   --paper-deep:var(--color-surface-raised);
