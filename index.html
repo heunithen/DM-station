@@ -476,20 +476,21 @@ async function initRulesModule(){
  const paragraphs=value=>String(value||'').replace(/\r/g,'').split(/\n\s*\n+/).map(x=>x.replace(/\n/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
  const formatRuleDescription=value=>String(value||'').replace(/\r/g,'').split(/\n\s*\n+/).map(block=>{
   const lines=block.split('\n').map(line=>line.trim()).filter(Boolean);
-  if(lines.some(line=>line.startsWith('INICIO TABLA:'))){
+  if(lines.some(line=>line.startsWith('INICIO TABLA:')||line.startsWith('TABLA:'))){
    let html='',paragraph=[];
    const flush=()=>{if(paragraph.length){html+='<p>'+escape(paragraph.join(' ').replace(/\s+/g,' ').trim())+'</p>';paragraph=[];}};
    for(let i=0;i<lines.length;i++){
-    if(!lines[i].startsWith('INICIO TABLA:')){paragraph.push(lines[i]);continue;}
+    if(!lines[i].startsWith('INICIO TABLA:')&&!lines[i].startsWith('TABLA:')){paragraph.push(lines[i]);continue;}
     flush();
-    const title=lines[i].replace(/^INICIO TABLA:\s*/,'');
-    let end=i+1;while(end<lines.length&&lines[end]!=='FIN TABLA'&&!lines[end].startsWith('INICIO TABLA:'))end++;
+    const title=lines[i].replace(/^(?:INICIO TABLA|TABLA):\s*/,'');
+    let end=i+1;
+    while(end<lines.length&&lines[end]!=='FIN TABLA'&&lines[end]!=='FIN DE TABLA'&&!lines[end].startsWith('INICIO TABLA:')&&!lines[end].startsWith('TABLA:'))end++;
     const tableLines=lines.slice(i+1,end);
     const header=tableLines.find(line=>line.startsWith('COLUMNAS:'));
     const rows=tableLines.filter(line=>line.startsWith('FILA:')).map(line=>line.replace(/^FILA:\s*/,'').split('|').map(cell=>cell.trim()));
     const cells=header?header.replace(/^COLUMNAS:\s*/,'').split('|').map(cell=>cell.trim()):[];
     html+='<p class="rule-table-title"><strong>'+escape(title)+'</strong></p><div class="rule-table-scroll"><table class="rule-inline-table">'+(cells.length?'<thead><tr>'+cells.map(cell=>'<th>'+escape(cell)+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+escape(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-    i=end<lines.length&&lines[end]==='FIN TABLA'?end:end-1;
+    i=end<lines.length&&(lines[end]==='FIN TABLA'||lines[end]==='FIN DE TABLA')?end:end-1;
    }
    flush();return html;
   }
