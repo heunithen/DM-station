@@ -724,7 +724,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeñas piezas metálicas con varias puntas, diseñadas para dispersarse por el suelo. Una criatura que atraviese una zona cubierta de abrojos puede pincharse y ver dificultado su avance."
   },
   {
     "name": "Aceite",
@@ -737,7 +738,8 @@
     "priceLabel": "0,1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Frasco de aceite combustible que sirve para alimentar lámparas o extender una sustancia resbaladiza e inflamable sobre una superficie."
   },
   {
     "name": "Ácido",
@@ -750,7 +752,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Vial de líquido corrosivo que puede arrojarse para dañar a una criatura u objeto."
   },
   {
     "name": "Agua bendita",
@@ -763,7 +766,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Líquido consagrado que puede utilizarse contra criaturas vulnerables a la energía sagrada."
   },
   {
     "name": "Aljaba",
@@ -776,7 +780,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Estuche que se lleva al hombro o a la espalda para transportar flechas y tenerlas a mano."
   },
   {
     "name": "Antitoxina",
@@ -789,7 +794,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Preparado alquímico que ayuda al organismo a resistir los efectos de sustancias venenosas."
   },
   {
     "name": "Antorcha",
@@ -802,7 +808,8 @@
     "priceLabel": "0,01 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Fuente portátil de luz que arde durante un tiempo limitado y puede utilizarse también como arma improvisada."
   },
   {
     "name": "Ariete portátil",
@@ -815,7 +822,8 @@
     "priceLabel": "4 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Viga pesada y reforzada, manejada por varias personas para golpear y derribar puertas u otras barreras."
   },
   {
     "name": "Barril",
@@ -828,7 +836,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Recipiente cilíndrico de madera, reforzado con aros, utilizado para almacenar o transportar líquidos y mercancías."
   },
   {
     "name": "Bolas de metal",
@@ -841,7 +850,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeñas esferas metálicas que pueden dispersarse sobre el suelo para dificultar el paso de quienes las atraviesen."
   },
   {
     "name": "Bolsa",
@@ -854,7 +864,8 @@
     "priceLabel": "0,5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeño recipiente flexible para guardar monedas y objetos de uso cotidiano."
   },
   {
     "name": "Botella de cristal",
@@ -867,7 +878,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Recipiente de vidrio con cuello estrecho, apropiado para guardar líquidos."
   },
   {
     "name": "Cadena",
@@ -880,7 +892,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de eslabones metálicos unidos, útil para sujetar, asegurar o arrastrar objetos."
   },
   {
     "name": "Campana",
@@ -893,7 +906,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeño instrumento metálico que produce un sonido claro al agitarlo o golpearlo."
   },
   {
     "name": "Canalizador arcano",
@@ -906,7 +920,8 @@
     "priceLabel": "A convenir",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Objeto utilizado por un lanzador de conjuros para canalizar su magia; puede adoptar distintas formas, como un cristal, un orbe, una vara o una varita."
   },
   {
     "name": "Canalizador druídico",
@@ -919,7 +934,8 @@
     "priceLabel": "A convenir",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Objeto natural empleado por un druida para canalizar su magia, como una rama de muérdago, un bastón de madera o una varita de tejo."
   },
   {
     "name": "Cantimplora",
@@ -932,7 +948,8 @@
     "priceLabel": "0,2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Recipiente resistente y portátil para transportar agua u otras bebidas durante un viaje."
   },
   {
     "name": "Catalejo",
@@ -945,7 +962,8 @@
     "priceLabel": "1.000 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento óptico de lentes que permite observar objetos y lugares lejanos con mayor detalle."
   },
   {
     "name": "Cerradura",
@@ -958,7 +976,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Mecanismo metálico que mantiene cerrados cofres, puertas y otros recipientes; requiere una llave o herramientas adecuadas para abrirse."
   },
   {
     "name": "Cesta",
@@ -971,7 +990,8 @@
     "priceLabel": "0,4 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Recipiente abierto, normalmente tejido con fibras, utilizado para transportar y almacenar objetos."
   },
   {
     "name": "Cofre",
@@ -984,7 +1004,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Caja grande y resistente, normalmente de madera reforzada, que sirve para guardar objetos y provisiones."
   },
   {
     "name": "Cordel",
@@ -997,7 +1018,8 @@
     "priceLabel": "0,1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Cuerda fina y ligera, útil para atar paquetes, asegurar objetos pequeños o realizar trabajos delicados."
   },
   {
     "name": "Cubo",
@@ -1010,7 +1032,8 @@
     "priceLabel": "0,05 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Recipiente rígido con asa que sirve para transportar líquidos, tierra y otros materiales."
   },
   {
     "name": "Cuerda",
@@ -1023,7 +1046,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Tramo de fibra trenzada que permite atar, sujetar, escalar o asegurar objetos y personas."
   },
   {
     "name": "Disfraz",
@@ -1036,7 +1060,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de prendas y accesorios que altera la apariencia de quien lo lleva para ocultar su identidad o representar otro papel."
   },
   {
     "name": "Escalera",
@@ -1049,7 +1074,8 @@
     "priceLabel": "0,1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Estructura portátil con peldaños que permite alcanzar lugares elevados o descender por desniveles."
   },
   {
     "name": "Espejo",
@@ -1062,7 +1088,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Superficie pulida y reflectante que permite observar el propio aspecto o mirar alrededor de una esquina con cuidado."
   },
   {
     "name": "Esposas",
@@ -1075,7 +1102,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Dispositivo metálico de sujeción que mantiene juntas las muñecas de una criatura."
   },
   {
     "name": "Estuche para mapas o pergaminos",
@@ -1088,7 +1116,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Tubo o funda rígida que protege mapas, documentos y pergaminos durante el transporte."
   },
   {
     "name": "Estuche para virotes de ballesta",
@@ -1101,7 +1130,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Contenedor diseñado para guardar y transportar virotes de ballesta."
   },
   {
     "name": "Frasco",
@@ -1114,7 +1144,8 @@
     "priceLabel": "0,02 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeño recipiente de vidrio o cerámica para contener líquidos, polvos o sustancias alquímicas."
   },
   {
     "name": "Fuego de alquimista",
@@ -1127,7 +1158,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Líquido alquímico inflamable que se adhiere a aquello que alcanza y arde con intensidad."
   },
   {
     "name": "Garfio de escalada",
@@ -1140,7 +1172,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Gancho metálico con varias puntas que puede fijarse a salientes o estructuras para asegurar una cuerda."
   },
   {
     "name": "Jarro",
@@ -1153,7 +1186,8 @@
     "priceLabel": "0,02 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Recipiente con asa y abertura ancha para contener y servir líquidos."
   },
   {
     "name": "Lámpara",
@@ -1166,7 +1200,8 @@
     "priceLabel": "0,5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Fuente de iluminación alimentada con aceite, protegida por una estructura que resguarda la llama."
   },
   {
     "name": "Libro",
@@ -1179,7 +1214,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto encuadernado de páginas escritas o ilustradas, utilizado para registrar conocimientos, relatos o información."
   },
   {
     "name": "Linterna de ojo de buey",
@@ -1192,7 +1228,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Linterna con una abertura que concentra la luz en una dirección, iluminando un área estrecha y distante."
   },
   {
     "name": "Linterna sorda",
@@ -1205,7 +1242,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Linterna con cubierta y obturador que permite ocultar o revelar la luz según se necesite."
   },
   {
     "name": "Lupa",
@@ -1218,7 +1256,8 @@
     "priceLabel": "100 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Lente de aumento que permite examinar detalles pequeños, inscripciones y objetos diminutos."
   },
   {
     "name": "Manta",
@@ -1231,7 +1270,8 @@
     "priceLabel": "0,5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pieza gruesa de tela destinada a cubrirse y conservar el calor durante el descanso."
   },
   {
     "name": "Mapa",
@@ -1244,7 +1284,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Representación gráfica de una región, sus caminos, accidentes geográficos y otros lugares relevantes."
   },
   {
     "name": "Mochila",
@@ -1257,7 +1298,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Bolsa con correas para llevar equipo y provisiones a la espalda, dejando las manos libres."
   },
   {
     "name": "Munición",
@@ -1270,7 +1312,8 @@
     "priceLabel": "A convenir",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Proyectiles consumibles compatibles con un arma a distancia, como flechas, virotes, balas o proyectiles de honda."
   },
   {
     "name": "Olla de hierro",
@@ -1283,7 +1326,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Recipiente metálico resistente, adecuado para cocinar alimentos sobre el fuego."
   },
   {
     "name": "Pala",
@@ -1296,7 +1340,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Herramienta con una hoja ancha y mango largo, utilizada para cavar, remover tierra o recoger materiales."
   },
   {
     "name": "Palanqueta",
@@ -1309,7 +1354,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Barra rígida de metal que permite hacer palanca para forzar, levantar o separar objetos."
   },
   {
     "name": "Papel",
@@ -1322,7 +1368,8 @@
     "priceLabel": "0,2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Hojas destinadas a escribir, dibujar o registrar información."
   },
   {
     "name": "Paquete de artista",
@@ -1335,7 +1382,8 @@
     "priceLabel": "40 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de equipo y materiales para viajar y trabajar como artista, incluyendo objetos útiles para actuaciones y alojamiento."
   },
   {
     "name": "Paquete de diplomático",
@@ -1348,7 +1396,8 @@
     "priceLabel": "39 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de ropa, documentos y accesorios apropiados para viajes y encuentros formales."
   },
   {
     "name": "Paquete de erudito",
@@ -1361,7 +1410,8 @@
     "priceLabel": "40 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de materiales de escritura, lectura y estudio para investigar y registrar conocimientos."
   },
   {
     "name": "Paquete de explorador",
@@ -1374,7 +1424,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de equipo básico para viajar, orientarse, transportar provisiones y afrontar peligros en el camino."
   },
   {
     "name": "Paquete de explorador de mazmorras",
@@ -1387,7 +1438,8 @@
     "priceLabel": "12 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de equipo para explorar lugares subterráneos, con iluminación, cuerda, herramientas y provisiones."
   },
   {
     "name": "Paquete de ladrón",
@@ -1400,7 +1452,8 @@
     "priceLabel": "16 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de herramientas y equipo ligero para infiltrarse, trepar, abrir cerraduras y sortear obstáculos."
   },
   {
     "name": "Paquete de sacerdote",
@@ -1413,7 +1466,8 @@
     "priceLabel": "33 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de objetos de viaje y materiales de uso religioso para un clérigo o sacerdote."
   },
   {
     "name": "Perfume",
@@ -1426,7 +1480,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Esencia aromática concentrada que se aplica sobre el cuerpo o la ropa."
   },
   {
     "name": "Pergamino",
@@ -1439,7 +1494,8 @@
     "priceLabel": "0,1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Hoja preparada para escribir, dibujar o conservar un documento."
   },
   {
     "name": "Pergamino de conjuro (nivel 1)",
@@ -1452,7 +1508,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pergamino mágico que contiene un conjuro de nivel 1. Su lectura permite intentar lanzar el conjuro siguiendo las reglas de los pergaminos de conjuro."
   },
   {
     "name": "Pergamino de conjuro (truco)",
@@ -1465,7 +1522,8 @@
     "priceLabel": "30 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pergamino mágico que contiene un truco. Su lectura permite intentar lanzar el conjuro siguiendo las reglas de los pergaminos de conjuro."
   },
   {
     "name": "Petate",
@@ -1478,7 +1536,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Saco o rollo de tela acolchada que sirve como cama portátil durante los viajes."
   },
   {
     "name": "Pluma",
@@ -1491,7 +1550,8 @@
     "priceLabel": "0,02 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento de escritura que se utiliza con tinta para redactar notas y documentos."
   },
   {
     "name": "Poción de curación",
@@ -1504,7 +1564,8 @@
     "priceLabel": "100 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Brebaje mágico que restaura puntos de golpe cuando se bebe."
   },
   {
     "name": "Polipasto",
@@ -1517,7 +1578,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Sistema de poleas y cuerda que facilita levantar o mover cargas pesadas."
   },
   {
     "name": "Puntas de hierro",
@@ -1530,7 +1592,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Clavos largos y resistentes que pueden fijarse en madera o roca para asegurar cuerdas, bloquear mecanismos o reforzar estructuras."
   },
   {
     "name": "Raciones",
@@ -1543,7 +1606,8 @@
     "priceLabel": "0,5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Alimentos secos y conservables preparados para alimentar a una persona durante un día de viaje."
   },
   {
     "name": "Red",
@@ -1556,7 +1620,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Malla con plomos y cuerdas diseñada para envolver y atrapar criaturas."
   },
   {
     "name": "Ropas de calidad",
@@ -1569,7 +1634,8 @@
     "priceLabel": "15 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Vestimenta elegante y bien confeccionada, adecuada para actos formales y situaciones sociales importantes."
   },
   {
     "name": "Ropas de viaje",
@@ -1582,7 +1648,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Vestimenta resistente y práctica, pensada para soportar desplazamientos y condiciones variadas."
   },
   {
     "name": "Saco",
@@ -1595,7 +1662,8 @@
     "priceLabel": "0,01 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Bolsa sencilla de tela resistente para transportar o almacenar objetos."
   },
   {
     "name": "Saquito de componentes",
@@ -1608,7 +1676,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Bolsa con compartimentos que contiene los pequeños materiales no costosos necesarios para lanzar determinados conjuros."
   },
   {
     "name": "Silbato de supervivencia",
@@ -1621,7 +1690,8 @@
     "priceLabel": "0,05 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeño silbato que produce un sonido agudo para alertar o comunicarse a distancia."
   },
   {
     "name": "Símbolo sagrado",
@@ -1634,7 +1704,8 @@
     "priceLabel": "A convenir",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Emblema de una deidad que puede llevarse como amuleto, mostrarse en un escudo o sostenerse para canalizar magia divina."
   },
   {
     "name": "Tienda",
@@ -1647,7 +1718,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Refugio portátil de tela que se monta con varillas y cuerdas para protegerse de la intemperie durante el descanso."
   },
   {
     "name": "Tinta",
@@ -1660,7 +1732,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Líquido pigmentado utilizado para escribir o dibujar sobre papel y pergamino."
   },
   {
     "name": "Trampa para cazar",
@@ -1673,7 +1746,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Mecanismo metálico con mordazas y resorte que se activa cuando una criatura lo pisa o acciona."
   },
   {
     "name": "Túnica",
@@ -1686,7 +1760,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Prenda amplia que cubre el torso y llega hasta las piernas, utilizada como vestimenta cotidiana o ceremonial."
   },
   {
     "name": "Útiles de escalada",
@@ -1699,7 +1774,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Equipo de sujeción y apoyo, como arneses, pitones y elementos similares, que facilita trepar y asegurar ascensos."
   },
   {
     "name": "Útiles de sanador",
@@ -1712,7 +1788,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de vendas, ungüentos y material médico básico para tratar heridas y estabilizar a criaturas."
   },
   {
     "name": "Vara",
@@ -1725,7 +1802,8 @@
     "priceLabel": "0,05 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pieza recta de madera, metal u otro material, utilizada como herramienta sencilla o apoyo."
   },
   {
     "name": "Vela",
@@ -1738,7 +1816,8 @@
     "priceLabel": "0,01 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeña fuente de luz formada por una mecha rodeada de cera o grasa combustible."
   },
   {
     "name": "Veneno básico",
@@ -1751,7 +1830,8 @@
     "priceLabel": "100 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Sustancia tóxica que puede aplicarse a un arma o utilizarse de otra manera para envenenar a una criatura."
   },
   {
     "name": "Vial",
@@ -1764,7 +1844,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeño recipiente de vidrio con tapón, destinado a contener dosis de líquidos o sustancias alquímicas."
   },
   {
     "name": "Yesquero",
@@ -1777,7 +1858,8 @@
     "priceLabel": "0,5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de pedernal, acero y material inflamable que permite encender fuego mediante chispas."
   },
   {
     "name": "Cristal",
@@ -1790,7 +1872,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Cristal pulido que sirve como canalizador arcano para enfocar la magia."
   },
   {
     "name": "Orbe",
@@ -1803,7 +1886,8 @@
     "priceLabel": "20 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Esfera de cristal u otro material pulido que sirve como canalizador arcano."
   },
   {
     "name": "Varita",
@@ -1816,7 +1900,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeña pieza alargada que puede utilizarse como canalizador arcano."
   },
   {
     "name": "Bastón de madera (también bastón)",
@@ -1829,7 +1914,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Bastón de madera empleado como canalizador druídico y también como apoyo o arma sencilla."
   },
   {
     "name": "Rama de muérdago",
@@ -1842,7 +1928,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Rama natural de muérdago utilizada como canalizador druídico."
   },
   {
     "name": "Varita de tejo",
@@ -1855,7 +1942,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Varita fabricada con madera de tejo, utilizada como canalizador druídico."
   },
   {
     "name": "Amuleto (puesto o sostenido)",
@@ -1868,7 +1956,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Símbolo sagrado en forma de amuleto, que se lleva puesto o se sostiene para canalizar magia divina."
   },
   {
     "name": "Emblema (en tela o en escudo)",
@@ -1881,7 +1970,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Símbolo sagrado bordado o fijado a una tela o escudo, utilizado como foco para la magia divina."
   },
   {
     "name": "Relicario (sostenido)",
@@ -1894,7 +1984,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeño contenedor que guarda una reliquia sagrada y sirve como canalizador de magia divina."
   },
   {
     "name": "Caballo de guerra",
@@ -1907,7 +1998,8 @@
     "priceLabel": "400 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Caballo robusto y entrenado para soportar el combate, transportar a un jinete equipado y mantener la calma ante el peligro."
   },
   {
     "name": "Caballo de monta",
@@ -1920,7 +2012,8 @@
     "priceLabel": "75 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Caballo criado y entrenado para transportar jinetes durante los desplazamientos."
   },
   {
     "name": "Caballo de tiro",
@@ -1933,7 +2026,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Caballo fuerte utilizado para arrastrar vehículos y cargas pesadas."
   },
   {
     "name": "Camello",
@@ -1946,7 +2040,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Animal de monta y carga adaptado a recorrer largas distancias en regiones áridas."
   },
   {
     "name": "Elefante",
@@ -1959,7 +2054,8 @@
     "priceLabel": "200 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Animal enorme y poderoso que puede transportar criaturas y cargas, además de servir como montura imponente."
   },
   {
     "name": "Mastín",
@@ -1972,7 +2068,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Perro grande y robusto, capaz de acompañar a sus dueños, vigilar y proteger."
   },
   {
     "name": "Mula",
@@ -1985,7 +2082,8 @@
     "priceLabel": "8 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Animal resistente de carga, adecuado para transportar equipo por caminos difíciles."
   },
   {
     "name": "Poni",
@@ -1998,7 +2096,8 @@
     "priceLabel": "30 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Caballo pequeño que puede servir como montura para criaturas de tamaño apropiado o como animal de carga."
   },
   {
     "name": "Alimento por día",
@@ -2011,7 +2110,8 @@
     "priceLabel": "0,05 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Ración de alimento para mantener a una montura o animal durante un día."
   },
   {
     "name": "Carreta",
@@ -2024,7 +2124,8 @@
     "priceLabel": "15 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Vehículo ligero de dos ruedas, normalmente tirado por animales, para transportar mercancías."
   },
   {
     "name": "Carro",
@@ -2037,7 +2138,8 @@
     "priceLabel": "35 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Vehículo de transporte de cuatro ruedas, tirado por animales, destinado a llevar cargas y pasajeros."
   },
   {
     "name": "Carro de guerra",
@@ -2050,7 +2152,8 @@
     "priceLabel": "250 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Vehículo ligero y reforzado diseñado para transportar combatientes en un enfrentamiento."
   },
   {
     "name": "Carruaje",
@@ -2063,7 +2166,8 @@
     "priceLabel": "100 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Vehículo cerrado o parcialmente cubierto, tirado por animales, destinado al transporte de pasajeros."
   },
   {
     "name": "Estabulado por día",
@@ -2076,7 +2180,8 @@
     "priceLabel": "0,5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Servicio diario de alojamiento, cuidado y alimentación de una montura en un establo."
   },
   {
     "name": "De monta",
@@ -2089,7 +2194,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Silla y equipo de montar convencional para controlar y transportar cómodamente a un jinete."
   },
   {
     "name": "Exótica",
@@ -2102,7 +2208,8 @@
     "priceLabel": "60 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Silla de montar adaptada a una criatura poco común o de anatomía distinta a la de un caballo."
   },
   {
     "name": "Militar",
@@ -2115,7 +2222,8 @@
     "priceLabel": "20 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Silla de montar reforzada, diseñada para ofrecer estabilidad al jinete durante el combate."
   },
   {
     "name": "Trineo",
@@ -2128,7 +2236,8 @@
     "priceLabel": "20 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Vehículo sin ruedas que se desliza sobre nieve o hielo y puede ser arrastrado por animales."
   },
   {
     "name": "Herramientas de albañil",
@@ -2141,7 +2250,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos para trabajar piedra, ladrillo y mortero, levantar muros y realizar reparaciones de mampostería."
   },
   {
     "name": "Herramientas de alfarero",
@@ -2154,7 +2264,8 @@
     "priceLabel": "10 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos para moldear, dar forma y trabajar arcilla y cerámica."
   },
   {
     "name": "Herramientas de carpintero",
@@ -2167,7 +2278,8 @@
     "priceLabel": "8 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos para cortar, perforar, ensamblar y reparar piezas de madera."
   },
   {
     "name": "Herramientas de cartógrafo",
@@ -2180,7 +2292,8 @@
     "priceLabel": "15 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos de medición y dibujo para elaborar mapas y representar terrenos."
   },
   {
     "name": "Herramientas de curtidor",
@@ -2193,7 +2306,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos y productos para tratar pieles, eliminar restos y convertirlas en cuero."
   },
   {
     "name": "Herramientas de ebanista",
@@ -2206,7 +2320,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos de precisión para fabricar y decorar muebles y objetos de madera fina."
   },
   {
     "name": "Herramientas de herrero",
@@ -2219,7 +2334,8 @@
     "priceLabel": "20 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos para calentar, sujetar, golpear y dar forma a metales."
   },
   {
     "name": "Herramientas de joyero",
@@ -2232,7 +2348,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos de precisión para cortar, pulir, engastar y valorar gemas y metales preciosos."
   },
   {
     "name": "Herramientas de manitas",
@@ -2245,7 +2362,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de herramientas variadas para reparar mecanismos y fabricar o ajustar objetos pequeños."
   },
   {
     "name": "Herramientas de tejedor",
@@ -2258,7 +2376,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos para hilar, tejer y reparar tejidos y prendas."
   },
   {
     "name": "Herramientas de zapatero",
@@ -2271,7 +2390,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos para fabricar, reparar y modificar calzado."
   },
   {
     "name": "Útiles de cocinero",
@@ -2284,7 +2404,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Utensilios para preparar y cocinar alimentos, comprobar su estado y mejorar su sabor."
   },
   {
     "name": "Herramientas de ladrón",
@@ -2297,7 +2418,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Juego de ganzúas y herramientas finas para forzar cerraduras y desarmar trampas."
   },
   {
     "name": "Herramientas de navegante",
@@ -2310,7 +2432,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos para trazar rumbos, orientarse y determinar la posición durante un viaje."
   },
   {
     "name": "Instrumento musical",
@@ -2323,7 +2446,8 @@
     "priceLabel": "A convenir",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento utilizado para interpretar melodías, acompañar actuaciones y producir música."
   },
   {
     "name": "Juego",
@@ -2336,7 +2460,8 @@
     "priceLabel": "A convenir",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Conjunto de piezas o materiales necesarios para participar en un juego de mesa, cartas o azar."
   },
   {
     "name": "Útiles de envenenador",
@@ -2349,7 +2474,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Materiales y herramientas para preparar, manipular y aplicar venenos con cuidado."
   },
   {
     "name": "Útiles de herborista",
@@ -2362,7 +2488,8 @@
     "priceLabel": "5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumentos para identificar, recolectar y preparar plantas con propiedades medicinales o alquímicas."
   },
   {
     "name": "Útiles para disfrazarse",
@@ -2375,7 +2502,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Cosméticos, tintes, prótesis y accesorios para alterar la apariencia de una persona."
   },
   {
     "name": "Útiles para falsificar",
@@ -2388,7 +2516,8 @@
     "priceLabel": "15 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Materiales para imitar documentos, sellos y escrituras, o detectar falsificaciones."
   },
   {
     "name": "Abalorio de nutrición",
@@ -2527,7 +2656,8 @@
     "priceLabel": "400 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Mientras lo llevas puesto, este amuleto impide que la magia utilizada para localizarte o detectarte te encuentre."
   },
   {
     "name": "Amuleto de la esquirla oscura",
@@ -2596,7 +2726,8 @@
     "priceLabel": "4.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Este anillo almacena conjuros que pueden lanzarse más adelante desde él, según las reglas de su capacidad de almacenamiento."
   },
   {
     "name": "Anillo de caída de pluma",
@@ -3883,7 +4014,8 @@
     "priceLabel": "400 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Broche mágico que protege a quien lo lleva frente a determinados ataques de fuerza y puede absorber energía de proyectiles mágicos."
   },
   {
     "name": "Caldero de renacimiento",
@@ -6192,7 +6324,8 @@
     "priceLabel": "20.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Poción que concede invisibilidad mejorada durante su duración, de acuerdo con el efecto mágico descrito para esta variante."
   },
   {
     "name": "Poción de invulnerabilidad",
@@ -6345,7 +6478,8 @@
     "priceLabel": "20.000 po",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Poción que concede una velocidad volando durante el tiempo que dura su efecto."
   },
   {
     "name": "Polvo de desaparición",
@@ -7268,7 +7402,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento de viento de lengüeta doble, de sonido penetrante."
   },
   {
     "name": "Cuerno (instrumento musical)",
@@ -7281,7 +7416,8 @@
     "priceLabel": "3 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento de viento fabricado con un cuerno o material similar, utilizado para emitir llamadas y melodías."
   },
   {
     "name": "Dulcémele",
@@ -7294,7 +7430,8 @@
     "priceLabel": "25 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento de cuerda cuyas cuerdas se golpean con pequeños macillos."
   },
   {
     "name": "Flauta",
@@ -7307,7 +7444,8 @@
     "priceLabel": "2 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento de viento en el que el sonido se produce al dirigir aire a través de una abertura."
   },
   {
     "name": "Flauta de pan",
@@ -7320,7 +7458,8 @@
     "priceLabel": "12 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento de viento formado por varios tubos de distinta longitud que producen diferentes notas."
   },
   {
     "name": "Gaita",
@@ -7333,7 +7472,8 @@
     "priceLabel": "30 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento de viento con depósito de aire y tubos sonoros, utilizado para interpretar melodías continuas."
   },
   {
     "name": "Laúd",
@@ -7346,7 +7486,8 @@
     "priceLabel": "35 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento de cuerda pulsada con caja de resonancia y mástil."
   },
   {
     "name": "Lira",
@@ -7359,7 +7500,8 @@
     "priceLabel": "30 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento antiguo de cuerda, con dos brazos y cuerdas que se pulsan con los dedos o una púa."
   },
   {
     "name": "Tambor",
@@ -7372,7 +7514,8 @@
     "priceLabel": "6 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento de percusión cuya membrana produce sonido al golpearla con las manos o baquetas."
   },
   {
     "name": "Viola",
@@ -7385,7 +7528,8 @@
     "priceLabel": "30 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Instrumento de cuerda frotada, similar al violín pero de tamaño algo mayor y sonido más grave."
   },
   {
     "name": "Ajedrez dragón",
@@ -7398,7 +7542,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Juego estratégico de tablero en el que los participantes mueven piezas con funciones distintas para derrotar al adversario."
   },
   {
     "name": "Apuesta de los tres dragones",
@@ -7411,7 +7556,8 @@
     "priceLabel": "1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Juego de cartas de azar y apuestas en el que los participantes intentan superar a sus rivales mediante combinaciones de cartas."
   },
   {
     "name": "Dados",
@@ -7424,7 +7570,8 @@
     "priceLabel": "0,1 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Juego de azar que utiliza dados poliédricos para generar resultados aleatorios."
   },
   {
     "name": "Naipes",
@@ -7437,7 +7584,8 @@
     "priceLabel": "0,5 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Baraja de cartas utilizada para juegos de azar, estrategia y entretenimiento."
   },
   {
     "name": "Escopeta",
@@ -7450,7 +7598,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de fuego moderna que dispara una carga de perdigones o un proyectil a corta distancia."
   },
   {
     "name": "Pistola semiautomática",
@@ -7463,7 +7612,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de fuego moderna de una mano que dispara un cartucho por cada presión del gatillo y recarga automáticamente la siguiente bala."
   },
   {
     "name": "Revólver",
@@ -7476,7 +7626,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de fuego de una mano que utiliza un cilindro giratorio con varias cámaras para alojar la munición."
   },
   {
     "name": "Rifle automático",
@@ -7489,7 +7640,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de fuego larga capaz de disparar en modo automático, consumiendo varias unidades de munición en una ráfaga."
   },
   {
     "name": "Rifle de caza",
@@ -7502,7 +7654,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma de fuego larga diseñada para realizar disparos precisos a distancia."
   },
   {
     "name": "Pistola láser",
@@ -7515,7 +7668,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma futurista de una mano que dispara un haz concentrado de energía."
   },
   {
     "name": "Rifle de antimateria",
@@ -7528,7 +7682,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma futurista de largo alcance que dispara un proyectil energético de enorme potencia."
   },
   {
     "name": "Rifle láser",
@@ -7541,7 +7696,8 @@
     "priceLabel": "A convenir",
     "magical": true,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma futurista larga que dispara haces concentrados de energía."
   },
   {
     "name": "Bomba",
@@ -7568,7 +7724,8 @@
     "priceLabel": "A convenir",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Explosivo en forma de barra que se activa mediante una mecha y detona tras un intervalo."
   },
   {
     "name": "Granada de fragmentación",
@@ -7581,7 +7738,8 @@
     "priceLabel": "A convenir",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Explosivo arrojadizo que estalla y dispersa fragmentos peligrosos en un área alrededor del punto de detonación."
   },
   {
     "name": "Granada de humo",
@@ -7594,7 +7752,8 @@
     "priceLabel": "50 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Dispositivo arrojadizo que libera una nube densa de humo para ocultar la visión."
   },
   {
     "name": "Lanzagranadas",
@@ -7607,7 +7766,8 @@
     "priceLabel": "A convenir",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Arma diseñada para disparar granadas a distancia."
   },
   {
     "name": "Pólvora (barril)",
@@ -7620,7 +7780,8 @@
     "priceLabel": "250 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Gran cantidad de pólvora almacenada en un barril; puede provocar una explosión si se enciende o recibe daño suficiente."
   },
   {
     "name": "Pólvora (cuerno)",
@@ -7633,7 +7794,8 @@
     "priceLabel": "35 po",
     "magical": false,
     "armorBase": null,
-    "armorMaxDex": null
+    "armorMaxDex": null,
+    "description": "Pequeña cantidad de pólvora guardada en un recipiente portátil, utilizada principalmente para cargar armas de fuego."
   },
   {
     "name": "Ariete",
