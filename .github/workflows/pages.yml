@@ -34,6 +34,8 @@ jobs:
         run: |
           mkdir -p dist/src/tools-data dist/src/characters/data
           cp index.html dist/index.html
+          mkdir -p dist/assets
+          cp assets/dice3d.js dist/assets/dice3d.js
           cp src/tools-data/encounter-rules.js dist/src/tools-data/encounter-rules.js
           cp src/tools-data/monsters.json dist/src/tools-data/monsters.json
           cp src/tools-data/rules.json dist/src/tools-data/rules.json
