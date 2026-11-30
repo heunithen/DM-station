@@ -531,7 +531,7 @@ function formatMonsterStatBlock(raw,monsterName=''){
   if(!pending.length)return;
   const text=pending.join(' ');
   if(pendingAction){
-   const action=text.match(/^([^.!?]{1,90}\.)\s*(.*)$/);
+   const action=text.match(/^([A-Z][^.!?]{1,55}\.)\s+(.+)$/);
    output.push('<p class="monster-statblock-action">'+(action?'<strong>'+escapeHtml(action[1])+'</strong>'+(action[2]?' '+escapeHtml(action[2]):''):escapeHtml(text))+'</p>');
   }else output.push('<p class="monster-statblock-text">'+escapeHtml(text)+'</p>');
   pending=[];pendingAction=false;
@@ -548,7 +548,7 @@ function formatMonsterStatBlock(raw,monsterName=''){
    return;
   }
   if(statLabels.test(line)){flush();output.push('<div class="monster-statblock-line">'+escapeHtml(line)+'</div>');return;}
-  const action=line.match(/^([^.!?]{1,90}\.)\s*(.*)$/);
+  const action=line.match(/^([A-Z][^.!?]{1,55}\.)\s+(.+)$/);
   if(action){
    flush();pending=[line];pendingAction=true;
   }else pending.push(line);
