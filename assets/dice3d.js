@@ -124,6 +124,55 @@ function makeDie(item) {
 }
 
 
+function makeD20ColorTexture(sourceMap) {
+  if (!sourceMap?.image) return null;
+  const image = sourceMap.image;
+  const width = image.width || image.videoWidth || image.naturalWidth;
+  const height = image.height || image.videoHeight || image.naturalHeight;
+  if (!width || !height) return null;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(image, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height);
+  const data = pixels.data;
+
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] === 0) continue;
+    const red = data[i];
+    const green = data[i + 1];
+    const blue = data[i + 2];
+    const luminance = red * 0.2126 + green * 0.7152 + blue * 0.0722;
+    const isGold = red > 105 && red > green * 1.18 && green > blue * 1.18;
+
+    if (isGold) {
+      // Keep the original gold trim and vertex accents.
+      continue;
+    }
+    if (luminance < 115 || (blue > red * 1.12 && blue > green * 1.04)) {
+      // Convert the dark blue/black numeral artwork to clean white.
+      data[i] = data[i + 1] = data[i + 2] = 245;
+    } else {
+      // Remove the old pale body and white outline; use a uniform black base.
+      data[i] = 8;
+      data[i + 1] = 10;
+      data[i + 2] = 13;
+    }
+  }
+
+  context.putImageData(pixels, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.flipY = sourceMap.flipY;
+  texture.wrapS = sourceMap.wrapS;
+  texture.wrapT = sourceMap.wrapT;
+  texture.channel = sourceMap.channel;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 let d20ModelPromise = null;
 async function makeD20Die() {
   if (!d20ModelPromise) {
@@ -152,14 +201,24 @@ async function makeD20Die() {
         // Preserve the GLB's authored texture: it carries the white numerals
         // and gold detailing. Refine only the physical response of the surface.
         const material = sourceMaterial.clone();
-        material.color?.set(0xffffff);
-        if ('roughness' in material) material.roughness = 0.34;
-        if ('metalness' in material) material.metalness = 0.22;
-        if ('clearcoat' in material) material.clearcoat = 0.42;
-        if ('clearcoatRoughness' in material) material.clearcoatRoughness = 0.22;
+        const recoloredMap = makeD20ColorTexture(sourceMaterial.map);
+        if (recoloredMap) {
+          material.map = recoloredMap;
+          material.color?.set(0xffffff);
+        } else {
+          // If a mesh has no color map, keep it as the black body rather than
+          // allowing the GLB's pale default material to create white borders.
+          material.map = null;
+          material.color?.set(0x080a0d);
+        }
+        if ('roughness' in material) material.roughness = 0.42;
+        if ('metalness' in material) material.metalness = 0.12;
+        if ('clearcoat' in material) material.clearcoat = 0.18;
+        if ('clearcoatRoughness' in material) material.clearcoatRoughness = 0.34;
         if ('emissive' in material) {
           material.emissive.set(0x000000);
           material.emissiveIntensity = 0;
+          material.emissiveMap = null;
         }
         material.needsUpdate = true;
         return material;
