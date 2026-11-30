@@ -1,0 +1,100 @@
+/* DM Station · sistema visual común
+   Capa de normalización: se carga después de los estilos de cada módulo.
+   Mantiene las identidades de los módulos y unifica legibilidad, ritmo y controles. */
+:root{
+  --ds-font-ui:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ds-font-display:"Libre Baskerville",Georgia,serif;
+  --ds-text-xs:.75rem;
+  --ds-text-sm:.8125rem;
+  --ds-text-md:.9375rem;
+  --ds-text-lg:1.0625rem;
+  --ds-title-sm:1.2rem;
+  --ds-title-md:1.55rem;
+  --ds-title-lg:clamp(1.9rem,3.8vw,2.65rem);
+  --ds-leading-tight:1.2;
+  --ds-leading-normal:1.55;
+  --ds-leading-relaxed:1.68;
+  --ds-space-1:.25rem;
+  --ds-space-2:.5rem;
+  --ds-space-3:.75rem;
+  --ds-space-4:1rem;
+  --ds-space-5:1.25rem;
+  --ds-space-6:1.5rem;
+  --ds-radius-sm:7px;
+  --ds-radius-md:11px;
+  --ds-radius-lg:15px;
+  --ds-focus:0 0 0 3px color-mix(in srgb,var(--color-accent) 25%,transparent);
+  --ds-shadow-card:0 10px 28px rgba(0,0,0,.2);
+  --ds-control-height:42px;
+  font-family:var(--ds-font-ui);
+  font-size:16px;
+  text-rendering:optimizeLegibility;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--ds-font-ui);font-size:var(--ds-text-md);line-height:var(--ds-leading-normal);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:var(--ds-font-ui);font-size:var(--ds-text-md)}
+button{min-height:36px;line-height:1.25}
+p{line-height:var(--ds-leading-relaxed)}
+h1,h2,h3,h4,h5,h6{line-height:var(--ds-leading-tight);text-wrap:pretty}
+h1{font-size:var(--ds-title-lg)}
+h2{font-size:var(--ds-title-md)}
+h3{font-size:var(--ds-title-sm)}
+small{line-height:1.4}
+:where(.intro,.muted,.hint,.builder-panel>.muted,.builder-panel>p.muted,.character-library-card p,.character-library-card small,.builder-info p,.builder-option-description,.builder-skill-description){font-size:var(--ds-text-sm);line-height:var(--ds-leading-relaxed)}
+:where(label,.builder-panel label,.stat-label,.builder-choice-heading,.builder-competency-heading){font-size:var(--ds-text-sm);line-height:1.4}
+:where(.eyebrow,.brand small,.builder-step-nav small,.count,.free-tag){font-size:.6875rem;line-height:1.35;letter-spacing:.08em}
+:where(.character-card p,.monster-card p,.roll-entry-top span,.roll-entry p,.trait-view p){font-size:var(--ds-text-sm);line-height:1.5}
+:where(.section-heading h2,.panel h2,.saved h2){font-family:var(--ds-font-display);font-weight:700;letter-spacing:-.02em}
+:where(.section-heading,.builder-competency-heading,.builder-portrait-heading){gap:var(--ds-space-4)}
+:where(.panel,.builder-panel,.import-character-panel,.builder-choice-wrapper,.builder-choice-field,.builder-portrait-picker){border-radius:var(--ds-radius-lg)}
+:where(.character-card,.monster-card,.builder-info,.builder-choice-field,.builder-checkbox,.builder-competency-option,.character-library-card){border-radius:var(--ds-radius-md)}
+:where(.panel,.builder-panel){box-shadow:var(--ds-shadow-card)}
+:where(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:var(--ds-control-height);font-size:var(--ds-text-md);line-height:1.4}
+:where(input,select,textarea){border-radius:var(--ds-radius-sm)}
+:where(textarea){min-height:88px;line-height:var(--ds-leading-relaxed)}
+:where(input,select,textarea)::placeholder{opacity:.78}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--color-accent)!important;outline-offset:3px}
+:where(.primary,.secondary,.topbar nav button,.player-tabs button,.character-tabs button,.builder-actions button){min-height:var(--ds-control-height);padding:10px 16px;line-height:1.25}
+:where(.primary,.secondary,.builder-class-select,.builder-flyer-select){border-radius:var(--ds-radius-sm)}
+:where(.primary,.builder-panel button.primary){font-weight:700;letter-spacing:.005em}
+:where(.builder-step-track){gap:8px}
+:where(.builder-step-nav){min-height:44px}
+:where(.builder-step-nav small){font-size:.75rem;letter-spacing:0}
+:where(.builder-class-flyer,.builder-background-flyer,.builder-species-flyer){border-radius:var(--ds-radius-lg)}
+:where(.builder-class-flyer-description,.builder-background-description,.builder-species-description){font-size:var(--ds-text-md);line-height:var(--ds-leading-relaxed)}
+:where(.builder-class-info-section,.builder-background-info-section,.builder-species-info-section){line-height:var(--ds-leading-normal)}
+:where(.builder-class-info-section strong,.builder-background-info-section strong,.builder-species-info-section strong){font-size:var(--ds-text-sm);line-height:var(--ds-leading-normal)}
+:where(.character-sheet,.nautical-sheet,.character-library){font-family:var(--ds-font-ui)}
+:where(.nautical-sheet h1,.nautical-sheet h2,.nautical-sheet h3,.character-sheet h1,.character-sheet h2,.character-sheet h3){line-height:var(--ds-leading-tight)}
+:where(.nautical-sheet p,.character-sheet p,.nautical-sheet li,.character-sheet li){line-height:var(--ds-leading-relaxed)}
+:where(.sheet-stat,.stat-card,.sheet-stat-card){border-radius:var(--ds-radius-md)}
+:where(.sheet-stat .stat-label,.stat-label){font-size:.75rem;letter-spacing:.045em}
+:where(.sheet-stat strong,.sheet-stat-value,.stat-value){font-variant-numeric:tabular-nums}
+:where(.roll-result b,.sheet-stat-value,.stat-value,.character-library-card h2){font-variant-numeric:tabular-nums}
+:where(.toast,.builder-step-error){font-size:var(--ds-text-sm);line-height:var(--ds-leading-normal)}
+:where(.character-library-header p){max-width:68ch;font-size:var(--ds-text-md);line-height:var(--ds-leading-relaxed)}
+:where(.character-library-card-body){gap:var(--ds-space-2)}
+:where(.character-library-card h2){font-size:1.05rem;line-height:1.3}
+:where(.character-library-actions){gap:var(--ds-space-2)}
+:where(.topbar nav button,.player-tabs button,.character-tabs button){font-size:var(--ds-text-sm)}
+:where(.builder-checkbox>span,.builder-choice-wrapper .builder-checkbox>span){font-size:var(--ds-text-sm);line-height:1.4}
+:where(.builder-checkbox>small,.builder-choice-wrapper .builder-checkbox>small){font-size:.8rem;line-height:1.45}
+:where(.builder-competency-option>span){font-size:var(--ds-text-sm)}
+:where(.builder-portrait-selected span){font-size:var(--ds-text-sm)}
+@media(max-width:760px){
+  :root{font-size:15px}
+  :where(.panel,.builder-panel){border-radius:12px}
+  :where(.builder-panel .section-heading h2,.section-heading h2){font-size:1.15rem}
+  :where(.builder-panel label,.builder-choice-heading){font-size:.8125rem}
+  :where(.builder-class-flyer-description,.builder-background-description,.builder-species-description){font-size:.875rem}
+}
+@media(max-width:480px){
+  :root{font-size:15px}
+  :where(button,.primary,.secondary){min-height:40px}
+  :where(.builder-step-nav small){font-size:.7rem}
+  :where(.character-library-card p,.character-library-card small){font-size:.8rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
