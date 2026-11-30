@@ -304,3 +304,11 @@
     .nautical-actions{gap:.6rem}
     .weapon-attack-values{gap:.5rem!important}
   }
+
+/* Las cuatro pestañas restantes ocupan todo el ancho disponible. */
+.nautical-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:100%;gap:6px!important;overflow:visible!important;padding:4px 0 9px!important}
+.nautical-tabs button{flex:1 1 0!important;min-width:0!important;width:100%;min-height:38px;padding:8px 5px!important;white-space:normal!important;text-align:center!important;display:flex;align-items:center;justify-content:center;font-size:clamp(10px,.85vw,12px)!important;line-height:1.2!important}
+.inventory-search{width:100%;box-sizing:border-box;margin:5px 0 9px;padding:9px 11px;border:1px solid #3a4a52;border-radius:7px;background:#0f1e26;color:#fff;font:12px system-ui,sans-serif}
+.inventory-notice{margin:8px 0;padding:8px 10px;border:1px solid #5c8e78;border-radius:7px;background:#17352b;color:#b8e8cd;font-size:11px}
+.inventory-equip-button{padding:6px 9px;border:1px solid #547b83;border-radius:6px;background:#17313a;color:#d6f5f1;font-size:10px;font-weight:700;cursor:pointer}
+@media(max-width:520px){.nautical-tabs{gap:3px!important}.nautical-tabs button{min-height:36px;padding:7px 3px!important;font-size:10px!important}}
