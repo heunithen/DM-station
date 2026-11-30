@@ -170,6 +170,7 @@ body{background:var(--app);color:var(--ink)}
   <button data-module="Conjuros" title="Conjuros">✧</button><button data-module="Reglas" title="Reglas">§</button><button data-module="Encuentros" title="Encuentros">⚔</button>
   <button data-module="Iniciativa" title="Iniciativa">☷</button><button data-module="Dados" title="Dados">⚄</button>
   <button data-module="Notas" title="Notas">▧</button><button data-module="Música" title="Música">♫</button>
+  <button id="dmScreenBtn" title="Pantalla del DM" aria-label="Abrir Pantalla del DM">▤</button>
   <div class="spacer"></div><button data-module="Ayuda" title="Ayuda">?</button>
  </nav>
  <section class="center">
@@ -672,7 +673,83 @@ const quickDiceCounts={4:0,6:0,8:0,10:0,12:0,20:0,100:0};
 function initQuickDiceDock(){const dock=E('quickDiceDock');if(!dock||dock.dataset.ready)return;dock.dataset.ready='1';const refresh=n=>{E('quickCount'+n).textContent=quickDiceCounts[n];dock.querySelector('[data-quick-minus="'+n+'"]').disabled=quickDiceCounts[n]<=0;dock.querySelector('[data-quick-roll="'+n+'"]').classList.toggle('active',quickDiceCounts[n]>0)};[4,6,8,10,12,20,100].forEach(n=>{refresh(n);dock.querySelector('[data-quick-minus="'+n+'"]').onclick=()=>{quickDiceCounts[n]=Math.max(0,quickDiceCounts[n]-1);refresh(n)};dock.querySelector('[data-quick-plus="'+n+'"]').onclick=()=>{quickDiceCounts[n]=Math.min(20,quickDiceCounts[n]+1);refresh(n)};dock.querySelector('[data-quick-roll="'+n+'"]').onclick=()=>{if(n===20&&(dock.querySelector('[data-quick-d20-mode]')?.value||'normal')!=='normal')quickDiceCounts[n]=1;if(!quickDiceCounts[n])quickDiceCounts[n]=1;refresh(n);if(!E('diceFormula')){openModule('Dados');E('module').classList.add('hidden')}E('diceFormula').value=quickDiceCounts[n]+'d'+n;E('diceMod').value='0';E('diceCD').value='';if(E('diceKind'))E('diceKind').value='generic';if(E('diceCritical'))E('diceCritical').checked=false;document.querySelector('input[name="diceMode"][value="'+(n===20?(dock.querySelector('[data-quick-d20-mode]')?.value||'normal'):'normal')+'"]').checked=true;execute()}})}
 initQuickDiceDock();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!E('diceOverlay').classList.contains('hidden'))close()});
-})();</script><style>
+})();
+// Pantalla del DM: referencia rápida D&D 2024 en formato panorámico.
+(()=>{
+ const trigger=document.getElementById('dmScreenBtn');
+ if(!trigger)return;
+ const screen=document.createElement('section');
+ screen.id='dmReferenceScreen';
+ screen.className='dm-reference-screen hidden';
+ screen.setAttribute('role','dialog');
+ screen.setAttribute('aria-modal','true');
+ screen.setAttribute('aria-label','Pantalla del DM');
+ screen.innerHTML=`
+  <header class="dm-screen-header">
+   <div class="dm-screen-brand"><span class="dm-screen-mark">DM</span><div><b>PANTALLA DEL DM</b><small>REFERENCIA RÁPIDA · D&D 2024</small></div></div>
+   <div class="dm-screen-hint">Pulsa <kbd>ESC</kbd> para cerrar</div>
+   <button class="dm-screen-close" type="button" aria-label="Cerrar pantalla del DM">✕</button>
+  </header>
+  <main class="dm-screen-columns">
+   <article class="dm-column">
+    <h2>01 <span>PRUEBAS</span></h2>
+    <section class="dm-card"><h3>Clases de dificultad</h3><div class="dm-dc-list"><div><span>Muy fácil</span><b>5</b></div><div><span>Fácil</span><b>10</b></div><div><span>Moderada</span><b>15</b></div><div><span>Difícil</span><b>20</b></div><div><span>Muy difícil</span><b>25</b></div><div><span>Casi imposible</span><b>30</b></div></div></section>
+    <section class="dm-card"><h3>Resolución</h3><p><b>Prueba de característica:</b> d20 + modificador de característica + competencia (si corresponde).</p><p><b>Tirada de salvación:</b> d20 + modificador; añade competencia si el personaje es competente en esa salvación.</p><p><b>Ventaja:</b> tira 2d20 y conserva el mayor. <b>Desventaja:</b> conserva el menor.</p><p>Varias fuentes de ventaja o desventaja no acumulan dados adicionales. Si coinciden ambas, se cancelan.</p></section>
+    <section class="dm-card"><h3>Competencia</h3><p>Se añade el bonificador por competencia cuando una regla indica que el personaje es competente en la prueba, salvación o ataque.</p><p><b>CD de conjuro:</b> 8 + bonificador por competencia + modificador de característica mágica.</p><p><b>Modificador:</b> (puntuación − 10) ÷ 2, redondeado hacia abajo.</p></section>
+   </article>
+   <article class="dm-column">
+    <h2>02 <span>COMBATE</span></h2>
+    <section class="dm-card"><h3>Orden del combate</h3><ol><li>Determina sorpresa, si corresponde.</li><li>Establece iniciativa para participantes.</li><li>Los participantes actúan en orden descendente de iniciativa.</li><li>Al terminar los turnos, comienza una nueva ronda.</li></ol></section>
+    <section class="dm-card"><h3>En tu turno</h3><ul><li>Muévete hasta tu velocidad, repartiendo el movimiento antes y después de acciones.</li><li>Realiza tu acción.</li><li>Usa una acción adicional si una regla o capacidad te la concede.</li><li>Interactúa con un objeto; una interacción adicional puede requerir la acción Utilizar.</li></ul><p><b>Reacción:</b> respuesta a un desencadenante. Se recupera al inicio de tu siguiente turno.</p></section>
+    <section class="dm-card"><h3>Acciones habituales</h3><div class="dm-tags"><span>Atacar</span><span>Conjurar</span><span>Correr</span><span>Destrabarse</span><span>Esquivar</span><span>Ayudar</span><span>Esconderse</span><span>Preparar</span><span>Buscar</span><span>Estudiar</span><span>Influir</span><span>Utilizar</span></div></section>
+    <section class="dm-card"><h3>Cobertura</h3><p><b>Media:</b> +2 a CA y salvaciones de Destreza.</p><p><b>Tres cuartos:</b> +5 a CA y salvaciones de Destreza.</p><p><b>Total:</b> no puede ser objetivo directo de ataques o conjuros, aunque algunos efectos pueden alcanzarlo.</p></section>
+   </article>
+   <article class="dm-column">
+    <h2>03 <span>CONDICIONES</span></h2>
+    <div class="dm-condition-list">
+     <section><b>Cegado</b><p>No puede ver; falla pruebas que requieran vista. Sus ataques tienen desventaja y los ataques contra él tienen ventaja.</p></section>
+     <section><b>Hechizado</b><p>No puede atacar al hechizador ni elegirlo como objetivo de efectos dañinos. El hechizador tiene ventaja en pruebas sociales contra él.</p></section>
+     <section><b>Ensordecido</b><p>No puede oír y falla pruebas que requieran oído.</p></section>
+     <section><b>Asustado</b><p>Desventaja en pruebas y ataques mientras la fuente del miedo esté a la vista; no puede acercarse voluntariamente a ella.</p></section>
+     <section><b>Agarrado</b><p>Velocidad 0. Termina si quien agarra queda incapacitado o si un efecto aleja al objetivo.</p></section>
+     <section><b>Incapacitado</b><p>No puede realizar acciones ni reacciones.</p></section>
+     <section><b invisible="true">Invisible</b><p>No puede ser visto sin ayuda especial; tiene ventaja en sus ataques y los ataques contra él tienen desventaja.</p></section>
+     <section><b>Paralizado</b><p>Incapacitado, no puede moverse ni hablar; falla salvaciones de Fuerza y Destreza. Ataques cercanos que lo impacten son críticos.</p></section>
+     <section><b>Petrificado</b><p>Se transforma en sustancia inanimada; queda incapacitado, no puede moverse ni hablar y no percibe su entorno.</p></section>
+     <section><b>Envenenado</b><p>Desventaja en tiradas de ataque y pruebas de característica.</p></section>
+     <section><b>Derribado</b><p>Solo puede arrastrarse o levantarse; ataques cercanos contra él tienen ventaja y los ataques a distancia, desventaja.</p></section>
+     <section><b>Restringido</b><p>Velocidad 0; desventaja en ataques y salvaciones de Destreza. Ataques contra él tienen ventaja.</p></section>
+     <section><b>Aturdido</b><p>Incapacitado, no puede moverse y solo puede hablar con dificultad; falla salvaciones de Fuerza y Destreza.</p></section>
+     <section><b>Inconsciente</b><p>Incapacitado, no puede moverse ni hablar y no percibe; cae derribado. Falla salvaciones de Fuerza y Destreza. Ataques cercanos que lo impacten son críticos.</p></section>
+     <section><b>Agotamiento</b><p>Cada nivel impone −2 a pruebas d20 y reduce la velocidad en 5 pies. A nivel 6, la criatura muere.</p></section>
+    </div>
+   </article>
+   <article class="dm-column">
+    <h2>04 <span>EXPLORACIÓN</span></h2>
+    <section class="dm-card"><h3>Ritmo de viaje</h3><p><b>Rápido:</b> permite avanzar más deprisa, con penalizaciones a la percepción pasiva y al sigilo según las reglas de viaje.</p><p><b>Normal:</b> ritmo estándar de desplazamiento.</p><p><b>Lento:</b> permite avanzar con mayor cautela y facilita ciertas tareas de exploración.</p><p>El terreno, el clima, la visibilidad y el tipo de desplazamiento pueden modificar el ritmo.</p></section>
+    <section class="dm-card"><h3>Percepción y visibilidad</h3><p><b>Luz brillante:</b> visión normal.</p><p><b>Luz tenue:</b> área ligeramente oscurecida; impone desventaja en pruebas de Sabiduría (Percepción) que dependan de la vista.</p><p><b>Oscuridad:</b> área muy oscurecida; una criatura sin visión especial queda efectivamente cegada respecto a lo que intenta ver allí.</p><p><b>Cobertura y línea de visión:</b> determina si el objetivo puede ser visto y si existe una ruta despejada hasta él.</p></section>
+    <section class="dm-card"><h3>Terreno y entorno</h3><p><b>Terreno difícil:</b> cada pie de movimiento cuesta un pie adicional.</p><p>Considera obstáculos, superficies resbaladizas, escalada, natación, saltos, clima extremo y peligros ambientales.</p><p>Aplica las reglas específicas cuando una situación esté cubierta por ellas; en los demás casos, establece una CD apropiada.</p></section>
+    <section class="dm-card"><h3>Descansos</h3><p><b>Corto:</b> al menos 1 hora; permite gastar Dados de Golpe para recuperar puntos de golpe y recuperar recursos que indiquen descanso corto.</p><p><b>Largo:</b> al menos 8 horas; recupera puntos de golpe y parte de los recursos según las reglas de descanso largo.</p><p>Un descanso largo tiene límites de frecuencia y puede interrumpirse por actividad extenuante.</p></section>
+   </article>
+   <article class="dm-column">
+    <h2>05 <span>DIRECCIÓN</span></h2>
+    <section class="dm-card"><h3>Resolver situaciones</h3><ol><li>Describe la situación y lo que está en juego.</li><li>Determina si la acción tiene éxito automático, es imposible o requiere una tirada.</li><li>Si hay incertidumbre, elige característica, competencia y CD.</li><li>Describe el resultado y sus consecuencias.</li></ol></section>
+    <section class="dm-card"><h3>Encuentros</h3><p>Valora el número de criaturas, sus capacidades, el terreno y los recursos disponibles del grupo.</p><p>Un encuentro no tiene que terminar en combate: objetivos, negociación, persecución y obstáculos también pueden crear tensión.</p><p>La dificultad depende del grupo y del contexto; consulta las reglas de construcción de encuentros de la Guía del DM 2024.</p></section>
+    <section class="dm-card"><h3>Trampas y peligros</h3><p>Define cómo se detectan, qué las activa, qué efecto producen y cómo pueden evitarse o desactivarse.</p><p>Comunica indicios suficientes para que las decisiones de los jugadores importen. Ajusta CD y daño al peligro y al nivel del grupo.</p></section>
+    <section class="dm-card"><h3>PNJ y adjudicación</h3><p>Da a cada PNJ una motivación, algo que desea y algo que teme. Decide qué sabe y qué estaría dispuesto a ofrecer.</p><p>Usa las reglas como referencia; mantén consistencia y evita pedir tiradas cuando no haya incertidumbre significativa.</p></section>
+    <section class="dm-card dm-source-note"><b>Referencia de edición</b><p>Resumen de consulta para D&D 2024. No sustituye el texto completo del Manual del Jugador ni la Guía del Dungeon Master. Ante una duda de redacción o excepción, prevalece el manual.</p></section>
+   </article>
+  </main>
+  <footer class="dm-screen-footer"><span>DM STATION</span><span>REGLAS 2024 · CONSULTA RÁPIDA</span></footer>`;
+ document.body.appendChild(screen);
+ const close=()=>{screen.classList.add('hidden');trigger.focus();};
+ trigger.addEventListener('click',()=>{screen.classList.remove('hidden');screen.querySelector('.dm-screen-close').focus();});
+ screen.querySelector('.dm-screen-close').addEventListener('click',close);
+ screen.addEventListener('click',e=>{if(e.target===screen)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!screen.classList.contains('hidden')){e.preventDefault();close();}});
+})();
+
+</script><style>
 .folder-block{margin:0 0 12px;border:1px solid #3b3b4e;border-radius:7px;overflow:hidden;background:#262735}
 .folder-row{display:flex;align-items:center;gap:5px;padding:7px;background:#302d40}
 .folder-toggle,.folder-name,.folder-menu{border:0;background:transparent;color:#e8e2f5}
@@ -739,5 +816,39 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .summary-card-bottom{display:grid;grid-template-columns:1.1fr 1fr;gap:10px;padding:8px 10px}
 .summary-skills{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}.summary-skills>span{display:flex;justify-content:space-between;gap:4px;padding:2px 3px;border-bottom:1px solid #393344;font-size:8px}.summary-skills>span strong{color:#d9c8f2}
 .mini-card-muted{font-size:8px;color:#9389a2}.character-summary-card footer{padding:5px 10px;background:#191722;color:#bfb2d1;font-size:8px;line-height:1.3}
+
+/* Pantalla del DM: tablero panorámico de consulta */
+#dmScreenBtn{font-size:18px;color:#c5b4e6}
+.dm-reference-screen{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;overflow:hidden;background:#171821;color:#eeeaf7;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.dm-reference-screen.hidden{display:none!important}
+.dm-screen-header{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#20212c;border-bottom:1px solid #454456}
+.dm-screen-brand{display:flex;align-items:center;gap:12px}.dm-screen-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#6546a5;color:#fff;font-weight:800;font-size:12px}
+.dm-screen-brand b{display:block;font-size:13px;letter-spacing:1.8px}.dm-screen-brand small{display:block;margin-top:3px;color:#a59bb8;font-size:9px;letter-spacing:1.3px}
+.dm-screen-hint{color:#aaa6b8;font-size:11px}.dm-screen-hint kbd{padding:4px 7px;border:1px solid #5c536d;border-radius:4px;background:#302a3d;color:#eee8fa;font:700 10px ui-monospace,monospace}
+.dm-screen-close{width:34px;height:34px;border:1px solid #514467;border-radius:7px;background:#30283f;color:#e8e5f1;font-size:16px}.dm-screen-close:hover{background:#49356b}
+.dm-screen-columns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;flex:1;min-height:0;padding:15px 18px 12px;overflow:hidden}
+.dm-column{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:9px;border-right:1px solid #353443;padding-right:11px}
+.dm-column:last-child{border-right:0;padding-right:0}
+.dm-column>h2{flex:none;margin:0;padding:0 0 8px;border-bottom:2px solid #8064ad;color:#a78bfa;font-size:11px;letter-spacing:1.5px}
+.dm-column>h2 span{color:#f0edf7;margin-left:5px}
+.dm-card{flex:none;padding:10px 11px;border:1px solid #3b394b;border-radius:7px;background:linear-gradient(145deg,#262633,#20212c);box-shadow:0 3px 10px #08081022}
+.dm-card h3{margin:0 0 7px;color:#d7c6f2;font-size:10px;letter-spacing:.8px;text-transform:uppercase}
+.dm-card p,.dm-card li{margin:0 0 6px;color:#d0cdda;font-size:9px;line-height:1.4}
+.dm-card p:last-child,.dm-card li:last-child{margin-bottom:0}
+.dm-card b{color:#fff;font-weight:700}
+.dm-card ol,.dm-card ul{margin:0;padding-left:17px}.dm-card li{padding-left:1px}
+.dm-dc-list{display:grid;grid-template-columns:1fr auto;gap:0 10px}
+.dm-dc-list>div{display:contents}.dm-dc-list span,.dm-dc-list b{padding:4px 2px;border-bottom:1px solid #393747;font-size:9px}.dm-dc-list b{text-align:right;color:#d9c6ff}
+.dm-tags{display:flex;flex-wrap:wrap;gap:4px}.dm-tags span{padding:4px 6px;border:1px solid #4b435e;border-radius:4px;background:#302a3e;color:#e1d6f4;font-size:8px}
+.dm-condition-list{min-height:0;overflow:auto;display:grid;grid-template-columns:1fr;gap:5px;padding-right:3px;scrollbar-width:thin;scrollbar-color:#62527e transparent}
+.dm-condition-list section{padding:6px 8px;border:1px solid #393747;border-left:3px solid #8064ad;border-radius:5px;background:#242431}
+.dm-condition-list b{display:block;margin-bottom:3px;color:#e1d3f6;font-size:9px}
+.dm-condition-list p{margin:0;color:#c9c5d2;font-size:8px;line-height:1.35}
+.dm-source-note{margin-top:auto;background:#282337;border-color:#57476d}
+.dm-source-note>b{font-size:9px;color:#d8c4f4;letter-spacing:.7px;text-transform:uppercase}
+.dm-screen-footer{height:25px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#14151d;color:#858196;font-size:8px;letter-spacing:1.2px}
+@media(max-width:1100px){.dm-screen-columns{gap:7px;padding:10px}.dm-column{padding-right:6px;gap:6px}.dm-card{padding:8px}.dm-card p,.dm-card li{font-size:8px}}
+@media(max-width:760px){.dm-screen-columns{grid-template-columns:repeat(5,230px);overflow-x:auto;overflow-y:hidden}.dm-screen-header{padding:0 12px}.dm-screen-hint{display:none}}
+
 </style>
 </body></html>
