@@ -110,13 +110,20 @@ export function render(container, items, onComplete) {
   const rimLight = new THREE.DirectionalLight(0xbda0ff, 2.1);
   rimLight.position.set(4, -2, -3); scene.add(rimLight);
 
-  const gap = Math.min(1.72, 8 / Math.max(1, items.length));
-  const total = gap * Math.max(0, items.length - 1);
+  const grid = items.length > 5;
+  const columns = grid ? Math.min(6, Math.ceil(Math.sqrt(items.length * 1.8))) : items.length;
+  const rows = grid ? Math.ceil(items.length / columns) : 1;
+  const gap = grid ? 1.02 : 1.72;
+  const rowGap = 0.98;
   const dice = items.map((item, index) => {
     const group = makeDie(item);
-    const scale = items.length > 7 ? 0.54 : items.length > 4 ? 0.68 : items.length > 2 ? 0.82 : 1;
+    const scale = grid ? 0.52 : items.length > 4 ? 0.68 : items.length > 2 ? 0.82 : 1;
     group.scale.setScalar(scale);
-    group.position.x = index * gap - total / 2;
+    const column = grid ? index % columns : index;
+    const row = grid ? Math.floor(index / columns) : 0;
+    const rowCount = grid ? Math.min(columns, items.length - row * columns) : items.length;
+    group.position.x = column * gap - (rowCount - 1) * gap / 2;
+    group.position.y = grid ? ((rows - 1) / 2 - row) * rowGap : 0;
     group.rotation.set(Math.random() * 5, Math.random() * 5, Math.random() * 5);
     scene.add(group);
     return group;
