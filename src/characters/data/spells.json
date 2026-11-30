@@ -30,7 +30,7 @@
     ],
     "castingTime": "Acción",
     "range": "9 m",
-    "components": "V, S, M (un viruta de raíz de regaliz)",
+    "components": "V, S, M (una viruta de raíz de regaliz)",
     "duration": "Concentración, hasta 1 minuto",
     "description": "Elige a una criatura voluntaria que puedas ver dentro\ndel alcance. Hasta que el conjuro termine, la velocidad\ndel objetivo se duplica, gana un bonificador de +2 a su\nclase de armadura, tiene ventaja en tiradas de salvación\nde Destreza y consigue una segunda acción en cada uno\nde sus turnos. Solo puede utilizar esta acción para llevar\na cabo una acción de atacar (solo un ataque), correr,\ndestrabarse, esconderse o utilizar.\nCuando el conjuro termine, el objetivo tendrá el estado\nde incapacitado y una velocidad de 0 hasta el final de su\nsiguiente turno, debido a una ola de somnolencia que lo\nafecta.",
     "pdfPage": 241,
@@ -59,7 +59,7 @@
   {
     "name": "Agarre electrizante",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "hechicero",
       "mago"
@@ -209,7 +209,7 @@
   {
     "name": "Amistad",
     "level": 0,
-    "school": "encantamiento",
+    "school": "Encantamiento",
     "classes": [
       "bardo",
       "brujo",
@@ -726,7 +726,7 @@
   {
     "name": "Burla dañina",
     "level": 0,
-    "school": "encantamiento",
+    "school": "Encantamiento",
     "classes": [
       "bardo"
     ],
@@ -772,7 +772,7 @@
     "range": "1,5 m",
     "components": "V, S, M (un cucharón bañado en oro que valga al menos 500 po)",
     "duration": "10 minutos",
-    "description": "Conjuras un caldero con patas de garra y lleno de un líquido\nburbujeante, que aparecerá en un espacio sin ocupar en\nel suelo a 1,5 m de ti y permanecerá hasta que termine el\nconjuro. El caldero no se puede mover y desaparece cuando\ntermine el conjuro junto con el líquido que contiene.\nEl líquido del caldero copia las propiedades de una\npoción común o infrecuente que elijas (por ejemplo, de una\npoción de curación). Como acción adicional, un aliado o tú\npodéis meter la mano en el caldero y extraer una poción\nde ese tipo. La poción viene en un vial que desaparece\ntras consumirla. El caldero puede producir una cantidad\n\nde pociones de ese tipo igual a tu modificador por aptitud\nmágica (mínimo 1). Cuando se extrae la última poción del\ncaldero, este desaparece y el conjuro termina.\nLas pociones obtenidas del caldero que no se consuman\ndesaparecerán cuando vuelvas a lanzar el conjuro.",
+    "description": "Conjuras un caldero con patas de garra y lleno de un líquido\nburbujeante, que aparecerá en un espacio sin ocupar en\nel suelo a 1,5 m de ti y permanecerá hasta que termine el\nconjuro. El caldero no se puede mover y desaparece cuando\ntermine el conjuro junto con el líquido que contiene.\nEl líquido del caldero copia las propiedades de una\npoción común o infrecuente que elijas (por ejemplo, de una\npoción de curación). Como acción adicional, un aliado o tú\npodéis meter la mano en el caldero y extraer una poción\nde ese tipo. La poción viene en un vial que desaparece\ntras consumirla. El caldero puede producir una cantidad\nde pociones de ese tipo igual a tu modificador por aptitud\nmágica (mínimo 1). Cuando se extrae la última poción del\ncaldero, este desaparece y el conjuro termina.\nLas pociones obtenidas del caldero que no se consuman\ndesaparecerán cuando vuelvas a lanzar el conjuro.",
     "pdfPage": 252,
     "printedPage": 250
   },
@@ -1231,7 +1231,7 @@
     ],
     "castingTime": "Acción",
     "range": "Toque",
-    "components": "V, S, M (un cofre de con unas dimensiones de 90 cm por 60 cm por 60 cm, construido de materiales raros que valgan al menos 5000 po, así como una réplica Diminuta hecha de los mismos materiales y que valga al menos 50 po)",
+    "components": "V, S, M (un cofre de unas dimensiones de 90 cm por 60 cm por 60 cm, construido de materiales raros que valgan al menos 5000 po, así como una réplica Diminuta hecha de los mismos materiales y que valga al menos 50 po)",
     "duration": "Hasta que sea disipado",
     "description": "Ocultas un cofre y todo su contenido en el Plano Etéreo.\nDebes tocar el cofre y la réplica en miniatura que sirve\ncomo componente material del conjuro. El cofre puede\ncontener hasta 0,34 m³ de material inerte (90 cm por\n60 cm por 60 cm).\nMientras el cofre permanezca en el Plano Etéreo,\npuedes usar una acción de magia y tocar la réplica para\nrecuperar dicho cofre, que aparecerá en un espacio sin\nocupar en el suelo a 1,5 m de ti. Puedes enviar el cofre de\nregreso al Plano Etéreo usando una acción de magia para\ntocar el cofre y la réplica.\nDespués de 60 días, hay una posibilidad acumulativa del\n5% al final de cada día de que el efecto del conjuro termine.\nEl conjuro también termina si vuelves a lanzarlo o si se\ndestruye la réplica Diminuta del cofre. Si el conjuro termina\ny el cofre grande está en el Plano Etéreo, permanecerá allí\nhasta que otra persona o tú lo encontréis.",
     "pdfPage": 259,
@@ -1736,7 +1736,7 @@
   {
     "name": "Crear llama",
     "level": 0,
-    "school": "conjuración",
+    "school": "Conjuración",
     "classes": [
       "druida"
     ],
@@ -1969,7 +1969,7 @@
   {
     "name": "Descarga de fuego",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "hechicero",
       "mago"
@@ -1986,7 +1986,7 @@
   {
     "name": "Descarga sobrenatural",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "brujo"
     ],
@@ -2436,7 +2436,7 @@
   {
     "name": "Elementalismo",
     "level": 0,
-    "school": "transmutación",
+    "school": "Transmutación",
     "classes": [
       "druida",
       "hechicero",
@@ -2848,7 +2848,7 @@
   {
     "name": "Estallido mágico",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "hechicero"
     ],
@@ -3064,7 +3064,7 @@
   {
     "name": "Fragmento mental",
     "level": 0,
-    "school": "encantamiento",
+    "school": "Encantamiento",
     "classes": [
       "brujo",
       "hechicero",
@@ -3325,7 +3325,7 @@
   {
     "name": "Guardia de cuchillas",
     "level": 0,
-    "school": "abjuración",
+    "school": "Abjuración",
     "classes": [
       "bardo",
       "brujo",
@@ -3362,7 +3362,7 @@
   {
     "name": "Guía",
     "level": 0,
-    "school": "adivinación",
+    "school": "Adivinación",
     "classes": [
       "clérigo",
       "druida"
@@ -3587,7 +3587,7 @@
   {
     "name": "Ilusión menor",
     "level": 0,
-    "school": "ilusionismo",
+    "school": "Ilusionismo",
     "classes": [
       "bardo",
       "brujo",
@@ -3685,7 +3685,7 @@
   {
     "name": "Impacto certero",
     "level": 0,
-    "school": "adivinación",
+    "school": "Adivinación",
     "classes": [
       "bardo",
       "brujo",
@@ -4128,7 +4128,7 @@
   {
     "name": "Látigo de espinas",
     "level": 0,
-    "school": "transmutación",
+    "school": "Transmutación",
     "classes": [
       "druida"
     ],
@@ -4221,7 +4221,7 @@
   {
     "name": "Llama sagrada",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "clérigo"
     ],
@@ -4321,7 +4321,7 @@
   {
     "name": "Luces danzantes",
     "level": 0,
-    "school": "ilusionismo",
+    "school": "Ilusionismo",
     "classes": [
       "bardo",
       "hechicero",
@@ -4341,7 +4341,7 @@
   {
     "name": "Luz",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "bardo",
       "clérigo",
@@ -4438,7 +4438,7 @@
   {
     "name": "Mano de mago",
     "level": 0,
-    "school": "conjuración",
+    "school": "Conjuración",
     "classes": [
       "bardo",
       "brujo",
@@ -4564,7 +4564,7 @@
   {
     "name": "Mensaje",
     "level": 0,
-    "school": "transmutación",
+    "school": "Transmutación",
     "classes": [
       "bardo",
       "druida",
@@ -5141,7 +5141,7 @@
   {
     "name": "Palabra de resplandor",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "clérigo"
     ],
@@ -5322,7 +5322,7 @@
   {
     "name": "Piedad con los moribundos",
     "level": 0,
-    "school": "nigromancia",
+    "school": "Nigromancia",
     "classes": [
       "clérigo",
       "druida"
@@ -5537,7 +5537,7 @@
   {
     "name": "Prestidigitación",
     "level": 0,
-    "school": "transmutación",
+    "school": "Transmutación",
     "classes": [
       "bardo",
       "brujo",
@@ -5810,7 +5810,7 @@
   {
     "name": "Rayo de escarcha",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "hechicero",
       "mago"
@@ -6028,7 +6028,7 @@
   {
     "name": "Reparar",
     "level": 0,
-    "school": "transmutación",
+    "school": "Transmutación",
     "classes": [
       "bardo",
       "clérigo",
@@ -6064,7 +6064,7 @@
   {
     "name": "Resistencia",
     "level": 0,
-    "school": "abjuración",
+    "school": "Abjuración",
     "classes": [
       "clérigo",
       "druida"
@@ -6281,7 +6281,7 @@
   {
     "name": "Rociada venenosa",
     "level": 0,
-    "school": "nigromancia",
+    "school": "Nigromancia",
     "classes": [
       "brujo",
       "druida",
@@ -6300,7 +6300,7 @@
   {
     "name": "Saber druídico",
     "level": 0,
-    "school": "transmutación",
+    "school": "Transmutación",
     "classes": [
       "druida"
     ],
@@ -6332,7 +6332,7 @@
   {
     "name": "Salpicadura ácida",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "hechicero",
       "mago"
@@ -6368,7 +6368,7 @@
   {
     "name": "Sanctasanctórum privado de Mordenkainen",
     "level": 4,
-    "school": "DE MORDENKAINEN Abjuración",
+    "school": "Abjuración",
     "classes": [
       "mago"
     ],
@@ -6455,7 +6455,7 @@
   {
     "name": "Shillelagh",
     "level": 0,
-    "school": "transmutación",
+    "school": "Transmutación",
     "classes": [
       "druida"
     ],
@@ -6624,7 +6624,7 @@
   {
     "name": "Tañido por los muertos",
     "level": 0,
-    "school": "nigromancia",
+    "school": "Nigromancia",
     "classes": [
       "brujo",
       "clérigo",
@@ -6642,7 +6642,7 @@
   {
     "name": "Taumaturgia",
     "level": 0,
-    "school": "transmutación",
+    "school": "Transmutación",
     "classes": [
       "clérigo"
     ],
@@ -6847,7 +6847,7 @@
   {
     "name": "Toque helado",
     "level": 0,
-    "school": "nigromancia",
+    "school": "Nigromancia",
     "classes": [
       "brujo",
       "hechicero",
@@ -7031,7 +7031,7 @@
   {
     "name": "Tronar",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "bardo",
       "brujo",
@@ -7250,7 +7250,7 @@
   {
     "name": "Voluta estelar",
     "level": 0,
-    "school": "evocación",
+    "school": "Evocación",
     "classes": [
       "bardo",
       "druida"
