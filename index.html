@@ -224,7 +224,8 @@ function renderFolderTree(){
  }).join('');
  document.querySelectorAll('[data-folder]').forEach(b=>b.onclick=()=>{const list=b.closest('.folder-block').querySelector('.folder-scenes');list.classList.toggle('hidden');b.textContent=list.classList.contains('hidden')?'▸':'▾'});
  document.querySelectorAll('[data-folder-open]').forEach(b=>b.onclick=()=>{state.activeFolderId=b.dataset.folderOpen;const first=state.scenes.findIndex(x=>x.folderId===state.activeFolderId);if(first>=0)state.activeScene=first;selectedItem=null;render();persist();activateFolderMusic()});
- document.querySelectorAll('[data-folder-music]').forEach(b=>b.onclick=()=>{const f=state.folders.find(x=>x.id===b.dataset.folderMusic);const url=prompt('URL del archivo de música (MP3, OGG o WAV). Deja vacío para quitarla.',f.musicUrl||'');if(url===null)return;f.musicUrl=url.trim();if(f.id===state.activeFolderId)activeAudioFolder=null;render();persist();if(f.id===state.activeFolderId)activateFolderMusic()});\n document.querySelectorAll('[data-scene-music]').forEach(b=>b.onclick=e=>{e.stopPropagation();selectSceneMusic(b.dataset.sceneMusic)});document.querySelectorAll('[data-scene-play]').forEach(b=>b.onclick=e=>{e.stopPropagation();playSceneMusic(b.dataset.scenePlay,true)});
+ document.querySelectorAll('[data-folder-music]').forEach(b=>b.onclick=()=>{const f=state.folders.find(x=>x.id===b.dataset.folderMusic);const url=prompt('URL del archivo de música (MP3, OGG o WAV). Deja vacío para quitarla.',f.musicUrl||'');if(url===null)return;f.musicUrl=url.trim();if(f.id===state.activeFolderId)activeAudioFolder=null;render();persist();if(f.id===state.activeFolderId)activateFolderMusic()});
+ document.querySelectorAll('[data-scene-music]').forEach(b=>b.onclick=e=>{e.stopPropagation();selectSceneMusic(b.dataset.sceneMusic)});document.querySelectorAll('[data-scene-play]').forEach(b=>b.onclick=e=>{e.stopPropagation();playSceneMusic(b.dataset.scenePlay,true)});
  document.querySelectorAll('[data-scene-index]').forEach(b=>b.onclick=()=>{state.activeScene=+b.dataset.sceneIndex;state.activeFolderId=scene().folderId;selectedLayer=0;selectedItem=null;render();persist();activateFolderMusic()});
  document.querySelectorAll('[data-layer-toggle]').forEach(b=>b.onclick=()=>{const l=scene().layers[+b.dataset.layerToggle];l._treeOpen=l._treeOpen===false?true:false;renderFolderTree();persist()});
  document.querySelectorAll('[data-tree-layer]').forEach(b=>b.onclick=()=>{selectedLayer=+b.dataset.treeLayer;selectedItem=null;render();persist()});
@@ -295,10 +296,10 @@ async function initSpellModule(){
  const render=()=>{
   const q=$('#spellSearch').value.trim().toLocaleLowerCase('es'),level=$('#spellLevel').value,school=$('#spellSchool').value,cls=$('#spellClass').value;
   const list=DM_TOOL_DATA.spells.filter(sp=>(!q||(sp.name+' '+sp.description).toLocaleLowerCase('es').includes(q))&&(level===''||Number(sp.level)===Number(level))&&(!school||sp.school===school)&&(!cls||(sp.classes||[]).some(c=>c.toLocaleLowerCase('es')===cls)));
-  $('#spellCount').textContent=list.length+' de '+DM_TOOL_DATA.spells.length+' conjuros';
-  $('#spellResults').innerHTML=list.slice(0,120).map((sp,i)=>'<details class="spell-entry"><summary><span><b>'+esc(sp.name)+'</b><small>'+(sp.level===0?'Truco':'Nivel '+sp.level)+' · '+esc(sp.school||'')+' · '+esc((sp.classes||[]).join(', '))+'</small></span><span class="spell-summary-meta">'+esc(sp.castingTime||'')+' · '+esc(sp.range||'')+'</span></summary><div class="spell-description"><p>'+esc(sp.description||'').replace(/\n/g,'<br>')+'</p><small>Tiempo: '+esc(sp.castingTime||'—')+' · Alcance: '+esc(sp.range||'—')+' · Duración: '+esc(sp.duration||'—')+'</small></div></details>').join('')||'<p>No hay conjuros que coincidan con los filtros.</p>';
+  visibleSpells=list;$('#spellCount').textContent=list.length+' de '+DM_TOOL_DATA.spells.length+' conjuros';
+  $('#spellResults').innerHTML=list.slice(0,120).map((sp,i)=>'<details class="spell-entry"><summary><span><b>'+esc(sp.name)+'</b><small>'+(sp.level===0?'Truco':'Nivel '+sp.level)+' · '+esc(sp.school||'')+' · '+esc((sp.classes||[]).join(', '))+'</small></span><span class="spell-summary-meta">'+esc(sp.castingTime||'')+' · '+esc(sp.range||'')+'</span></summary><div class="spell-description"><p>'+esc(sp.description||'').replace(/\n/g,'<br>')+'</p><small>Tiempo: '+esc(sp.castingTime||'—')+' · Alcance: '+esc(sp.range||'—')+' · Componentes: '+esc(sp.components||'—')+' · Duración: '+esc(sp.duration||'—')+'</small><button class="module-btn primary" data-spell-card="'+i+'">Añadir carta a escena</button></div></details>').join('')||'<p>No hay conjuros que coincidan con los filtros.</p>';
  };
- $('#spellResults').addEventListener('click',ev=>{const b=ev.target.closest('[data-spell-card]');if(!b)return;const sp=list[+b.dataset.spellCard];if(!sp)return;const layer=scene().layers.find(l=>l.kind==='Tokens')||scene().layers[selectedLayer]||scene().layers[0],v=scene().viewport||{x:2000,y:1500};layer.items.push({type:'spell-card',name:sp.name,level:sp.level,school:sp.school,castingTime:sp.castingTime,range:sp.range,components:sp.components,duration:sp.duration,special:sp.special||[],classes:sp.classes||[],description:sp.description||'',x:Math.round(v.x/50)*50,y:Math.round(v.y/50)*50});layer.visible=true;render();persist();toast('Carta de '+sp.name+' añadida a la escena.')});['spellSearch','spellLevel','spellSchool','spellClass'].forEach(id=>$('#'+id).addEventListener(id==='spellSearch'?'input':'change',render));render();
+ $('#spellResults').addEventListener('click',ev=>{const b=ev.target.closest('[data-spell-card]');if(!b)return;const sp=visibleSpells[+b.dataset.spellCard];if(!sp)return;const layer=scene().layers.find(l=>l.kind==='Tokens')||scene().layers[selectedLayer]||scene().layers[0],v=scene().viewport||{x:2000,y:1500};layer.items.push({type:'spell-card',name:sp.name,level:sp.level,school:sp.school,castingTime:sp.castingTime,range:sp.range,components:sp.components,duration:sp.duration,special:sp.special||[],classes:sp.classes||[],description:sp.description||'',x:Math.round(v.x/50)*50,y:Math.round(v.y/50)*50});layer.visible=true;render();persist();toast('Carta de '+sp.name+' añadida a la escena.')});['spellSearch','spellLevel','spellSchool','spellClass'].forEach(id=>$('#'+id).addEventListener(id==='spellSearch'?'input':'change',render));render();
 }
 
 async function initRulesModule(){
@@ -497,6 +498,34 @@ function musicStep(dir){const a=musicList();if(!a.length)return;let i=a.findInde
 function initMusicModule(){const a=$('#folderAudio');$('#musicFolderInput').onchange=async e=>{try{await importMusic(e.target.files)}catch(err){toast('Error al importar música: '+err.message)}e.target.value=''};$('#musicPlay').onclick=async()=>{if(!dmMusicCurrentId){if(musicList().length)await playMusic(0)}else if(a.paused)a.play().catch(()=>toast('No se pudo iniciar la reproducción.'));else a.pause()};$('#musicPrev').onclick=()=>musicStep(-1);$('#musicNext').onclick=()=>musicStep(1);$('#musicShuffle').onclick=()=>{dmMusicShuffle=!dmMusicShuffle;$('#musicShuffle').classList.toggle('primary',dmMusicShuffle)};$('#musicRepeat').onclick=()=>{dmMusicRepeat=dmMusicRepeat==='all'?'one':dmMusicRepeat==='one'?'off':'all';$('#musicRepeat').textContent=dmMusicRepeat==='one'?'↻¹':dmMusicRepeat==='off'?'↻̸':'↻';$('#musicRepeat').classList.toggle('primary',dmMusicRepeat!=='off')};$('#musicVolume').oninput=e=>a.volume=+e.target.value;$('#musicSeek').oninput=e=>{if(a.duration>0)a.currentTime=a.duration*e.target.value/1000};a.ontimeupdate=()=>{if($('#musicSeek')){$('#musicSeek').value=a.duration?Math.round(a.currentTime/a.duration*1000):0;$('#musicElapsed').textContent=timeFmt(a.currentTime);$('#musicDuration').textContent=timeFmt(a.duration)}};a.onplay=()=>{if($('#musicPlay'))$('#musicPlay').textContent='Ⅱ'};a.onpause=()=>{if($('#musicPlay'))$('#musicPlay').textContent='▶'};a.onended=()=>{if(dmMusicRepeat==='one'){a.currentTime=0;a.play();return}if(dmMusicRepeat==='off'&&musicList().findIndex(x=>x.id===dmMusicCurrentId)===musicList().length-1)return;musicStep(1)};renderMusicList()}
 
 let activeAudioFolder=null;
+async function selectSceneMusic(sceneId){
+ const s=state.scenes.find(x=>x.id===sceneId);if(!s)return;
+ const f=state.folders.find(x=>x.id===s.folderId),tracks=f?.musicTracks||[];
+ if(!tracks.length){toast('Primero importa canciones en Música para esta carpeta.');openModule('Música');return}
+ const current=tracks.findIndex(t=>t.id===s.musicTrackId),list=tracks.map((t,i)=>(i+1)+'. '+(t.displayName||t.fileName)).join('\n');
+ const choice=prompt('Elige la canción para esta escena:\n'+list,current>=0?String(current+1):'1');
+ if(choice===null)return;const index=Number(choice)-1;
+ if(!Number.isInteger(index)||index<0||index>=tracks.length){toast('Número de canción no válido.');return}
+ s.musicTrackId=tracks[index].id;persist();renderFolderTree();toast('Música asignada a '+s.name+'.');
+ if(scene().id===s.id)playSceneMusic(s.id,false);
+}
+async function playSceneMusic(sceneId,toggle=true){
+ const s=state.scenes.find(x=>x.id===sceneId);if(!s)return;
+ const f=state.folders.find(x=>x.id===s.folderId),track=f?.musicTracks?.find(t=>t.id===s.musicTrackId);
+ if(!track){await selectSceneMusic(sceneId);return}
+ const a=$('#folderAudio');
+ if(window.dmMusicSceneId===s.id&&dmMusicCurrentId===track.id){if(toggle){if(a.paused)a.play().catch(()=>toast('No se pudo reproducir la canción.'));else a.pause()}return}
+ try{
+  const target=Number($('#musicVolume')?.value??a.volume??.6);
+  const fade=async(from,to,duration)=>{const steps=12;for(let i=1;i<=steps;i++){a.volume=Math.max(0,Math.min(1,from+(to-from)*i/steps));await new Promise(resolve=>setTimeout(resolve,duration/steps))}};
+  await fade(a.volume,0,220);
+  const rec=await musicGet(track.id);if(!rec?.blob)throw Error('Archivo no disponible. Vuelve a elegir la carpeta.');
+  a.pause();if(dmMusicUrl)URL.revokeObjectURL(dmMusicUrl);dmMusicUrl=URL.createObjectURL(rec.blob);a.src=dmMusicUrl;a.loop=false;
+  dmMusicCurrentId=track.id;window.dmMusicCurrentFolder=f.id;window.dmMusicSceneId=s.id;
+  $('#musicNowTitle').textContent=track.displayName||track.fileName;$('#musicNowMeta').textContent=track.relativePath||track.fileName;
+  a.volume=0;await a.play();await fade(0,target,420);renderMusicList();
+ }catch(e){toast(e.message||'No se pudo reproducir la música.')}
+}
 function activateFolderMusic(){
  const f=folder();if(!f)return;
  if(activeAudioFolder===f.id)return;
