@@ -38,3 +38,5 @@
 .builder-wizard-actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
 .builder-section[hidden]{display:none!important}
 @media(max-width:650px){.builder-wizard-track{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+#character-form>.form-actions button[type=submit]{display:none!important}
