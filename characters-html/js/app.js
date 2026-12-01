@@ -132,6 +132,69 @@ function ensureEquipmentState(character) {
   character.equipmentState={weapons:[],armor:armor?.name||'',shield:''};
   return character.equipmentState;
 }
+const HTML_WEAPON_PROFILES = {
+  'Garrote':{damage:'1d4',damageType:'contundente',category:'simple',ability:'strength',properties:'Ligera'},
+  'Daga':{damage:'1d4',damageType:'perforante',category:'simple',ability:'finesse',properties:'Sutil, ligera, arrojadiza (6/18 m)'},
+  'Garrote grande':{damage:'1d8',damageType:'contundente',category:'simple',ability:'strength',properties:'A dos manos'},
+  'Hacha de mano':{damage:'1d6',damageType:'cortante',category:'simple',ability:'strength',properties:'Ligera, arrojadiza (6/18 m)'},
+  'Jabalina':{damage:'1d6',damageType:'perforante',category:'simple',ability:'strength',properties:'Arrojadiza (9/36 m)'},
+  'Martillo ligero':{damage:'1d4',damageType:'contundente',category:'simple',ability:'strength',properties:'Ligera, arrojadiza (6/18 m)'},
+  'Maza':{damage:'1d6',damageType:'contundente',category:'simple',ability:'strength',properties:'—'},
+  'Bastón':{damage:'1d6',damageType:'contundente',category:'simple',ability:'strength',properties:'Versátil (1d8)'},
+  'Hoz':{damage:'1d4',damageType:'cortante',category:'simple',ability:'strength',properties:'Ligera'},
+  'Lanza':{damage:'1d6',damageType:'perforante',category:'simple',ability:'strength',properties:'Arrojadiza (6/18 m), versátil (1d8)'},
+  'Dardo':{damage:'1d4',damageType:'perforante',category:'simple',ability:'finesse',properties:'Arrojadiza (6/18 m)'},
+  'Arco corto':{damage:'1d6',damageType:'perforante',category:'simple',ability:'dexterity',properties:'Munición (24/96 m), a dos manos'},
+  'Ballesta ligera':{damage:'1d8',damageType:'perforante',category:'simple',ability:'dexterity',properties:'Munición (24/96 m), carga, a dos manos'},
+  'Honda':{damage:'1d4',damageType:'contundente',category:'simple',ability:'dexterity',properties:'Munición (9/36 m)'},
+  'Hacha de guerra':{damage:'1d8',damageType:'cortante',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
+  'Mangual':{damage:'1d8',damageType:'contundente',category:'martial',ability:'strength',properties:'—'},
+  'Alabarda':{damage:'1d10',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, alcance, a dos manos'},
+  'Hacha a dos manos':{damage:'1d12',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, a dos manos'},
+  'Espadón':{damage:'2d6',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, a dos manos'},
+  'Guja':{damage:'1d10',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, alcance, a dos manos'},
+  'Lanza de caballería':{damage:'1d10',damageType:'perforante',category:'martial',ability:'strength',properties:'Alcance, especial'},
+  'Espada larga':{damage:'1d8',damageType:'cortante',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
+  'Maza a dos manos':{damage:'2d6',damageType:'contundente',category:'martial',ability:'strength',properties:'Pesada, a dos manos'},
+  'Lucero del alba':{damage:'1d8',damageType:'perforante',category:'martial',ability:'strength',properties:'—'},
+  'Pica':{damage:'1d10',damageType:'perforante',category:'martial',ability:'strength',properties:'Pesada, alcance, a dos manos'},
+  'Estoque':{damage:'1d8',damageType:'perforante',category:'martial',ability:'finesse',properties:'Sutil'},
+  'Cimitarra':{damage:'1d6',damageType:'cortante',category:'martial',ability:'finesse',properties:'Sutil, ligera'},
+  'Espada corta':{damage:'1d6',damageType:'perforante',category:'martial',ability:'finesse',properties:'Sutil, ligera'},
+  'Tridente':{damage:'1d8',damageType:'perforante',category:'martial',ability:'strength',properties:'Arrojadiza (6/18 m), versátil (1d10)'},
+  'Pico de guerra':{damage:'1d8',damageType:'perforante',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
+  'Martillo de guerra':{damage:'1d8',damageType:'contundente',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
+  'Látigo':{damage:'1d4',damageType:'cortante',category:'martial',ability:'finesse',properties:'Sutil, alcance'},
+  'Arco largo':{damage:'1d8',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (45/180 m), pesada, a dos manos'},
+  'Ballesta de mano':{damage:'1d6',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (9/36 m), ligera, carga'},
+  'Ballesta pesada':{damage:'1d10',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (30/120 m), pesada, carga, a dos manos'},
+  'Cerbatana':{damage:'1',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (7,5/30 m), carga'},
+  'Mosquete':{damage:'1d12',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (12/36 m), carga, a dos manos'},
+  'Pistola':{damage:'1d10',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (9/27 m), carga'}
+};
+function htmlClassWeaponSpecialProficiency(proficiencyText,profile) {
+  if(proficiencyText.includes('armas marciales con propiedad ligera o sutil'))return profile.category==='martial'&&/sutil|ligera/i.test(profile.properties);
+  if(proficiencyText.includes('armas marciales cuerpo a cuerpo ligeras'))return profile.category==='martial'&&/ligera/i.test(profile.properties);
+  return false;
+}
+function htmlWeaponAttacks(character) {
+  const names=ensureEquipmentState(character).weapons||[];
+  if(!names.length)return '<p class="muted">No hay armas equipadas. Equipa un arma desde el inventario para calcular sus ataques.</p>';
+  const level=Math.max(1,Number(character.level)||1),pb=Math.floor((level-1)/4)+2;
+  const str=Math.floor(((Number(character.abilities?.Fuerza)||10)-10)/2),dex=Math.floor(((Number(character.abilities?.Destreza)||10)-10)/2);
+  const profText=normalizeEquipmentName(character.weaponProficiencies||''),masteries=(character.weaponMasteries||[]).map(normalizeEquipmentName);
+  return names.map(name=>{
+    const p=HTML_WEAPON_PROFILES[name];
+    if(!p)return '<article class="weapon-attack"><h4>'+esc(name)+'</h4><p class="muted">Perfil de ataque y daño no disponible en los datos de armas de la versión original.</p></article>';
+    const mod=p.ability==='finesse'?Math.max(str,dex):p.ability==='dexterity'?dex:str,n=normalizeEquipmentName(name);
+    const trained=(p.category==='simple'&&profText.includes('sencillas'))||(p.category==='martial'&&profText.includes('marciales'))||profText.includes(n)||htmlClassWeaponSpecialProficiency(profText,p);
+    const bonus=mod+(trained?pb:0),damage=p.damage+(mod===0?'':(mod>0?'+':'')+mod);
+    const range=p.properties.match(/(?:Munición|Arrojadiza)\\s*\\(([^)]+)\\)/i);
+    const reach=range?range[1]:/alcance/i.test(p.properties)?'3 m':'1,5 m';
+    const signed=value=>(value>=0?'+':'')+value;
+    return '<article class="weapon-attack"><div class="weapon-attack-heading"><h4>'+esc(name)+'</h4><span class="weapon-attack-bonus">Ataque '+signed(bonus)+'</span></div><p><strong>Daño:</strong> '+esc(damage)+' '+esc(p.damageType)+'</p><p class="muted"><strong>Alcance:</strong> '+esc(reach)+' · '+esc(p.properties)+'</p>'+(trained?'':'<p class="validation">Sin competencia con esta arma</p>')+(masteries.includes(n)?'<span class="equipped-tag">Maestría elegida</span>':'')+'</article>';
+  }).join('');
+}
 function equipmentArmorPreview(character) {
   const state=ensureEquipmentState(character),inventory=characterInventory(character);
   const armorEntry=inventory.map(item=>catalogItemFor(item)).find(entry=>entry&&normalizeEquipmentName(entry.name)===normalizeEquipmentName(state.armor));
@@ -167,7 +230,7 @@ function renderCharacter() {
   root.innerHTML='<div class="character-heading">'+
     (activeCharacter.portrait?'<img class="sheet-portrait" src="'+esc(activeCharacter.portrait)+'" alt="Retrato de '+esc(activeCharacter.name)+'">':'')+
     '<div><p class="eyebrow">FICHA DE PERSONAJE · NIVEL '+esc(activeCharacter.level||1)+'</p><h2>'+esc(activeCharacter.name)+'</h2><p class="muted">'+esc([activeCharacter.species,activeCharacter.characterClass,activeCharacter.background].filter(Boolean).join(' · '))+'</p></div></div>'+
-    '<section class="equipment-summary"><div><p class="eyebrow">COMBATE</p><h3>Equipo equipado</h3><p><strong>Clase de armadura estimada: '+armorPreview.value+'</strong></p><p class="muted">Armadura: '+esc(armorPreview.armor)+' · Escudo: '+esc(armorPreview.shield||'Ninguno')+' · Destreza: '+(armorPreview.dexBonus>=0?'+':'')+armorPreview.dexBonus+' · Escudo: +'+armorPreview.shieldBonus+'</p><p class="muted">Estimación con la fórmula de armadura del catálogo. No incluye defensas especiales de clase, especie, dotes ni efectos mágicos.</p><p><strong>Armas equipadas:</strong> '+(equippedWeapons.length?equippedWeapons.map(esc).join(', '):'Ninguna')+'</p></div></section>'+
+    '<section class="equipment-summary"><div><p class="eyebrow">COMBATE</p><h3>Equipo equipado</h3><p><strong>Clase de armadura estimada: '+armorPreview.value+'</strong></p><p class="muted">Armadura: '+esc(armorPreview.armor)+' · Escudo: '+esc(armorPreview.shield||'Ninguno')+' · Destreza: '+(armorPreview.dexBonus>=0?'+':'')+armorPreview.dexBonus+' · Escudo: +'+armorPreview.shieldBonus+'</p><p class="muted">Estimación con la fórmula de armadura del catálogo. No incluye defensas especiales de clase, especie, dotes ni efectos mágicos.</p><p><strong>Armas equipadas:</strong> '+(equippedWeapons.length?equippedWeapons.map(esc).join(', '):'Ninguna')+'</p><div class="weapon-attacks"><h4>Ataques</h4>'+htmlWeaponAttacks(activeCharacter)+'</div></div></section>'+
     '<section class="inventory-panel"><div class="section-head"><div><p class="eyebrow">EQUIPO</p><h3>Inventario unificado</h3></div><span class="phase-tag">'+inventory.length+' tipos de objeto</span></div>'+
     '<p class="muted">El equipo de clase y trasfondo ya está cargado. Puedes añadir objetos del catálogo, ajustar cantidades, equipar armas y armaduras o retirar entradas.</p>'+
     '<label>Buscar en el inventario<input id="inventory-search" type="search" value="'+esc(inventorySearch)+'" placeholder="Nombre, tipo o descripción"></label>'+
