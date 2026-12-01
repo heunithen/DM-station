@@ -46,7 +46,7 @@ export const CharacterStorage = Object.freeze({
       const tx = db.transaction(STORE_NAME, 'readonly'), done = transactionDone(tx);
       const result = await requestResult(tx.objectStore(STORE_NAME).getAll());
       await done;
-      return result.filter(character => (sceneId == null || character.sceneId === sceneId) && (campaignId == null || character.campaignId === campaignId)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      return result.filter(character => (sceneId == null || !character.sceneId || character.sceneId === sceneId) && (campaignId == null || !character.campaignId || character.campaignId === campaignId)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     } finally { db.close(); }
   },
 
