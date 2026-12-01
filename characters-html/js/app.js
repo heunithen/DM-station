@@ -124,6 +124,8 @@ function renderAbilities() {
     let control='';
     if(builder.abilityMethod==='standard') {
       control='<select data-ability="'+ability+'">'+options(STANDARD,builder.abilities[ability])+'</select>';
+    } else if(builder.abilityMethod==='free') {
+      control='<input type="number" min="1" max="20" step="1" data-ability="'+ability+'" value="'+builder.abilities[ability]+'">';
     } else if(builder.abilityMethod==='pointBuy') {
       control='<div class="score-stepper"><button type="button" data-adjust="'+ability+'" data-delta="-1">−</button><strong>'+builder.abilities[ability]+'</strong><button type="button" data-adjust="'+ability+'" data-delta="1">+</button></div>';
     } else {
@@ -136,7 +138,7 @@ function renderAbilities() {
     (builder.increaseMode==='two'?selectField('Segundo aumento (+1)','increaseB',allowed,builder.increaseB):selectField('Segundo aumento','increaseB',allowed,builder.increaseB))+
     (builder.increaseMode==='three'?selectField('Tercer aumento','increaseC',allowed,builder.increaseC):'')+'</div>';
   return '<section class="builder-section"><h3>Características</h3><div data-wizard-group="ability-scores"><p class="muted">Elige un método de generación. Los aumentos del trasfondo se aplican después y no pueden superar 20.</p>'+
-    selectField('Método','abilityMethod',['standard','pointBuy','roll'],builder.abilityMethod).replace('>standard</option>','>Arreglo estándar</option>').replace('>pointBuy</option>','>Compra de puntos</option>').replace('>roll</option>','>Tirar dados</option>')+
+    selectField('Método','abilityMethod',['standard','pointBuy','roll','free'],builder.abilityMethod).replace('>standard</option>','>Arreglo estándar</option>').replace('>pointBuy</option>','>Compra de puntos</option>').replace('>roll</option>','>Tirar dados</option>').replace('>free</option>','>Asignación libre</option>')+
     '<div class="ability-grid">'+scores+'</div>'+
     (builder.abilityMethod==='pointBuy'?'<p class="validation '+(pointCost()>27?'error':'')+'">Coste: '+pointCost()+' / 27 puntos. Valores permitidos: 8 a 15.</p>':'')+
     (builder.abilityMethod==='roll'?'<p class="muted">Tira 4d6 y descarta el dado más bajo para cada característica. Puedes repetir una tirada antes de guardar.</p>':'')+'</div><div data-wizard-group="ability-increases"><h4>Aumentos de característica del trasfondo</h4>'+increases+'</div></section>';
@@ -315,8 +317,9 @@ function handleBuilderChange(event) {
   } else if(/^speciesFeatChoice[0-2]$/.test(el.name)) {
     const index=Number(el.name.slice(-1));builder.speciesFeatChoices[index]=el.value;builder.speciesFeatChoices=builder.speciesFeatChoices.filter(Boolean);
   } else if(el.dataset.ability) {
-    const ability=el.dataset.ability,value=Number(el.value),other=ABILITIES.find(a=>a!==ability&&builder.abilities[a]===value);
-    if(other){const old=builder.abilities[ability];builder.abilities[ability]=value;builder.abilities[other]=old;}
+    const ability=el.dataset.ability,value=Number(el.value);
+    if(builder.abilityMethod==='free')builder.abilities[ability]=Math.max(1,Math.min(20,Number.isFinite(value)?value:1));
+    else {const other=ABILITIES.find(a=>a!==ability&&builder.abilities[a]===value);if(other){const old=builder.abilities[ability];builder.abilities[ability]=value;builder.abilities[other]=old;}}
   } else if(el.name==='abilityMethod') {
     builder.abilityMethod=el.value;
     if(el.value==='standard') applyStandard();
@@ -391,9 +394,10 @@ function validateBuilder() {
   if(builder.className==='Bardo'&&builder.classEquipmentChoice==='A'&&!builder.bardStartingInstrument)errors.push('Elige el instrumento musical incluido en el equipo inicial del Bardo.');
   if(builder.className==='Pícaro'&&(builder.classExpertise.length!==2||new Set(builder.classExpertise).size!==2||!builder.classExpertise.every(x=>eligibleSkills.includes(x))))errors.push('Elige dos pericias entre las habilidades en las que ya tienes competencia.');
   if(backgroundNeedsTool(builder.background)&&!builder.backgroundToolChoice)errors.push('Selecciona la herramienta indicada por el trasfondo.');
-  if(builder.abilityMethod==='pointBuy'&&(pointCost()>27||Object.values(builder.abilities).some(v=>v<8||v>15)))errors.push('La compra de puntos debe costar 27 puntos o menos y usar valores de 8 a 15.');
+  if(builder.abilityMethod==='pointBuy'&&(pointCost()!==27||Object.values(builder.abilities).some(v=>v<8||v>15)))errors.push('La compra de puntos debe sumar exactamente 27 puntos y usar valores de 8 a 15.');
   if(builder.abilityMethod==='standard'&&ABILITIES.some(a=>!STANDARD.includes(builder.abilities[a])||STANDARD.filter(v=>v===builder.abilities[a]).length!==1))errors.push('El arreglo estándar debe usar cada puntuación una sola vez.');
   if(builder.abilityMethod==='roll'&&ABILITIES.some(a=>!Number.isInteger(builder.abilities[a])||builder.abilities[a]<3||builder.abilities[a]>18))errors.push('Debes tirar los dados para las seis características.');
+  if(builder.abilityMethod==='free'&&ABILITIES.some(a=>!Number.isInteger(builder.abilities[a])||builder.abilities[a]<1||builder.abilities[a]>20))errors.push('La asignación libre requiere valores enteros entre 1 y 20 para las seis características.');
   const increases=builder.increaseMode==='two'?[builder.increaseA,builder.increaseB]:[builder.increaseA,builder.increaseB,builder.increaseC];
   if(new Set(increases).size!==increases.length||!increases.every(a=>bg.abilities.includes(a)))errors.push('Los aumentos deben ser distintos y estar permitidos por el trasfondo.');
   const adjusted={...builder.abilities};if(builder.increaseMode==='two'){adjusted[builder.increaseA]+=2;adjusted[builder.increaseB]+=1;}else for(const a of increases)adjusted[a]+=1;
