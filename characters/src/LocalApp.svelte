@@ -46,7 +46,7 @@
   }
 
   let activeSceneContext: { sceneId: string; campaignId: string } | null = null;
-  async function listCharactersForCurrentScene() { return await CharacterStorage.list(activeSceneContext || {}) as RawSheet[]; }
+  async function listCharactersForCurrentScene() { return await (activeSceneContext ? CharacterStorage.list(activeSceneContext) : CharacterStorage.list()) as RawSheet[]; }
   async function saveCharacterForCurrentScene(character: RawSheet) { return await CharacterStorage.save({ ...character, ...(activeSceneContext || {}) }); }
   let characterStorageReady = false;
   let importOpen = false;
