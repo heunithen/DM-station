@@ -44,6 +44,7 @@ jobs:
           cp -R src/characters/data/. dist/src/characters/data/
           cp -R assets/. dist/assets/
           cp calibracion-d20.html dist/calibracion-d20.html
+          cp -R characters-html dist/characters-html
       - name: Verify workspace data and 3D assets
         run: |
           node -e "for (const file of ['dist/src/tools-data/rules.json','dist/src/tools-data/monsters.json','dist/src/characters/data/spells.json']) { const data = require('./' + file); if (!Array.isArray(data) || !data.length) throw new Error('Invalid or empty data file: ' + file); console.log(file + ': ' + data.length + ' records'); }"
