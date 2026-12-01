@@ -168,7 +168,7 @@ function renderBuilderNavigation(){
  const nav=document.createElement('div');nav.className='builder-wizard';
  nav.innerHTML='<div class="builder-wizard-meta"><strong>Paso '+(builderStep+1)+' de 12</strong><span>'+BUILDER_STEPS[builderStep]+'</span></div><div class="builder-wizard-track">'+BUILDER_STEPS.map((name,i)=>'<button type="button" data-step="'+i+'" '+(i>builderStep?'disabled':'')+' class="'+(i===builderStep?'current':i<builderStep?'done':'')+'"><b>'+(i+1)+'</b><small>'+name+'</small></button>').join('')+'</div>';
  builderContent.prepend(nav);
- nav.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{const target=Number(button.dataset.step);if(target<=builderStep){builderStep=target;renderBuilder();}}));
+ nav.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{const target=Number(button.dataset.step);if(target<=builderStep){builderStep=target;renderBuilder();saveBuilderDraft();}}));
 }
 function setBuilderStepVisibility(){
  const g=builderStepSections();
