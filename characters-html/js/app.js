@@ -1,4 +1,5 @@
 import { CharacterStorageHTML } from './storage.js';
+import { loadCatalog } from './data-catalog.js';
 import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS, SPECIES_RULES, SPECIES_SIZES, MAGIC_ABILITIES, ORIGIN_FEATS, FEAT_SKILLS, FEAT_ARTISAN_TOOLS, FEAT_INSTRUMENTS, FEAT_GEAR_CHOICES, CLASS_SPECIALS, CLASS_EQUIPMENT, WEAPON_MASTERY_OPTIONS, CLASS_TOOL_RULES, CLASS_ARMOR_PROFICIENCIES, CLASS_WEAPON_PROFICIENCIES, CLASS_SAVING_THROW_PROFICIENCIES, CLASS_SPELL_LISTS, CLASS_SPELL_COUNTS, SUGGESTED_CLASS_SPELLS, WARLOCK_TOME_RITUALS, BUILDER_LANGUAGES, STANDARD_LANGUAGES, BACKGROUND_EQUIPMENT } from './builder-data.js';
 import { getBackgroundCharacteristics } from './background-characteristics.js';
 
@@ -14,12 +15,38 @@ const freshBuilder = () => ({
   increaseMode:'two', increaseA:'Fuerza', increaseB:'Destreza', increaseC:'Constitución',
   classSkills:[], classToolsChoices:[], classExpertise:[], backgroundFeatChoices:[], speciesFeatChoices:[], backgroundMagic:{cantrips:[],spell:'',ability:'Inteligencia'}, speciesMagic:{cantrips:[],spell:'',ability:'Inteligencia'}, classSpellSelectionMode:'manual', classCantrips:[], classSpells:[], wizardSpellbook:[], warlockTomeCantrips:[], warlockTomeRituals:[], rogueLanguage:'', classSpecialChoice:'', classEquipmentChoice:'A', weaponMasteries:[], level:1, alignment:'Neutral', concept:''
 });
+let equipmentCatalog=[];
+let equipmentCatalogStatus='Cargando catálogo de equipo…';
 let builder = freshBuilder();
+loadCatalog('items').then(rows=>{equipmentCatalog=rows;equipmentCatalogStatus='Catálogo de equipo disponible.';renderBuilder();}).catch(error=>{equipmentCatalogStatus='No se pudo cargar el catálogo de equipo: '+error.message;});
 let rolled = {};
 const DRAFT_KEY='dm-station-html-builder-draft-v1';
 try { const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); if(saved&&saved.version===1&&saved.data&&typeof saved.data==='object') builder={...builder,...saved.data}; } catch {}
 let draftSaveTimer;
 function saveBuilderDraft(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,data:builder,rolled}));}catch{}},250);}
+function normalizeEquipmentName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function resolveStartingItem(rawName,selectedTools=[]){
+ const raw=String(rawName||'').trim();
+ const clean=raw.replace(/^(un|una|el|la|los|las|unos|unas)\s+/i,'').replace(/\s+elegid[oa]s?$/i,'').trim();
+ const aliases={'flechas':'Munición','virotes':'Munición','instrumento musical':selectedTools.find(x=>['Chirimía','Cuerno','Dulcémele','Flauta','Flauta de pan','Gaita','Laúd','Lira','Tambor','Viola'].includes(x))||'Instrumento musical (a elegir)','juego elegido':'Juego','herramientas de artesano':'Herramientas de artesano (a elegir)','libro de conocimiento oculto':'Libro','libro de historia':'Libro','libro de filosofía':'Libro','canalizador arcano (orbe)':'Canalizador arcano','canalizador arcano (cristal)':'Canalizador arcano','canalizador arcano (bastón)':'Canalizador arcano','canalizador druídico (bastón)':'Canalizador druídico','canalizador druídico (rama de muérdago)':'Canalizador druídico'};
+ const candidate=aliases[normalizeEquipmentName(clean)]||clean;
+ const found=equipmentCatalog.find(item=>normalizeEquipmentName(item.name)===normalizeEquipmentName(candidate));
+ return found?{name:found.name,catalogId:found.name,description:found.description||'',type:found.type||'',price:found.price||'',resolved:true}:{name:candidate,catalogId:null,description:'Elección pendiente de concretar o entrada no identificada en el catálogo.',type:'Pendiente',price:'',resolved:false};
+}
+function parseStartingEquipment(packageText,selectedTools=[]){
+ const text=String(packageText||'');
+ const currency=[...text.matchAll(/(\d+)\s*po\b/gi)].reduce((sum,m)=>sum+Number(m[1]||0),0);
+ const entries=[];
+ for(let part of text.split(',')){part=part.trim();if(!part||/\d+\s*po\b/i.test(part))continue;const qm=part.match(/^(\d+)\s+(.+)$/);const quantity=qm?Math.max(1,Number(qm[1])):1;const rawName=qm?qm[2]:part;const item=resolveStartingItem(rawName,selectedTools);const existing=entries.find(x=>x.name===item.name&&x.resolved===item.resolved);if(existing)existing.quantity+=quantity;else entries.push({...item,quantity});}
+ return {items:entries,currencyGold:currency};
+}
+function getSelectedStartingEquipment(){
+ const bgText=builder.backgroundEquipmentChoice==='B'?'':(BACKGROUND_EQUIPMENT[builder.background]||'');
+ const classText=builder.className==='Guerrero'&&builder.classEquipmentChoice==='C'?'155 po':(CLASS_EQUIPMENT[builder.className]||[])[builder.classEquipmentChoice==='B'?1:0]||'';
+ const tools=[...builder.classToolsChoices,...builder.backgroundFeatChoices,...builder.speciesFeatChoices,builder.backgroundToolChoice].filter(Boolean);
+ const bg=parseStartingEquipment(bgText,tools),cl=parseStartingEquipment(classText,tools);
+ return {items:[...bg.items.map(x=>({...x,source:'Trasfondo'})),...cl.items.map(x=>({...x,source:'Clase'}))],currencyGold:bg.currencyGold+cl.currencyGold,unresolved:[...bg.items,...cl.items].filter(x=>!x.resolved)};
+}
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function readCharacters() { return CharacterStorageHTML.list(); }
 async function renderLibrary() {
@@ -107,7 +134,9 @@ function renderBuilder() {
   const rogueLanguageMarkup='';
   const languageOptions=STANDARD_LANGUAGES;
   const languagesMarkup='<section class="builder-section"><h3>Idiomas</h3><p class="muted">El personaje conoce común y elige dos idiomas adicionales.</p>'+checkboxGroup('languages','Idiomas adicionales',languageOptions,builder.languages,2)+(builder.className==='Pícaro'?selectField('Idioma adicional de Pícaro (además de Jerga de ladrones)','rogueLanguage',BUILDER_LANGUAGES.filter(x=>x!=='Jerga de ladrones'&&!builder.languages.includes(x)),builder.rogueLanguage,'Selecciona un idioma'):'')+'</section>';
-  const backgroundEquipmentMarkup='<section class="builder-section"><h3>Equipo del trasfondo</h3><p class="muted">Elige el paquete de objetos o las monedas indicadas por el trasfondo.</p>'+selectField('Equipo del trasfondo','backgroundEquipmentChoice',['A','B'],builder.backgroundEquipmentChoice).replace('>A</option>','>Paquete A — Equipo</option>').replace('>B</option>','>Paquete B — 50 po</option>')+'<p class="muted">'+esc(builder.backgroundEquipmentChoice==='B'?'50 po en monedas; no recibes los objetos del paquete A.':(BACKGROUND_EQUIPMENT[builder.background]||''))+'</p></section>';
+  const selectedStarting=getSelectedStartingEquipment();
+  const startingItemsMarkup='<section class="builder-section"><h3>Equipo inicial desglosado</h3><p class="muted">'+esc(equipmentCatalogStatus)+'</p><p class="muted">Los paquetes elegidos se convierten en objetos individuales contrastados con el catálogo original.</p>'+(selectedStarting.items.length?'<ul class="starting-equipment-list">'+selectedStarting.items.map(item=>'<li><strong>'+esc(item.name)+'</strong> × '+item.quantity+' <span class="muted">· '+esc(item.source)+(item.resolved?'':' · revisar identificación')+'</span></li>').join('')+'</ul>':'<p class="muted">No hay objetos en los paquetes elegidos.</p>')+'<p><strong>Monedas incluidas:</strong> '+selectedStarting.currencyGold+' po</p>'+(selectedStarting.unresolved.length?'<p class="validation">'+selectedStarting.unresolved.length+' entradas requieren revisión de identificación.</p>':'')+'</section>';
+  const backgroundEquipmentMarkup='<section class="builder-section"><h3>Equipo del trasfondo</h3><p class="muted">Elige el paquete de objetos o las monedas indicadas por el trasfondo.</p>'+selectField('Equipo del trasfondo','backgroundEquipmentChoice',['A','B'],builder.backgroundEquipmentChoice).replace('>A</option>','>Paquete A — Equipo</option>').replace('>B</option>','>Paquete B — 50 po</option>')+'<p class="muted">'+esc(builder.backgroundEquipmentChoice==='B'?'50 po en monedas; no recibes los objetos del paquete A.':(BACKGROUND_EQUIPMENT[builder.background]||''))+'</p></section>'
   const classToolsMarkup=toolRule.count?'<p><strong>Competencias con herramientas:</strong> elige '+toolRule.count+'.</p><div class="check-grid">'+toolRule.options.filter(t=>!blockedTools.includes(t)||builder.classToolsChoices.includes(t)).map(t=>'<label class="check-option"><input type="checkbox" name="classToolsChoices" value="'+esc(t)+'" '+(builder.classToolsChoices.includes(t)?'checked':'')+' '+(!builder.classToolsChoices.includes(t)&&builder.classToolsChoices.length>=toolRule.count?'disabled':'')+'> '+esc(t)+'</label>').join('')+'</div><p class="validation">'+builder.classToolsChoices.length+' / '+toolRule.count+' seleccionadas</p>':'<p class="muted"><strong>Herramientas de clase:</strong> '+esc(toolRule.fixed.join(', ')||'Ninguna')+'</p>';
   const expertiseMarkup=builder.className==='Pícaro'?'<p><strong>Pericia:</strong> elige 2 habilidades en las que ya tengas competencia.</p><div class="check-grid">'+eligibleSkills.map(x=>'<label class="check-option"><input type="checkbox" name="classExpertise" value="'+esc(x)+'" '+(builder.classExpertise.includes(x)?'checked':'')+' '+(!builder.classExpertise.includes(x)&&builder.classExpertise.length>=2?'disabled':'')+'> '+esc(x)+'</label>').join('')+'</div><p class="validation">'+builder.classExpertise.length+' / 2 seleccionadas</p>':'';
   const classProficiencies='<p class="muted"><strong>Armaduras:</strong> '+esc(builder.className==='Clérigo'&&builder.classSpecialChoice==='Protector'?'Armaduras ligeras, medias y pesadas; escudos':builder.className==='Druida'&&builder.classSpecialChoice==='Guardián'?'Armaduras ligeras y medias; escudos':CLASS_ARMOR_PROFICIENCIES[builder.className])+' · <strong>Armas:</strong> '+esc(builder.className==='Clérigo'&&builder.classSpecialChoice==='Protector'||builder.className==='Druida'&&builder.classSpecialChoice==='Guardián'?'Armas sencillas y marciales':CLASS_WEAPON_PROFICIENCIES[builder.className])+' · <strong>Salvaciones:</strong> '+esc((CLASS_SAVING_THROW_PROFICIENCIES[builder.className]||[]).join(' y '))+'</p>';
@@ -132,7 +161,7 @@ function renderBuilder() {
     (backgroundToolOptions.length?selectField('Elección de herramienta','backgroundToolChoice',backgroundToolOptions,builder.backgroundToolChoice,'Selecciona una opción'):'')+
     '<div class="form-actions"><button type="button" class="secondary" data-generate-background>Generar personalidad, ideal, vínculo y defecto</button></div>'+
     '<div class="field-grid"><label>Rasgos de personalidad<textarea name="personality" rows="3">'+esc(builder.personality)+'</textarea></label><label>Ideal<textarea name="ideals" rows="2">'+esc(builder.ideals)+'</textarea></label><label>Vínculo<textarea name="bonds" rows="2">'+esc(builder.bonds)+'</textarea></label><label>Defecto<textarea name="flaws" rows="2">'+esc(builder.flaws)+'</textarea></label></div>'+
-    '</section>'+backgroundEquipmentMarkup+languagesMarkup+renderAbilities();
+    '</section>'+backgroundEquipmentMarkup+languagesMarkup+startingItemsMarkup+renderAbilities();
   builderContent.querySelectorAll('select,input:not([type=file]),textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));
   builderContent.querySelector('[data-generate-background]')?.addEventListener('click',()=>{const generated=getBackgroundCharacteristics(builder.background,builder.alignment);if(generated)Object.assign(builder,generated);renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-clear-portrait]')?.addEventListener('click',()=>{builder.portrait='';renderBuilder();saveBuilderDraft();});
@@ -272,7 +301,7 @@ form.addEventListener('submit',async event=>{
   if(errors.length){message.textContent=errors.join(' ');message.classList.add('error');return;}
   const bg=BACKGROUNDS[builder.background];
   const record={
-    name:builder.name,player:builder.player,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
+    name:builder.name,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
     speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
     classToolsChoices:builder.classToolsChoices,classExpertise:builder.classExpertise,
     classSpellSelectionMode:builder.classSpellSelectionMode,classCantrips:builder.classCantrips,classSpells:builder.classSpells,wizardSpellbook:builder.wizardSpellbook,
