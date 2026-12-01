@@ -5119,11 +5119,6 @@ import ITEMS from './items.json';
 
 <svelte:head><title>Forja de Aventureros — D&D 2024</title></svelte:head>
 <div class="app-shell" class:web-readonly={webReadOnly}>
-  <header class="topbar">
-    <a class="brand" href="#inicio"><img class="brand-icon" src="./icono.webp" alt="" /><span><strong>FORJA DE AVENTUREROS</strong><small>D&D · 2024</small></span></a>
-
-  </header>
-
   {#if libraryView}
     <main class="character-library">
       <header class="character-library-header">
