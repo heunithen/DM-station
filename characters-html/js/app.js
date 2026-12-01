@@ -50,7 +50,6 @@ function parseStartingEquipment(packageText,selectedTools=[]){
   part=part.trim();if(!part||/\\d+\\s*po\\b/i.test(part))continue;
   const qm=part.match(/^(\\d+)\\s+(.+)$/);const quantity=qm?Math.max(1,Number(qm[1])):1;
   let rawName=qm?qm[2]:part;
-  rawName=rawName.replace(/\\s+(elegid[oa]s?|a eleccion)$/i,'').trim();
   const item=resolveStartingItem(rawName,selectedTools);
   const existing=entries.find(x=>x.name===item.name&&x.resolved===item.resolved&&x.variant===item.variant&&x.selection===item.selection);
   if(existing)existing.quantity+=quantity;else entries.push({...item,quantity});
