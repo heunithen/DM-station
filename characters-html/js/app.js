@@ -128,11 +128,13 @@ function handleBuilderChange(event) {
   } else if(el.name==='className') {
     builder.className=el.value;builder.classSkills=[];if(builder.abilityMethod==='standard')applyStandard();
   } else if(el.name==='background') {
-    builder.background=el.value;builder.backgroundToolChoice='';builder.increaseA=BACKGROUNDS[el.value].abilities[0];builder.increaseB=BACKGROUNDS[el.value].abilities[1];builder.increaseC=BACKGROUNDS[el.value].abilities[2];
+    builder.background=el.value;builder.classSkills=builder.classSkills.filter(skill=>!BACKGROUNDS[el.value].skills.includes(skill));builder.backgroundToolChoice='';builder.increaseA=BACKGROUNDS[el.value].abilities[0];builder.increaseB=BACKGROUNDS[el.value].abilities[1];builder.increaseC=BACKGROUNDS[el.value].abilities[2];
   } else if(el.name==='species') {
-    builder.species=el.value;builder.speciesChoice='';builder.speciesSkill='';if(el.value==='Humano')builder.speciesExtraFeat='Habilidoso';
+    builder.species=el.value;builder.classSkills=[];builder.speciesChoice='';builder.speciesSkill='';if(el.value==='Humano')builder.speciesExtraFeat='Habilidoso';
   } else if(el.name==='increaseMode') {
     builder.increaseMode=el.value;const allowed=BACKGROUNDS[builder.background].abilities;builder.increaseA=allowed[0];builder.increaseB=allowed[1];builder.increaseC=allowed[2];
+  } else if(el.name==='speciesSkill') {
+    builder.speciesSkill=el.value;builder.classSkills=builder.classSkills.filter(skill=>skill!==el.value);
   } else if(el.name) builder[el.name]=el.type==='number'?Number(el.value):el.value;
   message.textContent='';renderBuilder();
 }
