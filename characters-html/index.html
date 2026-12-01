@@ -31,7 +31,6 @@
       <nav class="tabs" aria-label="Secciones del creador">
         <button class="tab active" data-view="library" type="button">Biblioteca</button>
         <button class="tab" data-view="builder" type="button">Crear personaje</button>
-        <button class="tab" data-view="progress" type="button">Progresión</button>
       </nav>
 
       <section id="library" class="view active">
@@ -41,30 +40,15 @@
       </section>
 
       <section id="builder" class="view">
-        <div class="section-head"><div><p class="eyebrow">CREACIÓN · REGLAS 2024</p><h2>Constructor de personaje</h2></div><span class="phase-tag">FASE 2 · BASE + TRASFONDO</span></div>
+        <div class="section-head"><div><p class="eyebrow">CREACIÓN · REGLAS 2024</p><h2>Constructor de personaje</h2></div><span class="phase-tag">CREACIÓN · NIVEL 1</span></div>
         <form id="character-form" class="panel builder-panel">
           <div id="builder-content"></div>
-          <div class="form-actions"><button class="secondary" data-go="library" type="button">Cancelar</button><button class="primary" type="submit">Validar y guardar personaje</button></div>
+          <div class="form-actions"><button class="secondary" data-go="library" type="button">Cancelar</button><button class="primary" type="submit">Crear personaje</button></div>
           <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
         </form>
       </section>
 
-      <section id="character" class="view">
-        <div class="section-head"><div><p class="eyebrow">FICHA · EQUIPO</p><h2>Personaje</h2></div><button class="secondary" data-go="library" type="button">Volver a la biblioteca</button></div>
-        <div id="character-content" class="panel character-panel"></div>
-      </section>
-
-      <section id="progress" class="view">
-        <div class="section-head"><div><p class="eyebrow">PLAN DE CONVERSIÓN</p><h2>Desarrollo por etapas</h2></div></div>
-        <div class="roadmap">
-          <article class="roadmap-item done"><span class="step">01</span><div><h3>Estructura independiente</h3><p>Carpeta, página, estilos y JavaScript separados de Svelte.</p></div><span class="state">Iniciada</span></article>
-          <article class="roadmap-item"><span class="step">02</span><div><h3>Biblioteca y almacenamiento</h3><p>Reproducir el modelo de personajes y definir una persistencia compatible, manteniendo aisladas las pruebas.</p></div><span class="state">Pendiente</span></article>
-          <article class="roadmap-item done"><span class="step">03</span><div><h3>Constructor de personajes · base</h3><p>Identidad, retrato, clase, especie, trasfondo, características, competencias iniciales y generación de rasgos narrativos.</p></div><span class="state">En curso</span></article>
-          <article class="roadmap-item"><span class="step">04</span><div><h3>Hoja y progresión</h3><p>Convertir la ficha, equipo, conjuros, rasgos y subida de nivel.</p></div><span class="state">Pendiente</span></article>
-          <article class="roadmap-item"><span class="step">05</span><div><h3>Pruebas y comparación</h3><p>Comprobar paridad funcional con Svelte antes de considerar cualquier reemplazo.</p></div><span class="state">Pendiente</span></article>
-        </div>
-      </section>
-      <aside class="notice"><strong>Importante:</strong> esta es una primera estructura funcional de prueba, no una conversión completa. La versión Svelte continúa siendo la aplicación oficial y la referencia para reproducir cada función.</aside>
+      <aside class="notice"><strong>Alcance:</strong> esta versión reproduce únicamente el proceso de creación de personajes. La ficha, el inventario y la gestión posterior no forman parte de esta conversión.</aside>
     </main>
     <footer><span>DM STATION · EXPERIMENTO HTML</span><span>Independiente de la aplicación principal</span></footer>
   </div>
