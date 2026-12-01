@@ -294,7 +294,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="stage-wrap"><div class="stage" id="stage" data-scene="Escena inicial">
    <div class="stage-world" id="stageWorld"><div class="stage-art" id="stageBackground" data-background="true"></div>
    </div><div id="sceneElements"></div>
-   <div class="stage-tools"><div class="quick-dice-dock" id="quickDiceDock" aria-label="Lanzador rápido de d20"><div class="quick-die" data-quick-die="20"><button class="quick-die-roll" data-quick-roll="20" title="Lanzar dados" aria-label="Lanzar dados"><img class="quick-die-roll-icon" src="./assets/d20icon.webp" alt="">Lanzar dados</button></div><div class="quick-roll-controls"><div class="quick-roll-modes" role="group" aria-label="Modo de tirada"><button type="button" data-quick-mode="normal" class="active" aria-pressed="true">Normal</button><button type="button" data-quick-mode="advantage" aria-pressed="false">Ventaja</button><button type="button" data-quick-mode="disadvantage" aria-pressed="false">Desventaja</button></div><div class="quick-roll-bonus"><span>Bonificador</span><button type="button" data-quick-bonus="-1" aria-label="Restar bonificador">−</button><output id="quickDiceBonus">+0</output><button type="button" data-quick-bonus="1" aria-label="Sumar bonificador">+</button></div><label class="quick-roll-cd" title="Clase de dificultad">CD <input id="quickDiceCD" type="number" min="0" max="999" step="1" value="0" aria-label="Clase de dificultad"></label></div></div></div>
+   <div class="stage-tools"><div class="quick-dice-dock" id="quickDiceDock" aria-label="Lanzador rápido de d20"><div class="quick-die" data-quick-die="20"><button class="quick-die-roll" data-quick-roll="20" title="Lanzar d20" aria-label="Lanzar d20"><img class="quick-die-roll-icon" src="./assets/d20icon.webp" alt="d20"></button></div><div class="quick-roll-controls"><div class="quick-roll-modes" role="group" aria-label="Modo de tirada"><button type="button" data-quick-mode="normal" class="active" aria-pressed="true">Normal</button><button type="button" data-quick-mode="advantage" aria-pressed="false">Ventaja</button><button type="button" data-quick-mode="disadvantage" aria-pressed="false">Desventaja</button></div><div class="quick-roll-bonus"><span>Bonificador</span><button type="button" data-quick-bonus="-1" aria-label="Restar bonificador">−</button><output id="quickDiceBonus">+0</output><button type="button" data-quick-bonus="1" aria-label="Sumar bonificador">+</button></div><label class="quick-roll-cd" title="Clase de dificultad">CD <input id="quickDiceCD" type="number" min="0" max="999" step="1" value="0" aria-label="Clase de dificultad"></label></div></div></div>
   </div></div>
   
  </section>
@@ -556,7 +556,7 @@ $('#stage').addEventListener('pointerdown',e=>{
   $('#stage').setPointerCapture(e.pointerId);
   return;
  }
- if(e.button!==0||e.target.closest('.stage-tools,.canvas-note,.token,.character-mini-card,.canvas-image,button'))return;
+ if(e.button!==0||e.target.closest('.stage-tools,.canvas-note,.token,.character-mini-card,.canvas-image,.scene-statblock,.scene-spell-card,.scene-rule-card,button'))return;
  cameraDrag={x:e.clientX,y:e.clientY,cx:scene().viewport.x,cy:scene().viewport.y,id:e.pointerId};
  $('#stage').setPointerCapture(e.pointerId);
 },true);
@@ -1647,5 +1647,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .stage-tools .quick-die-roll{width:42px;height:42px;min-height:42px;padding:4px;border-radius:50%;font-size:0;gap:0;overflow:hidden}
 .stage-tools .quick-die-roll-icon{width:32px;height:32px;flex:0 0 32px;object-fit:contain}
 @media(max-width:650px){.stage-tools .quick-die-roll{width:38px;height:38px;min-height:38px;padding:3px}.stage-tools .quick-die-roll-icon{width:30px;height:30px;flex-basis:30px}}
+</style>
+<style id="quick-d20-asset-final">
+/* Usar el icono de assets directamente en el botón flotante; no sustituirlo por un dado 3D. */
+#quickDiceDock .quick-die-roll{display:flex!important;align-items:center!important;justify-content:center!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:3px!important;gap:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;overflow:hidden!important}
+#quickDiceDock .quick-die-roll>.quick-die-roll-icon{display:block!important;visibility:visible!important;opacity:1!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:none!important;max-height:none!important;flex:0 0 32px!important;object-fit:contain!important}
+@media(max-width:650px){#quickDiceDock .quick-die-roll{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}#quickDiceDock .quick-die-roll>.quick-die-roll-icon{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;flex-basis:30px!important}}
 </style>
 </body></html>
