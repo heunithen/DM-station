@@ -20,3 +20,8 @@
 
 /* Iteración 16 · estados de equipo y resumen de combate */
 .equipment-summary{display:flex;gap:18px;padding:18px 20px;margin:0 0 22px;background:var(--surface);border:1px solid var(--border-accent);border-radius:9px}.equipment-summary h3{font:400 19px 'Libre Baskerville',Georgia,serif;margin:0 0 12px}.equipment-summary p{margin:7px 0}.equip-button{padding:7px 11px;border:1px solid var(--border-accent);border-radius:6px;background:var(--surface);color:var(--text);font-size:11px;cursor:pointer}.equip-button:hover{background:var(--bg)}.equipped-tag{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:4px;background:var(--accent-soft,rgba(190,150,75,.12));color:var(--accent);font-size:10px;letter-spacing:.04em;text-transform:uppercase}.inventory-controls{flex-wrap:wrap}
+
+
+/* Iteración 17 · ataques derivados de las armas equipadas */
+.weapon-attacks{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}.weapon-attacks>h4{font-size:14px;margin:0 0 10px}.weapon-attack{padding:12px 14px;margin-top:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px}.weapon-attack h4{font-size:12px;margin:0}.weapon-attack p{font-size:11px;line-height:1.5;margin:6px 0}.weapon-attack-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.weapon-attack-bonus{font-size:12px;font-weight:700;color:var(--accent-strong);white-space:nowrap}
+@media(max-width:650px){.weapon-attack-heading{align-items:flex-start;flex-direction:column;gap:4px}}
