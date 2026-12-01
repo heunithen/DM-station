@@ -1198,32 +1198,43 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
   observer.observe(stageGrid,{attributes:true,attributeFilter:['class']});
   loadGrid();
  }
- // Modo de escalado explícito: solo aparece tras elegir «Escalar» en el menú contextual.
- let scaleModeObjectRef=null;
- function exitObjectScaleMode(save=false){
-  if(!scaleModeObjectRef)return;
-  const ref=scaleModeObjectRef.split(':').map(Number),item=scene().layers[ref[0]]?.items[ref[1]];
-  const el=$('#sceneElements')?.querySelector('[data-object="'+scaleModeObjectRef+'"]');
-  if(save&&item&&el){const value=Number(el.dataset.liveScale);if(Number.isFinite(value)&&value>0){item.scale=Math.round(value*100)/100;persist();}}
-  el?.classList.remove('scale-mode-active');el?.querySelectorAll(':scope > .object-resize-handle').forEach(h=>h.remove());scaleModeObjectRef=null;
- }
- function activateObjectScaleMode(ref){
-  exitObjectScaleMode(true);const el=$('#sceneElements')?.querySelector('[data-object="'+ref+'"]');if(!el)return;
-  scaleModeObjectRef=ref;el.classList.add('scale-mode-active');
-  [['scale-top-left','Escalar desde esquina superior izquierda'],['scale-bottom-right','Escalar desde esquina inferior derecha']].forEach(([cls,label])=>{
-   const h=document.createElement('button');h.type='button';h.className='object-resize-handle '+cls;h.title=label;h.setAttribute('aria-label',label);el.appendChild(h);
-   h.addEventListener('pointerdown',e=>{
-    e.preventDefault();e.stopPropagation();
-    const initial=Number(el.dataset.liveScale||el.style.scale||1)||1,rect=el.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,startRadius=Math.max(20,Math.hypot(e.clientX-cx,e.clientY-cy));h.setPointerCapture(e.pointerId);
-    const move=ev=>{const radius=Math.hypot(ev.clientX-cx,ev.clientY-cy),next=Math.max(.2,Math.min(5,initial*radius/startRadius));el.style.scale=String(next);el.dataset.liveScale=String(next)};
-    const end=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',end);h.removeEventListener('pointercancel',end);const p=ref.split(':').map(Number),target=scene().layers[p[0]]?.items[p[1]],value=Number(el.dataset.liveScale);if(target&&Number.isFinite(value)){target.scale=Math.round(value*100)/100;persist();}delete el.dataset.liveScale;render();activateObjectScaleMode(ref)};
-    h.addEventListener('pointermove',move);h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+ // Modo de escalado explícito con controles flotantes para evitar que el overflow de las fichas los oculte.
+  let scaleModeObjectRef=null,scaleModeHandles=[];
+  function positionObjectScaleHandles(){
+   const el=scaleModeObjectRef&&$('#sceneElements')?.querySelector('[data-object="'+scaleModeObjectRef+'"]');if(!el)return;
+   const r=el.getBoundingClientRect();
+   scaleModeHandles.forEach(({node,corner})=>{node.style.left=(corner==='tl'?r.left:r.right)+'px';node.style.top=(corner==='tl'?r.top:r.bottom)+'px';});
+  }
+  function exitObjectScaleMode(save=false){
+   if(!scaleModeObjectRef)return;
+   const ref=scaleModeObjectRef.split(':').map(Number),item=scene().layers[ref[0]]?.items[ref[1]],el=$('#sceneElements')?.querySelector('[data-object="'+scaleModeObjectRef+'"]');
+   if(save&&item&&el){const value=Number(el.dataset.liveScale);if(Number.isFinite(value)&&value>0){item.scale=Math.round(value*100)/100;persist();}}
+   el?.classList.remove('scale-mode-active');scaleModeHandles.forEach(x=>x.node.remove());scaleModeHandles=[];scaleModeObjectRef=null;
+  }
+  function activateObjectScaleMode(ref){
+   exitObjectScaleMode(true);
+   const el=$('#sceneElements')?.querySelector('[data-object="'+ref+'"]');
+   if(!el){toast('No se encontró la ficha en el área de escena. Selecciona el objeto colocado en el lienzo.');return;}
+   scaleModeObjectRef=ref;el.classList.add('scale-mode-active');
+   [['tl','Escalar desde esquina superior izquierda'],['br','Escalar desde esquina inferior derecha']].forEach(([corner,label])=>{
+    const h=document.createElement('button');h.type='button';h.className='object-resize-handle '+(corner==='tl'?'scale-top-left':'scale-bottom-right');h.title=label;h.setAttribute('aria-label',label);
+    h.style.cssText='position:fixed;display:flex;align-items:center;justify-content:center;width:25px;height:25px;padding:0;border:2px solid #fff;border-radius:50%;background:#7651ad;color:#fff;font:700 16px/1 Arial,sans-serif;box-shadow:0 1px 8px #000c;z-index:2147483000;cursor:nwse-resize;touch-action:none;transform:translate(-50%,-50%);';
+    h.textContent=corner==='tl'?'↖':'↘';document.body.appendChild(h);scaleModeHandles.push({node:h,corner});
+    h.addEventListener('pointerdown',e=>{
+     e.preventDefault();e.stopPropagation();
+     const initial=Number(el.dataset.liveScale||el.style.scale||1)||1,rect=el.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,startRadius=Math.max(20,Math.hypot(e.clientX-cx,e.clientY-cy));h.setPointerCapture(e.pointerId);
+     const move=ev=>{const radius=Math.hypot(ev.clientX-cx,ev.clientY-cy),next=Math.max(.2,Math.min(5,initial*radius/startRadius));el.style.scale=String(next);el.dataset.liveScale=String(next);positionObjectScaleHandles();};
+     const end=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',end);h.removeEventListener('pointercancel',end);const p=ref.split(':').map(Number),target=scene().layers[p[0]]?.items[p[1]],value=Number(el.dataset.liveScale);if(target&&Number.isFinite(value)){target.scale=Math.round(value*100)/100;persist();}delete el.dataset.liveScale;render();activateObjectScaleMode(ref)};
+     h.addEventListener('pointermove',move);h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+    });
    });
-  });
- }
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scaleModeObjectRef){e.preventDefault();exitObjectScaleMode(true)}});
- document.addEventListener('pointerdown',e=>{if(!scaleModeObjectRef)return;const el=$('#sceneElements')?.querySelector('[data-object="'+scaleModeObjectRef+'"]');if(el?.contains(e.target)||e.target.closest?.('#sceneContextMenu'))return;exitObjectScaleMode(true)},true);
- // Realce semántico para modificadores y valores mecánicos en texto de herramientas.
+   positionObjectScaleHandles();
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scaleModeObjectRef){e.preventDefault();exitObjectScaleMode(true)}});
+  document.addEventListener('pointerdown',e=>{if(!scaleModeObjectRef)return;if(e.target.closest?.('.object-resize-handle'))return;const el=$('#sceneElements')?.querySelector('[data-object="'+scaleModeObjectRef+'"]');if(el?.contains(e.target)||e.target.closest?.('#sceneContextMenu'))return;exitObjectScaleMode(true)},true);
+  window.addEventListener('resize',positionObjectScaleHandles);
+  window.addEventListener('scroll',positionObjectScaleHandles,true);
+  // Realce semántico para modificadores y valores mecánicos en texto de herramientas.
  const important=/\b(Fuerza|Destreza|Constitución|Inteligencia|Sabiduría|Carisma|CA|CD|PG|Puntos de golpe|Velocidad|Competencia|Iniciativa)\s*:\s*[+−-]?\d+(?:\s*\/\s*\d+)?/gi;
  function emphasize(root){
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];let n;
