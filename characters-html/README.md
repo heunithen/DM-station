@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 54 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 55 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -138,3 +138,14 @@ Pendiente:
 - Las entradas reconocidas conservan referencia al registro del catálogo, descripción, tipo y precio. Las no reconocidas no se convierten en objetos inventados.
 - La aplicación Svelte original permanece intacta.
 - Pendiente: completar las herramientas que no existen en el catálogo, verificar los paquetes de las 12 clases y 16 trasfondos con pruebas automatizadas, y conectar el equipo inicial al inventario editable.
+
+
+### Iteración 14 — 55 %
+- Se amplía el reconocimiento de equipo del Acólito y del Animador: el libro de oraciones y los disfraces se vinculan a sus entradas del catálogo.
+- Se incorpora la selección real del personaje para los paquetes que permiten escoger un instrumento musical, un juego o una herramienta de artesano.
+- La selección de Monje distingue herramientas de artesano e instrumentos musicales; si el elemento elegido no existe en el catálogo, se conserva su nombre exacto y queda pendiente de vinculación.
+- Se conservan las variantes de canalizadores y libros sin perder el objeto base del catálogo.
+- Se contrastaron los textos de los 16 trasfondos y las 24 alternativas de equipo de las 12 clases: 116 fragmentos de objetos antes de considerar elecciones dinámicas.
+- La única familia de entradas fijas que sigue sin correspondencia en el catálogo es «Suministros de calígrafo» (aparece en tres paquetes); se mantiene explícita como pendiente y no se sustituye por un objeto distinto.
+- La aplicación Svelte original permanece intacta.
+- Pendiente: incorporar al catálogo o modelar como entrada propia los suministros de calígrafo, validar todas las elecciones dinámicas con personajes de prueba y conectar el equipo inicial al inventario editable.
