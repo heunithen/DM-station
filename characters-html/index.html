@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171821">
+  <title>Personajes HTML · DM Station</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="../" aria-label="Volver a DM Station">
+        <span class="brand-mark">DM</span>
+        <span><strong>DM STATION</strong><small>CREADOR DE PERSONAJES · EXPERIMENTAL</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="version-tag">VERSIÓN HTML</span>
+        <a class="back-link" href="../characters/">Abrir versión Svelte</a>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="intro">
+        <p class="eyebrow">PROYECTO PARALELO <span>FASE 1 · ESTRUCTURA</span></p>
+        <h1>Personajes <em>HTML</em></h1>
+        <p class="lead">Versión experimental independiente del creador de personajes de DM Station. Esta aplicación no modifica ni comparte datos con la versión Svelte.</p>
+        <div class="status-line"><span class="status-dot"></span><span>Prototipo local activo</span><span class="status-note">Los datos de esta prueba se guardan por separado en este navegador.</span></div>
+      </section>
+
+      <nav class="tabs" aria-label="Secciones del creador">
+        <button class="tab active" data-view="library" type="button">Biblioteca</button>
+        <button class="tab" data-view="builder" type="button">Crear personaje</button>
+        <button class="tab" data-view="progress" type="button">Progresión</button>
+      </nav>
+
+      <section id="library" class="view active">
+        <div class="section-head"><div><p class="eyebrow">TUS AVENTUREROS</p><h2>Biblioteca de prueba</h2></div><button class="primary" data-go="builder" type="button">＋ Nuevo personaje</button></div>
+        <div id="character-list" class="character-grid"></div>
+        <p class="footnote">Esta biblioteca utiliza una clave de almacenamiento exclusiva de la versión HTML. No puede borrar ni alterar personajes de Svelte.</p>
+      </section>
+
+      <section id="builder" class="view">
+        <div class="section-head"><div><p class="eyebrow">CREACIÓN</p><h2>Nuevo personaje</h2></div><span class="phase-tag">FORMULARIO INICIAL</span></div>
+        <form id="character-form" class="panel">
+          <div class="field-grid">
+            <label>Nombre del personaje<input name="name" maxlength="60" required placeholder="Ej. Arannis"></label>
+            <label>Especie<input name="species" maxlength="60" placeholder="Ej. Elfo"></label>
+            <label>Clase<input name="characterClass" maxlength="60" placeholder="Ej. Explorador"></label>
+            <label>Nivel<input name="level" type="number" min="1" max="20" value="1" required></label>
+          </div>
+          <label>Concepto<textarea name="concept" rows="3" maxlength="500" placeholder="Describe brevemente al personaje..."></textarea></label>
+          <div class="form-actions"><button class="secondary" data-go="library" type="button">Cancelar</button><button class="primary" type="submit">Guardar borrador</button></div>
+          <p id="form-message" class="form-message" role="status"></p>
+        </form>
+      </section>
+
+      <section id="progress" class="view">
+        <div class="section-head"><div><p class="eyebrow">PLAN DE CONVERSIÓN</p><h2>Desarrollo por etapas</h2></div></div>
+        <div class="roadmap">
+          <article class="roadmap-item done"><span class="step">01</span><div><h3>Estructura independiente</h3><p>Carpeta, página, estilos y JavaScript separados de Svelte.</p></div><span class="state">Iniciada</span></article>
+          <article class="roadmap-item"><span class="step">02</span><div><h3>Biblioteca y almacenamiento</h3><p>Reproducir el modelo de personajes y definir una persistencia compatible, manteniendo aisladas las pruebas.</p></div><span class="state">Pendiente</span></article>
+          <article class="roadmap-item"><span class="step">03</span><div><h3>Constructor de personajes</h3><p>Trasladar especies, clases, trasfondos, características y validaciones.</p></div><span class="state">Pendiente</span></article>
+          <article class="roadmap-item"><span class="step">04</span><div><h3>Hoja y progresión</h3><p>Convertir la ficha, equipo, conjuros, rasgos y subida de nivel.</p></div><span class="state">Pendiente</span></article>
+          <article class="roadmap-item"><span class="step">05</span><div><h3>Pruebas y comparación</h3><p>Comprobar paridad funcional con Svelte antes de considerar cualquier reemplazo.</p></div><span class="state">Pendiente</span></article>
+        </div>
+      </section>
+      <aside class="notice"><strong>Importante:</strong> esta es una primera estructura funcional de prueba, no una conversión completa. La versión Svelte continúa siendo la aplicación oficial y la referencia para reproducir cada función.</aside>
+    </main>
+    <footer><span>DM STATION · EXPERIMENTO HTML</span><span>Independiente de la aplicación principal</span></footer>
+  </div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
