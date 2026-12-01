@@ -275,7 +275,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <body><section class="campaign-screen" id="campaignScreen"><div class="campaign-shell"><header class="campaign-top"><div class="campaign-brand"><img class="brand-logo" src="./assets/DMstation%20logo.png" alt="DM Station"><small>Tu espacio de dirección de juego</small></div><div class="campaign-top-label">Biblioteca de campañas</div></header><main class="campaign-content"><div class="campaign-intro"><div class="eyebrow">DUNGEON MASTER WORKSPACE</div><h1>Campañas</h1><p>Selecciona una campaña para continuar o crea una nueva aventura. Cada una conserva su propio mundo, escenas y herramientas.</p></div><div class="campaign-toolbar"><h2>Tu biblioteca</h2><button class="campaign-create" id="createCampaign">＋ Nueva campaña</button></div><div class="campaign-list" id="campaignList"></div></main><footer class="campaign-foot">Los datos de tus campañas se guardan localmente en este dispositivo.</footer></div></section><div class="app hidden">
 <header class="topbar">
  <div class="brand"><img class="app-logo" src="./assets/DMstation%20logo.png" alt="DM Station"></div>
- <div class="topgroup"><button class="topbtn" id="campaignName">⌂ &nbsp; Confines de Valdoria ▾</button><span class="divider"></span><span class="crumb">Escena / <b id="crumbScene">Bosque de los susurros</b></span></div>
+ <div class="topgroup"><button class="topbtn" id="campaignName">⌂ &nbsp; Confines de Valdoria ▾</button><span class="divider"></span><span class="crumb">Escena / <b id="crumbScene">Escena inicial</b></span></div>
  <div class="topgroup"><span class="status"><i></i> Guardado local</span><button class="iconbtn" id="saveBtn" title="Guardar">↧</button><button class="iconbtn" id="settingsBtn" title="Ajustes">⚙</button></div>
 </header>
 <div class="main">
@@ -288,10 +288,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="spacer"></div><button data-module="Ayuda" title="Ayuda">?</button>
  </nav>
  <section class="center">
-  <div class="workspacebar"><div class="scene-title"><span id="sceneIcon">🌲</span><span id="sceneName">Bosque de los susurros</span><small id="sceneType">· Exploración</small></div><div class="workspace-actions"><button id="zoomOut">−</button><button id="zoomLabel">100%</button><button id="zoomIn">＋</button><button id="fullscreen">⛶</button></div></div>
-  <div class="stage-wrap"><div class="stage" id="stage" data-scene="Bosque de los susurros">
+  <div class="workspacebar"><div class="scene-title"><span id="sceneIcon">◇</span><span id="sceneName">Escena inicial</span><small id="sceneType">· Exploración</small></div><div class="workspace-actions"><button id="zoomOut">−</button><button id="zoomLabel">100%</button><button id="zoomIn">＋</button><button id="fullscreen">⛶</button></div></div>
+  <div class="stage-wrap"><div class="stage" id="stage" data-scene="Escena inicial">
    <div class="stage-world" id="stageWorld"><div class="stage-art" id="stageBackground" data-background="true"></div>
-    <div class="stage-caption"><span id="captionKicker">CAPÍTULO II · TIERRAS DEL NORTE</span><h1 id="captionTitle">Bosque de los susurros</h1><p id="captionSub">Un sendero antiguo desaparece entre los árboles.</p></div>
    </div><div id="sceneElements"></div>
    <div class="stage-tools"><div class="quick-dice-dock" id="quickDiceDock" aria-label="Lanzador rápido de d20"><div class="quick-die" data-quick-die="20"><button class="quick-die-roll" data-quick-roll="20" title="Lanzar d20" aria-label="Lanzar d20"><span class="die-icon die-d20" data-die-preview="20">20</span></button><small class="quick-die-caption">LANZAR</small></div><div class="quick-roll-controls"><div class="quick-roll-modes" role="group" aria-label="Modo de tirada"><button type="button" data-quick-mode="normal" class="active" aria-pressed="true">Normal</button><button type="button" data-quick-mode="advantage" aria-pressed="false">Ventaja</button><button type="button" data-quick-mode="disadvantage" aria-pressed="false">Desventaja</button></div><div class="quick-roll-bonus"><span>Bonificador</span><button type="button" data-quick-bonus="-1" aria-label="Restar bonificador">−</button><output id="quickDiceBonus">+0</output><button type="button" data-quick-bonus="1" aria-label="Sumar bonificador">+</button></div><label class="quick-roll-cd" title="Clase de dificultad">CD <input id="quickDiceCD" type="number" min="0" max="999" step="1" value="0" aria-label="Clase de dificultad"></label></div></div></div>
   </div></div>
@@ -310,10 +309,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 const $=s=>document.querySelector(s);
 const starter={
  activeScene:0, scenes:[
- {name:'Bosque de los susurros',type:'Exploración',icon:'🌲',kicker:'CAPÍTULO II · TIERRAS DEL NORTE',subtitle:'Un sendero antiguo desaparece entre los árboles.',layers:[
-  {name:'Tokens y criaturas',visible:true,kind:'Tokens',items:[{type:'token',name:'Aric',x:31,y:57,foe:false},{type:'token',name:'Goblin',x:66,y:43,foe:true}]},
-  {name:'Notas y marcadores',visible:true,kind:'Notas',items:[{type:'note',name:'Huellas recientes',text:'Varias huellas pequeñas abandonan el sendero y se internan en la maleza.',x:49,y:67}]},
-  {name:'Mapa del bosque',visible:true,kind:'Fondo',items:[]}
+ {name:'Escena inicial',type:'Exploración',icon:'◇',layers:[
+  {name:'Tokens y criaturas',visible:true,kind:'Tokens',items:[]},
+  {name:'Notas y marcadores',visible:true,kind:'Notas',items:[]},
+  {name:'Fondo',visible:true,kind:'Fondo',items:[]}
  ]},
  {name:'La cripta antigua',type:'Combate',icon:'▦',kicker:'BAJO LA VIEJA TORRE',subtitle:'La piedra húmeda conserva marcas de otro tiempo.',layers:[
   {name:'Criaturas',visible:true,kind:'Tokens',items:[{type:'token',name:'Espectro',x:65,y:45,foe:true}]},
@@ -416,8 +415,7 @@ function render(){
  document.querySelectorAll('[data-folder-open]').forEach(b=>b.onclick=()=>{state.activeFolderId=b.dataset.folderOpen;const first=state.scenes.findIndex(x=>x.folderId===state.activeFolderId);if(first>=0)state.activeScene=first;render();persist();activateFolderMusic()});
  document.querySelectorAll('[data-folder-music]').forEach(b=>b.onclick=()=>{const f=state.folders.find(x=>x.id===b.dataset.folderMusic);const url=prompt('URL del archivo de música (MP3, OGG o WAV). Deja vacío para quitarla.',f.musicUrl||'');if(url===null)return;f.musicUrl=url.trim();if(f.id===state.activeFolderId)activeAudioFolder=null;render();persist();if(f.id===state.activeFolderId)activateFolderMusic()});
  document.querySelectorAll('[data-scene-index]').forEach(b=>b.onclick=()=>{state.activeScene=+b.dataset.sceneIndex;state.activeFolderId=scene().folderId;selectedLayer=0;render();persist();activateFolderMusic()});
- if(!s)return;$('#sceneName').textContent=s.name;$('#crumbScene').textContent=s.name;$('#sceneIcon').textContent=s.icon;$('#sceneType').textContent='· '+s.type;$('#captionKicker').textContent=s.kicker||'CAMPAÑA · ESCENA';$('#captionTitle').textContent=s.name;$('#captionSub').textContent=s.subtitle||'';
- $('#stage').dataset.scene=s.name;const bg=$('#stageBackground');bg.style.left=(Number(s.backgroundX)||0)+'px';bg.style.top=(Number(s.backgroundY)||0)+'px';bg.style.scale=String(s.backgroundScale||1);bg.style.zIndex='0';bg.classList.remove('background-selected');
+ if(!s)return;$('#sceneName').textContent=s.name;$('#crumbScene').textContent=s.name;$('#sceneIcon').textContent=s.icon;$('#sceneType').textContent='· '+s.type;$('#stage').dataset.scene=s.name;const bg=$('#stageBackground');bg.style.left=(Number(s.backgroundX)||0)+'px';bg.style.top=(Number(s.backgroundY)||0)+'px';bg.style.scale=String(s.backgroundScale||1);bg.style.zIndex='0';bg.classList.remove('background-selected');
 
  if($('#layerCount'))$('#layerCount').textContent=s.layers.length+' capas';
  if($('#layerList'))$('#layerList').innerHTML=[...s.layers].reverse().map((l,rev)=>{let i=s.layers.length-1-rev;return '<div class="layer '+(i===selectedLayer?'selected':'')+'" data-layer="'+i+'"><button class="eye" data-eye="'+i+'" title="Mostrar u ocultar">'+(l.visible?'◉':'○')+'</button><span class="layer-thumb"></span><span class="layer-name">'+esc(l.name)+'<small>'+esc(l.kind)+'</small></span><span class="layer-menu">⋮</span></div>'}).join('');
