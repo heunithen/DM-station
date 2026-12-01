@@ -385,7 +385,7 @@ function validateBuilder() {
   if(builder.className!=='Pícaro'&&builder.rogueLanguage)errors.push('El idioma adicional corresponde a la clase Pícaro.');
   if(!['A','B'].includes(builder.backgroundEquipmentChoice))errors.push('Selecciona el equipo del trasfondo.');
   if(!['A','B',...(builder.className==='Guerrero'?['C']:[])].includes(builder.classEquipmentChoice))errors.push('Selecciona el equipo inicial de clase.');
-  if(builder.speciesSkill&&bg.skills.includes(builder.speciesSkill))errors.push('La habilidad de especie no puede repetir una competencia del trasfondo.');
+  if(builder.speciesSkill&&(bg.skills.includes(builder.speciesSkill)||[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].some(choice=>STANDARD_SKILLS.includes(choice)&&choice===builder.speciesSkill)))errors.push('La habilidad de especie no puede repetir una competencia del trasfondo o de una dote.');
   const featSkills=[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>STANDARD_SKILLS.includes(x));
   if(builder.classSkills.length!==cls.count||new Set(builder.classSkills).size!==cls.count||!builder.classSkills.every(s=>cls.options.includes(s)&&!bg.skills.includes(s)&&s!==builder.speciesSkill&&!featSkills.includes(s)))errors.push('Elige exactamente '+cls.count+' habilidades de clase permitidas, sin duplicar las del trasfondo, especie o dotes.');
   const toolRule=CLASS_TOOL_RULES[builder.className]||{fixed:[],count:0,options:[]};
