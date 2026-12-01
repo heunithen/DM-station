@@ -36,6 +36,7 @@ jobs:
       - name: Validate standalone HTML modules
         run: |
           node --check characters-html/js/app.js
+          node --check characters-html/js/builder-data.js
           node --check characters-html/js/storage.js
           node --check characters-html/js/data-catalog.js
       - name: Build advanced character app under /characters
