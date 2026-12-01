@@ -148,17 +148,25 @@ async function makeD20Die() {
     object.frustumCulled = false;
     object.castShadow = false;
     object.receiveShadow = false;
-    const cloneMaterial = sourceMaterial => {
-      const material = sourceMaterial.clone();
-      if (sourceMaterial.map) material.map = sourceMaterial.map.clone();
-      if (sourceMaterial.normalMap) material.normalMap = sourceMaterial.normalMap.clone();
-      if (sourceMaterial.roughnessMap) material.roughnessMap = sourceMaterial.roughnessMap.clone();
-      if (sourceMaterial.metalnessMap) material.metalnessMap = sourceMaterial.metalnessMap.clone();
-      return material;
-    };
+    // Render the uploaded GLB with unlit materials: preserve its base texture
+    // and color, but ignore scene lights and directional shading.
+    const makeUnlitMaterial = sourceMaterial => new THREE.MeshBasicMaterial({
+      map: sourceMaterial.map || null,
+      color: sourceMaterial.color ? sourceMaterial.color.clone() : 0xffffff,
+      alphaMap: sourceMaterial.alphaMap || null,
+      transparent: sourceMaterial.transparent,
+      opacity: sourceMaterial.opacity,
+      alphaTest: sourceMaterial.alphaTest,
+      side: sourceMaterial.side,
+      vertexColors: sourceMaterial.vertexColors,
+      depthWrite: sourceMaterial.depthWrite,
+      depthTest: sourceMaterial.depthTest,
+      blending: sourceMaterial.blending,
+      toneMapped: false
+    });
     object.material = Array.isArray(object.material)
-      ? object.material.map(cloneMaterial)
-      : cloneMaterial(object.material);
+      ? object.material.map(makeUnlitMaterial)
+      : makeUnlitMaterial(object.material);
   });
   const group = new THREE.Group();
   group.add(model);
