@@ -23,15 +23,15 @@
     sheet = JSON.parse(JSON.stringify(character)) as RawSheet;
     playerCreating = false; demoPreview = false; builderPreview = null; libraryView = false;
   }
-  if (typeof window !== 'undefined') window.addEventListener('message', async (event) => {
+  if (typeof window !== 'undefined') window.addEventListener('message', async (event) => {\n    if (event.origin === window.location.origin && event.source === window.parent && event.data?.type === 'dm-station:scene-context' && event.data.sceneId && event.data.campaignId) {\n      const next = { sceneId: String(event.data.sceneId), campaignId: String(event.data.campaignId) };\n      if (activeSceneContext?.sceneId !== next.sceneId || activeSceneContext?.campaignId !== next.campaignId) { activeSceneContext = next; await refreshCharacterLibrary(); if (libraryView) sheet = null; }\n      return;\n    }
     if (event.origin !== window.location.origin || event.data?.type !== 'dm-station:open-character' || !event.data.id) return;
     await refreshCharacterLibrary();
     const character = characterLibrary.find(item => String(item.id) === String(event.data.id));
     if (character) await openCharacterFromLibrary(character);
   });
-  async function refreshCharacterLibrary() { characterLibrary = await CharacterStorage.list() as RawSheet[]; }
+  async function refreshCharacterLibrary() { characterLibrary = await listCharactersForCurrentScene() as RawSheet[]; }
   async function returnToLibrary() {
-    if (sheet && !demoPreview) await CharacterStorage.save(sheet);
+    if (sheet && !demoPreview) await saveCharacterForCurrentScene(sheet);
     sheet = null; playerCreating = false; libraryView = true;
     await refreshCharacterLibrary();
   }
@@ -40,7 +40,7 @@
     await CharacterStorage.remove(character.id); await refreshCharacterLibrary();
   }
 
-  let characterStorageReady = false;
+  let activeSceneContext: { sceneId: string; campaignId: string } | null = null;\n  async function listCharactersForCurrentScene() { return await CharacterStorage.list(activeSceneContext || {}) as RawSheet[]; }\n  async function saveCharacterForCurrentScene(character: RawSheet) { return await CharacterStorage.save({ ...character, ...(activeSceneContext || {}) }); }\n  let characterStorageReady = false;
   let importOpen = false;
   let notice = '';
   let activeTab = 'Todas';
@@ -2617,7 +2617,7 @@
       playerCreating = false;
       demoPreview = false;
       libraryView = true;
-      characterLibrary = await CharacterStorage.list() as RawSheet[];
+      characterLibrary = await listCharactersForCurrentScene() as RawSheet[];
       builderStep = 0;
       notice = 'Personaje creado y guardado en Personajes. Puedes abrirlo para editarlo o eliminarlo.';
     } catch (error) {
@@ -2632,10 +2632,10 @@
     builderSaving = true;
     try {
       const characterToSave = JSON.parse(JSON.stringify(builderPreview)) as RawSheet;
-      const saved = await CharacterStorage.save(characterToSave);
+      const saved = await saveCharacterForCurrentScene(characterToSave);
       clearBuilderDraft(); sheet = saved as RawSheet; builderPreview = null;
       playerCreating = false; libraryView = false;
-      characterLibrary = await CharacterStorage.list() as RawSheet[];
+      characterLibrary = await listCharactersForCurrentScene() as RawSheet[];
       notice = 'Personaje guardado en este dispositivo.';
     } catch (error) {
       notice = 'No se pudo guardar el personaje: ' + (error instanceof Error ? error.message : String(error));
@@ -3112,7 +3112,7 @@ import ITEMS from './items.json';
   }
   async function saveCharacterLocal(snapshot: RawSheet) {
     if (demoPreview) return;
-    const saved = await CharacterStorage.save(snapshot);
+    const saved = await saveCharacterForCurrentScene(snapshot);
     syncStatus = 'Ficha guardada en este dispositivo.';
     return saved;
   }
@@ -3120,9 +3120,9 @@ import ITEMS from './items.json';
   function saveSheetMutation() {
     if (!sheet || webReadOnly || demoPreview) return;
     const snapshot = JSON.parse(JSON.stringify(sheet)) as RawSheet;
-    void CharacterStorage.save(snapshot).then(async saved => {
+    void saveCharacterForCurrentScene(snapshot).then(async saved => {
       if (sheet?.id === snapshot.id) sheet = saved as RawSheet;
-      characterLibrary = await CharacterStorage.list() as RawSheet[];
+      characterLibrary = await listCharactersForCurrentScene() as RawSheet[];
       syncStatus = 'Guardado en este dispositivo';
     }).catch(error => { syncStatus = 'Error al guardar localmente: ' + (error instanceof Error ? error.message : String(error)); });
   }
@@ -5063,13 +5063,13 @@ import ITEMS from './items.json';
     if (!sheet?.id || !window.confirm('¿Eliminar este personaje de la biblioteca local?')) return;
     await CharacterStorage.remove(String(sheet.id));
     sheet = null; playerCreating = false; libraryView = true;
-    characterLibrary = await CharacterStorage.list() as RawSheet[];
+    characterLibrary = await listCharactersForCurrentScene() as RawSheet[];
     notice = 'Personaje eliminado de este dispositivo.';
   }
 
   function handleCharacterTokenRequest(event: MessageEvent) {
     if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'dm-station:request-characters') return;
-    void CharacterStorage.list().then(records => {
+    void listCharactersForCurrentScene().then(records => {
       const characters = (records as RawSheet[]).map(character => ({
         id: String(character.id ?? ''),
         traits: (character.sections || []).filter(section => /rasgo|caracter[ií]stica|habilidad/i.test(String(section.name || ''))).flatMap(section => (section.stats || []).map(stat => ({section: String(section.name || ''), name: String(stat.name || ''), value: String(stat.value ?? '')}))).filter(trait => trait.name),
@@ -5102,7 +5102,7 @@ import ITEMS from './items.json';
   onMount(() => {
     window.addEventListener('message', handleCharacterTokenRequest);
     window.addEventListener('pagehide', persistBuilderDraftNow);
-    void CharacterStorage.list().then(records => {
+    void listCharactersForCurrentScene().then(records => {
       characterLibrary = records as RawSheet[]; libraryView = true; characterStorageReady = true;
     }).catch(error => {
       characterStorageReady = true; libraryView = true;
