@@ -73,3 +73,31 @@ export const SPECIES_RULES = {
 };
 export const SPECIES_SIZES = ['Pequeño','Mediano'];
 export const MAGIC_ABILITIES = ['Inteligencia','Sabiduría','Carisma'];
+
+
+export const ORIGIN_FEATS = ['Alerta','Afortunado','Atacante salvaje','Duro','Fabricante','Habilidoso','Iniciado en la magia (Clérigo)','Iniciado en la magia (Druida)','Iniciado en la magia (Mago)','Matón de taberna','Músico','Sanador'];
+export const FEAT_SKILLS = STANDARD_SKILLS;
+export const FEAT_ARTISAN_TOOLS = ['Herramientas de albañil','Herramientas de alfarero','Herramientas de carpintero','Herramientas de cartógrafo','Herramientas de curtidor','Herramientas de ebanista','Herramientas de herrero','Herramientas de joyero','Herramientas de manitas','Herramientas de soplador de vidrio','Herramientas de tejedor','Herramientas de zapatero','Suministros de alquimista','Suministros de cervecero','Suministros de calígrafo','Suministros de pintor','Útiles de cocinero'];
+export const FEAT_INSTRUMENTS = ['Chirimía','Cuerno','Dulcémele','Flauta','Flauta de pan','Gaita','Laúd','Lira','Tambor','Viola'];
+export const FEAT_GEAR_CHOICES = [...new Set([...FEAT_ARTISAN_TOOLS,...FEAT_INSTRUMENTS,'Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes','Herramientas de ladrón','Herramientas de navegante','Útiles de envenenador','Útiles de herborista','Útiles para disfrazarse','Útiles para falsificar'])];
+export const CLASS_SPECIALS = {
+ 'Brujo':{label:'Invocación sobrenatural',options:['Armadura de sombras','Mente sobrenatural','Pacto de la cadena','Pacto del filo','Pacto del grimorio']},
+ 'Clérigo':{label:'Orden divina',options:['Protector','Taumaturgo']},
+ 'Druida':{label:'Orden primigenia',options:['Guardián','Naturalista']},
+ 'Guerrero':{label:'Estilo de combate',options:['Combate con armas a dos manos','Combate con armas arrojadizas','Diestro con dos armas','Combate sin armas','Defensa','Duelo','Intercepción','Lucha a ciegas','Protección','Tiro con arco']}
+};
+export const CLASS_EQUIPMENT = {
+ 'Bárbaro':['Hacha a dos manos, 4 hachas de mano, paquete de explorador y 15 po.','75 po.'],
+ 'Bardo':['Armadura de cuero, 2 dagas, un instrumento musical, paquete de artista y 19 po.','90 po.'],
+ 'Brujo':['Armadura de cuero, hoz, 2 dagas, canalizador arcano (orbe), libro de conocimiento oculto, paquete de erudito y 15 po.','100 po.'],
+ 'Clérigo':['Camisa de malla, escudo, maza, paquete de sacerdote, símbolo sagrado y 7 po.','110 po.'],
+ 'Druida':['Armadura de cuero, escudo, hoz, canalizador druídico (bastón), paquete de explorador, útiles de herborista y 9 po.','50 po.'],
+ 'Explorador':['Armadura de cuero tachonado, cimitarra, espada corta, arco largo, 20 flechas, aljaba, canalizador druídico (rama de muérdago), paquete de explorador y 7 po.','150 po.'],
+ 'Guerrero':['Cota de malla, espadón, mangual, 8 jabalinas, paquete de explorador de mazmorras y 4 po.','Armadura de cuero tachonado, cimitarra, espada corta, arco largo, 20 flechas, aljaba, paquete de explorador de mazmorras y 11 po.'],
+ 'Hechicero':['Lanza, 2 dagas, canalizador arcano (cristal), paquete de explorador de mazmorras y 28 po.','50 po.'],
+ 'Mago':['2 dagas, canalizador arcano (bastón), libro de conjuros, paquete de erudito, túnica y 5 po.','55 po.'],
+ 'Monje':['Lanza, 5 dagas, herramientas de artesano o instrumento musical elegido, paquete de explorador y 11 po.','50 po.'],
+ 'Paladín':['Cota de malla, escudo, espada larga, 6 jabalinas, símbolo sagrado, paquete de sacerdote y 9 po.','150 po.'],
+ 'Pícaro':['Armadura de cuero, 2 dagas, espada corta, arco corto, 20 flechas, aljaba, herramientas de ladrón, paquete de ladrón y 8 po.','100 po.']
+};
+export const WEAPON_MASTERY_OPTIONS = ['Alabarda','Arco corto','Arco largo','Ballesta de mano','Ballesta pesada','Ballesta ligera','Bastón','Cerbatana','Cimitarra','Daga','Dardo','Espada corta','Espada larga','Espadón','Estoque','Garrote','Garrote grande','Guja','Honda','Hacha a dos manos','Hacha de mano','Hacha de guerra','Hoz','Jabalina','Lanza','Lanza de caballería','Látigo','Lucero del alba','Mangual','Martillo de guerra','Martillo ligero','Maza','Maza a dos manos','Mosquete','Pica','Pico de guerra','Pistola','Tridente'];
