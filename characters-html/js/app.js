@@ -144,12 +144,13 @@ function renderAbilities() {
 const BUILDER_STEPS=['Clase','Trasfondo','Elecciones del trasfondo','Especie','Características','Aumentos','Competencias','Equipo inicial','Magia y conjuros','Idiomas','Detalles del personaje','Revisión'];
 function builderStepForError(error){
  const e=error.toLowerCase();
+ if(/clase, especie y trasfondo válidos/.test(e))return 0;
  if(/trasfondo|dote del trasfondo|herramienta indicada/.test(e))return 2;
  if(/especie|humano|elfo|linaje|dote adicional|nombre del personaje/.test(e))return 3;
  if(/puntuación|compra de puntos|arreglo estándar|dados para las seis|característica/.test(e)&&!/aumentos|aumento/.test(e))return 4;
  if(/aumentos/.test(e))return 5;
- if(/habilidad de clase|habilidades de clase|competencia|herramientas de clase|pericias|maestrías|duplicad/.test(e))return 6;
- if(/equipo/.test(e))return 7;
+ if(/habilidad de clase|habilidades de clase|competencia|herramientas de clase|pericias|maestrías|duplicad|aptitud especial de clase/.test(e))return 6;
+ if(/equipo|instrumento musical inicial/.test(e))return 7;
  if(/conjuro|truco|grimorio|magia/.test(e))return 8;
  if(/idioma/.test(e))return 9;
  if(/alineamiento|personalidad|ideal|vínculo|defecto|apariencia|jugador/.test(e))return 10;
