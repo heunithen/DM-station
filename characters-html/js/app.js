@@ -9,7 +9,7 @@ const form = document.querySelector('#character-form');
 const message = document.querySelector('#form-message');
 const builderContent = document.querySelector('#builder-content');
 const freshBuilder = () => ({
-  name:'', player:'', portrait:'', age:'', height:'', appearance:'', personality:'', ideals:'', bonds:'', flaws:'', species:'Humano', speciesChoice:'', speciesSize:'Mediano', speciesMagicAbility:'Inteligencia', speciesSkill:'', speciesExtraFeat:'Habilidoso',
+  name:'', player:'', portrait:'', age:'', height:'', appearance:'', personality:'', ideals:'', bonds:'', flaws:'', species:'Humano', speciesChoice:'', speciesSize:'', speciesMagicAbility:'', speciesSkill:'', speciesExtraFeat:'Habilidoso',
   className:'Guerrero', background:'Soldado', backgroundToolChoice:'', bardStartingInstrument:'', backgroundEquipmentChoice:'A', languages:[], abilityMethod:'standard',
   abilities:{Fuerza:15,Destreza:14,Constitución:13,Inteligencia:12,Sabiduría:10,Carisma:8},
   increaseMode:'two', increaseA:'Fuerza', increaseB:'Destreza', increaseC:'Constitución',
