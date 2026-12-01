@@ -276,9 +276,7 @@ function renderBuilder() {
   const speciesSize=speciesRule.size?selectField('Tamaño','speciesSize',SPECIES_SIZES,builder.speciesSize,'Selecciona un tamaño'):'';
   const speciesMagic=speciesRule.magicAbility?selectField('Aptitud mágica del linaje','speciesMagicAbility',MAGIC_ABILITIES,builder.speciesMagicAbility,'Selecciona una aptitud mágica'):'';
   const skillBoxes=cls.options.map(skill=>'<label class="check-option"><input type="checkbox" name="classSkills" value="'+esc(skill)+'" '+(builder.classSkills.includes(skill)?'checked':'')+' '+(bg.skills.includes(skill)||skill===builder.speciesSkill||featSkills.includes(skill)?'disabled':'')+'> '+esc(skill)+(bg.skills.includes(skill)||featSkills.includes(skill)?' · ya obtenida por otra fuente':'')+'</label>').join('');
-  const backgroundToolOptions=builder.background==='Animador'?['Chirimía','Cuerno','Dulcémele','Flauta','Flauta de pan','Gaita','Laúd','Lira','Tambor','Viola']:
-    builder.background==='Artesano'?['Herramientas de albañil','Herramientas de alfarero','Herramientas de carpintero','Herramientas de cartógrafo','Herramientas de curtidor','Herramientas de ebanista','Herramientas de herrero','Herramientas de joyero','Herramientas de manitas','Herramientas de soplador de vidrio','Herramientas de tejedor','Herramientas de zapatero']:
-    ['Guardia','Noble','Soldado'].includes(builder.background)?['Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes']:[];
+  const backgroundToolOptions=backgroundToolOptionsForRender(builder.background);
   builderContent.innerHTML=
     '<div class="builder-progress"><span>01 · Identidad</span><span>02 · Clase</span><span>03 · Especie</span><span>04 · Trasfondo</span><span>05 · Características</span></div>'+
     '<section class="builder-section"><h3>Detalles del personaje</h3><div class="portrait-editor">'+(builder.portrait?'<img class="builder-portrait" src="'+builder.portrait+'" alt="Retrato del personaje">':'<div class="portrait-placeholder">Sin retrato</div>')+'<label>Subir retrato<input name="portraitFile" type="file" accept="image/*"></label><button type="button" class="secondary" data-clear-portrait '+(!builder.portrait?'disabled':'')+'>Quitar retrato</button><small class="muted">Imagen de hasta 8 MB. Se guarda únicamente en esta versión HTML.</small></div><div class="field-grid"><label>Nombre<input name="name" maxlength="60" required value="'+esc(builder.name)+'" placeholder="Nombre del personaje"></label><label>Jugador<input name="player" maxlength="60" value="'+esc(builder.player)+'"></label><label>Edad<input name="age" maxlength="40" value="'+esc(builder.age)+'" placeholder="Edad"></label><label>Altura<input name="height" maxlength="40" value="'+esc(builder.height)+'" placeholder="Altura"></label><label>Nivel<input name="level" type="number" min="1" max="1" value="1" disabled></label>'+selectField('Alineamiento','alignment',['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'],builder.alignment)+'</div><label>Concepto<textarea name="concept" rows="2" maxlength="500" placeholder="Idea general del personaje">'+esc(builder.concept)+'</textarea></label><label>Apariencia<textarea name="appearance" rows="2" maxlength="500">'+esc(builder.appearance)+'</textarea></label></section>'+
@@ -430,7 +428,7 @@ function validateBuilder() {
   const eligibleSkills=[...new Set([...bg.skills,...builder.classSkills,builder.speciesSkill,...featSkills].filter(Boolean))];
   if(builder.className==='Bardo'&&builder.classEquipmentChoice==='A'&&!builder.bardStartingInstrument)errors.push('Elige el instrumento musical incluido en el equipo inicial del Bardo.');
   if(builder.className==='Pícaro'&&(builder.classExpertise.length!==2||new Set(builder.classExpertise).size!==2||!builder.classExpertise.every(x=>eligibleSkills.includes(x))))errors.push('Elige dos pericias entre las habilidades en las que ya tienes competencia.');
-  if(backgroundNeedsTool(builder.background)&&!builder.backgroundToolChoice)errors.push('Selecciona la herramienta indicada por el trasfondo.');
+  if(backgroundNeedsTool(builder.background)&&!backgroundToolOptionsForRender(builder.background).includes(builder.backgroundToolChoice))errors.push('Selecciona una herramienta válida entre las opciones del trasfondo.');
   if(builder.abilityMethod==='pointBuy'&&(pointCost()!==27||Object.values(builder.abilities).some(v=>v<8||v>15)))errors.push('La compra de puntos debe sumar exactamente 27 puntos y usar valores de 8 a 15.');
   if(builder.abilityMethod==='standard'&&ABILITIES.some(a=>!STANDARD.includes(builder.abilities[a])||STANDARD.filter(v=>v===builder.abilities[a]).length!==1))errors.push('El arreglo estándar debe usar cada puntuación una sola vez.');
   if(builder.abilityMethod==='roll'&&ABILITIES.some(a=>!Number.isInteger(builder.abilities[a])||builder.abilities[a]<3||builder.abilities[a]>18||!Array.isArray(rolled[a])||rolled[a].length!==4||!rolled[a].every(value=>Number.isInteger(value)&&value>=1&&value<=6)||JSON.stringify(rolled[a])!==JSON.stringify([...rolled[a]].sort((x,y)=>x-y))||rolled[a].slice(1).reduce((sum,value)=>sum+value,0)!==builder.abilities[a]))errors.push('Debes tirar los dados para las seis características y conservar el resultado válido de cada tirada.');
@@ -442,7 +440,13 @@ function validateBuilder() {
   return {errors,adjusted};
 }
 function validFeatChoices(feat,choices,source){if(feat.startsWith('Iniciado en la magia')){const spellClass=feat.match(/\(([^)]+)\)/)?.[1]||'',list=CLASS_SPELL_LISTS[spellClass],magic=builder[source+'Magic'];return !!list&&magic.cantrips.length===2&&new Set(magic.cantrips).size===2&&magic.cantrips.every(x=>list.cantrips.includes(x))&&list.level1.includes(magic.spell)&&MAGIC_ABILITIES.includes(magic.ability)&&choices.length===0;}const opts=featChoicesFor(feat);if(!opts.length)return choices.length===0;const blocked=featBlocked(source);return choices.length===3&&new Set(choices).size===3&&choices.every(c=>opts.includes(c)&&!blocked.includes(c));}
-function backgroundNeedsTool(name){return ['Animador','Artesano','Guardia','Noble','Soldado'].includes(name);}
+function backgroundToolOptionsForRender(name){
+ if(name==='Animador')return FEAT_INSTRUMENTS;
+ if(name==='Artesano')return FEAT_ARTISAN_TOOLS.filter(tool=>!['Suministros de alquimista','Suministros de cervecero','Suministros de calígrafo','Suministros de pintor','Útiles de cocinero'].includes(tool));
+ if(['Guardia','Noble','Soldado'].includes(name))return ['Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes'];
+ return [];
+}
+function backgroundNeedsTool(name){return backgroundToolOptionsForRender(name).length>0;}
 form.addEventListener('submit',async event=>{
   event.preventDefault();
   const data=new FormData(form);
