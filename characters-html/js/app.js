@@ -384,9 +384,16 @@ function applyStandard() {
   builder.abilities=Object.fromEntries(priority.map((ability,index)=>[ability,STANDARD[index]]));
 }
 function validateBuilder() {
-  const errors=[],bg=BACKGROUNDS[builder.background],cls=CLASS_SKILLS[builder.className];
+  const errors=[];
+  const validClass=CLASSES.includes(builder.className);
+  const validSpecies=SPECIES.includes(builder.species);
+  const validBackground=Object.hasOwn(BACKGROUNDS,builder.background);
+  if(!validClass||!validSpecies||!validBackground){
+    errors.push('Selecciona una clase, especie y trasfondo válidos.');
+    return {errors,adjusted:{...builder.abilities}};
+  }
+  const bg=BACKGROUNDS[builder.background],cls=CLASS_SKILLS[builder.className];
   if(!builder.name.trim())errors.push('Escribe el nombre del personaje.');
-  if(!CLASSES.includes(builder.className)||!SPECIES.includes(builder.species)||!BACKGROUNDS[builder.background])errors.push('Selecciona una clase, especie y trasfondo válidos.');
   if((SPECIES_CHOICES[builder.species]||[]).length&&!SPECIES_CHOICES[builder.species].includes(builder.speciesChoice))errors.push('Selecciona el linaje o legado de especie.');
   if(SPECIES_RULES[builder.species]?.size&&!SPECIES_SIZES.includes(builder.speciesSize))errors.push('Selecciona el tamaño de la especie.');
   if(SPECIES_RULES[builder.species]?.magicAbility&&!MAGIC_ABILITIES.includes(builder.speciesMagicAbility))errors.push('Selecciona la aptitud mágica del linaje.');
