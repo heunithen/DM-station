@@ -458,30 +458,32 @@ workspaceToolbar.addEventListener('click',e=>{const b=e.target.closest('[data-wo
 function startObjectScaling(el,ref,event){
  const [li,ii]=ref.split(':').map(Number),item=scene().layers[li]?.items[ii];
  if(!item)return;
- const initial=Math.max(.1,Number(item.scale)||1),rect=el.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
- const vx=event.clientX-cx,vy=event.clientY-cy,vectorLength=Math.hypot(vx,vy);
- const ux=vectorLength>8?vx/vectorLength:1,uy=vectorLength>8?vy/vectorLength:0;
- const sensitivity=Math.max(45,vectorLength);
+ const initial=Math.max(.1,Number(item.scale)||1),rect=el.getBoundingClientRect();
  const startX=event.clientX,startY=event.clientY;
+ const sensitivity=Math.max(45,rect.height*.45);
+ const previousCursor=document.body.style.cursor;
+ const previousElementCursor=el.style.cursor;
  const badge=document.createElement('div');
  badge.className='workspace-scale-readout';
  badge.textContent=Math.round(initial*100)+'%';
- badge.style.cssText='position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;padding:5px 8px;border:1px solid #9276b9;border-radius:6px;background:#20232bf2;color:#fff;font:700 12px/1.2 system-ui;box-shadow:0 3px 12px #0008;white-space:nowrap;transform:translate(14px,14px)';
+ badge.style.cssText='position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;padding:5px 8px;border:1px solid #9276b9;border-radius:6px;background:#20232bf2;color:#fff;font:700 12px/1.2 system-ui;box-shadow:0 3px 12px #0008;white-space:nowrap;transform:translate(12px,-50%)';
  document.body.appendChild(badge);
+ // Oculta el cursor real y representa su posición restringida sobre el eje vertical.
+ document.body.style.cursor='none';el.style.cursor='none';
  el.setPointerCapture(event.pointerId);
  const update=ev=>{
-  // El cambio de tamaño solo responde al desplazamiento proyectado sobre el eje inicial.
-  const projected=(ev.clientX-startX)*ux+(ev.clientY-startY)*uy;
-  const factor=Math.max(.1,Math.min(5,initial*(1+projected/sensitivity)));
+  const verticalDelta=startY-ev.clientY;
+  const factor=Math.max(.1,Math.min(5,initial*(1+verticalDelta/sensitivity)));
   el.style.scale=String(factor);item.scale=Math.round(factor*1000)/1000;
   badge.textContent=Math.round(factor*100)+'%';
-  badge.style.left=ev.clientX+'px';badge.style.top=ev.clientY+'px';
+  badge.style.left=startX+'px';badge.style.top=ev.clientY+'px';
  };
  const finish=()=>{
   el.removeEventListener('pointermove',update);el.removeEventListener('pointerup',finish);el.removeEventListener('pointercancel',finish);el.removeEventListener('lostpointercapture',finish);
-  badge.remove();item.scale=Math.round((Number(item.scale)||initial)*100)/100;persist();render();
+  badge.remove();document.body.style.cursor=previousCursor;el.style.cursor=previousElementCursor;
+  item.scale=Math.round((Number(item.scale)||initial)*100)/100;persist();render();
  };
- badge.style.left=event.clientX+'px';badge.style.top=event.clientY+'px';
+ badge.style.left=startX+'px';badge.style.top=startY+'px';
  el.addEventListener('pointermove',update);el.addEventListener('pointerup',finish);el.addEventListener('pointercancel',finish);el.addEventListener('lostpointercapture',finish);
 }
 window.startObjectScaling=startObjectScaling;
