@@ -135,12 +135,11 @@ function renderAbilities() {
     selectField('Primer aumento','increaseA',allowed,builder.increaseA)+
     (builder.increaseMode==='two'?selectField('Segundo aumento (+1)','increaseB',allowed,builder.increaseB):selectField('Segundo aumento','increaseB',allowed,builder.increaseB))+
     (builder.increaseMode==='three'?selectField('Tercer aumento','increaseC',allowed,builder.increaseC):'')+'</div>';
-  return '<section class="builder-section"><h3>Características</h3><p class="muted">Elige un método de generación. Los aumentos del trasfondo se aplican después y no pueden superar 20.</p>'+
+  return '<section class="builder-section"><h3>Características</h3><div data-wizard-group="ability-scores"><p class="muted">Elige un método de generación. Los aumentos del trasfondo se aplican después y no pueden superar 20.</p>'+
     selectField('Método','abilityMethod',['standard','pointBuy','roll'],builder.abilityMethod).replace('>standard</option>','>Arreglo estándar</option>').replace('>pointBuy</option>','>Compra de puntos</option>').replace('>roll</option>','>Tirar dados</option>')+
     '<div class="ability-grid">'+scores+'</div>'+
     (builder.abilityMethod==='pointBuy'?'<p class="validation '+(pointCost()>27?'error':'')+'">Coste: '+pointCost()+' / 27 puntos. Valores permitidos: 8 a 15.</p>':'')+
-    (builder.abilityMethod==='roll'?'<p class="muted">Tira 4d6 y descarta el dado más bajo para cada característica. Puedes repetir una tirada antes de guardar.</p>':'')+
-    '<h4>Aumentos de característica del trasfondo</h4>'+increases+'</section>';
+    (builder.abilityMethod==='roll'?'<p class="muted">Tira 4d6 y descarta el dado más bajo para cada característica. Puedes repetir una tirada antes de guardar.</p>':'')+'</div><div data-wizard-group="ability-increases"><h4>Aumentos de característica del trasfondo</h4>'+increases+'</div></section>';
 }
 const BUILDER_STEPS=['Clase','Trasfondo','Elecciones del trasfondo','Especie','Características','Aumentos','Competencias','Equipo inicial','Magia y conjuros','Idiomas','Detalles del personaje','Revisión'];
 function builderStepForError(error){
@@ -170,6 +169,12 @@ function renderBuilderNavigation(){
 }
 function setBuilderStepVisibility(){
  const g=builderStepSections();
+ const nameLabel=g.identity?.querySelector('input[name="name"]')?.closest('label');
+ if(nameLabel&&g.sp&&!g.sp.contains(nameLabel))g.sp.insertBefore(nameLabel,g.sp.children[1]||null);
+ const personalGrid=g.bg?.querySelector('textarea[name="personality"]')?.closest('.field-grid');
+ if(personalGrid&&g.identity&&!g.identity.contains(personalGrid))g.identity.append(personalGrid);
+ const generateButton=g.bg?.querySelector('[data-generate-background]')?.parentElement;
+ if(generateButton&&g.identity&&!g.identity.contains(generateButton))g.identity.append(generateButton);
  const hide=el=>{if(el)el.hidden=true;},show=el=>{if(el)el.hidden=false;};
  Object.values(g).flat().filter(Boolean).forEach(hide);
  const groups=(section,name,visible)=>{section?.querySelectorAll('[data-wizard-group]').forEach(el=>el.hidden=true);if(visible)show(section?.querySelector('[data-wizard-group="'+name+'"]'));};
@@ -177,8 +182,8 @@ function setBuilderStepVisibility(){
  if(builderStep===1){show(g.bg);groups(g.bg,'background-pick',true);}
  if(builderStep===2){show(g.bg);groups(g.bg,'background-choices',true);}
  if(builderStep===3)show(g.sp);
- if(builderStep===4||builderStep===5)show(g.ability);
- if(builderStep===6){show(g.cl);groups(g.cl,'class-skills',true);}
+ if(builderStep===4||builderStep===5){show(g.ability);groups(g.ability,builderStep===4?'ability-scores':'ability-increases',true);}
+ if(builderStep===6){show(g.cl);groups(g.cl,'class-skills',true);groups(g.cl,'class-mastery',true);}
  if(builderStep===7){show(g.cl);groups(g.cl,'class-equipment',true);g.equipment.forEach(show);g.backgroundEquipment.forEach(show);}
  if(builderStep===8){show(g.cl);groups(g.cl,'class-magic',true);}
  if(builderStep===9){show(g.language);show(g.cl);groups(g.cl,'class-language',true);}
@@ -190,6 +195,10 @@ function setBuilderStepVisibility(){
  }
 }
 function builderWizardNext(){
+ if(builderStep<11){
+  const stepErrors=validateBuilder().errors.filter(error=>builderStepForError(error)===builderStep);
+  if(stepErrors.length){message.textContent=stepErrors.join(' ');message.classList.add('error');return;}
+ }
  if(builderStep===11){
   const {errors}=validateBuilder();
   if(errors.length){builderStep=builderStepForError(errors[0]);message.textContent=errors.join(' ');message.classList.add('error');renderBuilder();return;}
@@ -242,7 +251,7 @@ function renderBuilder() {
   builderContent.innerHTML=
     '<div class="builder-progress"><span>01 · Identidad</span><span>02 · Clase</span><span>03 · Especie</span><span>04 · Trasfondo</span><span>05 · Características</span></div>'+
     '<section class="builder-section"><h3>Detalles del personaje</h3><div class="portrait-editor">'+(builder.portrait?'<img class="builder-portrait" src="'+builder.portrait+'" alt="Retrato del personaje">':'<div class="portrait-placeholder">Sin retrato</div>')+'<label>Subir retrato<input name="portraitFile" type="file" accept="image/*"></label><button type="button" class="secondary" data-clear-portrait '+(!builder.portrait?'disabled':'')+'>Quitar retrato</button><small class="muted">Imagen de hasta 8 MB. Se guarda únicamente en esta versión HTML.</small></div><div class="field-grid"><label>Nombre<input name="name" maxlength="60" required value="'+esc(builder.name)+'" placeholder="Nombre del personaje"></label><label>Jugador<input name="player" maxlength="60" value="'+esc(builder.player)+'"></label><label>Edad<input name="age" maxlength="40" value="'+esc(builder.age)+'" placeholder="Edad"></label><label>Altura<input name="height" maxlength="40" value="'+esc(builder.height)+'" placeholder="Altura"></label><label>Nivel<input name="level" type="number" min="1" max="1" value="1" disabled></label>'+selectField('Alineamiento','alignment',['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'],builder.alignment)+'</div><label>Concepto<textarea name="concept" rows="2" maxlength="500" placeholder="Idea general del personaje">'+esc(builder.concept)+'</textarea></label><label>Apariencia<textarea name="appearance" rows="2" maxlength="500">'+esc(builder.appearance)+'</textarea></label></section>'+
-    '<section class="builder-section"><h3>Clase</h3><div data-wizard-group="class-pick">'+selectField('Clase','className',CLASSES,builder.className)+'</div><div data-wizard-group="class-skills">'+'<p class="muted">Competencias iniciales y elecciones principales de clase.</p><p><strong>Habilidades de clase:</strong> elige '+cls.count+'.</p><div class="check-grid">'+skillBoxes+'</div><p class="validation">'+builder.classSkills.length+' / '+cls.count+' seleccionadas</p>'+classToolsMarkup+bardStartingInstrumentMarkup+expertiseMarkup+classProficiencies+'</div><div data-wizard-group="class-magic">'+classSpellMarkup+(special?selectField(special.label,'classSpecialChoice',special.options,builder.classSpecialChoice,'Selecciona una opción'):'')+warlockTomeMarkup+'</div><div data-wizard-group="class-language">'+rogueLanguageMarkup+'</div><div data-wizard-group="class-equipment">'+(classWeaponCount?'<p><strong>Maestrías con armas:</strong> elige '+classWeaponCount+'.</p><div class="check-grid">'+masteryOptions.map(w=>'<label class="check-option"><input type="checkbox" name="weaponMasteries" value="'+esc(w)+'" '+(builder.weaponMasteries.includes(w)?'checked':'')+' '+(!builder.weaponMasteries.includes(w)&&builder.weaponMasteries.length>=classWeaponCount?'disabled':'')+'> '+esc(w)+'</label>').join('')+'</div><p class="validation">'+builder.weaponMasteries.length+' / '+classWeaponCount+' seleccionadas</p>':'')+selectField('Equipo inicial','classEquipmentChoice',builder.className==='Guerrero'?['A','B','C']:['A','B'],builder.classEquipmentChoice).replace('>A</option>','>Paquete A</option>').replace('>B</option>','>Paquete B</option>')+'<p class="muted">'+esc(builder.className==='Guerrero'&&builder.classEquipmentChoice==='C'?'155 po en monedas; no recibes los objetos de A ni B.':(CLASS_EQUIPMENT[builder.className]||[])[builder.classEquipmentChoice==='B'?1:0]||'')+'</p></div></section>'+
+    '<section class="builder-section"><h3>Clase</h3><div data-wizard-group="class-pick">'+selectField('Clase','className',CLASSES,builder.className)+'</div><div data-wizard-group="class-skills">'+'<p class="muted">Competencias iniciales y elecciones principales de clase.</p><p><strong>Habilidades de clase:</strong> elige '+cls.count+'.</p><div class="check-grid">'+skillBoxes+'</div><p class="validation">'+builder.classSkills.length+' / '+cls.count+' seleccionadas</p>'+classToolsMarkup+bardStartingInstrumentMarkup+expertiseMarkup+classProficiencies+(special?selectField(special.label,'classSpecialChoice',special.options,builder.classSpecialChoice,'Selecciona una opción'):'')+'</div><div data-wizard-group="class-magic">'+classSpellMarkup+warlockTomeMarkup+'</div><div data-wizard-group="class-language">'+rogueLanguageMarkup+'</div><div data-wizard-group="class-mastery">'+(classWeaponCount?'<p><strong>Maestrías con armas:</strong> elige '+classWeaponCount+'.</p><div class="check-grid">'+masteryOptions.map(w=>'<label class="check-option"><input type="checkbox" name="weaponMasteries" value="'+esc(w)+'" '+(builder.weaponMasteries.includes(w)?'checked':'')+' '+(!builder.weaponMasteries.includes(w)&&builder.weaponMasteries.length>=classWeaponCount?'disabled':'')+'> '+esc(w)+'</label>').join('')+'</div><p class="validation">'+builder.weaponMasteries.length+' / '+classWeaponCount+' seleccionadas</p>':'')+'</div><div data-wizard-group="class-equipment">'+selectField('Equipo inicial','classEquipmentChoice',builder.className==='Guerrero'?['A','B','C']:['A','B'],builder.classEquipmentChoice).replace('>A</option>','>Paquete A</option>').replace('>B</option>','>Paquete B</option>')+'<p class="muted">'+esc(builder.className==='Guerrero'&&builder.classEquipmentChoice==='C'?'155 po en monedas; no recibes los objetos de A ni B.':(CLASS_EQUIPMENT[builder.className]||[])[builder.classEquipmentChoice==='B'?1:0]||'')+'</p></div></section>'+
     '<section class="builder-section"><h3>Especie</h3>'+selectField('Especie','species',SPECIES,builder.species)+lineage+speciesSize+speciesMagic+
     '<p class="muted">'+esc(speciesRule.traits||'')+'</p>'+
     (speciesSkillOptions.length?selectField('Competencia adicional de especie','speciesSkill',speciesSkillOptions,builder.speciesSkill,'Selecciona una habilidad'):'')+
