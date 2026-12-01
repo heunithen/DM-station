@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const palette = { body: 0x080a0d, edge: 0xc99b3b, discarded: 0x24262a };
 let current = null;
@@ -148,25 +149,19 @@ async function makeD20Die() {
     object.frustumCulled = false;
     object.castShadow = false;
     object.receiveShadow = false;
-    // Render the uploaded GLB with unlit materials: preserve its base texture
-    // and color, but ignore scene lights and directional shading.
-    const makeUnlitMaterial = sourceMaterial => new THREE.MeshBasicMaterial({
-      map: sourceMaterial.map || null,
-      color: sourceMaterial.color ? sourceMaterial.color.clone() : 0xffffff,
-      alphaMap: sourceMaterial.alphaMap || null,
-      transparent: sourceMaterial.transparent,
-      opacity: sourceMaterial.opacity,
-      alphaTest: sourceMaterial.alphaTest,
-      side: sourceMaterial.side,
-      vertexColors: sourceMaterial.vertexColors,
-      depthWrite: sourceMaterial.depthWrite,
-      depthTest: sourceMaterial.depthTest,
-      blending: sourceMaterial.blending,
-      toneMapped: false
-    });
+    // Preserve the GLB's physically based materials so they react to
+    // the studio environment lighting instead of becoming unlit/flat.
+    const cloneMaterial = sourceMaterial => {
+      const material = sourceMaterial.clone();
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap',
+        'aoMap', 'emissiveMap', 'bumpMap', 'alphaMap']) {
+        if (sourceMaterial[key]) material[key] = sourceMaterial[key].clone();
+      }
+      return material;
+    };
     object.material = Array.isArray(object.material)
-      ? object.material.map(makeUnlitMaterial)
-      : makeUnlitMaterial(object.material);
+      ? object.material.map(cloneMaterial)
+      : cloneMaterial(object.material);
   });
   const group = new THREE.Group();
   group.add(model);
@@ -179,6 +174,7 @@ async function makeD20Die() {
 function dispose() {
   if (!current) return;
   cancelAnimationFrame(raf);
+  current.environmentTexture?.dispose();
   current.renderer.dispose();
   current.scene.traverse(obj => {
     if (obj.geometry) obj.geometry.dispose();
@@ -204,26 +200,31 @@ export async function render(container, items, onComplete, onError) {
   renderer.setSize(width, height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.9;
+  renderer.toneMappingExposure = 1.15;
   renderer.domElement.className = 'dice-3d-canvas';
   renderer.domElement.setAttribute('aria-label', 'Dados tridimensionales animados');
   container.replaceChildren(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x777b88, 0.65));
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
-  keyLight.position.set(-3, 5, 6); scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight(0xdce8ff, 0.38);
-  fillLight.position.set(4, 1, 3); scene.add(fillLight);
-  const rimLight = new THREE.DirectionalLight(0xffffff, 0.18);
-  rimLight.position.set(2, -3, -4); scene.add(rimLight);
+  // Neutral studio IBL: light comes from the surrounding environment,
+  // producing broad reflections across metallic surfaces without hard shadows.
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  const environmentScene = new RoomEnvironment();
+  const environmentTarget = pmremGenerator.fromScene(environmentScene, 0.04);
+  scene.environment = environmentTarget.texture;
+  environmentScene.dispose?.();
+  pmremGenerator.dispose();
+  scene.environmentIntensity = 1.6;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc2b9a5, 1.15));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+  const softKey = new THREE.DirectionalLight(0xfff1d6, 0.35);
+  softKey.position.set(-3, 4, 5); scene.add(softKey);
 
   const grid = items.length > 5;
   const columns = grid ? Math.min(6, Math.ceil(Math.sqrt(items.length * 1.8))) : items.length;
   const rows = grid ? Math.ceil(items.length / columns) : 1;
   const gap = grid ? 1.02 : 1.72;
   const rowGap = 0.98;
-  current = { scene, camera, renderer, dice: [] };
+  current = { scene, camera, renderer, dice: [], environmentTexture: environmentTarget.texture };
   const dice = await Promise.all(items.map(async (item, index) => {
     let group;
     if (item.sides === 20) {
