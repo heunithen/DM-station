@@ -346,7 +346,7 @@ export async function mountDieIcons(container, items) {
         if (item.id === 20) {
           // The quick-access d20 must use the same uploaded gold GLB as the roll animation.
           group = await makeD20Die();
-          group.scale.setScalar(2.2);
+          group.scale.setScalar(1.98);
         } else {
           const dieItem = item.id === 100 ? { ...item, sides: 10, geometry: item.geometry } : item;
           group = makeDie(dieItem);
