@@ -16,13 +16,14 @@ Conversión experimental independiente del creador Svelte.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
-- Navegación entre biblioteca, constructor, compendio y hoja de ruta.
+- Navegación entre biblioteca, constructor y hoja de ruta.
 - Guardado, lectura y eliminación de borradores mediante IndexedDB aislada.
-- Consulta y búsqueda en catálogos de equipo, conjuros, monstruos y rasgos de clase.
+- Catálogos originales disponibles como datos de referencia para su integración en inventario y selección de conjuros.
 - Despliegue bajo `/characters-html/`.
 
 Pendiente:
 - Completar reglas especiales de especie y clase, dotes, competencias con herramientas, equipo inicial y conjuros.
+- Integrar la búsqueda de objetos dentro del inventario, como en la versión Svelte (no como sección independiente).
 - Terminar la validación integral del constructor y compararla con Svelte.
 - Hoja completa del personaje.
 - Inventario, equipo, conjuros y administración de recursos.
