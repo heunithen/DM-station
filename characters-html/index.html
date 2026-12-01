@@ -31,7 +31,6 @@
       <nav class="tabs" aria-label="Secciones del creador">
         <button class="tab active" data-view="library" type="button">Biblioteca</button>
         <button class="tab" data-view="builder" type="button">Crear personaje</button>
-        <button class="tab" data-view="compendium" type="button">Compendio</button>
         <button class="tab" data-view="progress" type="button">Progresión</button>
       </nav>
 
@@ -48,16 +47,6 @@
           <div class="form-actions"><button class="secondary" data-go="library" type="button">Cancelar</button><button class="primary" type="submit">Validar y guardar personaje</button></div>
           <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
         </form>
-      </section>
-
-      <section id="compendium" class="view">
-        <div class="section-head"><div><p class="eyebrow">DATOS ORIGINALES</p><h2>Compendio de consulta</h2></div><span id="catalog-count" class="phase-tag">Cargando datos…</span></div>
-        <div class="catalog-controls">
-          <label>Buscar en el catálogo<input id="catalog-search" type="search" placeholder="Nombre de objeto o conjuro…"></label>
-          <label>Catálogo<select id="catalog-type"><option value="items">Equipo y objetos</option><option value="spells">Conjuros</option><option value="monsters">Monstruos</option><option value="classes">Rasgos de clase</option></select></label>
-        </div>
-        <div id="catalog-list" class="catalog-list" aria-live="polite"></div>
-        <p class="footnote">Estos datos se cargan desde los catálogos actuales de DM Station. La consulta es de solo lectura.</p>
       </section>
 
       <section id="progress" class="view">
