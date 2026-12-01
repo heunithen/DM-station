@@ -1143,6 +1143,7 @@ async function show(x){
   if(x.naturalD20===1)totalNode.classList.add('dice-fail');
   const revealVerdict=()=>{
    if(showSequence!==diceShowSequence)return;
+   verdict.className='dice-verdict';
    if(x.kind==='death-save'){verdict.textContent=x.deathOutcome==='regain'?'RECUPERAS 1 PG':x.deathOutcome==='two-fail'?'2 FALLOS':x.deathOutcome==='success'?'ÉXITO':'FALLO';verdict.classList.add(x.success?'success':'failure')}
    else if(x.naturalD20===20){verdict.textContent='CRÍTICO';verdict.classList.add('success')}
    else if(x.naturalD20===1){verdict.textContent='PIFIA';verdict.classList.add('failure')}
