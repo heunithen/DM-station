@@ -180,13 +180,13 @@ function setBuilderStepVisibility(){
  if(generateButton&&g.identity&&!g.identity.contains(generateButton))g.identity.append(generateButton);
  const hide=el=>{if(el)el.hidden=true;},show=el=>{if(el)el.hidden=false;};
  Object.values(g).flat().filter(Boolean).forEach(hide);
- const groups=(section,name,visible)=>{section?.querySelectorAll('[data-wizard-group]').forEach(el=>el.hidden=true);if(visible)show(section?.querySelector('[data-wizard-group="'+name+'"]'));};
+ const groups=(section,names,visible)=>{section?.querySelectorAll('[data-wizard-group]').forEach(el=>el.hidden=true);if(visible)(Array.isArray(names)?names:[names]).forEach(name=>show(section?.querySelector('[data-wizard-group="'+name+'"]')));};
  if(builderStep===0){show(g.cl);groups(g.cl,'class-pick',true);}
  if(builderStep===1){show(g.bg);groups(g.bg,'background-pick',true);}
  if(builderStep===2){show(g.bg);groups(g.bg,'background-choices',true);}
  if(builderStep===3)show(g.sp);
  if(builderStep===4||builderStep===5){show(g.ability);groups(g.ability,builderStep===4?'ability-scores':'ability-increases',true);}
- if(builderStep===6){show(g.cl);groups(g.cl,'class-skills',true);groups(g.cl,'class-mastery',true);}
+ if(builderStep===6){show(g.cl);groups(g.cl,['class-skills','class-mastery'],true);}
  if(builderStep===7){show(g.cl);groups(g.cl,'class-equipment',true);g.equipment.forEach(show);g.backgroundEquipment.forEach(show);}
  if(builderStep===8){show(g.cl);groups(g.cl,'class-magic',true);}
  if(builderStep===9){show(g.language);show(g.cl);groups(g.cl,'class-language',true);}
