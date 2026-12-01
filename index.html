@@ -453,7 +453,7 @@ workspaceToolbar.className='workspace-toolbar';
 workspaceToolbar.setAttribute('role','toolbar');
 workspaceToolbar.setAttribute('aria-label','Herramientas del espacio de trabajo');
 workspaceToolbar.innerHTML='<button type="button" class="workspace-tool active" data-workspace-tool="select" title="Seleccionar y mover"><span>↖</span>Seleccionar</button><button type="button" class="workspace-tool" data-workspace-tool="scale" title="Escalar objetos"><span>⤢</span>Escalar</button><button type="button" class="workspace-tool" data-workspace-tool="delete" title="Eliminar objetos"><span>⌫</span>Eliminar</button>';
-$('#stageWrap')?.appendChild(workspaceToolbar);
+document.querySelector('.stage-wrap')?.appendChild(workspaceToolbar);
 workspaceToolbar.addEventListener('click',e=>{const b=e.target.closest('[data-workspace-tool]');if(!b)return;workspaceTool=b.dataset.workspaceTool;workspaceToolbar.querySelectorAll('.workspace-tool').forEach(x=>x.classList.toggle('active',x===b));if(workspaceTool!=='scale'&&window.exitObjectScaleMode)window.exitObjectScaleMode(true);});
 
 $('#stage').addEventListener('contextmenu',showSceneContextMenu);
@@ -1285,6 +1285,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
    positionObjectScaleHandle();
   }
   window.activateObjectScaleMode=activateObjectScaleMode;
+  window.exitObjectScaleMode=()=>exitObjectScaleMode(true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scaleModeObjectRef){e.preventDefault();exitObjectScaleMode(true)}});
   document.addEventListener('pointerdown',e=>{if(!scaleModeObjectRef)return;if(e.target.closest?.('.object-resize-handle'))return;const el=$('#sceneElements')?.querySelector('[data-object="'+scaleModeObjectRef+'"]');if(el?.contains(e.target)||e.target.closest?.('#sceneContextMenu'))return;exitObjectScaleMode(true)},true);
   window.addEventListener('resize',positionObjectScaleHandle);
