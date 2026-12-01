@@ -149,3 +149,14 @@ Pendiente:
 - La única familia de entradas fijas que sigue sin correspondencia en el catálogo es «Suministros de calígrafo» (aparece en tres paquetes); se mantiene explícita como pendiente y no se sustituye por un objeto distinto.
 - La aplicación Svelte original permanece intacta.
 - Pendiente: incorporar al catálogo o modelar como entrada propia los suministros de calígrafo, validar todas las elecciones dinámicas con personajes de prueba y conectar el equipo inicial al inventario editable.
+
+
+### Iteración 14 — 55 %
+- Se añade una elección explícita del instrumento musical que recibe el Bardo con el paquete de equipo A; se valida antes de guardar y se conserva en el personaje.
+- La elección de equipo del Bardo queda separada de sus tres competencias con instrumentos: ya no se toma arbitrariamente la primera competencia como objeto inicial.
+- La identificación de elecciones dinámicas se limita al origen que corresponde: herramienta elegida por trasfondo, herramienta del Monje o instrumento inicial del Bardo.
+- Se amplían las equivalencias de nombres para disfraces y libros de oración.
+- Se contrastaron las 16 listas de equipo de trasfondo y las 24 opciones de equipo de clase (A/B) con el catálogo: 37 de las 40 variantes quedan sin entradas pendientes cuando se consideran elecciones válidas; tres trasfondos siguen pendientes por «Suministros de calígrafo», que no existe en el catálogo JSON original.
+- No se sustituyen suministros de calígrafo por herramientas distintas ni se inventan referencias de catálogo.
+- La aplicación Svelte original permanece intacta.
+- Pendiente: incorporar o documentar correctamente el registro ausente de suministros de calígrafo, conectar el equipo inicial al inventario editable y validar el flujo completo en navegador.
