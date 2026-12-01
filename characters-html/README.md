@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 45 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 49 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -58,6 +58,9 @@ Pendiente:
 - Aptitudes especiales iniciales de Brujo, Clérigo, Druida y Guerrero.
 - Selección de maestrías con armas para Bárbaro, Explorador, Guerrero, Paladín y Pícaro, con restricciones por clase.
 - Elección entre paquetes de equipo A y B de las doce clases.
+- Elección del equipo del trasfondo: paquete de objetos o 50 po, con descripción del equipo A para los 16 trasfondos.
+- Elección de dos idiomas adicionales para todos los personajes y un idioma adicional para Pícaro, sin duplicar los idiomas seleccionados.
+- Elección de equipo inicial del Guerrero A/B/C, incluyendo la opción de 155 po.
 - Validaciones y persistencia de las elecciones en el personaje.
 - No se ha modificado la app Svelte original.
 
@@ -91,3 +94,14 @@ Pendiente:
 - Se reinician las selecciones específicas cuando se cambia de clase o se abandona el Pacto del grimorio.
 - Svelte original permanece sin modificaciones.
 - Pendiente: pruebas funcionales en navegador, otras elecciones de clase y completar las etapas de creación restantes.
+
+
+### Iteración 10 — 49 %
+- Añadida la elección de equipo de trasfondo A/B: objetos originales del trasfondo o 50 po.
+- Incorporadas las descripciones del equipo inicial de los 16 trasfondos.
+- Añadida la selección obligatoria de dos idiomas adicionales, además del Común.
+- Para el Pícaro, se añade un idioma adicional distinto de Jerga de ladrones y de los dos idiomas elegidos.
+- Se completa la opción C del equipo inicial del Guerrero: 155 po, sin recibir los objetos de A ni B.
+- Se guardan las elecciones de equipo e idiomas en el registro del personaje y se validan antes de guardar.
+- La aplicación Svelte original permanece intacta.
+- Pendiente: confirmar validación y despliegue; todavía no se han realizado pruebas funcionales de navegador.
