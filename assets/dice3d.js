@@ -196,18 +196,18 @@ export async function render(container, items, onComplete, onError) {
   renderer.setSize(width, height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 0.9;
   renderer.domElement.className = 'dice-3d-canvas';
   renderer.domElement.setAttribute('aria-label', 'Dados tridimensionales animados');
   container.replaceChildren(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x777b88, 1.25));
-  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x777b88, 0.65));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
   keyLight.position.set(-3, 5, 6); scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight(0xdce8ff, 0.82);
+  const fillLight = new THREE.DirectionalLight(0xdce8ff, 0.38);
   fillLight.position.set(4, 1, 3); scene.add(fillLight);
-  const rimLight = new THREE.DirectionalLight(0xffffff, 0.42);
+  const rimLight = new THREE.DirectionalLight(0xffffff, 0.18);
   rimLight.position.set(2, -3, -4); scene.add(rimLight);
 
   const grid = items.length > 5;
@@ -222,9 +222,11 @@ export async function render(container, items, onComplete, onError) {
       try {
         group = await makeD20Die();
       } catch (error) {
-        console.warn('No se pudo cargar el modelo GLB del d20; se usa el dado 3D integrado.', error);
-        group = makeDie(item);
-        group.scale.multiplyScalar(2.873);
+        // Never substitute the old procedural black d20 for the uploaded model.
+        console.error('No se pudo cargar assets/D20 dorado.glb; se omite este d20.', error);
+        group = new THREE.Group();
+        group.visible = false;
+        group.userData.item = { sides: 20, model: true, loadFailed: true };
       }
     } else {
       group = makeDie(item);
