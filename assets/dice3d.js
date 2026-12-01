@@ -251,7 +251,6 @@ export async function render(container, items, onComplete, onError) {
     const rowCount = grid ? Math.min(columns, items.length - row * columns) : items.length;
     group.position.x = column * gap - (rowCount - 1) * gap / 2;
     group.position.y = grid ? ((rows - 1) / 2 - row) * rowGap : 0;
-    group.userData.rollOrigin = group.position.clone();
     group.rotation.set(Math.random() * 5, Math.random() * 5, Math.random() * 5);
     scene.add(group);
     return group;
@@ -281,7 +280,7 @@ export async function render(container, items, onComplete, onError) {
   }
   current.dice = dice;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = reduced ? 1200 : 2850;
+  const duration = reduced ? 1200 : 2300;
   const start = performance.now();
   let completed = false;
   const watchdog = setTimeout(() => {
@@ -289,7 +288,7 @@ export async function render(container, items, onComplete, onError) {
     completed = true;
     dispose();
     if (typeof onError === 'function') onError(new Error('La animación 3D superó el tiempo límite.'));
-  }, 4600);
+  }, 3900);
   const frame = now => {
     if (!current || current.scene !== scene) return;
     try {
@@ -299,17 +298,6 @@ export async function render(container, items, onComplete, onError) {
         const frames = Array.isArray(items[i]?.frames) ? items[i].frames : [];
         const q = frames[Math.min(index, frames.length - 1)] || frames[frames.length - 1] || [1, 0, 0, 0];
         group.quaternion.set(q[1], q[2], q[3], q[0]);
-        const origin = group.userData.rollOrigin;
-        if (origin && items[i]?.sides === 20) {
-          const travel = 1 - Math.pow(1 - progress, 2.15);
-          const arc = Math.sin(Math.PI * travel);
-          const settle = Math.pow(1 - travel, 1.35);
-          group.position.set(
-            origin.x - 1.28 * (1 - travel),
-            origin.y + 0.92 * arc + Math.sin(travel * Math.PI * 7) * 0.13 * settle,
-            origin.z + 0.22 * arc
-          );
-        }
         if (group.userData.meshMaterial) group.userData.meshMaterial.color.setHex(items[i].kept ? palette.body : palette.discarded);
       });
       renderer.render(scene, camera);
