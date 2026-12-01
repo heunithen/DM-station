@@ -40,3 +40,5 @@
 @media(max-width:650px){.builder-wizard-track{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 #character-form>.form-actions button[type=submit]{display:none!important}
+
+.builder-section [data-wizard-group][hidden]{display:none!important}
