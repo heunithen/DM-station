@@ -460,7 +460,9 @@ function startObjectScaling(el,ref,event){
  if(!item||event.button!==0)return;
  const initial=Math.max(.1,Number(item.scale)||1),rect=el.getBoundingClientRect();
  const axisX=event.clientX,axisY=event.clientY;
- const sensitivity=Math.max(45,rect.height*.45);
+ // Sensibilidad independiente del tamaño del objeto: un recorrido corto
+ // debe producir un cambio visible incluso en fichas e imágenes grandes.
+ const sensitivity=Math.max(70,Math.min(150,rect.height*.16));
  let virtualY=axisY,locked=false,finished=false;
  const previousCursor=document.body.style.cursor;
  const badge=document.createElement('div');
@@ -470,8 +472,10 @@ function startObjectScaling(el,ref,event){
  document.body.appendChild(badge);
  const draw=()=>{
   const verticalDelta=axisY-virtualY;
-  const factor=Math.max(.1,Math.min(5,initial*(1+verticalDelta/sensitivity)));
-  el.style.scale=String(factor);item.scale=Math.round(factor*1000)/1000;
+  // Arrastrar hacia arriba aumenta y hacia abajo reduce de forma progresiva.
+  const factor=Math.max(.1,Math.min(5,initial*Math.exp(verticalDelta/sensitivity)));
+  el.style.setProperty('scale',String(factor));
+  item.scale=Math.round(factor*1000)/1000;
   badge.textContent=Math.round(factor*100)+'%';
   badge.style.left=axisX+'px';badge.style.top=virtualY+'px';
  };
