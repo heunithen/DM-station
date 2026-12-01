@@ -193,7 +193,35 @@ function setBuilderStepVisibility(){
  if(builderStep===10)show(g.identity);
  if(builderStep===11){
   const summary=document.createElement('section');summary.className='builder-section builder-review';
-  summary.innerHTML='<h3>Revisión del personaje</h3><p><strong>'+esc(builder.name||'Sin nombre')+'</strong> · '+esc(builder.className)+' · '+esc(builder.species)+' · '+esc(builder.background)+'</p><p>Características: '+ABILITIES.map(a=>a+' '+builder.abilities[a]).join(' · ')+'</p><p>Equipo inicial: '+esc(getSelectedStartingEquipment().items.map(x=>x.name).join(', ')||'Pendiente')+'</p><p>Revisa las elecciones y crea el personaje para validar todos los requisitos.</p>';
+  const adjusted=validateBuilder().adjusted;
+  const starting=getSelectedStartingEquipment();
+  const reviewRows=[
+   ['Concepto',builder.concept],['Alineamiento',builder.alignment],
+   ['Características finales',ABILITIES.map(a=>a+' '+(adjusted?.[a]??builder.abilities[a])).join(' · ')],
+   ['Aumentos del trasfondo',builder.increaseMode==='two'?'+2 '+builder.increaseA+', +1 '+builder.increaseB:'+1 '+[builder.increaseA,builder.increaseB,builder.increaseC].join(', ')],
+   ['Habilidades del trasfondo',BACKGROUNDS[builder.background]?.skills?.join(', ')],
+   ['Habilidad de especie',builder.speciesSkill],
+   ['Dote del trasfondo',BACKGROUNDS[builder.background]?.feat],
+   ['Elecciones de la dote',builder.backgroundFeatChoices.join(', ')||builder.backgroundMagic.cantrips.concat(builder.backgroundMagic.spell?[builder.backgroundMagic.spell]:[]).join(', ')],
+   ['Dote adicional humana',builder.species==='Humano'?builder.speciesExtraFeat:''],
+   ['Elecciones de la dote adicional',builder.speciesFeatChoices.join(', ')||builder.speciesMagic.cantrips.concat(builder.speciesMagic.spell?[builder.speciesMagic.spell]:[]).join(', ')],
+   ['Competencias de clase',builder.classSkills.join(', ')],
+   ['Competencias con herramientas',builder.classToolsChoices.join(', ')],
+   ['Pericias',builder.classExpertise.join(', ')],
+   ['Aptitud especial de clase',builder.classSpecialChoice],
+   ['Maestrías con armas',builder.weaponMasteries.join(', ')],
+   ['Herramienta del trasfondo',builder.backgroundToolChoice||BACKGROUNDS[builder.background]?.tool],
+   ['Equipo inicial',starting.items.map(x=>x.name).join(', ')||'Pendiente'],
+   ['Oro inicial',starting.currencyGold+' po'],
+   ['Trucos de clase',builder.classCantrips.join(', ')],
+   ['Conjuros de clase',builder.classSpells.join(', ')],
+   ['Libro de conjuros',builder.wizardSpellbook.join(', ')],
+   ['Trucos del grimorio',builder.warlockTomeCantrips.join(', ')],
+   ['Rituales del grimorio',builder.warlockTomeRituals.join(', ')],
+   ['Idiomas adicionales',[...builder.languages,builder.className==='Pícaro'&&builder.rogueLanguage?builder.rogueLanguage:''].filter(Boolean).join(', ')],
+   ['Personalidad',builder.personality],['Ideal',builder.ideals],['Vínculo',builder.bonds],['Defecto',builder.flaws],['Apariencia',builder.appearance]
+  ];
+  summary.innerHTML='<h3>Revisión del personaje</h3><p><strong>'+esc(builder.name||'Sin nombre')+'</strong> · '+esc(builder.className)+' · '+esc(builder.species)+' · '+esc(builder.background)+'</p>'+reviewRows.filter(([,value])=>String(value??'').trim()).map(([label,value])=>'<p><strong>'+esc(label)+':</strong> '+esc(value)+'</p>').join('')+(starting.unresolved.length?'<p class="validation">Hay elementos del equipo inicial que requieren revisión: '+esc(starting.unresolved.map(x=>x.raw).join(', '))+'</p>':'')+'<p>Comprueba las elecciones antes de crear el personaje.</p>';
   builderContent.append(summary);
  }
 }
