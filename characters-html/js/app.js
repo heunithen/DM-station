@@ -1,17 +1,11 @@
 import { CharacterStorageHTML } from './storage.js';
-import { loadCatalog, catalogName, catalogDescription } from './data-catalog.js';
 import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS } from './builder-data.js';
 
-const views = ['library','builder','compendium','progress'];
+const views = ['library','builder','progress'];
 const list = document.querySelector('#character-list');
 const form = document.querySelector('#character-form');
 const message = document.querySelector('#form-message');
 const builderContent = document.querySelector('#builder-content');
-const catalogList = document.querySelector('#catalog-list');
-const catalogSearch = document.querySelector('#catalog-search');
-const catalogType = document.querySelector('#catalog-type');
-let catalogRows = [];
-let catalogLoadedType = '';
 const freshBuilder = () => ({
   name:'', player:'', species:'Humano', speciesChoice:'', speciesSkill:'', speciesExtraFeat:'Habilidoso',
   className:'Guerrero', background:'Soldado', backgroundToolChoice:'', abilityMethod:'standard',
@@ -45,7 +39,6 @@ async function renderLibrary() {
 function showView(name) {
   for(const view of views) document.querySelector('#'+view).classList.toggle('active',view===name);
   document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
-  if(name==='compendium' && catalogLoadedType!==catalogType.value) loadAndRenderCatalog();
   if(name==='builder') renderBuilder();
 }
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
@@ -185,25 +178,4 @@ form.addEventListener('submit',async event=>{
   try { await CharacterStorageHTML.save(record);message.classList.remove('error');message.textContent='Personaje validado y guardado en la biblioteca HTML independiente.';await renderLibrary();setTimeout(()=>showView('library'),500); }
   catch(error){message.textContent='No se pudo guardar: '+error.message;}
 });
-function renderCatalog() {
-  const term=catalogSearch.value.trim().toLocaleLowerCase('es');
-  const filtered=catalogRows.filter(item=>(catalogName(item)+' '+catalogDescription(item)).toLocaleLowerCase('es').includes(term)).slice(0,100);
-  catalogList.replaceChildren();
-  if(!filtered.length){const empty=document.createElement('div');empty.className='catalog-empty';empty.textContent='No hay resultados para esta búsqueda.';catalogList.append(empty);}
-  for(const item of filtered){
-    const entry=document.createElement('details');entry.className='catalog-entry';
-    const summary=document.createElement('summary');summary.textContent=catalogName(item);
-    const meta=document.createElement('span');meta.textContent=item.className?' · '+item.className+' · Nivel '+(item.level||1):item.level===0?'Truco':item.level?'Nivel '+item.level:item.type||item.school||item.cr||'';
-    summary.append(meta);entry.append(summary);
-    const description=document.createElement('p');description.textContent=catalogDescription(item)||'Sin descripción disponible.';entry.append(description);catalogList.append(entry);
-  }
-  document.querySelector('#catalog-count').textContent=filtered.length+' / '+catalogRows.length+' entradas';
-}
-async function loadAndRenderCatalog() {
-  catalogList.replaceChildren();const loading=document.createElement('div');loading.className='catalog-empty';loading.textContent='Cargando catálogo…';catalogList.append(loading);
-  try {catalogRows=await loadCatalog(catalogType.value);catalogLoadedType=catalogType.value;renderCatalog();}
-  catch(error){catalogList.textContent='No se pudo cargar el catálogo: '+error.message;}
-}
-catalogSearch.addEventListener('input',renderCatalog);
-catalogType.addEventListener('change',loadAndRenderCatalog);
 renderLibrary();applyStandard();renderBuilder();
