@@ -1149,6 +1149,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .grid-config-menu output{min-width:27px;text-align:right;color:#d7c9ef;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.module-body h1{font-size:19px}.module-body h2{font-size:16px}.module-body h3{font-size:14px}.character-summary-card .summary-card-main{grid-template-columns:1fr 1fr}.character-summary-card .summary-attacks{grid-column:1/-1}}
 </style>
+<style id="workspace-cards-no-internal-scroll">
+/* Las fichas del workspace crecen con su contenido y no generan scroll interno. */
+#sceneElements .scene-statblock,
+#sceneElements .scene-spell-card,
+#sceneElements .scene-rule-card {
+  max-height: none !important;
+  overflow: visible !important;
+}
+#sceneElements .scene-statblock header {
+  position: static;
+}
+</style>
 <script>
 (function(){
  const $=s=>document.querySelector(s);
