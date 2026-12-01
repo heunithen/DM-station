@@ -1253,8 +1253,28 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
   </main>
   <footer class="dm-screen-footer"><span>DM STATION</span><span>REGLAS 2024 · CONSULTA RÁPIDA</span></footer>`;
  document.body.appendChild(screen);
+ // Ajusta la escala del tablero al alto disponible para que toda la referencia
+ // quede visible de una vez, sin desplazamiento vertical u horizontal.
+ const fitDMReference=()=>{
+  const main=screen.querySelector('.dm-screen-columns');
+  if(screen.classList.contains('hidden')||!main)return;
+  screen.style.setProperty('--dm-fit','1');
+  const columns=[...main.querySelectorAll('.dm-column')];
+  const rows=Math.max(1,getComputedStyle(main).gridTemplateRows.split(' ').length);
+  const available=Math.max(1,window.innerHeight-main.getBoundingClientRect().top-18);
+  const tallest=Math.max(...columns.map(column=>column.scrollHeight),1);
+  const fit=Math.min(1,available/(tallest*rows));
+  screen.style.setProperty('--dm-fit',String(Math.max(.35,fit)));
+ };
+ const scheduleDMFit=()=>{
+  requestAnimationFrame(()=>requestAnimationFrame(fitDMReference));
+ };
+ const dmScreenObserver=new ResizeObserver(scheduleDMFit);
+ dmScreenObserver.observe(screen);
+ window.addEventListener('resize',scheduleDMFit);
+ // Recalcula después de abrir, cuando el navegador ya aplicó fullscreen.
  const close=()=>{if(document.fullscreenElement===screen)document.exitFullscreen?.().catch(()=>{});screen.classList.add('hidden');trigger.focus();};
- trigger.addEventListener('click',()=>{screen.classList.remove('hidden');const enter=screen.requestFullscreen?.();if(enter&&typeof enter.then==='function')enter.then(()=>screen.querySelector('.dm-screen-close').focus()).catch(()=>screen.querySelector('.dm-screen-close').focus());else screen.querySelector('.dm-screen-close').focus();});
+ trigger.addEventListener('click',()=>{screen.classList.remove('hidden');scheduleDMFit();const enter=screen.requestFullscreen?.();if(enter&&typeof enter.then==='function')enter.then(()=>{scheduleDMFit();screen.querySelector('.dm-screen-close').focus()}).catch(()=>{scheduleDMFit();screen.querySelector('.dm-screen-close').focus()});else{scheduleDMFit();screen.querySelector('.dm-screen-close').focus();}});
  screen.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!screen.classList.contains('hidden')){screen.classList.add('hidden');trigger.focus();}});
  screen.querySelector('.dm-screen-close').addEventListener('click',close);
  screen.addEventListener('click',e=>{if(e.target===screen)close();});
@@ -1335,7 +1355,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .dm-screen-brand b{display:block;font-size:11px;letter-spacing:1.5px}.dm-screen-brand small{display:block;margin-top:2px;color:#a59bb8;font-size:8px;letter-spacing:1px}
 .dm-screen-hint{color:#aaa6b8;font-size:10px}.dm-screen-hint kbd{padding:3px 6px;border:1px solid #5c536d;border-radius:4px;background:#302a3d;color:#eee8fa;font:700 9px ui-monospace,monospace}
 .dm-screen-close{width:28px;height:28px;border:1px solid #514467;border-radius:6px;background:#30283f;color:#e8e5f1;font-size:14px}.dm-screen-close:hover{background:#49356b}
-.dm-screen-columns{display:grid;grid-template-columns:1fr 1.08fr 1.22fr 1.08fr;align-content:stretch;align-items:stretch;gap:clamp(7px,1vw,13px);flex:1;min-height:0;padding:clamp(7px,1.2vh,12px) clamp(9px,1.4vw,18px);overflow:hidden}
+.dm-screen-columns{position:absolute;top:clamp(38px,5.5vh,54px);left:0;right:auto;bottom:auto;width:calc(100vw / var(--dm-fit,1));height:calc((100vh - clamp(38px,5.5vh,54px) - 18px) / var(--dm-fit,1));transform:scale(var(--dm-fit,1));transform-origin:top left;display:grid;grid-template-columns:1fr 1.08fr 1.22fr 1.08fr;align-content:stretch;align-items:stretch;gap:clamp(7px,1vw,13px);padding:clamp(7px,1.2vh,12px) clamp(9px,1.4vw,18px);overflow:hidden}
 .dm-column{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:clamp(5px,.7vh,8px);border-right:1px solid #353443;padding-right:clamp(6px,.8vw,11px)}
 .dm-column:last-child{border-right:0;padding-right:0}
 .dm-column>h2{flex:none;margin:0;padding:0 0 5px;border-bottom:2px solid #8064ad;color:#a78bfa;font-size:clamp(11px,1.25vw,14px);letter-spacing:1.2px}
@@ -1357,7 +1377,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .dm-source-note>b{font-size:8px;color:#d8c4f4;letter-spacing:.7px;text-transform:uppercase}
 .dm-screen-footer{height:18px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#14151d;color:#858196;font-size:7px;letter-spacing:1px}
 @media(max-height:650px) and (min-width:761px){.dm-screen-header{height:34px}.dm-screen-columns{padding-top:5px;padding-bottom:5px;gap:6px}.dm-column{gap:4px}.dm-card{padding:5px}.dm-card h3{margin-bottom:3px}.dm-card p,.dm-card li{font-size:9px;line-height:1.18;margin-bottom:3px}.dm-condition-list{gap:3px}.dm-condition-list section{padding:3px 4px}.dm-condition-list p{font-size:8px;line-height:1.12}.dm-screen-footer{height:14px}}
-@media(max-width:760px){.dm-screen-columns{grid-template-columns:repeat(2,minmax(0,1fr));overflow-y:auto;overflow-x:hidden}.dm-column{overflow:visible}.dm-condition-list{overflow:visible}.dm-screen-header{padding:0 12px}.dm-screen-hint{display:none}}
+@media(max-width:760px){.dm-screen-columns{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-screen-header{padding:0 12px}.dm-screen-hint{display:none}}
 
 
 
