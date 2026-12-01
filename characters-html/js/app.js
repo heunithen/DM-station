@@ -3,7 +3,9 @@ import { loadCatalog } from './data-catalog.js';
 import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS, SPECIES_RULES, SPECIES_SIZES, MAGIC_ABILITIES, ORIGIN_FEATS, FEAT_SKILLS, FEAT_ARTISAN_TOOLS, FEAT_INSTRUMENTS, FEAT_GEAR_CHOICES, CLASS_SPECIALS, CLASS_EQUIPMENT, WEAPON_MASTERY_OPTIONS, CLASS_TOOL_RULES, CLASS_ARMOR_PROFICIENCIES, CLASS_WEAPON_PROFICIENCIES, CLASS_SAVING_THROW_PROFICIENCIES, CLASS_SPELL_LISTS, CLASS_SPELL_COUNTS, SUGGESTED_CLASS_SPELLS, WARLOCK_TOME_RITUALS, BUILDER_LANGUAGES, STANDARD_LANGUAGES, BACKGROUND_EQUIPMENT } from './builder-data.js';
 import { getBackgroundCharacteristics } from './background-characteristics.js';
 
-const views = ['library','builder','progress'];
+const views = ['library','builder','character','progress'];
+let activeCharacter = null;
+let inventorySearch = '';
 const list = document.querySelector('#character-list');
 const form = document.querySelector('#character-form');
 const message = document.querySelector('#form-message');
@@ -97,11 +99,75 @@ async function renderLibrary() {
       const details=document.createElement('p');details.textContent=[character.species||'Especie pendiente',character.characterClass||'Clase pendiente','Nivel '+character.level].join(' · ');
       const concept=document.createElement('p');concept.textContent=character.concept||'Sin concepto registrado.';
       const actions=document.createElement('div');actions.className='card-actions';
+      const open=document.createElement('button');open.type='button';open.className='primary';open.textContent='Abrir ficha';
+      open.addEventListener('click',()=>openCharacter(character));
       const remove=document.createElement('button');remove.type='button';remove.className='delete-button';remove.textContent='Eliminar personaje';
       remove.addEventListener('click',async()=>{if(!confirm('¿Eliminar este personaje experimental?'))return;await CharacterStorageHTML.remove(character.id);await renderLibrary();});
-      actions.append(remove);card.append(title,details,concept,actions);list.append(card);
+      actions.append(open,remove);card.append(title,details,concept,actions);list.append(card);
     }
   } catch(error) { const box=document.createElement('div');box.className='empty-state';box.textContent='Error al abrir la biblioteca: '+error.message;list.replaceChildren(box); }
+}
+function characterInventory(character) {
+  if (Array.isArray(character.inventory)) return character.inventory;
+  return (character.startingEquipment || []).map((item,index)=>({...item,id:item.catalogId||'starting-'+index,quantity:Math.max(1,Number(item.quantity)||1)}));
+}
+async function openCharacter(character) {
+  activeCharacter={...character,inventory:characterInventory(character),currencyGold:Number(character.currencyGold ?? character.startingCurrencyGold ?? 0)};
+  inventorySearch='';
+  showView('character');
+  renderCharacter();
+}
+async function saveActiveCharacter() {
+  if(!activeCharacter)return;
+  activeCharacter=await CharacterStorageHTML.save(activeCharacter);
+  await renderLibrary();
+}
+function renderCharacter() {
+  const root=document.querySelector('#character-content');
+  if(!root||!activeCharacter)return;
+  const inventory=characterInventory(activeCharacter);
+  activeCharacter.inventory=inventory;
+  const query=normalizeEquipmentName(inventorySearch);
+  const visible=inventory.filter(item=>!query||normalizeEquipmentName(item.name+' '+item.type+' '+item.description+' '+item.source).includes(query));
+  root.innerHTML='<div class="character-heading">'+
+    (activeCharacter.portrait?'<img class="sheet-portrait" src="'+esc(activeCharacter.portrait)+'" alt="Retrato de '+esc(activeCharacter.name)+'">':'')+
+    '<div><p class="eyebrow">FICHA DE PERSONAJE · NIVEL '+esc(activeCharacter.level||1)+'</p><h2>'+esc(activeCharacter.name)+'</h2><p class="muted">'+esc([activeCharacter.species,activeCharacter.characterClass,activeCharacter.background].filter(Boolean).join(' · '))+'</p></div></div>'+
+    '<section class="inventory-panel"><div class="section-head"><div><p class="eyebrow">EQUIPO</p><h3>Inventario unificado</h3></div><span class="phase-tag">'+inventory.length+' tipos de objeto</span></div>'+
+    '<p class="muted">El equipo de clase y trasfondo ya está cargado. Puedes añadir objetos del catálogo, ajustar cantidades o retirar entradas.</p>'+
+    '<label>Buscar en el inventario<input id="inventory-search" type="search" value="'+esc(inventorySearch)+'" placeholder="Nombre, tipo o descripción"></label>'+
+    '<div class="currency-row"><label>Monedas de oro<input id="inventory-gold" type="number" min="0" step="1" value="'+Math.max(0,Number(activeCharacter.currencyGold)||0)+'"></label></div>'+
+    '<div class="inventory-add-row"><label>Buscar objeto del catálogo<input id="catalog-search" type="search" placeholder="Buscar arma, armadura, herramienta…"></label><label>Objeto<select id="catalog-item"><option value="">Selecciona un objeto</option>'+equipmentCatalog.filter(item=>item&&item.name).slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(item=>'<option value="'+esc(item.name)+'">'+esc(item.name)+' · '+esc(item.type||'Equipo')+'</option>').join('')+'</select></label><button class="primary" id="inventory-add" type="button">Añadir</button></div>'+
+    (visible.length?'<div class="inventory-grid">'+visible.map(item=>'<article class="inventory-item"><div><h4>'+esc(item.name)+'</h4><p class="muted">'+esc(item.type||'Equipo')+' · ×'+Math.max(1,Number(item.quantity)||1)+(item.source?' · '+esc(item.source):'')+'</p>'+(item.description?'<p>'+esc(item.description)+'</p>':'')+(!item.resolved?'<p class="validation">Pendiente de identificar en el catálogo</p>':'')+'</div><div class="inventory-controls"><button type="button" data-quantity="-1" data-item="'+esc(item.id||item.name)+'" aria-label="Restar una unidad">−</button><strong>×'+Math.max(1,Number(item.quantity)||1)+'</strong><button type="button" data-quantity="1" data-item="'+esc(item.id||item.name)+'" aria-label="Añadir una unidad">+</button><button type="button" class="delete-button" data-remove="'+esc(item.id||item.name)+'">Retirar</button></div></article>').join('')+'</div>':'<p class="empty-state">'+(inventory.length?'No hay objetos que coincidan con la búsqueda.':'El inventario está vacío.')+'</p>')+
+    '</section>';
+  root.querySelector('#inventory-search').addEventListener('input',event=>{inventorySearch=event.target.value;renderCharacter();const field=root.querySelector('#inventory-search');field.focus();field.setSelectionRange(field.value.length,field.value.length);});
+  root.querySelector('#inventory-gold').addEventListener('change',async event=>{activeCharacter.currencyGold=Math.max(0,Math.floor(Number(event.target.value)||0));await saveActiveCharacter();});
+  root.querySelector('#catalog-search').addEventListener('input',event=>{
+    const select=root.querySelector('#catalog-item'),term=normalizeEquipmentName(event.target.value),current=select.value;
+    const matches=equipmentCatalog.filter(item=>item&&item.name&&normalizeEquipmentName(item.name+' '+item.type+' '+item.description).includes(term)).slice(0,100);
+    select.innerHTML='<option value="">Selecciona un objeto</option>'+matches.map(item=>'<option value="'+esc(item.name)+'">'+esc(item.name)+' · '+esc(item.type||'Equipo')+'</option>').join('');
+    if(matches.some(item=>item.name===current))select.value=current;
+  });
+  root.querySelector('#inventory-add').addEventListener('click',async()=>{
+    const name=root.querySelector('#catalog-item').value;
+    const item=equipmentCatalog.find(entry=>entry.name===name);
+    if(!item)return;
+    const existing=inventory.find(entry=>normalizeEquipmentName(entry.name)===normalizeEquipmentName(item.name));
+    if(existing)existing.quantity=Math.max(1,Number(existing.quantity)||1)+1;
+    else inventory.push({id:item.name,name:item.name,type:item.type||'Equipo',description:item.description||'',price:item.price||'',resolved:true,source:'Añadido',quantity:1,catalogId:item.name});
+    activeCharacter.inventory=inventory;
+    await saveActiveCharacter();renderCharacter();
+  });
+  root.querySelectorAll('[data-quantity]').forEach(button=>button.addEventListener('click',async()=>{
+    const item=inventory.find(entry=>(entry.id||entry.name)===button.dataset.item);
+    if(!item)return;
+    item.quantity=Math.max(1,Number(item.quantity)||1)+Number(button.dataset.quantity);
+    activeCharacter.inventory=inventory;await saveActiveCharacter();renderCharacter();
+  }));
+  root.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',async()=>{
+    const index=inventory.findIndex(entry=>(entry.id||entry.name)===button.dataset.remove);
+    if(index<0||!confirm('¿Retirar '+inventory[index].name+' del inventario?'))return;
+    inventory.splice(index,1);activeCharacter.inventory=inventory;await saveActiveCharacter();renderCharacter();
+  }));
 }
 function showView(name) {
   for(const view of views) document.querySelector('#'+view).classList.toggle('active',view===name);
@@ -339,7 +405,7 @@ form.addEventListener('submit',async event=>{
   if(errors.length){message.textContent=errors.join(' ');message.classList.add('error');return;}
   const bg=BACKGROUNDS[builder.background];
   const record={
-    name:builder.name,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
+    name:builder.name,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,inventory:getSelectedStartingEquipment().items.map((item,index)=>({...item,id:item.catalogId||'starting-'+index})),currencyGold:getSelectedStartingEquipment().currencyGold,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
     speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
     classToolsChoices:builder.classToolsChoices,classExpertise:builder.classExpertise,bardStartingInstrument:builder.bardStartingInstrument,
     classSpellSelectionMode:builder.classSpellSelectionMode,classCantrips:builder.classCantrips,classSpells:builder.classSpells,wizardSpellbook:builder.wizardSpellbook,
