@@ -1367,4 +1367,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
  });
 })();
 </script>
+<style id="quick-dice-mode-spacing-fix">
+/* Separación inequívoca entre los tres modos de tirada. */
+.stage-tools #quickDiceDock .quick-roll-modes{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  width:100%!important;
+}
+.stage-tools #quickDiceDock .quick-roll-modes button{
+  display:block!important;
+  width:100%!important;
+  min-height:36px!important;
+  margin:0!important;
+  padding:9px 12px!important;
+  line-height:1.2!important;
+}
+.stage-tools #quickDiceDock .quick-roll-controls{
+  min-width:220px;
+  gap:12px!important;
+}
+@media(max-width:650px){
+  .stage-tools #quickDiceDock .quick-roll-controls{min-width:190px}
+  .stage-tools #quickDiceDock .quick-roll-modes{gap:10px!important}
+}
+</style>
 </body></html>
