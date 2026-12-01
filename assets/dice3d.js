@@ -146,9 +146,9 @@ async function makeD20Die() {
   model.scale.setScalar(2.25 / maxDimension);
   model.traverse(object => {
     if (!object.isMesh) return;
-    // Each roll disposes its scene. Clone geometry so disposal never destroys
-    // the cached GLB source geometry reused by subsequent rolls.
-    object.geometry = object.geometry.clone();
+    // The GLB geometry is shared with the cached source model. Keep it alive
+    // when an individual roll scene is disposed.
+    object.userData.sharedGeometry = true;
     object.frustumCulled = false;
     object.castShadow = false;
     object.receiveShadow = false;
@@ -180,7 +180,7 @@ function dispose() {
   current.environmentTexture?.dispose();
   current.renderer.dispose();
   current.scene.traverse(obj => {
-    if (obj.geometry) obj.geometry.dispose();
+    if (obj.geometry && !obj.userData.sharedGeometry) obj.geometry.dispose();
     if (obj.material) {
       const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
       materials.forEach(mat => { if (mat.map) mat.map.dispose(); if (mat.bumpMap) mat.bumpMap.dispose(); mat.dispose(); });
@@ -257,7 +257,7 @@ export async function render(container, items, onComplete, onError) {
 
   if (sequence !== renderSequence || current?.scene !== scene) {
     scene.traverse(obj => {
-      if (obj.geometry) obj.geometry.dispose();
+      if (obj.geometry && !obj.userData.sharedGeometry) obj.geometry.dispose();
       if (obj.material) (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(mat => mat.dispose());
     });
     renderer.dispose();
