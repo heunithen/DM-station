@@ -42,3 +42,11 @@
 #character-form>.form-actions button[type=submit]{display:none!important}
 
 .builder-section [data-wizard-group][hidden]{display:none!important}
+
+
+/* Galería de retratos del creador HTML */
+.portrait-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;max-height:420px;overflow:auto;margin-top:14px;padding:4px}
+.portrait-picker-option{display:block;min-width:0;padding:3px;border:1px solid var(--border,#555);border-radius:9px;background:var(--surface,#222);cursor:pointer;overflow:hidden}
+.portrait-picker-option img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
+.portrait-picker-option.selected{border:2px solid var(--accent,#d4b36a);padding:2px;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#d4b36a) 25%,transparent)}
+.portrait-picker-option:focus-visible{outline:2px solid var(--accent,#d4b36a);outline-offset:2px}
