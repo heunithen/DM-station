@@ -12,13 +12,16 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 20 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 24 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
 - Navegación entre biblioteca, constructor y hoja de ruta.
 - Guardado, lectura y eliminación de borradores mediante IndexedDB aislada.
 - Catálogos originales disponibles como datos de referencia para su integración en inventario y selección de conjuros.
+- Retrato subido por el usuario, datos de apariencia y características narrativas de trasfondo.
+- Generación aleatoria de personalidad, ideal, vínculo y defecto usando las tablas originales.
+- Recuperación automática de borrador de creación en almacenamiento local separado.
 - Despliegue bajo `/characters-html/`.
 
 Pendiente:
@@ -33,7 +36,7 @@ Pendiente:
 
 ## Próximas etapas
 
-1. Completar y validar el constructor y las reglas de creación.
+1. Completar las 12 etapas del constructor y validar las reglas de creación.
 2. Migrar la ficha y edición de personajes.
 3. Migrar inventario, conjuros y herramientas de consulta integradas en la ficha.
 4. Migrar progresión y subida de nivel.
