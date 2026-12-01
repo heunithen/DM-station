@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const palette = { body: 0x080a0d, edge: 0xc99b3b, discarded: 0x24262a };
 let current = null;
+let diceRenderer = null;
 let raf = 0;
 let renderSequence = 0;
 
@@ -178,7 +179,7 @@ function dispose() {
   if (!current) return;
   cancelAnimationFrame(raf);
   current.environmentTexture?.dispose();
-  current.renderer.dispose();
+  // Keep the WebGL context alive and reuse it for subsequent rolls.
   current.scene.traverse(obj => {
     if (obj.geometry && !obj.userData.sharedGeometry) obj.geometry.dispose();
     if (obj.material) {
@@ -198,7 +199,7 @@ export async function render(container, items, onComplete, onError) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
   camera.position.set(0, 0.1, 7.4);
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+  const renderer = diceRenderer || (diceRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' }));
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(width, height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -260,8 +261,8 @@ export async function render(container, items, onComplete, onError) {
       if (obj.geometry && !obj.userData.sharedGeometry) obj.geometry.dispose();
       if (obj.material) (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(mat => mat.dispose());
     });
-    renderer.dispose();
-    renderer.domElement.remove();
+    // This render became stale while its models were loading. Do not dispose
+    // or detach the shared renderer: a newer roll may already be using it.
     return;
   }
   current.dice = dice;
