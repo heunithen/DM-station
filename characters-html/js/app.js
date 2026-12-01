@@ -68,7 +68,7 @@ function renderCatalog() {
   for(const item of filtered){
     const entry=document.createElement('details');entry.className='catalog-entry';
     const summary=document.createElement('summary');summary.textContent=catalogName(item);
-    const meta=document.createElement('span');meta.textContent=item.level===0?'Truco':item.level?'Nivel '+item.level:item.type||item.school||'';
+    const meta=document.createElement('span');meta.textContent=item.className ? item.className+' · Nivel '+(item.level||1) : item.level===0?'Truco':item.level?'Nivel '+item.level:item.type||item.school||item.cr||'';
     summary.append(meta);entry.append(summary);
     const description=document.createElement('p');description.textContent=catalogDescription(item)||'Sin descripción disponible.';
     entry.append(description);catalogList.append(entry);
