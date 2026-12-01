@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#e9e7df">
+<link rel="icon" type="image/png" href="./assets/DMstation%20logo.png">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script><title>DM Station · Workspace</title>
@@ -300,7 +301,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 </div>
 <section class="character-app-overlay hidden" id="characterAppOverlay" aria-label="Creación de personaje">
- <header><strong><img src="../assets/DMstation%20logo.png" alt="DM Station" style="height:30px;width:120px;object-fit:contain;vertical-align:middle;margin-right:12px"> <span> / Creación de personaje · D&D 2024</span></strong><button id="closeCharacterApp">← Volver</button></header>
+ <header><strong><img src="./assets/DMstation%20logo.png" alt="DM Station" style="height:30px;width:120px;object-fit:contain;vertical-align:middle;margin-right:12px"> <span> / Creación de personaje · D&D 2024</span></strong><button id="closeCharacterApp">← Volver</button></header>
  <iframe src="./characters/" title="Creador y fichas de personaje D&D 2024"></iframe>
 </section>
 <audio id="folderAudio" preload="none" loop></audio><div class="module hidden" id="module"><div class="module-head"><b id="moduleTitle">Herramienta</b><button class="iconbtn" id="closeModule">✕</button></div><div class="module-body" id="moduleBody"></div></div>
@@ -848,7 +849,7 @@ const modules={
 'Ayuda':()=>'<p>DM Station es un espacio de trabajo local para el DM.</p><div class="module-row">Campaña → Carpetas → Escenas</div><div class="module-row">Las carpetas agrupan escenas relacionadas y pueden tener una música asociada.</div><div class="module-row">Los cambios de esta maqueta se guardan en el almacenamiento local del navegador.</div>',
 'Ajustes':()=>'<p>Preferencias generales de la aplicación.</p><div class="module-row">Almacenamiento<small>Local en este navegador</small></div><div class="module-row">Modo de trabajo<small>DM individual · D&D</small></div>'
 };
-function restoreCharacterApp(){ $('#characterAppOverlay').classList.remove('minimized'); $('#closeCharacterApp').textContent='← Volver a DM Station'; closeModule(); }
+function restoreCharacterApp(){ $('#characterAppOverlay').classList.remove('minimized'); $('#closeCharacterApp').textContent='← Volver'; closeModule(); }
 $('#closeCharacterApp').onclick=()=>{ if($('#characterAppOverlay').classList.contains('minimized')){restoreCharacterApp();return;} $('#characterAppOverlay').classList.add('hidden'); };
 window.addEventListener('message',event=>{
  if(event.origin!==window.location.origin || event.source!==$('#characterAppOverlay iframe')?.contentWindow) return;
