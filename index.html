@@ -473,7 +473,7 @@ function startObjectScaling(el,ref,event){
  const draw=()=>{
   const verticalDelta=axisY-virtualY;
   // Arrastrar hacia arriba aumenta y hacia abajo reduce de forma progresiva.
-  const factor=Math.max(.1,Math.min(5,initial*Math.exp(verticalDelta/sensitivity)));
+  const factor=Math.max(.5,Math.min(2,initial*Math.exp(verticalDelta/sensitivity)));
   el.style.transformOrigin='center center';
   el.style.setProperty('transform','scale('+factor+')');
   item.scale=Math.round(factor*1000)/1000;
