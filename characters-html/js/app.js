@@ -107,9 +107,20 @@ async function renderLibrary() {
     }
   } catch(error) { const box=document.createElement('div');box.className='empty-state';box.textContent='Error al abrir la biblioteca: '+error.message;list.replaceChildren(box); }
 }
+function buildStartingInventory(items=[]) {
+  const merged=new Map();
+  for(const item of items){
+    const key=normalizeEquipmentName(item.name);
+    if(!key)continue;
+    const current=merged.get(key);
+    if(current){current.quantity+=Math.max(1,Number(item.quantity)||1);current.source=[...new Set([...(current.source||'').split(' / '),item.source].filter(Boolean))].join(' / ');}
+    else merged.set(key,{...item,id:key,quantity:Math.max(1,Number(item.quantity)||1)});
+  }
+  return [...merged.values()];
+}
 function characterInventory(character) {
   if (Array.isArray(character.inventory)) return character.inventory;
-  return (character.startingEquipment || []).map((item,index)=>({...item,id:item.catalogId||'starting-'+index,quantity:Math.max(1,Number(item.quantity)||1)}));
+  return buildStartingInventory(character.startingEquipment || []);
 }
 async function openCharacter(character) {
   activeCharacter={...character,inventory:characterInventory(character),currencyGold:Number(character.currencyGold ?? character.startingCurrencyGold ?? 0)};
@@ -405,7 +416,7 @@ form.addEventListener('submit',async event=>{
   if(errors.length){message.textContent=errors.join(' ');message.classList.add('error');return;}
   const bg=BACKGROUNDS[builder.background];
   const record={
-    name:builder.name,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,inventory:getSelectedStartingEquipment().items.map((item,index)=>({...item,id:item.catalogId||'starting-'+index})),currencyGold:getSelectedStartingEquipment().currencyGold,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
+    name:builder.name,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,inventory:buildStartingInventory(getSelectedStartingEquipment().items),currencyGold:getSelectedStartingEquipment().currencyGold,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
     speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
     classToolsChoices:builder.classToolsChoices,classExpertise:builder.classExpertise,bardStartingInstrument:builder.bardStartingInstrument,
     classSpellSelectionMode:builder.classSpellSelectionMode,classCantrips:builder.classCantrips,classSpells:builder.classSpells,wizardSpellbook:builder.wizardSpellbook,
