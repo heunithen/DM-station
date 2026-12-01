@@ -1,5 +1,5 @@
 import { CharacterStorageHTML } from './storage.js';
-import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS } from './builder-data.js';
+import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS, SPECIES_RULES, SPECIES_SIZES, MAGIC_ABILITIES } from './builder-data.js';
 import { getBackgroundCharacteristics } from './background-characteristics.js';
 
 const views = ['library','builder','progress'];
@@ -8,7 +8,7 @@ const form = document.querySelector('#character-form');
 const message = document.querySelector('#form-message');
 const builderContent = document.querySelector('#builder-content');
 const freshBuilder = () => ({
-  name:'', player:'', portrait:'', age:'', height:'', appearance:'', personality:'', ideals:'', bonds:'', flaws:'', species:'Humano', speciesChoice:'', speciesSkill:'', speciesExtraFeat:'Habilidoso',
+  name:'', player:'', portrait:'', age:'', height:'', appearance:'', personality:'', ideals:'', bonds:'', flaws:'', species:'Humano', speciesChoice:'', speciesSize:'Mediano', speciesMagicAbility:'Inteligencia', speciesSkill:'', speciesExtraFeat:'Habilidoso',
   className:'Guerrero', background:'Soldado', backgroundToolChoice:'', abilityMethod:'standard',
   abilities:{Fuerza:15,Destreza:14,Constitución:13,Inteligencia:12,Sabiduría:10,Carisma:8},
   increaseMode:'two', increaseA:'Fuerza', increaseB:'Destreza', increaseC:'Constitución',
@@ -84,6 +84,9 @@ function renderBuilder() {
   const bg=BACKGROUNDS[builder.background], speciesOptions=SPECIES_CHOICES[builder.species]||[], cls=CLASS_SKILLS[builder.className];
   const speciesSkillOptions=builder.species==='Elfo'?['Percepción','Perspicacia','Supervivencia']:builder.species==='Humano'?STANDARD_SKILLS:[];
   const lineage=speciesOptions.length?selectField('Linaje / legado','speciesChoice',speciesOptions,builder.speciesChoice,'Selecciona una opción'):'';
+  const speciesRule=SPECIES_RULES[builder.species]||{};
+  const speciesSize=speciesRule.size?selectField('Tamaño','speciesSize',SPECIES_SIZES,builder.speciesSize):'';
+  const speciesMagic=speciesRule.magicAbility?selectField('Aptitud mágica del linaje','speciesMagicAbility',MAGIC_ABILITIES,builder.speciesMagicAbility):'';
   const skillBoxes=cls.options.map(skill=>'<label class="check-option"><input type="checkbox" name="classSkills" value="'+esc(skill)+'" '+(builder.classSkills.includes(skill)?'checked':'')+' '+(bg.skills.includes(skill)||skill===builder.speciesSkill?'disabled':'')+'> '+esc(skill)+(bg.skills.includes(skill)?' · ya obtenida por trasfondo':'')+'</label>').join('');
   const backgroundToolOptions=builder.background==='Animador'?['Chirimía','Cuerno','Dulcémele','Flauta','Flauta de pan','Gaita','Laúd','Lira','Tambor','Viola']:
     builder.background==='Artesano'?['Herramientas de albañil','Herramientas de alfarero','Herramientas de carpintero','Herramientas de cartógrafo','Herramientas de curtidor','Herramientas de ebanista','Herramientas de herrero','Herramientas de joyero','Herramientas de manitas','Herramientas de soplador de vidrio','Herramientas de tejedor','Herramientas de zapatero']:
@@ -92,7 +95,8 @@ function renderBuilder() {
     '<div class="builder-progress"><span>01 · Identidad</span><span>02 · Clase</span><span>03 · Especie</span><span>04 · Trasfondo</span><span>05 · Características</span></div>'+
     '<section class="builder-section"><h3>Identidad y apariencia</h3><div class="portrait-editor">'+(builder.portrait?'<img class="builder-portrait" src="'+builder.portrait+'" alt="Retrato del personaje">':'<div class="portrait-placeholder">Sin retrato</div>')+'<label>Subir retrato<input name="portraitFile" type="file" accept="image/*"></label><button type="button" class="secondary" data-clear-portrait '+(!builder.portrait?'disabled':'')+'>Quitar retrato</button><small class="muted">Imagen de hasta 8 MB. Se guarda únicamente en esta versión HTML.</small></div><div class="field-grid"><label>Nombre<input name="name" maxlength="60" required value="'+esc(builder.name)+'" placeholder="Nombre del personaje"></label><label>Jugador<input name="player" maxlength="60" value="'+esc(builder.player)+'"></label><label>Edad<input name="age" maxlength="40" value="'+esc(builder.age)+'" placeholder="Edad"></label><label>Altura<input name="height" maxlength="40" value="'+esc(builder.height)+'" placeholder="Altura"></label><label>Nivel<input name="level" type="number" min="1" max="1" value="1" disabled></label>'+selectField('Alineamiento','alignment',['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'],builder.alignment)+'</div><label>Concepto<textarea name="concept" rows="2" maxlength="500" placeholder="Idea general del personaje">'+esc(builder.concept)+'</textarea></label><label>Apariencia<textarea name="appearance" rows="2" maxlength="500">'+esc(builder.appearance)+'</textarea></label></section>'+
     '<section class="builder-section"><h3>Clase</h3>'+selectField('Clase','className',CLASSES,builder.className)+'<p class="muted">La clase determina las competencias disponibles y la prioridad del arreglo estándar. En esta fase se implementan las habilidades iniciales de clase; las elecciones especiales y los conjuros se incorporarán después.</p><p><strong>Habilidades de clase:</strong> elige '+cls.count+'.</p><div class="check-grid">'+skillBoxes+'</div><p class="validation">'+builder.classSkills.length+' / '+cls.count+' seleccionadas</p></section>'+
-    '<section class="builder-section"><h3>Especie</h3>'+selectField('Especie','species',SPECIES,builder.species)+lineage+
+    '<section class="builder-section"><h3>Especie</h3>'+selectField('Especie','species',SPECIES,builder.species)+lineage+speciesSize+speciesMagic+
+    '<p class="muted">'+esc(speciesRule.traits||'')+'</p>'+
     (speciesSkillOptions.length?selectField('Competencia adicional de especie','speciesSkill',speciesSkillOptions,builder.speciesSkill,'Selecciona una habilidad'):'')+
     (builder.species==='Humano'?selectField('Dote adicional de especie','speciesExtraFeat',['Alerta','Afortunado','Atacante salvaje','Duro','Fabricante','Habilidoso','Iniciado en la magia (Clérigo)','Iniciado en la magia (Druida)','Iniciado en la magia (Mago)','Matón de taberna','Músico','Sanador'].filter(f=>f!==bg.feat),builder.speciesExtraFeat):'')+
     '</section>'+
@@ -134,7 +138,7 @@ function handleBuilderChange(event) {
   } else if(el.name==='background') {
     builder.background=el.value;builder.classSkills=builder.classSkills.filter(skill=>!BACKGROUNDS[el.value].skills.includes(skill));builder.backgroundToolChoice='';builder.increaseA=BACKGROUNDS[el.value].abilities[0];builder.increaseB=BACKGROUNDS[el.value].abilities[1];builder.increaseC=BACKGROUNDS[el.value].abilities[2];
   } else if(el.name==='species') {
-    builder.species=el.value;builder.classSkills=[];builder.speciesChoice='';builder.speciesSkill='';if(el.value==='Humano')builder.speciesExtraFeat='Habilidoso';
+    builder.species=el.value;builder.classSkills=[];builder.speciesChoice='';builder.speciesSkill='';if(el.value==='Humano')builder.speciesExtraFeat='Habilidoso';builder.speciesSize='Mediano';builder.speciesMagicAbility='Inteligencia';
   } else if(el.name==='increaseMode') {
     builder.increaseMode=el.value;const allowed=BACKGROUNDS[builder.background].abilities;builder.increaseA=allowed[0];builder.increaseB=allowed[1];builder.increaseC=allowed[2];
   } else if(el.name==='speciesSkill') {
@@ -151,9 +155,12 @@ function validateBuilder() {
   if(!builder.name.trim())errors.push('Escribe el nombre del personaje.');
   if(!CLASSES.includes(builder.className)||!SPECIES.includes(builder.species)||!BACKGROUNDS[builder.background])errors.push('Selecciona una clase, especie y trasfondo válidos.');
   if((SPECIES_CHOICES[builder.species]||[]).length&&!SPECIES_CHOICES[builder.species].includes(builder.speciesChoice))errors.push('Selecciona el linaje o legado de especie.');
+  if(SPECIES_RULES[builder.species]?.size&&!SPECIES_SIZES.includes(builder.speciesSize))errors.push('Selecciona el tamaño de la especie.');
+  if(SPECIES_RULES[builder.species]?.magicAbility&&!MAGIC_ABILITIES.includes(builder.speciesMagicAbility))errors.push('Selecciona la aptitud mágica del linaje.');
   if(builder.species==='Elfo'&&!['Percepción','Perspicacia','Supervivencia'].includes(builder.speciesSkill))errors.push('Elige una habilidad permitida por Elfo.');
   if(builder.species==='Humano'&&(!builder.speciesSkill||!STANDARD_SKILLS.includes(builder.speciesSkill)))errors.push('Elige la habilidad adicional de Humano.');
-  if(builder.species==='Humano'&&builder.speciesExtraFeat===bg.feat)errors.push('La dote adicional de Humano debe ser distinta de la dote del trasfondo.');
+  if(builder.species==='Humano'&&(!['Alerta','Afortunado','Atacante salvaje','Duro','Fabricante','Habilidoso','Iniciado en la magia (Clérigo)','Iniciado en la magia (Druida)','Iniciado en la magia (Mago)','Matón de taberna','Músico','Sanador'].includes(builder.speciesExtraFeat)||builder.speciesExtraFeat===bg.feat))errors.push('La dote adicional de Humano debe ser válida y distinta de la dote del trasfondo.');
+  if(builder.speciesSkill&&bg.skills.includes(builder.speciesSkill))errors.push('La habilidad de especie no puede repetir una competencia del trasfondo.');
   if(builder.classSkills.length!==cls.count||new Set(builder.classSkills).size!==cls.count||!builder.classSkills.every(s=>cls.options.includes(s)&&!bg.skills.includes(s)&&s!==builder.speciesSkill))errors.push('Elige exactamente '+cls.count+' habilidades de clase permitidas, sin duplicar las del trasfondo o especie.');
   if(backgroundNeedsTool(builder.background)&&!builder.backgroundToolChoice)errors.push('Selecciona la herramienta indicada por el trasfondo.');
   if(builder.abilityMethod==='pointBuy'&&(pointCost()>27||Object.values(builder.abilities).some(v=>v<8||v>15)))errors.push('La compra de puntos debe costar 27 puntos o menos y usar valores de 8 a 15.');
@@ -177,7 +184,7 @@ form.addEventListener('submit',async event=>{
   if(errors.length){message.textContent=errors.join(' ');message.classList.add('error');return;}
   const bg=BACKGROUNDS[builder.background];
   const record={
-    name:builder.name,player:builder.player,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,
+    name:builder.name,player:builder.player,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
     speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
     characterClass:builder.className,background:builder.background,backgroundFeat:bg.feat,
     backgroundSkills:bg.skills,classSkills:builder.classSkills,backgroundTool:bg.tool,backgroundToolChoice:builder.backgroundToolChoice,
