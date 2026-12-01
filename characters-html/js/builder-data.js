@@ -57,3 +57,19 @@ export const CLASS_SKILLS = {
  'Pícaro':{count:4,options:['Acrobacias','Atletismo','Engaño','Intimidación','Investigación','Juego de manos','Percepción','Perspicacia','Persuasión','Sigilo']}
 };
 export const STANDARD_SKILLS = ['Acrobacias','Atletismo','Conocimiento arcano','Engaño','Historia','Interpretación','Intimidación','Investigación','Juego de manos','Medicina','Naturaleza','Perspicacia','Persuasión','Percepción','Religión','Sigilo','Supervivencia','Trato con animales'];
+
+
+export const SPECIES_RULES = {
+  'Aasimar': {size:true, magicAbility:false, traits:'Resistencia al daño necrótico y radiante; visión en la oscuridad; curación mediante el contacto; truco Luz. Desde nivel 3, transformación celestial: alas espectrales, irradiación luminosa o mortaja necrótica.'},
+  'Dracónido': {size:false, magicAbility:false, traits:'El linaje determina resistencia elemental y arma de aliento. Al atacar puedes sustituir un ataque por un cono de 4,5 m o línea de 9 m × 1,5 m; salvación CD 8 + Constitución + competencia. Usos por descanso largo iguales al bonificador por competencia. Daño: 1d10; aumenta a 2d10 en nivel 5, 3d10 en nivel 11 y 4d10 en nivel 17. Desde nivel 5 puede volar temporalmente.'},
+  'Enano': {size:false, magicAbility:false, traits:'Visión en la oscuridad 36 m; resistencia al daño de veneno y ventaja contra el estado Envenenado; puntos de golpe máximos +1 por nivel; percepción de vibraciones en contacto con piedra.'},
+  'Elfo': {size:false, magicAbility:true, traits:'Visión en la oscuridad; ventaja para resistir o terminar el estado Hechizado; competencia en Percepción, Perspicacia o Supervivencia; no necesita dormir y completa un descanso largo meditando durante 4 horas. El linaje concede magia adicional.'},
+  'Gnomo': {size:false, magicAbility:true, traits:'Visión en la oscuridad; ventaja en salvaciones de Inteligencia, Sabiduría y Carisma. El linaje determina trucos y aptitudes mágicas.'},
+  'Goliat': {size:false, magicAbility:false, traits:'Ventaja para terminar el estado Agarrado; capacidad de carga como una categoría de tamaño mayor; desde nivel 5 puede crecer temporalmente a tamaño Grande. El linaje concede un poder gigante, con usos iguales al bonificador por competencia por descanso largo.'},
+  'Mediano': {size:false, magicAbility:false, traits:'Puede atravesar el espacio de criaturas de mayor tamaño; repite los resultados de 1 en pruebas con d20; puede esconderse tras criaturas mayores; ventaja para evitar o terminar el estado Asustado.'},
+  'Humano': {size:true, magicAbility:false, traits:'Obtiene una competencia en habilidad a elección, una dote de origen adicional distinta de la dote del trasfondo y recupera Inspiración heroica al terminar un descanso largo.'},
+  'Orco': {size:false, magicAbility:false, traits:'Visión en la oscuridad 36 m; resistencia que permite quedar con 1 PG en vez de caer a 0, una vez por descanso largo; como acción adicional puede moverse hasta su velocidad y obtener PG temporales.'},
+  'Tiefling': {size:true, magicAbility:true, traits:'Visión en la oscuridad; legado infernal que determina resistencia y magia innata. Conoce Taumaturgia y obtiene conjuros adicionales en los niveles indicados por su legado.'}
+};
+export const SPECIES_SIZES = ['Pequeño','Mediano'];
+export const MAGIC_ABILITIES = ['Inteligencia','Sabiduría','Carisma'];
