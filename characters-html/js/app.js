@@ -189,7 +189,7 @@ function htmlWeaponAttacks(character) {
     const mod=p.ability==='finesse'?Math.max(str,dex):p.ability==='dexterity'?dex:str,n=normalizeEquipmentName(name);
     const trained=(p.category==='simple'&&profText.includes('sencillas'))||(p.category==='martial'&&profText.includes('marciales'))||profText.includes(n)||htmlClassWeaponSpecialProficiency(profText,p);
     const bonus=mod+(trained?pb:0),damage=p.damage+(mod===0?'':(mod>0?'+':'')+mod);
-    const range=p.properties.match(/(?:Munición|Arrojadiza)\\s*\\(([^)]+)\\)/i);
+    const range=p.properties.match(/(?:Munición|Arrojadiza)\s*\(([^)]+)\)/i);
     const reach=range?range[1]:/alcance/i.test(p.properties)?'3 m':'1,5 m';
     const signed=value=>(value>=0?'+':'')+value;
     return '<article class="weapon-attack"><div class="weapon-attack-heading"><h4>'+esc(name)+'</h4><span class="weapon-attack-bonus">Ataque '+signed(bonus)+'</span></div><p><strong>Daño:</strong> '+esc(damage)+' '+esc(p.damageType)+'</p><p class="muted"><strong>Alcance:</strong> '+esc(reach)+' · '+esc(p.properties)+'</p>'+(trained?'':'<p class="validation">Sin competencia con esta arma</p>')+(masteries.includes(n)?'<span class="equipped-tag">Maestría elegida</span>':'')+'</article>';
