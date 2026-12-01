@@ -457,11 +457,12 @@ document.querySelector('.stage-wrap')?.appendChild(workspaceToolbar);
 workspaceToolbar.addEventListener('click',e=>{const b=e.target.closest('[data-workspace-tool]');if(!b)return;workspaceTool=b.dataset.workspaceTool;workspaceToolbar.querySelectorAll('.workspace-tool').forEach(x=>x.classList.toggle('active',x===b));});
 function startObjectScaling(el,ref,event){
  const [li,ii]=ref.split(':').map(Number),item=scene().layers[li]?.items[ii];
- if(!item)return;
+ if(!item||event.button!==0)return;
  const initial=Math.max(.1,Number(item.scale)||1),rect=el.getBoundingClientRect();
  const axisX=event.clientX,axisY=event.clientY;
  const sensitivity=Math.max(45,rect.height*.45);
  let virtualY=axisY,locked=false,finished=false;
+ const previousCursor=document.body.style.cursor;
  const badge=document.createElement('div');
  badge.className='workspace-scale-readout';
  badge.textContent=Math.round(initial*100)+'%';
@@ -475,48 +476,45 @@ function startObjectScaling(el,ref,event){
   badge.style.left=axisX+'px';badge.style.top=virtualY+'px';
  };
  const onLockedMove=ev=>{
-  if(!locked)return;
-  // Pointer Lock entrega desplazamientos relativos: ignoramos X y usamos solo Y.
+  if(!locked||finished)return;
   virtualY+=ev.movementY;
   draw();
  };
- const onMouseUp=()=>finish();
  const onPointerMove=ev=>{
   if(locked||finished)return;
   virtualY=ev.clientY;draw();
  };
- const onPointerUp=()=>{if(!locked)finish()};
- const onLockChange=()=>{
-  if(document.pointerLockElement===el){locked=true;document.body.style.cursor='none';}
-  else if(locked)finish();
- };
- const onLockError=()=>{if(!locked)finish()};
  const finish=()=>{
   if(finished)return;finished=true;
   document.removeEventListener('mousemove',onLockedMove,true);
-  document.removeEventListener('mouseup',onMouseUp,true);
+  document.removeEventListener('mouseup',finish,true);
+  document.removeEventListener('pointerup',finish,true);
+  document.removeEventListener('pointercancel',finish,true);
   document.removeEventListener('pointerlockchange',onLockChange);
-  document.removeEventListener('pointerlockerror',onLockError);
+  document.removeEventListener('pointerlockerror',finish);
   el.removeEventListener('pointermove',onPointerMove);
-  el.removeEventListener('pointerup',onPointerUp);
-  el.removeEventListener('pointercancel',finish);
   if(document.pointerLockElement===el)document.exitPointerLock();
-  badge.remove();document.body.style.cursor='';
+  badge.remove();document.body.style.cursor=previousCursor;
   item.scale=Math.round((Number(item.scale)||initial)*100)/100;persist();render();
+ };
+ const onLockChange=()=>{
+  if(finished){if(document.pointerLockElement===el)document.exitPointerLock();return;}
+  if(document.pointerLockElement===el){locked=true;document.body.style.cursor='none';}
+  else if(locked)finish();
  };
  badge.style.left=axisX+'px';badge.style.top=axisY+'px';
  document.addEventListener('mousemove',onLockedMove,true);
- document.addEventListener('mouseup',onMouseUp,true);
+ document.addEventListener('mouseup',finish,true);
+ document.addEventListener('pointerup',finish,true);
+ document.addEventListener('pointercancel',finish,true);
  document.addEventListener('pointerlockchange',onLockChange);
- document.addEventListener('pointerlockerror',onLockError);
+ document.addEventListener('pointerlockerror',finish);
  el.addEventListener('pointermove',onPointerMove);
- el.addEventListener('pointerup',onPointerUp);
- el.addEventListener('pointercancel',finish);
- // Pointer Lock centra y bloquea físicamente el cursor; solo el desplazamiento vertical escala.
+ // El bloqueo existe únicamente mientras se mantiene pulsado el botón.
  try{
-  const request=el.requestPointerLock?.();
-  if(request&&typeof request.catch==='function')request.catch(()=>{});
-  if(!el.requestPointerLock)finish();
+  if(!el.requestPointerLock){finish();return;}
+  const request=el.requestPointerLock();
+  if(request&&typeof request.catch==='function')request.catch(finish);
  }catch(err){finish();}
 }
 
