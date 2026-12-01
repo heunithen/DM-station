@@ -172,3 +172,14 @@ export const SUGGESTED_CLASS_SPELLS = {
     'Paladín':{cantrips:[],spells:['Bendición','Escudo de fe']}
   };
 export const WARLOCK_TOME_RITUALS = ['Alarma','Detectar magia','Detectar venenos y enfermedades','Disco flotante de Tenser','Encontrar familiar','Entender idiomas','Hablar con los animales','Identificar','Purificar comida y bebida','Sirviente invisible','Texto ilusorio'];
+
+export const CLASS_SPELL_COUNTS = {
+  'Bardo':{cantrips:2,spells:4},
+  'Brujo':{cantrips:2,spells:2},
+  'Clérigo':{cantrips:3,spells:4},
+  'Druida':{cantrips:2,spells:4},
+  'Explorador':{cantrips:0,spells:2},
+  'Hechicero':{cantrips:4,spells:2},
+  'Mago':{cantrips:3,spells:4,spellbook:6},
+  'Paladín':{cantrips:0,spells:2}
+};
