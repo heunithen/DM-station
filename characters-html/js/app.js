@@ -70,12 +70,12 @@ function renderAbilities() {
     }
     scores+='<div class="ability-row"><span>'+ability+'</span>'+control+'</div>';
   }
-  const increases='<div class="choice-grid">'+selectField('Modo de aumentos','increaseMode',['two','three'],builder.increaseMode).replace('value="two">two','value="two">Dos características: +2 y +1').replace('value="three">three','value="three">Tres características: +1 cada una')+
+  const increases='<div class="choice-grid">'+selectField('Modo de aumentos','increaseMode',['two','three'],builder.increaseMode).replace('>two</option>','>Dos características: +2 y +1</option>').replace('>three</option>','>Tres características: +1 cada una</option>')+
     selectField('Primer aumento','increaseA',allowed,builder.increaseA)+
     (builder.increaseMode==='two'?selectField('Segundo aumento (+1)','increaseB',allowed,builder.increaseB):selectField('Segundo aumento','increaseB',allowed,builder.increaseB))+
     (builder.increaseMode==='three'?selectField('Tercer aumento','increaseC',allowed,builder.increaseC):'')+'</div>';
   return '<section class="builder-section"><h3>Características</h3><p class="muted">Elige un método de generación. Los aumentos del trasfondo se aplican después y no pueden superar 20.</p>'+
-    selectField('Método','abilityMethod',['standard','pointBuy','roll'],builder.abilityMethod).replace('value="standard">standard','value="standard">Arreglo estándar').replace('value="pointBuy">pointBuy','value="pointBuy">Compra de puntos').replace('value="roll">roll','value="roll">Tirar dados')+
+    selectField('Método','abilityMethod',['standard','pointBuy','roll'],builder.abilityMethod).replace('>standard</option>','>Arreglo estándar</option>').replace('>pointBuy</option>','>Compra de puntos</option>').replace('>roll</option>','>Tirar dados</option>')+
     '<div class="ability-grid">'+scores+'</div>'+
     (builder.abilityMethod==='pointBuy'?'<p class="validation '+(pointCost()>27?'error':'')+'">Coste: '+pointCost()+' / 27 puntos. Valores permitidos: 8 a 15.</p>':'')+
     (builder.abilityMethod==='roll'?'<p class="muted">Tira 4d6 y descarta el dado más bajo para cada característica. Puedes repetir una tirada antes de guardar.</p>':'')+
