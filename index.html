@@ -956,13 +956,13 @@ ensureFolders(state);renderCampaigns();
  .dice-canvas-wrap{width:clamp(56px,19vw,80px);height:clamp(56px,19vw,80px)}
  .dice-banner-info{min-width:0;max-width:100%}
 }
-/* Centrar la tarjeta respecto al workspace visible, descontando rail y panel lateral. */
-.dice-overlay{left:calc((100vw + 58px - 280px)/2)}
+/* Centrar la tarjeta en el espacio real entre el rail y el panel derecho. */
+.dice-overlay{left:calc((100vw + 58px - 340px)/2)}
 @media(max-width:850px){
- .dice-overlay{left:calc((100vw + 58px - 210px)/2)}
+ .dice-overlay{left:calc((100vw + 58px - 280px)/2)}
 }
 @media(max-width:650px){
- .dice-overlay{left:calc((100vw + 46px - 170px)/2)}
+ .dice-overlay{left:calc((100vw + 46px - 230px)/2)}
 }
 </style><script>
 (function(){const key='dmstation-dice-log-v1';let last=null,frames=[];const E=id=>document.getElementById(id);
