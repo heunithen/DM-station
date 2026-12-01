@@ -175,7 +175,7 @@ export async function render(container, items, onComplete, onError) {
     // Use the same procedural die geometry for every size. The previous
     // external GLB had conflicting layered materials and is intentionally retired.
     const group = makeDie(item);
-    if (item.sides === 20) group.scale.multiplyScalar(2.21);
+    if (item.sides === 20) group.scale.multiplyScalar(1.3);
     const scale = grid ? 0.52 : items.length > 4 ? 0.68 : items.length > 2 ? 0.82 : 1;
     group.scale.multiplyScalar(scale);
     const column = grid ? index % columns : index;
