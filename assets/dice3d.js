@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const palette = { body: 0x080a0d, edge: 0xc99b3b, discarded: 0x24262a };
 let current = null;
@@ -123,6 +124,50 @@ function makeDie(item) {
 }
 
 
+
+let d20ModelPromise = null;
+async function makeD20Die() {
+  if (!d20ModelPromise) {
+    const loader = new GLTFLoader();
+    const modelUrl = new URL('./dungeons__dragons_d20_die.glb', import.meta.url).href;
+    d20ModelPromise = loader.loadAsync(modelUrl).then(gltf => gltf.scene).catch(error => {
+      d20ModelPromise = null;
+      throw error;
+    });
+  }
+  const source = await d20ModelPromise;
+  const model = source.clone(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  model.position.sub(center);
+  const maxDimension = Math.max(size.x, size.y, size.z) || 1;
+  model.scale.setScalar(2.25 / maxDimension);
+  model.traverse(object => {
+    if (!object.isMesh) return;
+    object.frustumCulled = false;
+    object.castShadow = false;
+    object.receiveShadow = false;
+    const cloneMaterial = sourceMaterial => {
+      const material = sourceMaterial.clone();
+      if (sourceMaterial.map) material.map = sourceMaterial.map.clone();
+      if (sourceMaterial.normalMap) material.normalMap = sourceMaterial.normalMap.clone();
+      if (sourceMaterial.roughnessMap) material.roughnessMap = sourceMaterial.roughnessMap.clone();
+      if (sourceMaterial.metalnessMap) material.metalnessMap = sourceMaterial.metalnessMap.clone();
+      return material;
+    };
+    object.material = Array.isArray(object.material)
+      ? object.material.map(cloneMaterial)
+      : cloneMaterial(object.material);
+  });
+  const group = new THREE.Group();
+  group.add(model);
+  // Original uploaded GLB model, scaled to 70% larger and then another 30%.
+  group.scale.setScalar(2.61437);
+  group.userData.item = { sides: 20, model: true };
+  return group;
+}
+
 function dispose() {
   if (!current) return;
   cancelAnimationFrame(raf);
@@ -172,10 +217,18 @@ export async function render(container, items, onComplete, onError) {
   const rowGap = 0.98;
   current = { scene, camera, renderer, dice: [] };
   const dice = await Promise.all(items.map(async (item, index) => {
-    // Use the same procedural die geometry for every size. The previous
-    // external GLB had conflicting layered materials and is intentionally retired.
-    const group = makeDie(item);
-    if (item.sides === 20) group.scale.multiplyScalar(2.873);
+    let group;
+    if (item.sides === 20) {
+      try {
+        group = await makeD20Die();
+      } catch (error) {
+        console.warn('No se pudo cargar el modelo GLB del d20; se usa el dado 3D integrado.', error);
+        group = makeDie(item);
+        group.scale.multiplyScalar(2.873);
+      }
+    } else {
+      group = makeDie(item);
+    }
     const scale = grid ? 0.52 : items.length > 4 ? 0.68 : items.length > 2 ? 0.82 : 1;
     group.scale.multiplyScalar(scale);
     const column = grid ? index % columns : index;
