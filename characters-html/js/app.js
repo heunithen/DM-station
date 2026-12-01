@@ -122,8 +122,29 @@ function characterInventory(character) {
   if (Array.isArray(character.inventory)) return character.inventory;
   return buildStartingInventory(character.startingEquipment || []);
 }
+function catalogItemFor(item) {
+  return equipmentCatalog.find(entry=>normalizeEquipmentName(entry.name)===normalizeEquipmentName(item.catalogId||item.name))||null;
+}
+function ensureEquipmentState(character) {
+  if(character.equipmentState&&typeof character.equipmentState==='object')return character.equipmentState;
+  const inventory=characterInventory(character);
+  const armor=inventory.find(item=>{const entry=catalogItemFor(item);return entry?.type==='Armadura'&&typeof entry.armorBase==='number';});
+  character.equipmentState={weapons:[],armor:armor?.name||'',shield:''};
+  return character.equipmentState;
+}
+function equipmentArmorPreview(character) {
+  const state=ensureEquipmentState(character),inventory=characterInventory(character);
+  const armorEntry=inventory.map(item=>catalogItemFor(item)).find(entry=>entry&&normalizeEquipmentName(entry.name)===normalizeEquipmentName(state.armor));
+  const dexterity=Number(character.abilities?.Destreza)||10,dexMod=Math.floor((dexterity-10)/2);
+  const base=armorEntry&&typeof armorEntry.armorBase==='number'?armorEntry.armorBase:10;
+  const dexBonus=armorEntry?Math.min(dexMod,Number.isFinite(armorEntry.armorMaxDex)?armorEntry.armorMaxDex:99):dexMod;
+  const shieldBonus=state.shield?2:0;
+  return {value:base+dexBonus+shieldBonus,armor:state.armor||'Sin armadura',shield:state.shield||'',dexBonus,shieldBonus};
+}
+
 async function openCharacter(character) {
   activeCharacter={...character,inventory:characterInventory(character),currencyGold:Number(character.currencyGold ?? character.startingCurrencyGold ?? 0)};
+  ensureEquipmentState(activeCharacter);
   inventorySearch='';
   showView('character');
   renderCharacter();
@@ -138,17 +159,26 @@ function renderCharacter() {
   if(!root||!activeCharacter)return;
   const inventory=characterInventory(activeCharacter);
   activeCharacter.inventory=inventory;
+  const state=ensureEquipmentState(activeCharacter);
+  const armorPreview=equipmentArmorPreview(activeCharacter);
   const query=normalizeEquipmentName(inventorySearch);
   const visible=inventory.filter(item=>!query||normalizeEquipmentName(item.name+' '+item.type+' '+item.description+' '+item.source).includes(query));
+  const equippedWeapons=state.weapons||[];
   root.innerHTML='<div class="character-heading">'+
     (activeCharacter.portrait?'<img class="sheet-portrait" src="'+esc(activeCharacter.portrait)+'" alt="Retrato de '+esc(activeCharacter.name)+'">':'')+
     '<div><p class="eyebrow">FICHA DE PERSONAJE · NIVEL '+esc(activeCharacter.level||1)+'</p><h2>'+esc(activeCharacter.name)+'</h2><p class="muted">'+esc([activeCharacter.species,activeCharacter.characterClass,activeCharacter.background].filter(Boolean).join(' · '))+'</p></div></div>'+
+    '<section class="equipment-summary"><div><p class="eyebrow">COMBATE</p><h3>Equipo equipado</h3><p><strong>Clase de armadura estimada: '+armorPreview.value+'</strong></p><p class="muted">Armadura: '+esc(armorPreview.armor)+' · Escudo: '+esc(armorPreview.shield||'Ninguno')+' · Destreza: '+(armorPreview.dexBonus>=0?'+':'')+armorPreview.dexBonus+' · Escudo: +'+armorPreview.shieldBonus+'</p><p class="muted">Estimación con la fórmula de armadura del catálogo. No incluye defensas especiales de clase, especie, dotes ni efectos mágicos.</p><p><strong>Armas equipadas:</strong> '+(equippedWeapons.length?equippedWeapons.map(esc).join(', '):'Ninguna')+'</p></div></section>'+
     '<section class="inventory-panel"><div class="section-head"><div><p class="eyebrow">EQUIPO</p><h3>Inventario unificado</h3></div><span class="phase-tag">'+inventory.length+' tipos de objeto</span></div>'+
-    '<p class="muted">El equipo de clase y trasfondo ya está cargado. Puedes añadir objetos del catálogo, ajustar cantidades o retirar entradas.</p>'+
+    '<p class="muted">El equipo de clase y trasfondo ya está cargado. Puedes añadir objetos del catálogo, ajustar cantidades, equipar armas y armaduras o retirar entradas.</p>'+
     '<label>Buscar en el inventario<input id="inventory-search" type="search" value="'+esc(inventorySearch)+'" placeholder="Nombre, tipo o descripción"></label>'+
     '<div class="currency-row"><label>Monedas de oro<input id="inventory-gold" type="number" min="0" step="1" value="'+Math.max(0,Number(activeCharacter.currencyGold)||0)+'"></label></div>'+
     '<div class="inventory-add-row"><label>Buscar objeto del catálogo<input id="catalog-search" type="search" placeholder="Buscar arma, armadura, herramienta…"></label><label>Objeto<select id="catalog-item"><option value="">Selecciona un objeto</option>'+equipmentCatalog.filter(item=>item&&item.name).slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(item=>'<option value="'+esc(item.name)+'">'+esc(item.name)+' · '+esc(item.type||'Equipo')+'</option>').join('')+'</select></label><button class="primary" id="inventory-add" type="button">Añadir</button></div>'+
-    (visible.length?'<div class="inventory-grid">'+visible.map(item=>'<article class="inventory-item"><div><h4>'+esc(item.name)+'</h4><p class="muted">'+esc(item.type||'Equipo')+' · ×'+Math.max(1,Number(item.quantity)||1)+(item.source?' · '+esc(item.source):'')+'</p>'+(item.description?'<p>'+esc(item.description)+'</p>':'')+(!item.resolved?'<p class="validation">Pendiente de identificar en el catálogo</p>':'')+'</div><div class="inventory-controls"><button type="button" data-quantity="-1" data-item="'+esc(item.id||item.name)+'" aria-label="Restar una unidad">−</button><strong>×'+Math.max(1,Number(item.quantity)||1)+'</strong><button type="button" data-quantity="1" data-item="'+esc(item.id||item.name)+'" aria-label="Añadir una unidad">+</button><button type="button" class="delete-button" data-remove="'+esc(item.id||item.name)+'">Retirar</button></div></article>').join('')+'</div>':'<p class="empty-state">'+(inventory.length?'No hay objetos que coincidan con la búsqueda.':'El inventario está vacío.')+'</p>')+
+    (visible.length?'<div class="inventory-grid">'+visible.map(item=>{
+      const catalog=catalogItemFor(item),type=catalog?.type||item.type||'Equipo';
+      const canEquip=type==='Arma'||type==='Escudo'||(type==='Armadura'&&typeof catalog?.armorBase==='number');
+      const isEquipped=type==='Arma'?equippedWeapons.some(name=>normalizeEquipmentName(name)===normalizeEquipmentName(item.name)):type==='Escudo'?normalizeEquipmentName(state.shield)===normalizeEquipmentName(item.name):type==='Armadura'?normalizeEquipmentName(state.armor)===normalizeEquipmentName(item.name):false;
+      return '<article class="inventory-item"><div><h4>'+esc(item.name)+'</h4><p class="muted">'+esc(type)+' · ×'+Math.max(1,Number(item.quantity)||1)+(item.source?' · '+esc(item.source):'')+'</p>'+(item.description?'<p>'+esc(item.description)+'</p>':'')+(!item.resolved?'<p class="validation">Pendiente de identificar en el catálogo</p>':'')+(isEquipped?'<span class="equipped-tag">Equipado</span>':'')+'</div><div class="inventory-controls">'+(canEquip?'<button type="button" class="equip-button" data-equip="'+esc(item.id||item.name)+'">'+(isEquipped?'Desequipar':'Equipar')+'</button>':'')+'<button type="button" data-quantity="-1" data-item="'+esc(item.id||item.name)+'" aria-label="Restar una unidad">−</button><strong>×'+Math.max(1,Number(item.quantity)||1)+'</strong><button type="button" data-quantity="1" data-item="'+esc(item.id||item.name)+'" aria-label="Añadir una unidad">+</button><button type="button" class="delete-button" data-remove="'+esc(item.id||item.name)+'">Retirar</button></div></article>';
+    }).join('')+'</div>':'<p class="empty-state">'+(inventory.length?'No hay objetos que coincidan con la búsqueda.':'El inventario está vacío.')+'</p>')+
     '</section>';
   root.querySelector('#inventory-search').addEventListener('input',event=>{inventorySearch=event.target.value;renderCharacter();const field=root.querySelector('#inventory-search');field.focus();field.setSelectionRange(field.value.length,field.value.length);});
   root.querySelector('#inventory-gold').addEventListener('change',async event=>{activeCharacter.currencyGold=Math.max(0,Math.floor(Number(event.target.value)||0));await saveActiveCharacter();});
@@ -159,15 +189,27 @@ function renderCharacter() {
     if(matches.some(item=>item.name===current))select.value=current;
   });
   root.querySelector('#inventory-add').addEventListener('click',async()=>{
-    const name=root.querySelector('#catalog-item').value;
-    const item=equipmentCatalog.find(entry=>entry.name===name);
+    const name=root.querySelector('#catalog-item').value,item=equipmentCatalog.find(entry=>entry.name===name);
     if(!item)return;
     const existing=inventory.find(entry=>normalizeEquipmentName(entry.name)===normalizeEquipmentName(item.name));
     if(existing)existing.quantity=Math.max(1,Number(existing.quantity)||1)+1;
     else inventory.push({id:item.name,name:item.name,type:item.type||'Equipo',description:item.description||'',price:item.price||'',resolved:true,source:'Añadido',quantity:1,catalogId:item.name});
-    activeCharacter.inventory=inventory;
-    await saveActiveCharacter();renderCharacter();
+    activeCharacter.inventory=inventory;await saveActiveCharacter();renderCharacter();
   });
+  root.querySelectorAll('[data-equip]').forEach(button=>button.addEventListener('click',async()=>{
+    const item=inventory.find(entry=>(entry.id||entry.name)===button.dataset.equip);
+    if(!item||Math.max(1,Number(item.quantity)||1)<1)return;
+    const catalog=catalogItemFor(item),type=catalog?.type||item.type||'Equipo';
+    if(type==='Arma'){
+      const names=state.weapons||[],exists=names.some(name=>normalizeEquipmentName(name)===normalizeEquipmentName(item.name));
+      state.weapons=exists?names.filter(name=>normalizeEquipmentName(name)!==normalizeEquipmentName(item.name)):[...names,item.name];
+    }else if(type==='Escudo'){
+      state.shield=normalizeEquipmentName(state.shield)===normalizeEquipmentName(item.name)?'':item.name;
+    }else if(type==='Armadura'&&typeof catalog?.armorBase==='number'){
+      state.armor=normalizeEquipmentName(state.armor)===normalizeEquipmentName(item.name)?'':item.name;
+    }
+    activeCharacter.equipmentState=state;await saveActiveCharacter();renderCharacter();
+  }));
   root.querySelectorAll('[data-quantity]').forEach(button=>button.addEventListener('click',async()=>{
     const item=inventory.find(entry=>(entry.id||entry.name)===button.dataset.item);
     if(!item)return;
@@ -177,7 +219,11 @@ function renderCharacter() {
   root.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',async()=>{
     const index=inventory.findIndex(entry=>(entry.id||entry.name)===button.dataset.remove);
     if(index<0||!confirm('¿Retirar '+inventory[index].name+' del inventario?'))return;
-    inventory.splice(index,1);activeCharacter.inventory=inventory;await saveActiveCharacter();renderCharacter();
+    const removed=inventory[index],catalog=catalogItemFor(removed),type=catalog?.type||removed.type;
+    if(type==='Arma')state.weapons=(state.weapons||[]).filter(name=>normalizeEquipmentName(name)!==normalizeEquipmentName(removed.name));
+    if(type==='Armadura'&&normalizeEquipmentName(state.armor)===normalizeEquipmentName(removed.name))state.armor='';
+    if(type==='Escudo'&&normalizeEquipmentName(state.shield)===normalizeEquipmentName(removed.name))state.shield='';
+    inventory.splice(index,1);activeCharacter.inventory=inventory;activeCharacter.equipmentState=state;await saveActiveCharacter();renderCharacter();
   }));
 }
 function showView(name) {
@@ -416,7 +462,7 @@ form.addEventListener('submit',async event=>{
   if(errors.length){message.textContent=errors.join(' ');message.classList.add('error');return;}
   const bg=BACKGROUNDS[builder.background];
   const record={
-    name:builder.name,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,inventory:buildStartingInventory(getSelectedStartingEquipment().items),currencyGold:getSelectedStartingEquipment().currencyGold,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
+    name:builder.name,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,inventory:buildStartingInventory(getSelectedStartingEquipment().items),currencyGold:getSelectedStartingEquipment().currencyGold,equipmentState:{weapons:[],armor:getSelectedStartingEquipment().items.find(item=>{const entry=equipmentCatalog.find(row=>normalizeEquipmentName(row.name)===normalizeEquipmentName(item.catalogId||item.name));return entry?.type==='Armadura'&&typeof entry.armorBase==='number';})?.name||'',shield:''},portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
     speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
     classToolsChoices:builder.classToolsChoices,classExpertise:builder.classExpertise,bardStartingInstrument:builder.bardStartingInstrument,
     classSpellSelectionMode:builder.classSpellSelectionMode,classCantrips:builder.classCantrips,classSpells:builder.classSpells,wizardSpellbook:builder.wizardSpellbook,
