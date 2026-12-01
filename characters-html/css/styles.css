@@ -25,3 +25,16 @@
 /* Iteración 17 · ataques derivados de las armas equipadas */
 .weapon-attacks{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}.weapon-attacks>h4{font-size:14px;margin:0 0 10px}.weapon-attack{padding:12px 14px;margin-top:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px}.weapon-attack h4{font-size:12px;margin:0}.weapon-attack p{font-size:11px;line-height:1.5;margin:6px 0}.weapon-attack-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.weapon-attack-bonus{font-size:12px;font-weight:700;color:var(--accent-strong);white-space:nowrap}
 @media(max-width:650px){.weapon-attack-heading{align-items:flex-start;flex-direction:column;gap:4px}}
+
+/* Asistente de creación de 12 etapas */
+.builder-wizard{display:grid;gap:12px;margin:0 0 22px;padding:16px;border:1px solid var(--line,#343746);border-radius:14px;background:rgba(255,255,255,.025)}
+.builder-wizard-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.builder-wizard-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.builder-wizard-track button{display:grid;justify-items:center;gap:5px;padding:8px 3px;border:1px solid var(--line,#343746);border-radius:9px;background:transparent;color:inherit}
+.builder-wizard-track button.current{border-color:var(--accent,#d5b36b);background:rgba(213,179,107,.12)}
+.builder-wizard-track button.done{border-color:rgba(213,179,107,.55);opacity:.8}
+.builder-wizard-track button:disabled{opacity:.35}
+.builder-wizard-track small{font-size:11px;text-align:center}
+.builder-wizard-actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.builder-section[hidden]{display:none!important}
+@media(max-width:650px){.builder-wizard-track{grid-template-columns:repeat(4,minmax(0,1fr))}}
