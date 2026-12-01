@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 34 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 38 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -25,7 +25,7 @@ Implementado:
 - Despliegue bajo `/characters-html/`.
 
 Pendiente:
-- Completar reglas especiales de especie y clase, dotes, competencias con herramientas, equipo inicial y conjuros.
+- Completar elecciones especiales de clase y especie, dotes mágicas, equipo inicial y conjuros.
 - Integrar la búsqueda de objetos dentro del inventario, como en la versión Svelte (no como sección independiente).
 - Terminar la validación integral del constructor y compararla con Svelte.
 - Hoja completa del personaje.
@@ -43,7 +43,7 @@ Pendiente:
 5. Comparar y validar funciones antes de cualquier sustitución.
 
 
-### Iteración 5 — 34 %
+### Iteración 5 — 29 %
 - Reglas de especie incorporadas como datos explícitos: rasgos principales de las diez especies.
 - Elección de tamaño para Aasimar, Humano y Tiefling.
 - Elección de aptitud mágica para Elfo, Gnomo y Tiefling.
@@ -60,3 +60,14 @@ Pendiente:
 - Elección entre paquetes de equipo A y B de las doce clases.
 - Validaciones y persistencia de las elecciones en el personaje.
 - No se ha modificado la app Svelte original.
+
+
+### Iteración 7 — 38 %
+- Competencias con herramientas de clase: tres instrumentos musicales para Bardo y una herramienta de artesano o instrumento para Monje.
+- Competencias fijas de herramientas para Druida y Pícaro.
+- Pericia del Pícaro: selección de dos habilidades entre las competencias obtenidas.
+- Las selecciones de herramientas y pericias se validan contra duplicados con trasfondo y dotes.
+- Se corrige la prevención de habilidades de clase duplicadas con habilidades otorgadas por dotes.
+- Se registran en el personaje las competencias con herramientas, armaduras, armas y tiradas de salvación de cada clase, incluidos los cambios de Protector y Guardián.
+- Svelte original permanece sin modificaciones.
+- Pendiente: probar el constructor en navegador y completar el resto de las etapas.
