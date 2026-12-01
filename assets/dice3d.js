@@ -225,8 +225,9 @@ export async function render(container, items, onComplete, onError) {
   const grid = items.length > 5;
   const columns = grid ? Math.min(6, Math.ceil(Math.sqrt(items.length * 1.8))) : items.length;
   const rows = grid ? Math.ceil(items.length / columns) : 1;
-  const gap = grid ? 1.02 : 1.72;
-  const rowGap = 0.98;
+  // Mantener una separación visible entre modelos, especialmente en tiradas múltiples.
+  const gap = grid ? 1.55 : 2.35;
+  const rowGap = 1.55;
   current = { scene, camera, renderer, dice: [], environmentTexture: environmentTarget.texture };
   const dice = await Promise.all(items.map(async (item, index) => {
     let group;
