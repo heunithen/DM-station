@@ -97,7 +97,7 @@ function renderBuilder() {
   const blockedTools=[backgroundTool,...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>FEAT_GEAR_CHOICES.includes(x));
   const spellCounts=CLASS_SPELL_COUNTS[builder.className]||null;
   const spellList=CLASS_SPELL_LISTS[builder.className]||null;
-  const classCantripsMarkup=spellCounts&&spellCounts.cantrips?checkboxGroup('classCantrips','Trucos de clase',spellList.cantrips,builder.classCantrips,spellCounts.cantrips):'';
+  const bonusCantrip=(builder.className==='Clérigo'&&builder.classSpecialChoice==='Taumaturgo')||(builder.className==='Druida'&&builder.classSpecialChoice==='Naturalista');\n  const requiredCantrips=(spellCounts?.cantrips||0)+(bonusCantrip?1:0);\n  const classCantripsMarkup=spellCounts&&spellCounts.cantrips?checkboxGroup('classCantrips','Trucos de clase',spellList.cantrips,builder.classCantrips,requiredCantrips):'';
   const wizardBookMarkup=builder.className==='Mago'?checkboxGroup('wizardSpellbook','Libro de conjuros: elige 6',spellList.level1,builder.wizardSpellbook,spellCounts.spellbook):'';
   const classSpellOptions=builder.className==='Mago'?builder.wizardSpellbook:spellList?.level1||[];
   const classSpellsMarkup=spellCounts&&spellCounts.spells?checkboxGroup('classSpells',builder.className==='Mago'?'Conjuros preparados (elige 4 del libro)':'Conjuros de nivel 1',classSpellOptions,builder.classSpells,spellCounts.spells):'';
@@ -155,7 +155,7 @@ function handleBuilderChange(event) {
   const el=event.target;
   if(el.name==='classSpellSelectionMode') {\n    builder.classSpellSelectionMode=el.value;\n    if(el.value==='suggested') applySuggestedClassSpells();\n  } else if(['classCantrips','classSpells','wizardSpellbook','warlockTomeCantrips','warlockTomeRituals','languages'].includes(el.name)) {
     builder[el.name]=[...builderContent.querySelectorAll('input[name="'+el.name+'"]:checked')].map(x=>x.value);
-    const count=el.name==='classCantrips'?(CLASS_SPELL_COUNTS[builder.className]?.cantrips||0):el.name==='classSpells'?(CLASS_SPELL_COUNTS[builder.className]?.spells||0):el.name==='wizardSpellbook'?(CLASS_SPELL_COUNTS[builder.className]?.spellbook||0):el.name==='warlockTomeCantrips'?3:el.name==='languages'?2:2;
+    const bonus=(builder.className==='Clérigo'&&builder.classSpecialChoice==='Taumaturgo')||(builder.className==='Druida'&&builder.classSpecialChoice==='Naturalista');const count=el.name==='classCantrips'?(CLASS_SPELL_COUNTS[builder.className]?.cantrips||0)+(bonus?1:0):el.name==='classSpells'?(CLASS_SPELL_COUNTS[builder.className]?.spells||0):el.name==='wizardSpellbook'?(CLASS_SPELL_COUNTS[builder.className]?.spellbook||0):el.name==='warlockTomeCantrips'?3:el.name==='languages'?2:2;
     builder[el.name]=builder[el.name].slice(0,count);
   } else if(/^backgroundFeatMagicCantrips$|^speciesFeatMagicCantrips$/.test(el.name)) {
     const source=el.name.startsWith('background')?'background':'species';
@@ -229,7 +229,7 @@ function validateBuilder() {
   if(CLASS_SPECIALS[builder.className]?.options.length&&!CLASS_SPECIALS[builder.className].options.includes(builder.classSpecialChoice))errors.push('Selecciona la aptitud especial de clase.');
   const spellCounts=CLASS_SPELL_COUNTS[builder.className]||null,spellList=CLASS_SPELL_LISTS[builder.className]||null;
   if(spellCounts){
-    if(builder.classCantrips.length!==spellCounts.cantrips||new Set(builder.classCantrips).size!==spellCounts.cantrips||!builder.classCantrips.every(x=>spellList.cantrips.includes(x)))errors.push('Elige la cantidad correcta de trucos de clase.');
+    const requiredCantrips=spellCounts.cantrips+((builder.className==='Clérigo'&&builder.classSpecialChoice==='Taumaturgo')||(builder.className==='Druida'&&builder.classSpecialChoice==='Naturalista')?1:0);\n    if(builder.classCantrips.length!==requiredCantrips||new Set(builder.classCantrips).size!==requiredCantrips||!builder.classCantrips.every(x=>spellList.cantrips.includes(x)))errors.push('Elige la cantidad correcta de trucos de clase.');
     if(builder.classSpells.length!==spellCounts.spells||new Set(builder.classSpells).size!==spellCounts.spells)errors.push('Elige la cantidad correcta de conjuros iniciales.');
     if(builder.className==='Mago'&&(builder.wizardSpellbook.length!==spellCounts.spellbook||new Set(builder.wizardSpellbook).size!==spellCounts.spellbook||!builder.wizardSpellbook.every(x=>spellList.level1.includes(x))||!builder.classSpells.every(x=>builder.wizardSpellbook.includes(x))))errors.push('El libro del Mago debe contener seis conjuros y los cuatro preparados deben pertenecer al libro.');
     else if(builder.className!=='Mago'&&!builder.classSpells.every(x=>spellList.level1.includes(x)))errors.push('Hay conjuros de clase que no pertenecen a su lista.');
