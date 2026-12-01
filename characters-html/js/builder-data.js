@@ -185,3 +185,23 @@ export const CLASS_SPELL_COUNTS = {
 };
 
 export const BUILDER_LANGUAGES = ['Abisal','Celestial','Dracónico','Druídico','Elfo','Enano','Gigante','Gnomo','Goblin','Habla de las profundidades','Infernal','Infracomún','Jerga de ladrones','Lenguaje de signos común','Mediano','Orco','Primordial','Silvano'];
+
+export const STANDARD_LANGUAGES = ['Dracónico','Elfo','Enano','Gigante','Gnomo','Goblin','Lenguaje de signos común','Mediano','Orco'];
+export const BACKGROUND_EQUIPMENT = {
+ 'Acólito':'Suministros de calígrafo, libro de oraciones, 10 hojas de pergamino, símbolo sagrado, túnica y 8 po.',
+ 'Animador':'Un instrumento musical, 2 disfraces, espejo, perfume, ropas de viaje y 11 po.',
+ 'Artesano':'Herramientas de artesano elegidas, 2 bolsas, ropas de viaje y 32 po.',
+ 'Campesino':'Hoz, herramientas de carpintero, útiles de sanador, olla de hierro, pala, ropas de viaje y 30 po.',
+ 'Charlatán':'Útiles para falsificar, disfraz, ropas de calidad y 15 po.',
+ 'Comerciante':'Herramientas de navegante, 2 bolsas, ropas de viaje y 22 po.',
+ 'Criminal':'2 dagas, herramientas de ladrón, 2 bolsas, palanqueta, ropas de viaje y 16 po.',
+ 'Ermitaño':'Bastón, útiles de herborista, 3 frascos de aceite, lámpara, libro de filosofía, petate, ropas de viaje y 16 po.',
+ 'Erudito':'Bastón, suministros de calígrafo, libro de historia, 8 hojas de pergamino, túnica y 8 po.',
+ 'Escriba':'Suministros de calígrafo, 3 frascos de aceite, lámpara, 12 hojas de pergamino, ropas de calidad y 23 po.',
+ 'Guardia':'Lanza, ballesta ligera, 20 virotes, un juego elegido, aljaba, esposas, linterna sorda, ropas de viaje y 12 po.',
+ 'Guía':'Arco corto, 20 flechas, herramientas de cartógrafo, aljaba, petate, tienda, ropas de viaje y 3 po.',
+ 'Marinero':'Daga, herramientas de navegante, cuerda, ropas de viaje y 20 po.',
+ 'Noble':'Un juego elegido, perfume, ropas de calidad y 29 po.',
+ 'Soldado':'Lanza, arco corto, 20 flechas, aljaba, un juego elegido, útiles de sanador, ropas de viaje y 14 po.',
+ 'Vagabundo':'2 dagas, herramientas de ladrón, un juego a elección, 2 bolsas, petate, ropas de viaje y 16 po.'
+};
