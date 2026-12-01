@@ -48,14 +48,14 @@ function makeId() {
 }
 
 export const CharacterStorage = Object.freeze({
-  async list() {
+  async list({ sceneId, campaignId } = {}) {
     const db = await openDatabase();
     try {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const done = transactionDone(tx);
       const result = await requestResult(tx.objectStore(STORE_NAME).getAll());
       await done;
-      return result.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      return result.filter(character => (sceneId == null || character.sceneId === sceneId) && (campaignId == null || character.campaignId === campaignId)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     } finally {
       db.close();
     }
@@ -116,3 +116,25 @@ export const CharacterStorage = Object.freeze({
     }
   }
 });
+
+  async removeByScene(sceneId, campaignId) {
+    if (!sceneId) return 0;
+    const db = await openDatabase();
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const done = transactionDone(tx);
+      const store = tx.objectStore(STORE_NAME);
+      const records = await requestResult(store.getAll());
+      let removed = 0;
+      for (const record of records) {
+        if (record.sceneId === sceneId && (campaignId == null || record.campaignId === campaignId)) {
+          store.delete(record.id);
+          removed++;
+        }
+      }
+      await done;
+      return removed;
+    } finally {
+      db.close();
+    }
+  }
