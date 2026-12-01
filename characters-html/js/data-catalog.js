@@ -1,5 +1,5 @@
 const DATA_FILES = {
-  items: './data/items.json',
+  items: './data/equipmentCatalog.json',
   spells: './data/spells.json',
   monsters: './data/monsters.json',
   classes: './data/classFeatures.json'
@@ -10,7 +10,15 @@ export async function loadCatalog(type) {
   if (!cache.has(type)) {
     const response = await fetch(DATA_FILES[type]);
     if (!response.ok) throw new Error('No se pudo cargar ' + type + ' (' + response.status + ').');
-    cache.set(type, response.json());
+    const raw = await response.json();
+    let rows = raw;
+    if (type === 'classes') {
+      rows = Object.entries(raw.classes || {}).flatMap(([className, features]) =>
+        (Array.isArray(features) ? features : []).map(feature => ({...feature, className}))
+      );
+    }
+    if (!Array.isArray(rows)) throw new Error('El formato del catálogo ' + type + ' no es válido.');
+    cache.set(type, rows);
   }
   return cache.get(type);
 }
@@ -18,5 +26,5 @@ export function catalogName(item) {
   return item?.name || item?.title || item?.class || item?.className || 'Entrada sin nombre';
 }
 export function catalogDescription(item) {
-  return item?.description || item?.features || item?.feature || item?.summary || '';
+  return item?.description || item?.features || item?.feature || item?.summary || item?.statBlock || '';
 }
