@@ -1447,12 +1447,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 @media(max-width:620px){.bestiary-entry>summary{align-items:flex-start;flex-direction:column}}
 </style>
 <style id="quick-dice-cd-control">
-.stage-tools .quick-roll-cd{display:flex;align-items:center;gap:3px;color:#d9ad50;font-size:8px;font-weight:800;white-space:nowrap}
-.stage-tools .quick-roll-cd input{width:32px;height:22px;padding:2px 3px;border:1px solid #514467;border-radius:5px;background:#292536;color:#f0e5ca;font-size:9px;text-align:center;outline:none}
+.stage-tools .quick-roll-cd{display:flex;align-items:center;gap:4px;color:#d9ad50;font-size:9px;font-weight:800;white-space:nowrap}
+.stage-tools .quick-roll-cd input{width:48px;min-width:48px;height:25px;padding:3px 5px;border:1px solid #514467;border-radius:5px;background:#292536;color:#f0e5ca;font-size:11px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;outline:none}
 .stage-tools .quick-roll-cd input:focus{border-color:#c99b3b}
 .dice-overlay.dice-natural-critical .dice-overlay-inner{animation:diceCriticalGlow 1.25s ease-in-out 2}
 @keyframes diceCriticalGlow{0%,100%{box-shadow:0 16px 48px #05040ccc,0 0 0 0 #e7bd5b00}45%{box-shadow:0 16px 48px #05040ccc,0 0 24px 8px #e7bd5b99,0 0 54px 16px #e7bd5b55}}
-@media(max-width:650px){.stage-tools .quick-roll-cd{font-size:7px;gap:2px}.stage-tools .quick-roll-cd input{width:28px;height:20px;font-size:8px}}
+@media(max-width:650px){.stage-tools .quick-roll-cd{font-size:8px;gap:3px}.stage-tools .quick-roll-cd input{width:44px;min-width:44px;height:23px;font-size:10px}}
 </style>
 
 <script>
