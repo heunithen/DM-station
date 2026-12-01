@@ -262,6 +262,7 @@ export async function render(container, items, onComplete, onError) {
     });
     renderer.dispose();
     renderer.domElement.remove();
+    if (typeof onError === 'function') onError(new Error('La tirada fue reemplazada por otra más reciente.'));
     return;
   }
   current.dice = dice;
