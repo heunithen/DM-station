@@ -101,3 +101,61 @@ export const CLASS_EQUIPMENT = {
  'Pícaro':['Armadura de cuero, 2 dagas, espada corta, arco corto, 20 flechas, aljaba, herramientas de ladrón, paquete de ladrón y 8 po.','100 po.']
 };
 export const WEAPON_MASTERY_OPTIONS = ['Alabarda','Arco corto','Arco largo','Ballesta de mano','Ballesta pesada','Ballesta ligera','Bastón','Cerbatana','Cimitarra','Daga','Dardo','Espada corta','Espada larga','Espadón','Estoque','Garrote','Garrote grande','Guja','Honda','Hacha a dos manos','Hacha de mano','Hacha de guerra','Hoz','Jabalina','Lanza','Lanza de caballería','Látigo','Lucero del alba','Mangual','Martillo de guerra','Martillo ligero','Maza','Maza a dos manos','Mosquete','Pica','Pico de guerra','Pistola','Tridente'];
+
+
+export const CLASS_TOOL_RULES = {
+  'Bárbaro':{fixed:[],count:0,options:[]},
+  'Bardo':{fixed:[],count:3,options:FEAT_INSTRUMENTS},
+  'Brujo':{fixed:[],count:0,options:[]},
+  'Clérigo':{fixed:[],count:0,options:[]},
+  'Druida':{fixed:['Útiles de herborista'],count:0,options:[]},
+  'Explorador':{fixed:[],count:0,options:[]},
+  'Guerrero':{fixed:[],count:0,options:[]},
+  'Hechicero':{fixed:[],count:0,options:[]},
+  'Mago':{fixed:[],count:0,options:[]},
+  'Monje':{fixed:[],count:1,options:[...FEAT_ARTISAN_TOOLS,...FEAT_INSTRUMENTS]},
+  'Paladín':{fixed:[],count:0,options:[]},
+  'Pícaro':{fixed:['Herramientas de ladrón'],count:0,options:[]}
+};
+export const CLASS_ARMOR_PROFICIENCIES = {
+  'Bárbaro':'Armaduras ligeras y medias; escudos',
+  'Bardo':'Armaduras ligeras',
+  'Brujo':'Armaduras ligeras',
+  'Clérigo':'Armaduras ligeras y medias; escudos',
+  'Druida':'Armaduras ligeras y escudos',
+  'Explorador':'Armaduras ligeras y medias; escudos',
+  'Guerrero':'Todas las armaduras y escudos',
+  'Hechicero':'Ninguna',
+  'Mago':'Ninguna',
+  'Monje':'Ninguna',
+  'Paladín':'Todas las armaduras y escudos',
+  'Pícaro':'Armaduras ligeras'
+};
+export const CLASS_WEAPON_PROFICIENCIES = {
+  'Bárbaro':'Armas sencillas y marciales',
+  'Bardo':'Armas sencillas',
+  'Brujo':'Armas sencillas',
+  'Clérigo':'Armas sencillas',
+  'Druida':'Armas sencillas',
+  'Explorador':'Armas sencillas y marciales',
+  'Guerrero':'Armas sencillas y marciales',
+  'Hechicero':'Armas sencillas',
+  'Mago':'Armas sencillas',
+  'Monje':'Armas sencillas y armas marciales cuerpo a cuerpo ligeras',
+  'Paladín':'Armas sencillas y marciales',
+  'Pícaro':'Armas sencillas; armas marciales con propiedad ligera o sutil'
+};
+export const CLASS_SAVING_THROW_PROFICIENCIES = {
+  'Bárbaro':['Fuerza','Constitución'],
+  'Bardo':['Destreza','Carisma'],
+  'Brujo':['Sabiduría','Carisma'],
+  'Clérigo':['Sabiduría','Carisma'],
+  'Druida':['Inteligencia','Sabiduría'],
+  'Explorador':['Fuerza','Destreza'],
+  'Guerrero':['Fuerza','Constitución'],
+  'Hechicero':['Constitución','Carisma'],
+  'Mago':['Inteligencia','Sabiduría'],
+  'Monje':['Fuerza','Destreza'],
+  'Paladín':['Sabiduría','Carisma'],
+  'Pícaro':['Destreza','Inteligencia']
+};
