@@ -886,6 +886,41 @@ ensureFolders(state);renderCampaigns();
  .dice-canvas-wrap{width:clamp(54px,14vw,72px);height:clamp(54px,14vw,72px)}
  .dice-banner-info{min-width:112px;max-width:56%}
 }
+/* Tarjeta vertical para el resultado de la tirada. */
+.dice-overlay{
+ left:50%;right:auto;width:min(360px,calc(100vw - 28px));
+ padding:0;transform:translate(-50%,-50%);
+}
+.dice-overlay-inner{
+ width:100%;min-height:0;flex-direction:column;gap:8px;
+ padding:18px 20px 20px;border:1px solid #9272c7;border-radius:16px;
+ background:linear-gradient(160deg,#302541f7 0%,#171520fa 100%);
+ box-shadow:0 16px 48px #05040ccc;
+}
+.dice-banner-dice{
+ width:100%;max-width:100%;flex:none;overflow:visible;
+}
+.dice-stage{
+ width:100%;height:260px;min-height:260px;padding:0;
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;
+}
+.dice-3d-canvas{width:100%;height:100%}
+.dice-canvas-wrap{
+ width:clamp(110px,28vw,190px);height:clamp(110px,28vw,190px);
+}
+.dice-banner-info{
+ width:100%;max-width:100%;min-width:0;flex:none;text-align:center;
+ padding-top:8px;border-top:1px solid #ffffff20;
+}
+.dice-total{font-size:clamp(36px,7vw,54px)}
+.dice-breakdown{overflow-wrap:anywhere}
+@media(max-width:560px){
+ .dice-overlay{width:min(340px,calc(100vw - 24px))}
+ .dice-overlay-inner{gap:6px;padding:14px 14px 16px}
+ .dice-stage{height:220px;min-height:220px}
+ .dice-canvas-wrap{width:clamp(112px,38vw,160px);height:clamp(112px,38vw,160px)}
+ .dice-banner-info{min-width:0;max-width:100%}
+}
 </style><script>
 (function(){const key='dmstation-dice-log-v1';let last=null,frames=[];const E=id=>document.getElementById(id);
 function parse(raw){const t=String(raw||'').replace(/\s+/g,'').toLowerCase();if(!t)throw Error('Escribe una fórmula.');const parts=t.match(/[+-]?[^+-]+/g);if(!parts)throw Error('Fórmula no válida.');let ds=[],mod=0;for(const p of parts){const sign=p[0]==='-'?-1:1,term=p.replace(/^[+-]/,'');const m=term.match(/^(\d*)d(4|6|8|10|12|20|100)$/);if(m){const n=Number(m[1]||1),v=Number(m[2]);if(n<1||n>20)throw Error('Cada término admite 1–20 dados.');for(let i=0;i<n;i++)ds.push({sides:v,sign});}else if(/^\d+$/.test(term)){mod+=sign*Number(term);if(Math.abs(mod)>9999)throw Error('Modificador demasiado grande.');}else throw Error('Usa fórmulas como 2d6+3 o 1d20-1.');}if(!ds.length||ds.length>20)throw Error('La tirada debe contener 1–20 dados.');return {dice:ds,modifier:mod,formula:t};}
