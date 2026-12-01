@@ -459,7 +459,10 @@ function startObjectScaling(el,ref,event){
  const [li,ii]=ref.split(':').map(Number),item=scene().layers[li]?.items[ii];
  if(!item)return;
  const initial=Math.max(.1,Number(item.scale)||1),rect=el.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
- const startRadius=Math.max(24,Math.hypot(event.clientX-cx,event.clientY-cy));
+ const vx=event.clientX-cx,vy=event.clientY-cy,vectorLength=Math.hypot(vx,vy);
+ const ux=vectorLength>8?vx/vectorLength:1,uy=vectorLength>8?vy/vectorLength:0;
+ const sensitivity=Math.max(45,vectorLength);
+ const startX=event.clientX,startY=event.clientY;
  const badge=document.createElement('div');
  badge.className='workspace-scale-readout';
  badge.textContent=Math.round(initial*100)+'%';
@@ -467,7 +470,9 @@ function startObjectScaling(el,ref,event){
  document.body.appendChild(badge);
  el.setPointerCapture(event.pointerId);
  const update=ev=>{
-  const radius=Math.hypot(ev.clientX-cx,ev.clientY-cy),factor=Math.max(.1,Math.min(5,initial*radius/startRadius));
+  // El cambio de tamaño solo responde al desplazamiento proyectado sobre el eje inicial.
+  const projected=(ev.clientX-startX)*ux+(ev.clientY-startY)*uy;
+  const factor=Math.max(.1,Math.min(5,initial*(1+projected/sensitivity)));
   el.style.scale=String(factor);item.scale=Math.round(factor*1000)/1000;
   badge.textContent=Math.round(factor*100)+'%';
   badge.style.left=ev.clientX+'px';badge.style.top=ev.clientY+'px';
