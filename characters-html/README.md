@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 53 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 54 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -126,3 +126,15 @@ Pendiente:
 - El registro guardado del personaje incluye `startingEquipment` y `startingCurrencyGold`.
 - La aplicación Svelte original permanece intacta.
 - Pendiente: resolver las entradas ambiguas de paquetes, probar la creación completa en navegador y conectar estas entradas a la ficha/inventario definitivo.
+
+
+### Iteración 13 — 54 %
+- Se amplía la correspondencia entre los paquetes de clase/trasfondo y el catálogo de equipo.
+- Se reconocen correctamente cantidades plurales frecuentes: dagas, hachas de mano, jabalinas y bolsas.
+- Se convierten las cantidades de hojas de pergamino y frascos de aceite en cantidades de los objetos correspondientes.
+- Se normalizan flechas y virotes como munición, sin confundirlos con armas.
+- Se conservan variantes de libros y canalizadores en los datos de cada entrada para no perder el detalle elegido en el paquete.
+- Se intenta resolver instrumento musical, juego y herramientas de artesano mediante la elección correspondiente del personaje; si no existe una coincidencia exacta en el catálogo, la entrada continúa marcada para revisión.
+- Las entradas reconocidas conservan referencia al registro del catálogo, descripción, tipo y precio. Las no reconocidas no se convierten en objetos inventados.
+- La aplicación Svelte original permanece intacta.
+- Pendiente: completar las herramientas que no existen en el catálogo, verificar los paquetes de las 12 clases y 16 trasfondos con pruebas automatizadas, y conectar el equipo inicial al inventario editable.
