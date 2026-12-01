@@ -141,6 +141,65 @@ function renderAbilities() {
     (builder.abilityMethod==='roll'?'<p class="muted">Tira 4d6 y descarta el dado más bajo para cada característica. Puedes repetir una tirada antes de guardar.</p>':'')+
     '<h4>Aumentos de característica del trasfondo</h4>'+increases+'</section>';
 }
+let builderStep=0;
+const BUILDER_STEPS=['Concepto','Clase','Trasfondo','Especie','Características','Aumentos','Competencias','Equipo','Magia','Idiomas','Detalles','Revisión'];
+function builderStepForError(error){
+ const e=error.toLowerCase();
+ if(/nombre|concepto|apariencia|alineamiento|personalidad|ideal|vínculo|defecto/.test(e))return /nombre|concepto|apariencia/.test(e)?0:10;
+ if(/clase|maestría|especial|habilidad de clase|pericia|herramienta de clase/.test(e))return /habilidad de clase|pericia|herramienta de clase/.test(e)?6:1;
+ if(/trasfondo|dote del trasfondo|herramienta indicada/.test(e))return 2;
+ if(/especie|humano|elfo|linaje|dote adicional/.test(e))return 3;
+ if(/característica|puntuación|compra de puntos|arreglo estándar|dados/.test(e))return 4;
+ if(/aumentos/.test(e))return 5;
+ if(/equipo/.test(e))return 7;
+ if(/conjuro|truco|grimorio|magia/.test(e))return 8;
+ if(/idioma/.test(e))return 9;
+ return 11;
+}
+function builderStepSections(){
+ const sections=[...builderContent.querySelectorAll(':scope > .builder-section')];
+ const find=(name)=>sections.find(x=>x.querySelector('h3')?.textContent.trim()===name);
+ const identity=find('Identidad y apariencia'),cl=find('Clase'),sp=find('Especie'),bg=find('Trasfondo');
+ const ability=sections.find(x=>x.querySelector('h3')?.textContent.trim()==='Características');
+ const language=sections.find(x=>x.querySelector('h3')?.textContent.trim()==='Idiomas');
+ const equipment=sections.filter(x=>/Equipo inicial/.test(x.querySelector('h3')?.textContent||''));
+ const backgroundEquipment=sections.filter(x=>/Equipo del trasfondo/.test(x.querySelector('h3')?.textContent||''));
+ return {identity,cl,sp,bg,ability,language,equipment,backgroundEquipment};
+}
+function renderBuilderNavigation(){
+ const nav=document.createElement('div');nav.className='builder-wizard';
+ nav.innerHTML='<div class="builder-wizard-meta"><strong>Paso '+(builderStep+1)+' de 12</strong><span>'+BUILDER_STEPS[builderStep]+'</span></div><div class="builder-wizard-track">'+BUILDER_STEPS.map((name,i)=>'<button type="button" data-step="'+i+'" '+(i>builderStep?'disabled':'')+' class="'+(i===builderStep?'current':i<builderStep?'done':'')+'"><b>'+(i+1)+'</b><small>'+name+'</small></button>').join('')+'</div>';
+ builderContent.prepend(nav);
+ nav.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{const target=Number(button.dataset.step);if(target<=builderStep){builderStep=target;renderBuilder();}}));
+}
+function setBuilderStepVisibility(){
+ const groups=builderStepSections();
+ const show=(el)=>{if(el)el.hidden=false;};
+ const hide=(el)=>{if(el)el.hidden=true;};
+ Object.values(groups).flat().filter(Boolean).forEach(hide);
+ if(builderStep===0)show(groups.identity);
+ if(builderStep===1||builderStep===6||builderStep===8)show(groups.cl);
+ if(builderStep===2)show(groups.bg);
+ if(builderStep===3)show(groups.sp);
+ if(builderStep===4||builderStep===5)show(groups.ability);
+ if(builderStep===7){groups.equipment.forEach(show);groups.backgroundEquipment.forEach(show);}
+ if(builderStep===9)show(groups.language);
+ if(builderStep===10)show(groups.identity);
+ if(builderStep===11){
+  const summary=document.createElement('section');summary.className='builder-section builder-review';
+  summary.innerHTML='<h3>Revisión del personaje</h3><p><strong>'+esc(builder.name||'Sin nombre')+'</strong> · '+esc(builder.className)+' · '+esc(builder.species)+' · '+esc(builder.background)+'</p><p>Características: '+ABILITIES.map(a=>a+' '+builder.abilities[a]).join(' · ')+'</p><p>Equipo inicial: '+esc(getSelectedStartingEquipment().items.map(x=>x.name).join(', ')||'Pendiente')+'</p><p>Revisa las elecciones y crea el personaje para validar todos los requisitos.</p>';
+  builderContent.append(summary);
+ }
+}
+function builderWizardNext(){
+ if(builderStep===11){
+  const {errors}=validateBuilder();
+  if(errors.length){builderStep=builderStepForError(errors[0]);message.textContent=errors.join(' ');message.classList.add('error');renderBuilder();return;}
+  form.requestSubmit();return;
+ }
+ builderStep=Math.min(11,builderStep+1);message.textContent='';message.classList.remove('error');renderBuilder();saveBuilderDraft();
+}
+
 function renderBuilder() {
   const bg=BACKGROUNDS[builder.background], speciesOptions=SPECIES_CHOICES[builder.species]||[], cls=CLASS_SKILLS[builder.className];
   const speciesSkillOptions=builder.species==='Elfo'?['Percepción','Perspicacia','Supervivencia']:builder.species==='Humano'?STANDARD_SKILLS:[];
@@ -197,6 +256,13 @@ function renderBuilder() {
     '<div class="form-actions"><button type="button" class="secondary" data-generate-background>Generar personalidad, ideal, vínculo y defecto</button></div>'+
     '<div class="field-grid"><label>Rasgos de personalidad<textarea name="personality" rows="3">'+esc(builder.personality)+'</textarea></label><label>Ideal<textarea name="ideals" rows="2">'+esc(builder.ideals)+'</textarea></label><label>Vínculo<textarea name="bonds" rows="2">'+esc(builder.bonds)+'</textarea></label><label>Defecto<textarea name="flaws" rows="2">'+esc(builder.flaws)+'</textarea></label></div>'+
     '</section>'+backgroundEquipmentMarkup+languagesMarkup+startingItemsMarkup+renderAbilities();
+  renderBuilderNavigation();
+  setBuilderStepVisibility();
+  const actions=document.createElement('div');actions.className='builder-wizard-actions';
+  actions.innerHTML=(builderStep>0?'<button type="button" class="secondary" data-wizard-back>Anterior</button>':'<span></span>')+'<button type="button" class="primary" data-wizard-next>'+(builderStep===11?'Crear personaje':'Siguiente')+'</button>';
+  builderContent.append(actions);
+  actions.querySelector('[data-wizard-back]')?.addEventListener('click',()=>{builderStep=Math.max(0,builderStep-1);renderBuilder();});
+  actions.querySelector('[data-wizard-next]')?.addEventListener('click',builderWizardNext);
   builderContent.querySelectorAll('select,input:not([type=file]),textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));
   builderContent.querySelector('[data-generate-background]')?.addEventListener('click',()=>{const generated=getBackgroundCharacteristics(builder.background,builder.alignment);if(generated)Object.assign(builder,generated);renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-clear-portrait]')?.addEventListener('click',()=>{builder.portrait='';renderBuilder();saveBuilderDraft();});
@@ -336,7 +402,7 @@ form.addEventListener('submit',async event=>{
   for(const key of ['concept','appearance','personality','ideals','bonds','flaws','age','height']) builder[key]=String(data.get(key)||'').trim();
   builder.alignment=String(data.get('alignment')||builder.alignment);
   const {errors,adjusted}=validateBuilder();
-  if(errors.length){message.textContent=errors.join(' ');message.classList.add('error');return;}
+  if(errors.length){builderStep=builderStepForError(errors[0]);message.textContent=errors.join(' ');message.classList.add('error');renderBuilder();return;}
   const bg=BACKGROUNDS[builder.background];
   const record={
     name:builder.name,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
