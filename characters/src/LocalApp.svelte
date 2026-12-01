@@ -23,7 +23,12 @@
     sheet = JSON.parse(JSON.stringify(character)) as RawSheet;
     playerCreating = false; demoPreview = false; builderPreview = null; libraryView = false;
   }
-  if (typeof window !== 'undefined') window.addEventListener('message', async (event) => {\n    if (event.origin === window.location.origin && event.source === window.parent && event.data?.type === 'dm-station:scene-context' && event.data.sceneId && event.data.campaignId) {\n      const next = { sceneId: String(event.data.sceneId), campaignId: String(event.data.campaignId) };\n      if (activeSceneContext?.sceneId !== next.sceneId || activeSceneContext?.campaignId !== next.campaignId) { activeSceneContext = next; await refreshCharacterLibrary(); if (libraryView) sheet = null; }\n      return;\n    }
+  if (typeof window !== 'undefined') window.addEventListener('message', async (event) => {
+    if (event.origin === window.location.origin && event.source === window.parent && event.data?.type === 'dm-station:scene-context' && event.data.sceneId && event.data.campaignId) {
+      const next = { sceneId: String(event.data.sceneId), campaignId: String(event.data.campaignId) };
+      if (activeSceneContext?.sceneId !== next.sceneId || activeSceneContext?.campaignId !== next.campaignId) { activeSceneContext = next; await refreshCharacterLibrary(); if (libraryView) sheet = null; }
+      return;
+    }
     if (event.origin !== window.location.origin || event.data?.type !== 'dm-station:open-character' || !event.data.id) return;
     await refreshCharacterLibrary();
     const character = characterLibrary.find(item => String(item.id) === String(event.data.id));
@@ -40,7 +45,10 @@
     await CharacterStorage.remove(character.id); await refreshCharacterLibrary();
   }
 
-  let activeSceneContext: { sceneId: string; campaignId: string } | null = null;\n  async function listCharactersForCurrentScene() { return await CharacterStorage.list(activeSceneContext || {}) as RawSheet[]; }\n  async function saveCharacterForCurrentScene(character: RawSheet) { return await CharacterStorage.save({ ...character, ...(activeSceneContext || {}) }); }\n  let characterStorageReady = false;
+  let activeSceneContext: { sceneId: string; campaignId: string } | null = null;
+  async function listCharactersForCurrentScene() { return await CharacterStorage.list(activeSceneContext || {}) as RawSheet[]; }
+  async function saveCharacterForCurrentScene(character: RawSheet) { return await CharacterStorage.save({ ...character, ...(activeSceneContext || {}) }); }
+  let characterStorageReady = false;
   let importOpen = false;
   let notice = '';
   let activeTab = 'Todas';
