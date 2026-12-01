@@ -1048,6 +1048,46 @@ ensureFolders(state);renderCampaigns();
  .stage-tools .quick-roll-bonus output{min-width:18px;font-size:9px}
 }
 </style>
+
+<style id="quick-dice-strip-toolbar">
+/* Franja horizontal baja, con todos los controles en una sola línea. */
+.stage-tools{
+ width:min(390px,calc(100% - 24px));
+ max-width:390px;
+ padding:4px 9px;
+ border-radius:999px;
+}
+.stage-tools .quick-dice-dock{display:flex;align-items:center;gap:7px}
+.stage-tools .quick-die{display:flex;flex-direction:row;align-items:center;gap:3px;min-width:0}
+.stage-tools .quick-die-roll{width:30px;height:30px;padding:2px}
+.stage-tools .die-icon{width:24px;height:24px;font-size:9px}
+.stage-tools .quick-die-caption{font-size:6px!important;letter-spacing:.4px}
+.stage-tools .quick-roll-controls{
+ display:flex;flex-direction:row;align-items:center;gap:7px;
+ width:auto;min-width:0;
+}
+.stage-tools .quick-roll-modes{display:flex;align-items:center;gap:3px}
+.stage-tools .quick-roll-modes button{
+ width:auto;min-width:0;padding:5px 6px;font-size:8px;line-height:1;
+}
+.stage-tools .quick-roll-bonus{display:flex;align-items:center;gap:3px;font-size:8px;white-space:nowrap}
+.stage-tools .quick-roll-bonus span{display:none}
+.stage-tools .quick-roll-bonus button{width:19px;height:19px;font-size:12px}
+.stage-tools .quick-roll-bonus output{min-width:19px;font-size:9px}
+@media(max-width:650px){
+ .stage-tools{width:calc(100% - 20px);max-width:360px;padding:3px 6px}
+ .stage-tools .quick-dice-dock{gap:5px}
+ .stage-tools .quick-die{gap:2px}
+ .stage-tools .quick-die-roll{width:27px;height:27px}
+ .stage-tools .die-icon{width:21px;height:21px;font-size:8px}
+ .stage-tools .quick-roll-controls{gap:4px}
+ .stage-tools .quick-roll-modes{gap:2px}
+ .stage-tools .quick-roll-modes button{padding:4px 4px;font-size:7px}
+ .stage-tools .quick-roll-bonus{gap:2px}
+ .stage-tools .quick-roll-bonus button{width:17px;height:17px;font-size:10px}
+ .stage-tools .quick-roll-bonus output{min-width:17px;font-size:8px}
+}
+</style>
 <script>
 (function(){const key='dmstation-dice-log-v1';let last=null,frames=[];const E=id=>document.getElementById(id);
 function parse(raw){const t=String(raw||'').replace(/\s+/g,'').toLowerCase();if(!t)throw Error('Escribe una fórmula.');const parts=t.match(/[+-]?[^+-]+/g);if(!parts)throw Error('Fórmula no válida.');let ds=[],mod=0;for(const p of parts){const sign=p[0]==='-'?-1:1,term=p.replace(/^[+-]/,'');const m=term.match(/^(\d*)d(4|6|8|10|12|20|100)$/);if(m){const n=Number(m[1]||1),v=Number(m[2]);if(n<1||n>20)throw Error('Cada término admite 1–20 dados.');for(let i=0;i<n;i++)ds.push({sides:v,sign});}else if(/^\d+$/.test(term)){mod+=sign*Number(term);if(Math.abs(mod)>9999)throw Error('Modificador demasiado grande.');}else throw Error('Usa fórmulas como 2d6+3 o 1d20-1.');}if(!ds.length||ds.length>20)throw Error('La tirada debe contener 1–20 dados.');return {dice:ds,modifier:mod,formula:t};}
