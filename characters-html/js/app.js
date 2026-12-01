@@ -30,12 +30,12 @@ function resolveStartingItem(rawName,selectedTools=[]){
  const clean=raw.replace(/^(un|una|el|la|los|las|unos|unas)\\s+/i,'').trim();
  const normalized=normalizeEquipmentName(clean);
  const aliases={
-  'dagas':'Daga','hachas de mano':'Hacha de mano','jabalinas':'Jabalina','bolsas':'Bolsa','disfraces':'Disfraz','disfraces':'Disfraz',
+  'dagas':'Daga','hachas de mano':'Hacha de mano','jabalinas':'Jabalina','bolsas':'Bolsa','disfraces':'Disfraz',
   'flechas':'Munición','virotes':'Munición','hojas de pergamino':'Pergamino','frascos de aceite':'Aceite',
   'instrumento musical':'Instrumento musical','juego elegido':'Juego','juego a eleccion':'Juego',
   'herramientas de artesano elegidas':'Herramientas de artesano',
   'herramientas de artesano o instrumento musical elegido':'Herramientas de artesano',
-  'libro de conocimiento oculto':'Libro','libro de historia':'Libro','libro de filosofia':'Libro','libro de oraciones':'Libro','libro de conjuros':'Libro','libro de oraciones':'Libro',
+  'libro de conocimiento oculto':'Libro','libro de historia':'Libro','libro de filosofia':'Libro','libro de oraciones':'Libro','libro de conjuros':'Libro',
   'canalizador arcano orbe':'Canalizador arcano','canalizador arcano cristal':'Canalizador arcano',
   'canalizador arcano baston':'Canalizador arcano','canalizador druidico baston':'Canalizador druídico',
   'canalizador druidico rama de muerdago':'Canalizador druídico','cuerno':'Cuerno (instrumento musical)'
