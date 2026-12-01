@@ -1,5 +1,5 @@
 import { CharacterStorageHTML } from './storage.js';
-import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS, SPECIES_RULES, SPECIES_SIZES, MAGIC_ABILITIES, ORIGIN_FEATS, FEAT_SKILLS, FEAT_ARTISAN_TOOLS, FEAT_INSTRUMENTS, FEAT_GEAR_CHOICES, CLASS_SPECIALS, CLASS_EQUIPMENT, WEAPON_MASTERY_OPTIONS, CLASS_TOOL_RULES, CLASS_ARMOR_PROFICIENCIES, CLASS_WEAPON_PROFICIENCIES, CLASS_SAVING_THROW_PROFICIENCIES, CLASS_SPELL_LISTS, CLASS_SPELL_COUNTS, WARLOCK_TOME_RITUALS, BUILDER_LANGUAGES, STANDARD_LANGUAGES, BACKGROUND_EQUIPMENT } from './builder-data.js';
+import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS, SPECIES_RULES, SPECIES_SIZES, MAGIC_ABILITIES, ORIGIN_FEATS, FEAT_SKILLS, FEAT_ARTISAN_TOOLS, FEAT_INSTRUMENTS, FEAT_GEAR_CHOICES, CLASS_SPECIALS, CLASS_EQUIPMENT, WEAPON_MASTERY_OPTIONS, CLASS_TOOL_RULES, CLASS_ARMOR_PROFICIENCIES, CLASS_WEAPON_PROFICIENCIES, CLASS_SAVING_THROW_PROFICIENCIES, CLASS_SPELL_LISTS, CLASS_SPELL_COUNTS, SUGGESTED_CLASS_SPELLS, WARLOCK_TOME_RITUALS, BUILDER_LANGUAGES, STANDARD_LANGUAGES, BACKGROUND_EQUIPMENT } from './builder-data.js';
 import { getBackgroundCharacteristics } from './background-characteristics.js';
 
 const views = ['library','builder','progress'];
@@ -12,7 +12,7 @@ const freshBuilder = () => ({
   className:'Guerrero', background:'Soldado', backgroundToolChoice:'', backgroundEquipmentChoice:'A', languages:[], abilityMethod:'standard',
   abilities:{Fuerza:15,Destreza:14,Constitución:13,Inteligencia:12,Sabiduría:10,Carisma:8},
   increaseMode:'two', increaseA:'Fuerza', increaseB:'Destreza', increaseC:'Constitución',
-  classSkills:[], classToolsChoices:[], classExpertise:[], backgroundFeatChoices:[], speciesFeatChoices:[], backgroundMagic:{cantrips:[],spell:'',ability:'Inteligencia'}, speciesMagic:{cantrips:[],spell:'',ability:'Inteligencia'}, classCantrips:[], classSpells:[], wizardSpellbook:[], warlockTomeCantrips:[], warlockTomeRituals:[], rogueLanguage:'', classSpecialChoice:'', classEquipmentChoice:'A', weaponMasteries:[], level:1, alignment:'Neutral', concept:''
+  classSkills:[], classToolsChoices:[], classExpertise:[], backgroundFeatChoices:[], speciesFeatChoices:[], backgroundMagic:{cantrips:[],spell:'',ability:'Inteligencia'}, speciesMagic:{cantrips:[],spell:'',ability:'Inteligencia'}, classSpellSelectionMode:'manual', classCantrips:[], classSpells:[], wizardSpellbook:[], warlockTomeCantrips:[], warlockTomeRituals:[], rogueLanguage:'', classSpecialChoice:'', classEquipmentChoice:'A', weaponMasteries:[], level:1, alignment:'Neutral', concept:''
 });
 let builder = freshBuilder();
 let rolled = {};
@@ -101,7 +101,7 @@ function renderBuilder() {
   const wizardBookMarkup=builder.className==='Mago'?checkboxGroup('wizardSpellbook','Libro de conjuros: elige 6',spellList.level1,builder.wizardSpellbook,spellCounts.spellbook):'';
   const classSpellOptions=builder.className==='Mago'?builder.wizardSpellbook:spellList?.level1||[];
   const classSpellsMarkup=spellCounts&&spellCounts.spells?checkboxGroup('classSpells',builder.className==='Mago'?'Conjuros preparados (elige 4 del libro)':'Conjuros de nivel 1',classSpellOptions,builder.classSpells,spellCounts.spells):'';
-  const classSpellMarkup=spellCounts?'<div class="builder-subsection"><h4>Magia inicial</h4>'+classCantripsMarkup+wizardBookMarkup+classSpellsMarkup+'</div>':'';
+  const classSpellModeMarkup=spellCounts?'<div class="builder-subsection"><h4>Selección de magia</h4><p class="muted">Puedes elegir cada conjuro manualmente o cargar una propuesta inicial editable.</p><label class="check-option"><input type="radio" name="classSpellSelectionMode" value="manual" '+(builder.classSpellSelectionMode==='manual'?'checked':'')+'> Elegir manualmente</label><label class="check-option"><input type="radio" name="classSpellSelectionMode" value="suggested" '+(builder.classSpellSelectionMode==='suggested'?'checked':'')+'> Usar selección sugerida</label></div>':'';\n  const classSpellMarkup=spellCounts?'<div class="builder-subsection"><h4>Magia inicial</h4>'+classSpellModeMarkup+classCantripsMarkup+wizardBookMarkup+classSpellsMarkup+'</div>':'';
   const allClassCantrips=[...new Set(Object.values(CLASS_SPELL_LISTS).flatMap(x=>x.cantrips))].sort();
   const warlockTomeMarkup=builder.className==='Brujo'&&builder.classSpecialChoice==='Pacto del grimorio'?'<div class="builder-subsection"><p class="muted">Libro de las sombras: elige tres trucos y dos conjuros de nivel 1 con la etiqueta Ritual.</p>'+checkboxGroup('warlockTomeCantrips','Trucos del grimorio',allClassCantrips,builder.warlockTomeCantrips,3)+checkboxGroup('warlockTomeRituals','Conjuros rituales',WARLOCK_TOME_RITUALS,builder.warlockTomeRituals,2)+'</div>':'';
   const rogueLanguageMarkup='';
@@ -153,7 +153,7 @@ function featChoicesFor(feat){if(feat==='Habilidoso')return [...FEAT_SKILLS,...F
 function featBlocked(source){const bg=BACKGROUNDS[builder.background];return source==='background'?[...bg.skills,builder.speciesSkill,...builder.speciesFeatChoices,...builder.classSkills]:[...bg.skills,builder.speciesSkill,...builder.backgroundFeatChoices,...builder.classSkills];}
 function handleBuilderChange(event) {
   const el=event.target;
-  if(['classCantrips','classSpells','wizardSpellbook','warlockTomeCantrips','warlockTomeRituals','languages'].includes(el.name)) {
+  if(el.name==='classSpellSelectionMode') {\n    builder.classSpellSelectionMode=el.value;\n    if(el.value==='suggested') applySuggestedClassSpells();\n  } else if(['classCantrips','classSpells','wizardSpellbook','warlockTomeCantrips','warlockTomeRituals','languages'].includes(el.name)) {
     builder[el.name]=[...builderContent.querySelectorAll('input[name="'+el.name+'"]:checked')].map(x=>x.value);
     const count=el.name==='classCantrips'?(CLASS_SPELL_COUNTS[builder.className]?.cantrips||0):el.name==='classSpells'?(CLASS_SPELL_COUNTS[builder.className]?.spells||0):el.name==='wizardSpellbook'?(CLASS_SPELL_COUNTS[builder.className]?.spellbook||0):el.name==='warlockTomeCantrips'?3:el.name==='languages'?2:2;
     builder[el.name]=builder[el.name].slice(0,count);
@@ -185,7 +185,7 @@ function handleBuilderChange(event) {
     if(el.value==='pointBuy') builder.abilities=Object.fromEntries(ABILITIES.map(a=>[a,8]));
     if(el.value==='roll') builder.abilities=Object.fromEntries(ABILITIES.map(a=>[a,0]));
   } else if(el.name==='className') {
-    builder.className=el.value;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.classCantrips=[];builder.classSpells=[];builder.wizardSpellbook=[];builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];builder.rogueLanguage='';builder.weaponMasteries=[];builder.classSpecialChoice=(CLASS_SPECIALS[el.value]?.options||[]).length===1?CLASS_SPECIALS[el.value].options[0]:'';builder.classEquipmentChoice='A';if(builder.abilityMethod==='standard')applyStandard();
+    builder.className=el.value;builder.classSpellSelectionMode='manual';builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.classCantrips=[];builder.classSpells=[];builder.wizardSpellbook=[];builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];builder.rogueLanguage='';builder.weaponMasteries=[];builder.classSpecialChoice=(CLASS_SPECIALS[el.value]?.options||[]).length===1?CLASS_SPECIALS[el.value].options[0]:'';builder.classEquipmentChoice='A';if(builder.abilityMethod==='standard')applyStandard();
   } else if(el.name==='background') {
     builder.background=el.value;builder.backgroundMagic={cantrips:[],spell:'',ability:'Inteligencia'};builder.classSkills=builder.classSkills.filter(skill=>!BACKGROUNDS[el.value].skills.includes(skill));builder.classToolsChoices=[];builder.classExpertise=[];builder.backgroundFeatChoices=[];builder.speciesFeatChoices=[];builder.backgroundToolChoice='';builder.increaseA=BACKGROUNDS[el.value].abilities[0];builder.increaseB=BACKGROUNDS[el.value].abilities[1];builder.increaseC=BACKGROUNDS[el.value].abilities[2];
   } else if(el.name==='species') {
@@ -194,10 +194,19 @@ function handleBuilderChange(event) {
     builder.increaseMode=el.value;const allowed=BACKGROUNDS[builder.background].abilities;builder.increaseA=allowed[0];builder.increaseB=allowed[1];builder.increaseC=allowed[2];
   } else if(el.name==='speciesSkill') {
     builder.speciesSkill=el.value;builder.classSkills=builder.classSkills.filter(skill=>skill!==el.value);
-  } else if(el.name) {builder[el.name]=el.type==='number'?Number(el.value):el.value;if(el.name==='speciesExtraFeat'){builder.speciesFeatChoices=[];builder.speciesMagic={cantrips:[],spell:'',ability:'Inteligencia'};}if(el.name==='classSpecialChoice'){builder.classSpecialChoice=el.value;if(el.value!=='Pacto del grimorio'){builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];}}if(el.name==='rogueLanguage')builder.rogueLanguage=el.value;
+  } else if(el.name) {builder[el.name]=el.type==='number'?Number(el.value):el.value;if(el.name==='speciesExtraFeat'){builder.speciesFeatChoices=[];builder.speciesMagic={cantrips:[],spell:'',ability:'Inteligencia'};}if(el.name==='classSpecialChoice'){builder.classSpecialChoice=el.value;if(builder.classSpellSelectionMode==='suggested')applySuggestedClassSpells();if(el.value!=='Pacto del grimorio'){builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];}}if(el.name==='rogueLanguage')builder.rogueLanguage=el.value;
   if(el.name==='backgroundEquipmentChoice')builder.backgroundEquipmentChoice=el.value;
   if(el.name==='classEquipmentChoice')builder.classEquipmentChoice=el.value;}
   message.textContent='';renderBuilder();saveBuilderDraft();
+}
+function applySuggestedClassSpells() {
+  const suggested=SUGGESTED_CLASS_SPELLS[builder.className];
+  if(!suggested)return;
+  const extra=(builder.className==='Clérigo'&&builder.classSpecialChoice==='Taumaturgo')||(builder.className==='Druida'&&builder.classSpecialChoice==='Naturalista');
+  builder.classCantrips=[...suggested.cantrips];
+  if(extra&&suggested.extraCantrip&&!builder.classCantrips.includes(suggested.extraCantrip))builder.classCantrips.push(suggested.extraCantrip);
+  builder.classSpells=[...suggested.spells];
+  builder.wizardSpellbook=builder.className==='Mago'?[...(suggested.spellbook||[])]:[];
 }
 function applyStandard() {
   const priority=PRIORITY[builder.className]||PRIORITY.Guerrero;
@@ -266,7 +275,7 @@ form.addEventListener('submit',async event=>{
     name:builder.name,player:builder.player,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
     speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
     classToolsChoices:builder.classToolsChoices,classExpertise:builder.classExpertise,
-    classCantrips:builder.classCantrips,classSpells:builder.classSpells,wizardSpellbook:builder.wizardSpellbook,
+    classSpellSelectionMode:builder.classSpellSelectionMode,classCantrips:builder.classCantrips,classSpells:builder.classSpells,wizardSpellbook:builder.wizardSpellbook,
     warlockTomeCantrips:builder.warlockTomeCantrips,warlockTomeRituals:builder.warlockTomeRituals,rogueLanguage:builder.rogueLanguage,languages:builder.languages,backgroundEquipmentChoice:builder.backgroundEquipmentChoice,backgroundEquipment:builder.backgroundEquipmentChoice==='B'?'50 po':(BACKGROUND_EQUIPMENT[builder.background]||''),
     backgroundMagic:builder.backgroundMagic,speciesMagic:builder.species==='Humano'?builder.speciesMagic:null,
     toolProficiencies:[...new Set([...(CLASS_TOOL_RULES[builder.className]?.fixed||[]),...builder.classToolsChoices,...builder.backgroundFeatChoices.filter(x=>FEAT_GEAR_CHOICES.includes(x)),...(builder.species==='Humano'?builder.speciesFeatChoices.filter(x=>FEAT_GEAR_CHOICES.includes(x)):[]),backgroundNeedsTool(builder.background)?builder.backgroundToolChoice:bg.tool].filter(x=>FEAT_GEAR_CHOICES.includes(x)))],
