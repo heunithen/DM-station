@@ -129,7 +129,7 @@ let d20ModelPromise = null;
 async function makeD20Die() {
   if (!d20ModelPromise) {
     const loader = new GLTFLoader();
-    const modelUrl = new URL('./dungeons__dragons_d20_die.glb', import.meta.url).href;
+    const modelUrl = new URL('./D20%20dorado.glb', import.meta.url).href;
     d20ModelPromise = loader.loadAsync(modelUrl).then(gltf => gltf.scene).catch(error => {
       d20ModelPromise = null;
       throw error;
