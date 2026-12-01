@@ -294,7 +294,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="stage-wrap"><div class="stage" id="stage" data-scene="Escena inicial">
    <div class="stage-world" id="stageWorld"><div class="stage-art" id="stageBackground" data-background="true"></div>
    </div><div id="sceneElements"></div>
-   <div class="stage-tools"><div class="quick-dice-dock" id="quickDiceDock" aria-label="Lanzador rápido de d20"><div class="quick-die" data-quick-die="20"><button class="quick-die-roll" data-quick-roll="20" title="Lanzar d20" aria-label="Lanzar d20"><span class="die-icon die-d20" data-die-preview="20">20</span></button><small class="quick-die-caption">LANZAR</small></div><div class="quick-roll-controls"><div class="quick-roll-modes" role="group" aria-label="Modo de tirada"><button type="button" data-quick-mode="normal" class="active" aria-pressed="true">Normal</button><button type="button" data-quick-mode="advantage" aria-pressed="false">Ventaja</button><button type="button" data-quick-mode="disadvantage" aria-pressed="false">Desventaja</button></div><div class="quick-roll-bonus"><span>Bonificador</span><button type="button" data-quick-bonus="-1" aria-label="Restar bonificador">−</button><output id="quickDiceBonus">+0</output><button type="button" data-quick-bonus="1" aria-label="Sumar bonificador">+</button></div><label class="quick-roll-cd" title="Clase de dificultad">CD <input id="quickDiceCD" type="number" min="0" max="999" step="1" value="0" aria-label="Clase de dificultad"></label></div></div></div>
+   <div class="stage-tools"><div class="quick-dice-dock" id="quickDiceDock" aria-label="Lanzador rápido de d20"><div class="quick-die" data-quick-die="20"><button class="quick-die-roll" data-quick-roll="20" title="Lanzar dados" aria-label="Lanzar dados"><img class="quick-die-roll-icon" src="./assets/d20icon.webp" alt="">Lanzar dados</button></div><div class="quick-roll-controls"><div class="quick-roll-modes" role="group" aria-label="Modo de tirada"><button type="button" data-quick-mode="normal" class="active" aria-pressed="true">Normal</button><button type="button" data-quick-mode="advantage" aria-pressed="false">Ventaja</button><button type="button" data-quick-mode="disadvantage" aria-pressed="false">Desventaja</button></div><div class="quick-roll-bonus"><span>Bonificador</span><button type="button" data-quick-bonus="-1" aria-label="Restar bonificador">−</button><output id="quickDiceBonus">+0</output><button type="button" data-quick-bonus="1" aria-label="Sumar bonificador">+</button></div><label class="quick-roll-cd" title="Clase de dificultad">CD <input id="quickDiceCD" type="number" min="0" max="999" step="1" value="0" aria-label="Clase de dificultad"></label></div></div></div>
   </div></div>
   
  </section>
@@ -1070,6 +1070,24 @@ ensureFolders(state);renderCampaigns();
 .quick-roll-bonus button{width:27px;height:25px;padding:0;font-size:16px;line-height:1}
 .quick-roll-bonus output{min-width:28px;text-align:center;color:#e8c16d;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.stage-tools{left:50%;right:auto;bottom:8px;transform:translateX(-50%);padding:6px 8px;gap:8px}.quick-dice-dock{gap:8px}.quick-die{min-width:46px}.stage-tools .quick-die-roll{width:46px;height:46px}.stage-tools .die-icon{width:36px;height:36px}.quick-roll-controls{min-width:0}.quick-roll-modes button{padding:6px 5px;font-size:9px}.quick-roll-bonus{gap:5px}.quick-roll-bonus button{width:25px;height:24px}}
+</style>
+<style id="quick-dice-launch-button">
+/* El botón del lanzador flotante utiliza el mismo icono y composición que «Lanzar dados». */
+.stage-tools .quick-die{min-width:0}
+.stage-tools .quick-die-roll{
+ width:auto;height:auto;min-height:34px;padding:5px 9px;
+ display:flex;align-items:center;justify-content:center;gap:7px;
+ border:1px solid #c99b3b;border-radius:7px;
+ background:linear-gradient(180deg,#493b27,#29221b);
+ color:#f3e5c5;font-size:11px;font-weight:700;white-space:nowrap;
+ box-shadow:0 3px 10px #08081066;
+}
+.stage-tools .quick-die-roll-icon{width:23px;height:23px;object-fit:contain;flex:0 0 23px;display:block}
+.stage-tools .quick-die-roll:hover{background:linear-gradient(180deg,#5a482e,#35291d);filter:brightness(1.08)}
+@media(max-width:650px){
+ .stage-tools .quick-die-roll{min-height:30px;padding:3px 6px;gap:5px;font-size:10px}
+ .stage-tools .quick-die-roll-icon{width:23px;height:23px;flex-basis:23px}
+}
 </style>
 <style id="quick-dice-compact-toolbar">
 /* Barra compacta: conserva todos los controles sin ocupar tanto escenario. */
