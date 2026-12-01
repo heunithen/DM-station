@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 51 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 53 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -115,3 +115,14 @@ Pendiente:
 - Se guarda el método de selección junto con los conjuros elegidos.
 - La aplicación Svelte original permanece intacta.
 - Pendiente: validar el flujo completo en navegador y continuar con las aptitudes especiales de clase y el inventario inicial estructurado.
+
+
+### Iteración 12 — 53 %
+- Se carga el catálogo original de equipo en el constructor HTML.
+- Los paquetes iniciales elegidos para clase y trasfondo se desglosan en entradas individuales, con cantidades y procedencia.
+- Los nombres identificados se vinculan a los registros del catálogo, conservando su nombre, tipo, descripción y precio para futuras etapas de inventario.
+- Se separa el oro incluido en los paquetes del listado de objetos.
+- Las entradas que no coinciden con el catálogo quedan marcadas para revisión, en lugar de asignarles un objeto incorrecto.
+- El registro guardado del personaje incluye `startingEquipment` y `startingCurrencyGold`.
+- La aplicación Svelte original permanece intacta.
+- Pendiente: resolver las entradas ambiguas de paquetes, probar la creación completa en navegador y conectar estas entradas a la ficha/inventario definitivo.
