@@ -178,12 +178,16 @@ Pendiente:
 - No se ha realizado todavía una prueba funcional completa en navegador.
 
 
-### Iteración 16 — 59 %
+### Iteración 17 — 61 %
+- Se integra el cálculo de ataques de las armas equipadas en la ficha HTML, tomando los perfiles y la lógica de competencia de la aplicación Svelte original.
 - Se incorporan estados persistentes para armas equipadas, armadura equipada y escudo equipado.
 - Se permite equipar y desequipar varias armas, una armadura y un escudo, siguiendo el modelo de inventario de la versión Svelte.
 - Al retirar un objeto equipado, su estado de equipo también se limpia.
 - La ficha muestra una estimación de clase de armadura usando la CA base de la armadura del catálogo, el límite de Destreza y el bonificador de escudo (+2).
 - La primera armadura inicial identificada se establece como equipada, siguiendo el comportamiento de la versión Svelte.
 - El estado de equipamiento se conserva en IndexedDB junto con el inventario.
-- La estimación de CA se identifica expresamente como parcial: aún no aplica defensas especiales de clase, especie, dotes ni efectos mágicos. Las armas equipadas se enumeran, pero todavía no se incorporan a los ataques calculados de la ficha.
+- La estimación de CA se identifica expresamente como parcial: aún no aplica defensas especiales de clase, especie, dotes ni efectos mágicos.
+- Las armas equipadas generan un resumen de ataque y daño basado en los perfiles de armas de la versión Svelte: característica aplicable (Fuerza, Destreza o la mayor entre ambas para armas sutiles), bonificador por competencia cuando corresponde, tipo de daño, alcance y propiedades.
+- Se marca si el personaje carece de competencia con el arma y si tiene elegida su maestría. La maestría se muestra como referencia y todavía no aplica sus efectos particulares.
+- Los perfiles no contemplados por la tabla de armas original se identifican como pendientes, sin inventar valores.
 - La aplicación Svelte original permanece intacta. No se ha realizado una prueba funcional completa en navegador.
