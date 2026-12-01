@@ -559,7 +559,7 @@ $('#stage').addEventListener('pointerdown',e=>{
  if(e.button!==0||e.target.closest('.stage-tools,.canvas-note,.token,.character-mini-card,.canvas-image,button'))return;
  cameraDrag={x:e.clientX,y:e.clientY,cx:scene().viewport.x,cy:scene().viewport.y,id:e.pointerId};
  $('#stage').setPointerCapture(e.pointerId);
-});
+},true);
 $('#stage').addEventListener('pointermove',e=>{if(!cameraDrag||cameraDrag.id!==e.pointerId)return;const z=scene().viewport.zoom||1;scene().viewport.x=cameraDrag.cx-(e.clientX-cameraDrag.x)/z;scene().viewport.y=cameraDrag.cy-(e.clientY-cameraDrag.y)/z;applySceneCamera()});
 $('#stage').addEventListener('pointerup',e=>{if(!cameraDrag||cameraDrag.id!==e.pointerId)return;cameraDrag=null;saveCamera()});
 $('#stage').addEventListener('pointercancel',()=>{cameraDrag=null});
