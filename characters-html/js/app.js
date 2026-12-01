@@ -142,29 +142,25 @@ function renderAbilities() {
     (builder.abilityMethod==='roll'?'<p class="muted">Tira 4d6 y descarta el dado más bajo para cada característica. Puedes repetir una tirada antes de guardar.</p>':'')+
     '<h4>Aumentos de característica del trasfondo</h4>'+increases+'</section>';
 }
-const BUILDER_STEPS=['Concepto','Clase','Trasfondo','Especie','Características','Aumentos','Competencias','Equipo','Magia','Idiomas','Detalles','Revisión'];
+const BUILDER_STEPS=['Clase','Trasfondo','Elecciones del trasfondo','Especie','Características','Aumentos','Competencias','Equipo inicial','Magia y conjuros','Idiomas','Detalles del personaje','Revisión'];
 function builderStepForError(error){
  const e=error.toLowerCase();
- if(/nombre|concepto|apariencia|alineamiento|personalidad|ideal|vínculo|defecto/.test(e))return /nombre|concepto|apariencia/.test(e)?0:10;
- if(/clase|maestría|especial|habilidad de clase|pericia|herramienta de clase/.test(e))return /habilidad de clase|pericia|herramienta de clase/.test(e)?6:1;
  if(/trasfondo|dote del trasfondo|herramienta indicada/.test(e))return 2;
- if(/especie|humano|elfo|linaje|dote adicional/.test(e))return 3;
- if(/característica|puntuación|compra de puntos|arreglo estándar|dados/.test(e))return 4;
+ if(/especie|humano|elfo|linaje|dote adicional|nombre del personaje/.test(e))return 3;
+ if(/puntuación|compra de puntos|arreglo estándar|dados para las seis|característica/.test(e)&&!/aumentos|aumento/.test(e))return 4;
  if(/aumentos/.test(e))return 5;
+ if(/habilidad de clase|habilidades de clase|competencia|herramientas de clase|pericias|maestrías|duplicad/.test(e))return 6;
  if(/equipo/.test(e))return 7;
  if(/conjuro|truco|grimorio|magia/.test(e))return 8;
  if(/idioma/.test(e))return 9;
+ if(/alineamiento|personalidad|ideal|vínculo|defecto|apariencia|jugador/.test(e))return 10;
+ if(/clase/.test(e))return 0;
  return 11;
 }
 function builderStepSections(){
  const sections=[...builderContent.querySelectorAll(':scope > .builder-section')];
- const find=(name)=>sections.find(x=>x.querySelector('h3')?.textContent.trim()===name);
- const identity=find('Identidad y apariencia'),cl=find('Clase'),sp=find('Especie'),bg=find('Trasfondo');
- const ability=sections.find(x=>x.querySelector('h3')?.textContent.trim()==='Características');
- const language=sections.find(x=>x.querySelector('h3')?.textContent.trim()==='Idiomas');
- const equipment=sections.filter(x=>/Equipo inicial/.test(x.querySelector('h3')?.textContent||''));
- const backgroundEquipment=sections.filter(x=>/Equipo del trasfondo/.test(x.querySelector('h3')?.textContent||''));
- return {identity,cl,sp,bg,ability,language,equipment,backgroundEquipment};
+ const find=name=>sections.find(x=>x.querySelector('h3')?.textContent.trim()===name);
+ return {identity:find('Detalles del personaje'),cl:find('Clase'),sp:find('Especie'),bg:find('Trasfondo'),ability:find('Características'),language:find('Idiomas'),equipment:sections.filter(x=>/Equipo inicial/.test(x.querySelector('h3')?.textContent||'')),backgroundEquipment:sections.filter(x=>/Equipo del trasfondo/.test(x.querySelector('h3')?.textContent||''))};
 }
 function renderBuilderNavigation(){
  const nav=document.createElement('div');nav.className='builder-wizard';
@@ -173,18 +169,20 @@ function renderBuilderNavigation(){
  nav.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{const target=Number(button.dataset.step);if(target<=builderStep){builderStep=target;renderBuilder();}}));
 }
 function setBuilderStepVisibility(){
- const groups=builderStepSections();
- const show=(el)=>{if(el)el.hidden=false;};
- const hide=(el)=>{if(el)el.hidden=true;};
- Object.values(groups).flat().filter(Boolean).forEach(hide);
- if(builderStep===0)show(groups.identity);
- if(builderStep===1||builderStep===6||builderStep===8)show(groups.cl);
- if(builderStep===2)show(groups.bg);
- if(builderStep===3)show(groups.sp);
- if(builderStep===4||builderStep===5)show(groups.ability);
- if(builderStep===7){groups.equipment.forEach(show);groups.backgroundEquipment.forEach(show);}
- if(builderStep===9)show(groups.language);
- if(builderStep===10)show(groups.identity);
+ const g=builderStepSections();
+ const hide=el=>{if(el)el.hidden=true;},show=el=>{if(el)el.hidden=false;};
+ Object.values(g).flat().filter(Boolean).forEach(hide);
+ const groups=(section,name,visible)=>{section?.querySelectorAll('[data-wizard-group]').forEach(el=>el.hidden=true);if(visible)show(section?.querySelector('[data-wizard-group="'+name+'"]'));};
+ if(builderStep===0){show(g.cl);groups(g.cl,'class-pick',true);}
+ if(builderStep===1){show(g.bg);groups(g.bg,'background-pick',true);}
+ if(builderStep===2){show(g.bg);groups(g.bg,'background-choices',true);}
+ if(builderStep===3)show(g.sp);
+ if(builderStep===4||builderStep===5)show(g.ability);
+ if(builderStep===6){show(g.cl);groups(g.cl,'class-skills',true);}
+ if(builderStep===7){show(g.cl);groups(g.cl,'class-equipment',true);g.equipment.forEach(show);g.backgroundEquipment.forEach(show);}
+ if(builderStep===8){show(g.cl);groups(g.cl,'class-magic',true);}
+ if(builderStep===9){show(g.language);show(g.cl);groups(g.cl,'class-language',true);}
+ if(builderStep===10)show(g.identity);
  if(builderStep===11){
   const summary=document.createElement('section');summary.className='builder-section builder-review';
   summary.innerHTML='<h3>Revisión del personaje</h3><p><strong>'+esc(builder.name||'Sin nombre')+'</strong> · '+esc(builder.className)+' · '+esc(builder.species)+' · '+esc(builder.background)+'</p><p>Características: '+ABILITIES.map(a=>a+' '+builder.abilities[a]).join(' · ')+'</p><p>Equipo inicial: '+esc(getSelectedStartingEquipment().items.map(x=>x.name).join(', ')||'Pendiente')+'</p><p>Revisa las elecciones y crea el personaje para validar todos los requisitos.</p>';
@@ -243,19 +241,19 @@ function renderBuilder() {
     ['Guardia','Noble','Soldado'].includes(builder.background)?['Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes']:[];
   builderContent.innerHTML=
     '<div class="builder-progress"><span>01 · Identidad</span><span>02 · Clase</span><span>03 · Especie</span><span>04 · Trasfondo</span><span>05 · Características</span></div>'+
-    '<section class="builder-section"><h3>Identidad y apariencia</h3><div class="portrait-editor">'+(builder.portrait?'<img class="builder-portrait" src="'+builder.portrait+'" alt="Retrato del personaje">':'<div class="portrait-placeholder">Sin retrato</div>')+'<label>Subir retrato<input name="portraitFile" type="file" accept="image/*"></label><button type="button" class="secondary" data-clear-portrait '+(!builder.portrait?'disabled':'')+'>Quitar retrato</button><small class="muted">Imagen de hasta 8 MB. Se guarda únicamente en esta versión HTML.</small></div><div class="field-grid"><label>Nombre<input name="name" maxlength="60" required value="'+esc(builder.name)+'" placeholder="Nombre del personaje"></label><label>Jugador<input name="player" maxlength="60" value="'+esc(builder.player)+'"></label><label>Edad<input name="age" maxlength="40" value="'+esc(builder.age)+'" placeholder="Edad"></label><label>Altura<input name="height" maxlength="40" value="'+esc(builder.height)+'" placeholder="Altura"></label><label>Nivel<input name="level" type="number" min="1" max="1" value="1" disabled></label>'+selectField('Alineamiento','alignment',['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'],builder.alignment)+'</div><label>Concepto<textarea name="concept" rows="2" maxlength="500" placeholder="Idea general del personaje">'+esc(builder.concept)+'</textarea></label><label>Apariencia<textarea name="appearance" rows="2" maxlength="500">'+esc(builder.appearance)+'</textarea></label></section>'+
-    '<section class="builder-section"><h3>Clase</h3>'+selectField('Clase','className',CLASSES,builder.className)+'<p class="muted">Competencias iniciales y elecciones principales de clase.</p><p><strong>Habilidades de clase:</strong> elige '+cls.count+'.</p><div class="check-grid">'+skillBoxes+'</div><p class="validation">'+builder.classSkills.length+' / '+cls.count+' seleccionadas</p>'+classToolsMarkup+bardStartingInstrumentMarkup+expertiseMarkup+classProficiencies+classSpellMarkup+(special?selectField(special.label,'classSpecialChoice',special.options,builder.classSpecialChoice,'Selecciona una opción'):'')+warlockTomeMarkup+rogueLanguageMarkup+(classWeaponCount?'<p><strong>Maestrías con armas:</strong> elige '+classWeaponCount+'.</p><div class="check-grid">'+masteryOptions.map(w=>'<label class="check-option"><input type="checkbox" name="weaponMasteries" value="'+esc(w)+'" '+(builder.weaponMasteries.includes(w)?'checked':'')+' '+(!builder.weaponMasteries.includes(w)&&builder.weaponMasteries.length>=classWeaponCount?'disabled':'')+'> '+esc(w)+'</label>').join('')+'</div><p class="validation">'+builder.weaponMasteries.length+' / '+classWeaponCount+' seleccionadas</p>':'')+selectField('Equipo inicial','classEquipmentChoice',builder.className==='Guerrero'?['A','B','C']:['A','B'],builder.classEquipmentChoice).replace('>A</option>','>Paquete A</option>').replace('>B</option>','>Paquete B</option>')+'<p class="muted">'+esc(builder.className==='Guerrero'&&builder.classEquipmentChoice==='C'?'155 po en monedas; no recibes los objetos de A ni B.':(CLASS_EQUIPMENT[builder.className]||[])[builder.classEquipmentChoice==='B'?1:0]||'')+'</p></section>'+
+    '<section class="builder-section"><h3>Detalles del personaje</h3><div class="portrait-editor">'+(builder.portrait?'<img class="builder-portrait" src="'+builder.portrait+'" alt="Retrato del personaje">':'<div class="portrait-placeholder">Sin retrato</div>')+'<label>Subir retrato<input name="portraitFile" type="file" accept="image/*"></label><button type="button" class="secondary" data-clear-portrait '+(!builder.portrait?'disabled':'')+'>Quitar retrato</button><small class="muted">Imagen de hasta 8 MB. Se guarda únicamente en esta versión HTML.</small></div><div class="field-grid"><label>Nombre<input name="name" maxlength="60" required value="'+esc(builder.name)+'" placeholder="Nombre del personaje"></label><label>Jugador<input name="player" maxlength="60" value="'+esc(builder.player)+'"></label><label>Edad<input name="age" maxlength="40" value="'+esc(builder.age)+'" placeholder="Edad"></label><label>Altura<input name="height" maxlength="40" value="'+esc(builder.height)+'" placeholder="Altura"></label><label>Nivel<input name="level" type="number" min="1" max="1" value="1" disabled></label>'+selectField('Alineamiento','alignment',['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'],builder.alignment)+'</div><label>Concepto<textarea name="concept" rows="2" maxlength="500" placeholder="Idea general del personaje">'+esc(builder.concept)+'</textarea></label><label>Apariencia<textarea name="appearance" rows="2" maxlength="500">'+esc(builder.appearance)+'</textarea></label></section>'+
+    '<section class="builder-section"><h3>Clase</h3><div data-wizard-group="class-pick">'+selectField('Clase','className',CLASSES,builder.className)+'</div><div data-wizard-group="class-skills">'+'<p class="muted">Competencias iniciales y elecciones principales de clase.</p><p><strong>Habilidades de clase:</strong> elige '+cls.count+'.</p><div class="check-grid">'+skillBoxes+'</div><p class="validation">'+builder.classSkills.length+' / '+cls.count+' seleccionadas</p>'+classToolsMarkup+bardStartingInstrumentMarkup+expertiseMarkup+classProficiencies+'</div><div data-wizard-group="class-magic">'+classSpellMarkup+(special?selectField(special.label,'classSpecialChoice',special.options,builder.classSpecialChoice,'Selecciona una opción'):'')+warlockTomeMarkup+'</div><div data-wizard-group="class-language">'+rogueLanguageMarkup+'</div><div data-wizard-group="class-equipment">'+(classWeaponCount?'<p><strong>Maestrías con armas:</strong> elige '+classWeaponCount+'.</p><div class="check-grid">'+masteryOptions.map(w=>'<label class="check-option"><input type="checkbox" name="weaponMasteries" value="'+esc(w)+'" '+(builder.weaponMasteries.includes(w)?'checked':'')+' '+(!builder.weaponMasteries.includes(w)&&builder.weaponMasteries.length>=classWeaponCount?'disabled':'')+'> '+esc(w)+'</label>').join('')+'</div><p class="validation">'+builder.weaponMasteries.length+' / '+classWeaponCount+' seleccionadas</p>':'')+selectField('Equipo inicial','classEquipmentChoice',builder.className==='Guerrero'?['A','B','C']:['A','B'],builder.classEquipmentChoice).replace('>A</option>','>Paquete A</option>').replace('>B</option>','>Paquete B</option>')+'<p class="muted">'+esc(builder.className==='Guerrero'&&builder.classEquipmentChoice==='C'?'155 po en monedas; no recibes los objetos de A ni B.':(CLASS_EQUIPMENT[builder.className]||[])[builder.classEquipmentChoice==='B'?1:0]||'')+'</p></div></section>'+
     '<section class="builder-section"><h3>Especie</h3>'+selectField('Especie','species',SPECIES,builder.species)+lineage+speciesSize+speciesMagic+
     '<p class="muted">'+esc(speciesRule.traits||'')+'</p>'+
     (speciesSkillOptions.length?selectField('Competencia adicional de especie','speciesSkill',speciesSkillOptions,builder.speciesSkill,'Selecciona una habilidad'):'')+
     (builder.species==='Humano'?selectField('Dote adicional de especie','speciesExtraFeat',humanFeatOptions,builder.speciesExtraFeat):'')+(builder.species==='Humano'?featChoiceFields(builder.speciesExtraFeat,'species',builder.speciesFeatChoices):'')+
     '</section>'+
-    '<section class="builder-section"><h3>Trasfondo</h3>'+selectField('Trasfondo','background',Object.keys(BACKGROUNDS),builder.background)+
+    '<section class="builder-section"><h3>Trasfondo</h3><div data-wizard-group="background-pick">'+selectField('Trasfondo','background',Object.keys(BACKGROUNDS),builder.background)+'</div><div data-wizard-group="background-choices">'+
     '<p class="muted">Competencias: '+bg.skills.join(', ')+'. Dote de origen: '+bg.feat+'. Herramienta: '+bg.tool+'.</p>'+featChoiceFields(bg.feat,'background',builder.backgroundFeatChoices)+
     (backgroundToolOptions.length?selectField('Elección de herramienta','backgroundToolChoice',backgroundToolOptions,builder.backgroundToolChoice,'Selecciona una opción'):'')+
     '<div class="form-actions"><button type="button" class="secondary" data-generate-background>Generar personalidad, ideal, vínculo y defecto</button></div>'+
     '<div class="field-grid"><label>Rasgos de personalidad<textarea name="personality" rows="3">'+esc(builder.personality)+'</textarea></label><label>Ideal<textarea name="ideals" rows="2">'+esc(builder.ideals)+'</textarea></label><label>Vínculo<textarea name="bonds" rows="2">'+esc(builder.bonds)+'</textarea></label><label>Defecto<textarea name="flaws" rows="2">'+esc(builder.flaws)+'</textarea></label></div>'+
-    '</section>'+backgroundEquipmentMarkup+languagesMarkup+startingItemsMarkup+renderAbilities();
+    '</div></section>'+backgroundEquipmentMarkup+languagesMarkup+startingItemsMarkup+renderAbilities();
   renderBuilderNavigation();
   setBuilderStepVisibility();
   const actions=document.createElement('div');actions.className='builder-wizard-actions';
