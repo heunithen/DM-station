@@ -730,7 +730,7 @@ function handleSceneContextAction(action){
  if(action==='delete'&&panelTarget?.type==='folder'){const index=state.folders.findIndex(f=>f.id===panelTarget.id),target=state.folders[index];if(target){if(state.folders.length<=1){toast('No puedes eliminar la única carpeta.');closeSceneContextMenu();return;}const count=state.scenes.filter(sc=>sc.folderId===target.id).length;if(confirm('¿Eliminar la carpeta «'+target.name+'» y sus '+count+' escena(s)? Esta acción no se puede deshacer.')){state.scenes=state.scenes.filter(sc=>sc.folderId!==target.id);state.folders.splice(index,1);if(!state.scenes.length){const keep=state.folders[0];const fresh=JSON.parse(JSON.stringify(starter.scenes[0]));fresh.id='scene-'+Date.now();fresh.folderId=keep.id;state.scenes.push(fresh);keep.sceneIds=[fresh.id];}else state.folders.forEach(f=>f.sceneIds=state.scenes.filter(sc=>sc.folderId===f.id).map(sc=>sc.id));state.activeScene=Math.max(0,Math.min(state.activeScene,state.scenes.length-1));state.activeFolderId=scene().folderId;selectedLayer=0;selectedItem=null;render();persist();activateFolderMusic();toast('Carpeta eliminada.');}}closeSceneContextMenu();return;}
  if(action==='delete'&&panelTarget?.type==='scene'){const index=panelTarget.index,target=state.scenes[index];if(target){if(state.scenes.length<=1){toast('No puedes eliminar la única escena de la campaña.');closeSceneContextMenu();return;}if(confirm('¿Eliminar la escena «'+target.name+'»? Esta acción no se puede deshacer.')){state.scenes.splice(index,1);state.folders.forEach(f=>f.sceneIds=(f.sceneIds||[]).filter(id=>id!==target.id));if(state.activeScene===index)state.activeScene=Math.min(index,state.scenes.length-1);else if(state.activeScene>index)state.activeScene--;state.activeFolderId=scene().folderId;selectedLayer=0;selectedItem=null;render();persist();activateFolderMusic();toast('Escena eliminada.');}}closeSceneContextMenu();return;}
  const pos=contextMenuWorld,isBackground=contextMenuObject==='background',ref=contextMenuObject&&!isBackground?contextMenuObject.split(':').map(Number):null,source=ref?scene().layers[ref[0]]?.items[ref[1]]:null;
- if(action==='scale'&&(source||isBackground)){const current=isBackground?(scene().backgroundScale||1):(source.scale||1),raw=prompt('Escala proporcional en porcentaje (100 = tamaño actual).',String(Math.round(current*100)));if(raw!==null){const pct=Number(raw);if(Number.isFinite(pct)&&pct>=10&&pct<=1000){if(isBackground)scene().backgroundScale=pct/100;else source.scale=pct/100;render();persist();toast('Tamaño proporcional actualizado.')}else toast('Introduce un valor entre 10 y 1000.')}}
+ if(action==='scale'&&source){closeSceneContextMenu();activateObjectScaleMode(ref.join(':'));return}if(action==='scale'&&isBackground){const current=scene().backgroundScale||1,raw=prompt('Escala proporcional en porcentaje (100 = tamaño actual).',String(Math.round(current*100)));if(raw!==null){const pct=Number(raw);if(Number.isFinite(pct)&&pct>=10&&pct<=1000){scene().backgroundScale=pct/100;render();persist();toast('Tamaño proporcional actualizado.')}else toast('Introduce un valor entre 10 y 1000.')}}
  if(action==='grid-toggle'&&(source||isBackground)){const current=isBackground?scene().backgroundGridSettings:source.gridSettings;if(current){if(isBackground)scene().backgroundGridSettings=null;else delete source.gridSettings;toast('Cuadrícula propia eliminada.')}else{const cfg={size:50,color:'#ffffff'};if(isBackground)scene().backgroundGridSettings=cfg;else source.gridSettings=cfg;toast('Cuadrícula propia añadida.')}render();persist()}if(action==='grid-size'&&(source||isBackground)){const cfg=isBackground?scene().backgroundGridSettings:source.gridSettings;if(cfg){const raw=prompt('Tamaño de cada cuadro en píxeles del objeto (10 a 300).',String(cfg.size||50));if(raw!==null){const size=Number(raw);if(Number.isFinite(size)&&size>=10&&size<=300){cfg.size=size;render();persist();toast('Tamaño de cuadrícula actualizado.')}else toast('Introduce un tamaño entre 10 y 300.')}}}
  if(action==='background-reset'&&isBackground){scene().backgroundX=0;scene().backgroundY=0;scene().backgroundScale=1;render();persist();toast('Fondo restablecido.')}
  if(action==='character-trait-note'&&source?.characterId){const ch=(window.dmStationCharacters||[]).find(x=>String(x.id)===String(source.characterId)),traits=ch?.traits||[];if(!traits.length)toast('Este personaje no tiene rasgos disponibles para colocar.');else{const labels=traits.map((t,i)=>(i+1)+'. '+t.name+(t.section?' · '+t.section:'')).join('\n'),choice=prompt('Elige un rasgo para colocar en la escena:\n'+labels,'1'),trait=traits[Number(choice)-1];if(trait){const layer=scene().layers[selectedLayer]||scene().layers[0],v=scene().viewport||{x:2000,y:1500};layer.items.push({type:'rule-card',name:trait.name,category:'Rasgo de personaje',source:trait.section||ch.className||'Personaje',description:trait.value||trait.description||'',x:Math.round(v.x/50)*50,y:Math.round(v.y/50)*50});layer.visible=true;refreshSceneCanvas();persist();toast('Rasgo colocado en la escena.')}}}
@@ -1139,8 +1139,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
 .character-summary-card .summary-skills{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5px}
 .character-summary-card .summary-skills>span{font-size:8px;min-width:0}
 .character-summary-card .summary-card-bottom section:nth-child(2)>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
-.object-resize-handle{position:absolute;right:-7px;bottom:-7px;width:15px;height:15px;border:2px solid #fff;border-radius:4px;background:#8b6bc1;box-shadow:0 1px 5px #0009;cursor:nwse-resize;z-index:100;touch-action:none}
-.object-resize-handle:after{content:"";position:absolute;inset:3px;border-right:1px solid #fff;border-bottom:1px solid #fff}
+.object-resize-handle{position:absolute;width:17px;height:17px;padding:0;border:2px solid #fff;border-radius:50%;background:#8b6bc1;box-shadow:0 1px 6px #000b;z-index:100;touch-action:none}
+ .object-resize-handle.scale-top-left{left:-9px;top:-9px;cursor:nwse-resize}
+ .object-resize-handle.scale-bottom-right{right:-9px;bottom:-9px;cursor:nwse-resize}
+.object-resize-handle:after{content:"";position:absolute;inset:4px;border:1px solid #fff;border-radius:50%}
+ [data-object].scale-mode-active{outline:2px solid #b99aff!important;outline-offset:3px}
 .object-selected{outline:2px solid #b99aff!important;outline-offset:3px}
 .grid-config-menu{min-width:230px;gap:10px!important}
 .grid-config-menu label{font-size:10px}
@@ -1188,24 +1191,31 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
   observer.observe(stageGrid,{attributes:true,attributeFilter:['class']});
   loadGrid();
  }
- // Escalado directo desde el tablero: arrastrar el tirador inferior derecho.
- const host=$('#sceneElements');
- if(host){
-  const handles=new MutationObserver(()=>{
-   host.querySelectorAll('[data-object].object-selected').forEach(el=>{
-    if(el.querySelector(':scope > .object-resize-handle'))return;
-    const h=document.createElement('button');h.type='button';h.className='object-resize-handle';h.title='Arrastrar para cambiar tamaño';h.setAttribute('aria-label','Cambiar tamaño del elemento');el.appendChild(h);
-    h.addEventListener('pointerdown',e=>{
-     e.preventDefault();e.stopPropagation();const ref=el.dataset.object.split(':').map(Number),item=scene().layers[ref[0]]?.items[ref[1]];if(!item)return;
-     const start=e.clientX,initial=Number(item.scale)||1,z=Math.max(.0001,Number(scene().viewport?.zoom)||1);h.setPointerCapture(e.pointerId);
-     const move=ev=>{const next=Math.max(.2,Math.min(5,initial+(ev.clientX-start)/(Math.max(70,el.offsetWidth)*z)));el.style.scale=String(next);h.dataset.scale=String(next)};
-     const end=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',end);h.removeEventListener('pointercancel',end);const value=Number(h.dataset.scale);if(value){item.scale=Math.round(value*100)/100;persist();}render()};
-     h.addEventListener('pointermove',move);h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
-    });
+ // Modo de escalado explícito: solo aparece tras elegir «Escalar» en el menú contextual.
+ let scaleModeObjectRef=null;
+ function exitObjectScaleMode(save=false){
+  if(!scaleModeObjectRef)return;
+  const ref=scaleModeObjectRef.split(':').map(Number),item=scene().layers[ref[0]]?.items[ref[1]];
+  const el=$('#sceneElements')?.querySelector('[data-object="'+scaleModeObjectRef+'"]');
+  if(save&&item&&el){const value=Number(el.dataset.liveScale);if(Number.isFinite(value)&&value>0){item.scale=Math.round(value*100)/100;persist();}}
+  el?.classList.remove('scale-mode-active');el?.querySelectorAll(':scope > .object-resize-handle').forEach(h=>h.remove());scaleModeObjectRef=null;
+ }
+ function activateObjectScaleMode(ref){
+  exitObjectScaleMode(true);const el=$('#sceneElements')?.querySelector('[data-object="'+ref+'"]');if(!el)return;
+  scaleModeObjectRef=ref;el.classList.add('scale-mode-active');
+  [['scale-top-left','Escalar desde esquina superior izquierda'],['scale-bottom-right','Escalar desde esquina inferior derecha']].forEach(([cls,label])=>{
+   const h=document.createElement('button');h.type='button';h.className='object-resize-handle '+cls;h.title=label;h.setAttribute('aria-label',label);el.appendChild(h);
+   h.addEventListener('pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();
+    const initial=Number(el.dataset.liveScale||el.style.scale||1)||1,rect=el.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,startRadius=Math.max(20,Math.hypot(e.clientX-cx,e.clientY-cy));h.setPointerCapture(e.pointerId);
+    const move=ev=>{const radius=Math.hypot(ev.clientX-cx,ev.clientY-cy),next=Math.max(.2,Math.min(5,initial*radius/startRadius));el.style.scale=String(next);el.dataset.liveScale=String(next)};
+    const end=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',end);h.removeEventListener('pointercancel',end);const p=ref.split(':').map(Number),target=scene().layers[p[0]]?.items[p[1]],value=Number(el.dataset.liveScale);if(target&&Number.isFinite(value)){target.scale=Math.round(value*100)/100;persist();}delete el.dataset.liveScale;render();activateObjectScaleMode(ref)};
+    h.addEventListener('pointermove',move);h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
    });
   });
-  handles.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  }
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scaleModeObjectRef){e.preventDefault();exitObjectScaleMode(true)}});
+ document.addEventListener('pointerdown',e=>{if(!scaleModeObjectRef)return;const el=$('#sceneElements')?.querySelector('[data-object="'+scaleModeObjectRef+'"]');if(el?.contains(e.target)||e.target.closest?.('#sceneContextMenu'))return;exitObjectScaleMode(true)},true);
  // Realce semántico para modificadores y valores mecánicos en texto de herramientas.
  const important=/\b(Fuerza|Destreza|Constitución|Inteligencia|Sabiduría|Carisma|CA|CD|PG|Puntos de golpe|Velocidad|Competencia|Iniciativa)\s*:\s*[+−-]?\d+(?:\s*\/\s*\d+)?/gi;
  function emphasize(root){
