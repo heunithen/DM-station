@@ -146,6 +146,9 @@ async function makeD20Die() {
   model.scale.setScalar(2.25 / maxDimension);
   model.traverse(object => {
     if (!object.isMesh) return;
+    // Each roll disposes its scene. Clone geometry so disposal never destroys
+    // the cached GLB source geometry reused by subsequent rolls.
+    object.geometry = object.geometry.clone();
     object.frustumCulled = false;
     object.castShadow = false;
     object.receiveShadow = false;
