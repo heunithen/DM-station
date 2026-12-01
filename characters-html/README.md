@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 29 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 34 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -43,10 +43,20 @@ Pendiente:
 5. Comparar y validar funciones antes de cualquier sustitución.
 
 
-### Iteración 5 — 29 %
+### Iteración 5 — 34 %
 - Reglas de especie incorporadas como datos explícitos: rasgos principales de las diez especies.
 - Elección de tamaño para Aasimar, Humano y Tiefling.
 - Elección de aptitud mágica para Elfo, Gnomo y Tiefling.
 - Validación de tamaño, aptitud mágica, dote adicional humana y duplicación de habilidad entre especie y trasfondo.
 - Los datos elegidos se guardan en el personaje.
 - La aplicación Svelte original permanece sin modificaciones.
+
+
+### Iteración 6 — 34 %
+- Elecciones internas de dotes de origen: Habilidoso, Fabricante y Músico.
+- Elecciones de la dote adicional del Humano, diferenciadas de la dote del trasfondo.
+- Aptitudes especiales iniciales de Brujo, Clérigo, Druida y Guerrero.
+- Selección de maestrías con armas para Bárbaro, Explorador, Guerrero, Paladín y Pícaro, con restricciones por clase.
+- Elección entre paquetes de equipo A y B de las doce clases.
+- Validaciones y persistencia de las elecciones en el personaje.
+- No se ha modificado la app Svelte original.
