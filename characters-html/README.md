@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 43 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 45 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -82,3 +82,12 @@ Pendiente:
 - Se mantienen separadas las elecciones de la dote del trasfondo y la dote adicional del Humano.
 - Svelte original permanece sin modificaciones.
 - Pendiente: validar el flujo completo en navegador, completar aptitudes especiales de clase y continuar con las etapas restantes.
+
+
+### Iteración 9 — 45 %
+- Brujo con Pacto del grimorio: selección de tres trucos y dos conjuros rituales de nivel 1, tomando opciones de las listas originales.
+- Pícaro: elección y validación de un idioma adicional junto con Jerga de ladrones.
+- Las nuevas elecciones se guardan en el registro del personaje.
+- Se reinician las selecciones específicas cuando se cambia de clase o se abandona el Pacto del grimorio.
+- Svelte original permanece sin modificaciones.
+- Pendiente: pruebas funcionales en navegador, otras elecciones de clase y completar las etapas de creación restantes.
