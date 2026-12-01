@@ -297,12 +297,13 @@ export async function render(container, items, onComplete, onError) {
 
 
 let iconMount = null;
-export function mountDieIcons(container, items) {
+export async function mountDieIcons(container, items) {
   if (!container || iconMount?.container === container) return;
   try {
     if (iconMount) {
       iconMount.observer?.disconnect();
       iconMount.renderer.dispose();
+      iconMount.environmentTexture?.dispose();
       iconMount.canvas.remove();
       iconMount = null;
     }
@@ -317,34 +318,42 @@ export function mountDieIcons(container, items) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.35;
+    renderer.toneMappingExposure = 1.15;
     const scene = new THREE.Scene();
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const environmentScene = new RoomEnvironment();
+    const environmentTarget = pmremGenerator.fromScene(environmentScene, 0.04);
+    scene.environment = environmentTarget.texture;
+    environmentScene.dispose?.();
+    pmremGenerator.dispose();
+    scene.environmentIntensity = 1.6;
+    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xc2b9a5, 0.8));
     const camera = new THREE.OrthographicCamera(0, 1, 1, 0, 0.1, 100);
     camera.position.set(0, 0, 40);
     camera.lookAt(0, 0, 0);
-    scene.add(new THREE.AmbientLight(0xffffff, 1.35));
-    const key = new THREE.DirectionalLight(0xffe2a3, 3.1);
-    key.position.set(-3, 5, 8); scene.add(key);
-    const fill = new THREE.DirectionalLight(0xffffff, 1.4);
-    fill.position.set(4, 1, 3); scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xc18a2c, 2.2);
-    rim.position.set(2, -3, -4); scene.add(rim);
     const models = [];
-    items.forEach(item => {
+    for (const item of items) {
       const icon = container.querySelector('[data-die-preview="' + item.id + '"]');
-      if (!icon) return;
+      if (!icon) continue;
       const dice = item.id === 100 ? [-1, 1] : [0];
-      dice.forEach((side, index) => {
-        const dieItem = item.id === 100 ? { ...item, sides: 10, geometry: item.geometry } : item;
-        const group = makeDie(dieItem);
-        const scale = item.id === 100 ? 4.8 : 9.3;
-        group.scale.setScalar(scale);
+      for (let index = 0; index < dice.length; index++) {
+        let group;
+        if (item.id === 20) {
+          // The quick-access d20 must use the same uploaded gold GLB as the roll animation.
+          group = await makeD20Die();
+          group.scale.setScalar(2.2);
+        } else {
+          const dieItem = item.id === 100 ? { ...item, sides: 10, geometry: item.geometry } : item;
+          group = makeDie(dieItem);
+          group.scale.setScalar(item.id === 100 ? 4.8 : 9.3);
+        }
         group.rotation.set(0.52 + index * 0.08, -0.48 + index * 0.1, 0.12);
         scene.add(group);
-        models.push({ group, icon, offset: item.id === 100 ? side * 5.5 : 0 });
-      });
+        models.push({ group, icon, offset: item.id === 100 ? dice[index] * 5.5 : 0 });
+      }
       icon.style.opacity = '0';
-    });
+    }
     const update = () => {
       const width = Math.max(1, container.scrollWidth);
       const height = Math.max(1, container.clientHeight);
@@ -364,7 +373,7 @@ export function mountDieIcons(container, items) {
     const observer = new ResizeObserver(update);
     observer.observe(container);
     container.addEventListener('scroll', update, { passive: true });
-    iconMount = { container, canvas, renderer, observer, update };
+    iconMount = { container, canvas, renderer, observer, update, environmentTexture: environmentTarget.texture };
     container.classList.add('dice-icons-3d');
     update();
   } catch (error) {
@@ -372,6 +381,5 @@ export function mountDieIcons(container, items) {
     container.querySelectorAll('[data-die-preview]').forEach(icon => { icon.style.opacity = '1'; });
   }
 }
-
 export function cancelRender() { renderSequence++; dispose(); }
 export function clear() { renderSequence++; dispose(); }
