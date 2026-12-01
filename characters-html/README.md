@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 57 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 59 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -22,13 +22,15 @@ Implementado:
 - Retrato subido por el usuario, datos de apariencia y características narrativas de trasfondo.
 - El equipo inicial de clase y trasfondo se incorpora al inventario de la ficha HTML, agrupando objetos repetidos y conservando cantidades y procedencia.
 - Inventario editable: añadir objetos del catálogo, ajustar cantidades, retirar objetos y modificar el oro inicial; los elementos pendientes de identificar permanecen señalados.
+- Estados de equipo para armas, armaduras y escudos, con selección de arma(s), una armadura y un escudo; se guardan junto al personaje.
+- La ficha muestra una estimación de CA basada en la armadura, el modificador de Destreza y el escudo, y lista las armas equipadas.
 - Generación aleatoria de personalidad, ideal, vínculo y defecto usando las tablas originales.
 - Recuperación automática de borrador de creación en almacenamiento local separado.
 - Despliegue bajo `/characters-html/`.
 
 Pendiente:
 - Completar elecciones especiales de clase y especie, dotes mágicas, equipo inicial y progresión de conjuros.
-- Completar la ficha y acercar el inventario a la versión Svelte: equipar/desequipar armas, armaduras y escudos, aplicar sus efectos derivados y reflejar todos los cambios en la hoja.
+- Integrar las armas equipadas con los ataques de la ficha y ampliar el cálculo de CA para contemplar defensas especiales de clase, especie, dotes y objetos mágicos.
 - Terminar la validación integral del constructor y compararla con Svelte.
 - Hoja completa del personaje.
 - Inventario, equipo, conjuros y administración de recursos.
@@ -174,3 +176,14 @@ Pendiente:
 - La aplicación Svelte original permanece intacta.
 - Pendiente: equipar y desequipar armas, armaduras y escudos, aplicar sus efectos derivados en la ficha y continuar con el resto de la hoja de personaje.
 - No se ha realizado todavía una prueba funcional completa en navegador.
+
+
+### Iteración 16 — 59 %
+- Se incorporan estados persistentes para armas equipadas, armadura equipada y escudo equipado.
+- Se permite equipar y desequipar varias armas, una armadura y un escudo, siguiendo el modelo de inventario de la versión Svelte.
+- Al retirar un objeto equipado, su estado de equipo también se limpia.
+- La ficha muestra una estimación de clase de armadura usando la CA base de la armadura del catálogo, el límite de Destreza y el bonificador de escudo (+2).
+- La primera armadura inicial identificada se establece como equipada, siguiendo el comportamiento de la versión Svelte.
+- El estado de equipamiento se conserva en IndexedDB junto con el inventario.
+- La estimación de CA se identifica expresamente como parcial: aún no aplica defensas especiales de clase, especie, dotes ni efectos mágicos. Las armas equipadas se enumeran, pero todavía no se incorporan a los ataques calculados de la ficha.
+- La aplicación Svelte original permanece intacta. No se ha realizado una prueba funcional completa en navegador.
