@@ -22,7 +22,7 @@ let builder = freshBuilder();
 loadCatalog('items').then(rows=>{equipmentCatalog=rows;equipmentCatalogStatus='Catálogo de equipo disponible.';renderBuilder();}).catch(error=>{equipmentCatalogStatus='No se pudo cargar el catálogo de equipo: '+error.message;});
 let rolled = {};
 const DRAFT_KEY='dm-station-html-builder-draft-v1';
-try { const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); if(saved&&saved.version===1&&saved.data&&typeof saved.data==='object'){builder={...builder,...saved.data};builderStep=Math.max(0,Math.min(11,Number(saved.step)||0));} } catch {}
+try { const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); if(saved&&saved.version===1&&saved.data&&typeof saved.data==='object'){builder={...builder,...saved.data};rolled=saved.rolled&&typeof saved.rolled==='object'?saved.rolled:{};builderStep=Math.max(0,Math.min(11,Number(saved.step)||0));} } catch {}
 let draftSaveTimer;
 function saveBuilderDraft(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,data:builder,rolled,step:builderStep}));}catch{}},250);}
 function normalizeEquipmentName(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();}
