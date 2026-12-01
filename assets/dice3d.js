@@ -282,8 +282,8 @@ export async function render(container, items, onComplete, onError) {
       const progress = duration ? Math.min(1, (now - start) / duration) : 1;
       const index = Math.min(48, Math.round(progress * 48));
       dice.forEach((group, i) => {
-        const frames = items[i].frames;
-        const q = frames[Math.min(index, frames.length - 1)];
+        const frames = Array.isArray(items[i]?.frames) ? items[i].frames : [];
+        const q = frames[Math.min(index, frames.length - 1)] || frames[frames.length - 1] || [1, 0, 0, 0];
         group.quaternion.set(q[1], q[2], q[3], q[0]);
         if (group.userData.meshMaterial) group.userData.meshMaterial.color.setHex(items[i].kept ? palette.body : palette.discarded);
       });
