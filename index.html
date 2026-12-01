@@ -493,7 +493,7 @@ function startObjectScaling(el,ref,event){
  };
  const finish=()=>{
   if(finished)return;finished=true;
-  document.removeEventListener('pointermove',onLockedMove,true);
+  document.removeEventListener('mousemove',onLockedMove,true);
   document.removeEventListener('mouseup',finish,true);
   document.removeEventListener('pointerup',finish,true);
   document.removeEventListener('pointercancel',finish,true);
@@ -510,7 +510,7 @@ function startObjectScaling(el,ref,event){
   else if(locked)finish();
  };
  badge.style.left=axisX+'px';badge.style.top=axisY+'px';
- document.addEventListener('pointermove',onLockedMove,true);
+ document.addEventListener('mousemove',onLockedMove,true);
  document.addEventListener('mouseup',finish,true);
  document.addEventListener('pointerup',finish,true);
  document.addEventListener('pointercancel',finish,true);
