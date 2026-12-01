@@ -1,86 +1,207 @@
 import { CharacterStorageHTML } from './storage.js';
 import { loadCatalog, catalogName, catalogDescription } from './data-catalog.js';
+import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS } from './builder-data.js';
 
 const views = ['library','builder','compendium','progress'];
 const list = document.querySelector('#character-list');
 const form = document.querySelector('#character-form');
 const message = document.querySelector('#form-message');
+const builderContent = document.querySelector('#builder-content');
 const catalogList = document.querySelector('#catalog-list');
 const catalogSearch = document.querySelector('#catalog-search');
 const catalogType = document.querySelector('#catalog-type');
 let catalogRows = [];
-
+let catalogLoadedType = '';
+const freshBuilder = () => ({
+  name:'', player:'', species:'Humano', speciesChoice:'', speciesSkill:'', speciesExtraFeat:'Habilidoso',
+  className:'Guerrero', background:'Soldado', backgroundToolChoice:'', abilityMethod:'standard',
+  abilities:{Fuerza:15,Destreza:14,Constitución:13,Inteligencia:12,Sabiduría:10,Carisma:8},
+  increaseMode:'two', increaseA:'Fuerza', increaseB:'Destreza', increaseC:'Constitución',
+  classSkills:[], level:1, alignment:'Neutral', concept:''
+});
+let builder = freshBuilder();
+let rolled = {};
+function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function readCharacters() { return CharacterStorageHTML.list(); }
 async function renderLibrary() {
   list.replaceChildren();
   try {
     const characters = await readCharacters();
     if (!characters.length) {
-      const empty = document.createElement('div');
-      empty.className='empty-state';
-      empty.textContent='Todavía no hay personajes de prueba. Crea uno para comprobar el guardado local.';
-      list.append(empty); return;
+      const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Todavía no hay personajes de prueba. Crea uno para comprobar el guardado local.';list.append(empty);return;
     }
     for (const character of characters) {
-      const card=document.createElement('article'); card.className='character-card';
-      const title=document.createElement('h3'); title.textContent=character.name;
-      const details=document.createElement('p'); details.textContent=[character.species||'Especie pendiente',character.characterClass||'Clase pendiente','Nivel '+character.level].join(' · ');
-      const concept=document.createElement('p'); concept.textContent=character.concept||'Sin concepto registrado.';
-      const actions=document.createElement('div'); actions.className='card-actions';
-      const remove=document.createElement('button'); remove.type='button'; remove.className='delete-button'; remove.textContent='Eliminar borrador';
-      remove.addEventListener('click',async()=>{if(!confirm('¿Eliminar este borrador experimental?'))return;await CharacterStorageHTML.remove(character.id);await renderLibrary();});
+      const card=document.createElement('article');card.className='character-card';
+      const title=document.createElement('h3');title.textContent=character.name;
+      const details=document.createElement('p');details.textContent=[character.species||'Especie pendiente',character.characterClass||'Clase pendiente','Nivel '+character.level].join(' · ');
+      const concept=document.createElement('p');concept.textContent=character.concept||'Sin concepto registrado.';
+      const actions=document.createElement('div');actions.className='card-actions';
+      const remove=document.createElement('button');remove.type='button';remove.className='delete-button';remove.textContent='Eliminar personaje';
+      remove.addEventListener('click',async()=>{if(!confirm('¿Eliminar este personaje experimental?'))return;await CharacterStorageHTML.remove(character.id);await renderLibrary();});
       actions.append(remove);card.append(title,details,concept,actions);list.append(card);
     }
-  } catch(error) { showLibraryError(error); }
-}
-function showLibraryError(error) {
-  const box=document.createElement('div');box.className='empty-state';box.textContent='Error al abrir la biblioteca: '+error.message;list.replaceChildren(box);
+  } catch(error) { const box=document.createElement('div');box.className='empty-state';box.textContent='Error al abrir la biblioteca: '+error.message;list.replaceChildren(box); }
 }
 function showView(name) {
   for(const view of views) document.querySelector('#'+view).classList.toggle('active',view===name);
   document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
-  if(name==='compendium') loadAndRenderCatalog();
+  if(name==='compendium' && catalogLoadedType!==catalogType.value) loadAndRenderCatalog();
+  if(name==='builder') renderBuilder();
 }
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
 document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.go)));
 
+function options(values,selected) { return values.map(v=>'<option value="'+esc(v)+'" '+(v===selected?'selected':'')+'>'+esc(v)+'</option>').join(''); }
+function selectField(label,name,values,selected,empty='') {
+  return '<label>'+label+'<select name="'+name+'">'+(empty?'<option value="">'+empty+'</option>':'')+options(values,selected)+'</select></label>';
+}
+function pointCost() { return Object.values(builder.abilities).reduce((sum,v)=>sum+(POINT_COST[v]??99),0); }
+function renderAbilities() {
+  const allowed=BACKGROUNDS[builder.background].abilities;
+  let scores='';
+  for(const ability of ABILITIES) {
+    let control='';
+    if(builder.abilityMethod==='standard') {
+      control='<select data-ability="'+ability+'">'+options(STANDARD,builder.abilities[ability])+'</select>';
+    } else if(builder.abilityMethod==='pointBuy') {
+      control='<div class="score-stepper"><button type="button" data-adjust="'+ability+'" data-delta="-1">−</button><strong>'+builder.abilities[ability]+'</strong><button type="button" data-adjust="'+ability+'" data-delta="1">+</button></div>';
+    } else {
+      control='<div class="score-stepper"><strong>'+ (builder.abilities[ability]||'—') +'</strong><button type="button" data-roll="'+ability+'">Tirar 4d6</button></div>';
+    }
+    scores+='<div class="ability-row"><span>'+ability+'</span>'+control+'</div>';
+  }
+  const increases='<div class="choice-grid">'+selectField('Modo de aumentos','increaseMode',['two','three'],builder.increaseMode).replace('value="two">two','value="two">Dos características: +2 y +1').replace('value="three">three','value="three">Tres características: +1 cada una')+
+    selectField('Primer aumento','increaseA',allowed,builder.increaseA)+
+    (builder.increaseMode==='two'?selectField('Segundo aumento (+1)','increaseB',allowed,builder.increaseB):selectField('Segundo aumento','increaseB',allowed,builder.increaseB))+
+    (builder.increaseMode==='three'?selectField('Tercer aumento','increaseC',allowed,builder.increaseC):'')+'</div>';
+  return '<section class="builder-section"><h3>Características</h3><p class="muted">Elige un método de generación. Los aumentos del trasfondo se aplican después y no pueden superar 20.</p>'+
+    selectField('Método','abilityMethod',['standard','pointBuy','roll'],builder.abilityMethod).replace('value="standard">standard','value="standard">Arreglo estándar').replace('value="pointBuy">pointBuy','value="pointBuy">Compra de puntos').replace('value="roll">roll','value="roll">Tirar dados')+
+    '<div class="ability-grid">'+scores+'</div>'+
+    (builder.abilityMethod==='pointBuy'?'<p class="validation '+(pointCost()>27?'error':'')+'">Coste: '+pointCost()+' / 27 puntos. Valores permitidos: 8 a 15.</p>':'')+
+    (builder.abilityMethod==='roll'?'<p class="muted">Tira 4d6 y descarta el dado más bajo para cada característica. Puedes repetir una tirada antes de guardar.</p>':'')+
+    '<h4>Aumentos de característica del trasfondo</h4>'+increases+'</section>';
+}
+function renderBuilder() {
+  const bg=BACKGROUNDS[builder.background], speciesOptions=SPECIES_CHOICES[builder.species]||[], cls=CLASS_SKILLS[builder.className];
+  const speciesSkillOptions=builder.species==='Elfo'?['Percepción','Perspicacia','Supervivencia']:builder.species==='Humano'?STANDARD_SKILLS:[];
+  const lineage=speciesOptions.length?selectField('Linaje / legado','speciesChoice',speciesOptions,builder.speciesChoice,'Selecciona una opción'):'';
+  const skillBoxes=cls.options.map(skill=>'<label class="check-option"><input type="checkbox" name="classSkills" value="'+esc(skill)+'" '+(builder.classSkills.includes(skill)?'checked':'')+' '+(bg.skills.includes(skill)||skill===builder.speciesSkill?'disabled':'')+'> '+esc(skill)+(bg.skills.includes(skill)?' · ya obtenida por trasfondo':'')+'</label>').join('');
+  const backgroundToolOptions=builder.background==='Animador'?['Chirimía','Cuerno','Dulcémele','Flauta','Flauta de pan','Gaita','Laúd','Lira','Tambor','Viola']:
+    builder.background==='Artesano'?['Herramientas de albañil','Herramientas de alfarero','Herramientas de carpintero','Herramientas de cartógrafo','Herramientas de curtidor','Herramientas de ebanista','Herramientas de herrero','Herramientas de joyero','Herramientas de manitas','Herramientas de soplador de vidrio','Herramientas de tejedor','Herramientas de zapatero']:
+    ['Guardia','Noble','Soldado'].includes(builder.background)?['Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes']:[];
+  builderContent.innerHTML=
+    '<div class="builder-progress"><span>01 · Identidad</span><span>02 · Clase</span><span>03 · Especie</span><span>04 · Trasfondo</span><span>05 · Características</span></div>'+
+    '<section class="builder-section"><h3>Identidad</h3><div class="field-grid"><label>Nombre<input name="name" maxlength="60" required value="'+esc(builder.name)+'" placeholder="Nombre del personaje"></label><label>Jugador<input name="player" maxlength="60" value="'+esc(builder.player)+'"></label><label>Nivel<input name="level" type="number" min="1" max="1" value="1" disabled></label><label>Alineamiento'+selectField('','alignment',['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'],builder.alignment).replace('<label></label>','')+'</label></div><label>Concepto<textarea name="concept" rows="2" maxlength="500" placeholder="Idea general del personaje">'+esc(builder.concept)+'</textarea></label></section>'+
+    '<section class="builder-section"><h3>Clase</h3>'+selectField('Clase','className',CLASSES,builder.className)+'<p class="muted">La clase determina las competencias disponibles y la prioridad del arreglo estándar. En esta fase se implementan las habilidades iniciales de clase; las elecciones especiales y los conjuros se incorporarán después.</p><p><strong>Habilidades de clase:</strong> elige '+cls.count+'.</p><div class="check-grid">'+skillBoxes+'</div><p class="validation">'+builder.classSkills.length+' / '+cls.count+' seleccionadas</p></section>'+
+    '<section class="builder-section"><h3>Especie</h3>'+selectField('Especie','species',SPECIES,builder.species)+lineage+
+    (speciesSkillOptions.length?selectField('Competencia adicional de especie','speciesSkill',speciesSkillOptions,builder.speciesSkill,'Selecciona una habilidad'):'')+
+    (builder.species==='Humano'?selectField('Dote adicional de especie','speciesExtraFeat',['Alerta','Afortunado','Atacante salvaje','Duro','Fabricante','Habilidoso','Iniciado en la magia (Clérigo)','Iniciado en la magia (Druida)','Iniciado en la magia (Mago)','Matón de taberna','Músico','Sanador'].filter(f=>f!==bg.feat),builder.speciesExtraFeat):'')+
+    '</section>'+
+    '<section class="builder-section"><h3>Trasfondo</h3>'+selectField('Trasfondo','background',Object.keys(BACKGROUNDS),builder.background)+
+    '<p class="muted">Competencias: '+bg.skills.join(', ')+'. Dote de origen: '+bg.feat+'. Herramienta: '+bg.tool+'.</p>'+
+    (backgroundToolOptions.length?selectField('Elección de herramienta','backgroundToolChoice',backgroundToolOptions,builder.backgroundToolChoice,'Selecciona una opción'):'')+
+    '</section>'+renderAbilities();
+  builderContent.querySelectorAll('select,input,textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));
+  builderContent.querySelectorAll('[data-adjust]').forEach(el=>el.addEventListener('click',()=>{
+    const ability=el.dataset.adjust,delta=Number(el.dataset.delta),current=builder.abilities[ability],next=current+delta;
+    if(next<8||next>15)return;
+    const cost=pointCost()-POINT_COST[current]+POINT_COST[next];if(delta>0&&cost>27)return;
+    builder.abilities[ability]=next;renderBuilder();
+  }));
+  builderContent.querySelectorAll('[data-roll]').forEach(el=>el.addEventListener('click',()=>{
+    const dice=Array.from({length:4},()=>Math.floor(Math.random()*6)+1).sort((a,b)=>a-b);
+    builder.abilities[el.dataset.roll]=dice.slice(1).reduce((a,b)=>a+b,0);rolled[el.dataset.roll]=dice;renderBuilder();
+  }));
+}
+function handleBuilderChange(event) {
+  const el=event.target;
+  if(el.name==='classSkills') {
+    builder.classSkills=[...builderContent.querySelectorAll('input[name="classSkills"]:checked')].map(x=>x.value);
+  } else if(el.dataset.ability) {
+    const ability=el.dataset.ability,value=Number(el.value),other=ABILITIES.find(a=>a!==ability&&builder.abilities[a]===value);
+    if(other){const old=builder.abilities[ability];builder.abilities[ability]=value;builder.abilities[other]=old;}
+  } else if(el.name==='abilityMethod') {
+    builder.abilityMethod=el.value;
+    if(el.value==='standard') applyStandard();
+    if(el.value==='pointBuy') builder.abilities=Object.fromEntries(ABILITIES.map(a=>[a,8]));
+    if(el.value==='roll') builder.abilities=Object.fromEntries(ABILITIES.map(a=>[a,0]));
+  } else if(el.name==='className') {
+    builder.className=el.value;builder.classSkills=[];if(builder.abilityMethod==='standard')applyStandard();
+  } else if(el.name==='background') {
+    builder.background=el.value;builder.backgroundToolChoice='';builder.increaseA=BACKGROUNDS[el.value].abilities[0];builder.increaseB=BACKGROUNDS[el.value].abilities[1];builder.increaseC=BACKGROUNDS[el.value].abilities[2];
+  } else if(el.name==='species') {
+    builder.species=el.value;builder.speciesChoice='';builder.speciesSkill='';if(el.value==='Humano')builder.speciesExtraFeat='Habilidoso';
+  } else if(el.name==='increaseMode') {
+    builder.increaseMode=el.value;const allowed=BACKGROUNDS[builder.background].abilities;builder.increaseA=allowed[0];builder.increaseB=allowed[1];builder.increaseC=allowed[2];
+  } else if(el.name) builder[el.name]=el.type==='number'?Number(el.value):el.value;
+  message.textContent='';renderBuilder();
+}
+function applyStandard() {
+  const priority=PRIORITY[builder.className]||PRIORITY.Guerrero;
+  builder.abilities=Object.fromEntries(priority.map((ability,index)=>[ability,STANDARD[index]]));
+}
+function validateBuilder() {
+  const errors=[],bg=BACKGROUNDS[builder.background],cls=CLASS_SKILLS[builder.className];
+  if(!builder.name.trim())errors.push('Escribe el nombre del personaje.');
+  if(!CLASSES.includes(builder.className)||!SPECIES.includes(builder.species)||!BACKGROUNDS[builder.background])errors.push('Selecciona una clase, especie y trasfondo válidos.');
+  if((SPECIES_CHOICES[builder.species]||[]).length&&!SPECIES_CHOICES[builder.species].includes(builder.speciesChoice))errors.push('Selecciona el linaje o legado de especie.');
+  if(builder.species==='Elfo'&&!['Percepción','Perspicacia','Supervivencia'].includes(builder.speciesSkill))errors.push('Elige una habilidad permitida por Elfo.');
+  if(builder.species==='Humano'&&(!builder.speciesSkill||!STANDARD_SKILLS.includes(builder.speciesSkill)))errors.push('Elige la habilidad adicional de Humano.');
+  if(builder.species==='Humano'&&builder.speciesExtraFeat===bg.feat)errors.push('La dote adicional de Humano debe ser distinta de la dote del trasfondo.');
+  if(builder.classSkills.length!==cls.count||new Set(builder.classSkills).size!==cls.count||!builder.classSkills.every(s=>cls.options.includes(s)&&!bg.skills.includes(s)&&s!==builder.speciesSkill))errors.push('Elige exactamente '+cls.count+' habilidades de clase permitidas, sin duplicar las del trasfondo o especie.');
+  if(backgroundNeedsTool(builder.background)&&!builder.backgroundToolChoice)errors.push('Selecciona la herramienta indicada por el trasfondo.');
+  if(builder.abilityMethod==='pointBuy'&&(pointCost()>27||Object.values(builder.abilities).some(v=>v<8||v>15)))errors.push('La compra de puntos debe costar 27 puntos o menos y usar valores de 8 a 15.');
+  if(builder.abilityMethod==='standard'&&ABILITIES.some(a=>!STANDARD.includes(builder.abilities[a])||STANDARD.filter(v=>v===builder.abilities[a]).length!==1))errors.push('El arreglo estándar debe usar cada puntuación una sola vez.');
+  if(builder.abilityMethod==='roll'&&ABILITIES.some(a=>!Number.isInteger(builder.abilities[a])||builder.abilities[a]<3||builder.abilities[a]>18))errors.push('Debes tirar los dados para las seis características.');
+  const increases=builder.increaseMode==='two'?[builder.increaseA,builder.increaseB]:[builder.increaseA,builder.increaseB,builder.increaseC];
+  if(new Set(increases).size!==increases.length||!increases.every(a=>bg.abilities.includes(a)))errors.push('Los aumentos deben ser distintos y estar permitidos por el trasfondo.');
+  const adjusted={...builder.abilities};if(builder.increaseMode==='two'){adjusted[builder.increaseA]+=2;adjusted[builder.increaseB]+=1;}else for(const a of increases)adjusted[a]+=1;
+  if(ABILITIES.some(a=>adjusted[a]>20))errors.push('Los aumentos no pueden elevar una característica por encima de 20.');
+  return {errors,adjusted};
+}
+function backgroundNeedsTool(name){return ['Animador','Artesano','Guardia','Noble','Soldado'].includes(name);}
 form.addEventListener('submit',async event=>{
   event.preventDefault();
-  const data=new FormData(form),name=String(data.get('name')||'').trim();
-  if(!name){message.textContent='Escribe un nombre para el personaje.';return;}
-  const character={name,species:String(data.get('species')||'').trim(),characterClass:String(data.get('characterClass')||'').trim(),level:Math.max(1,Math.min(20,Number(data.get('level'))||1)),concept:String(data.get('concept')||'').trim()};
-  try {
-    await CharacterStorageHTML.save(character);
-    form.reset();form.elements.level.value='1';
-    message.textContent='Borrador guardado en IndexedDB experimental.';
-    await renderLibrary();showView('library');
-  } catch(error) { message.textContent='No se pudo guardar: '+error.message; }
+  const data=new FormData(form);
+  builder.name=String(data.get('name')||builder.name).trim();
+  builder.player=String(data.get('player')||'').trim();
+  builder.concept=String(data.get('concept')||'').trim();
+  builder.alignment=String(data.get('alignment')||builder.alignment);
+  const {errors,adjusted}=validateBuilder();
+  if(errors.length){message.textContent=errors.join(' ');message.classList.add('error');return;}
+  const bg=BACKGROUNDS[builder.background];
+  const record={
+    name:builder.name,player:builder.player,species:builder.species,speciesChoice:builder.speciesChoice,
+    speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
+    characterClass:builder.className,background:builder.background,backgroundFeat:bg.feat,
+    backgroundSkills:bg.skills,classSkills:builder.classSkills,backgroundTool:bg.tool,backgroundToolChoice:builder.backgroundToolChoice,
+    level:1,alignment:builder.alignment,concept:builder.concept,abilityMethod:builder.abilityMethod,
+    abilities:adjusted,baseAbilities:{...builder.abilities},abilityIncreases:{mode:builder.increaseMode,choices:builder.increaseMode==='two'?[builder.increaseA,builder.increaseB]:[builder.increaseA,builder.increaseB,builder.increaseC]},
+    skills:[...new Set([...bg.skills,...builder.classSkills,builder.speciesSkill].filter(Boolean))],
+    createdWith:'characters-html-builder-v1'
+  };
+  try { await CharacterStorageHTML.save(record);message.classList.remove('error');message.textContent='Personaje validado y guardado en la biblioteca HTML independiente.';await renderLibrary();setTimeout(()=>showView('library'),500); }
+  catch(error){message.textContent='No se pudo guardar: '+error.message;}
 });
-
 function renderCatalog() {
   const term=catalogSearch.value.trim().toLocaleLowerCase('es');
-  const filtered=catalogRows.filter(item=>{
-    const name=catalogName(item),description=catalogDescription(item);
-    return !term || (name+' '+description).toLocaleLowerCase('es').includes(term);
-  }).slice(0,100);
+  const filtered=catalogRows.filter(item=>(catalogName(item)+' '+catalogDescription(item)).toLocaleLowerCase('es').includes(term)).slice(0,100);
   catalogList.replaceChildren();
   if(!filtered.length){const empty=document.createElement('div');empty.className='catalog-empty';empty.textContent='No hay resultados para esta búsqueda.';catalogList.append(empty);}
   for(const item of filtered){
     const entry=document.createElement('details');entry.className='catalog-entry';
     const summary=document.createElement('summary');summary.textContent=catalogName(item);
-    const meta=document.createElement('span');meta.textContent=item.className ? item.className+' · Nivel '+(item.level||1) : item.level===0?'Truco':item.level?'Nivel '+item.level:item.type||item.school||item.cr||'';
+    const meta=document.createElement('span');meta.textContent=item.className?' · '+item.className+' · Nivel '+(item.level||1):item.level===0?'Truco':item.level?'Nivel '+item.level:item.type||item.school||item.cr||'';
     summary.append(meta);entry.append(summary);
-    const description=document.createElement('p');description.textContent=catalogDescription(item)||'Sin descripción disponible.';
-    entry.append(description);catalogList.append(entry);
+    const description=document.createElement('p');description.textContent=catalogDescription(item)||'Sin descripción disponible.';entry.append(description);catalogList.append(entry);
   }
   document.querySelector('#catalog-count').textContent=filtered.length+' / '+catalogRows.length+' entradas';
 }
 async function loadAndRenderCatalog() {
-  catalogList.replaceChildren();
-  const loading=document.createElement('div');loading.className='catalog-empty';loading.textContent='Cargando catálogo…';catalogList.append(loading);
-  try { catalogRows=await loadCatalog(catalogType.value);renderCatalog(); }
+  catalogList.replaceChildren();const loading=document.createElement('div');loading.className='catalog-empty';loading.textContent='Cargando catálogo…';catalogList.append(loading);
+  try {catalogRows=await loadCatalog(catalogType.value);catalogLoadedType=catalogType.value;renderCatalog();}
   catch(error){catalogList.textContent='No se pudo cargar el catálogo: '+error.message;}
 }
 catalogSearch.addEventListener('input',renderCatalog);
 catalogType.addEventListener('change',loadAndRenderCatalog);
-renderLibrary();
+renderLibrary();applyStandard();renderBuilder();
