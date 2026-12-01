@@ -1089,6 +1089,12 @@ ensureFolders(state);renderCampaigns();
  .stage-tools .quick-die-roll-icon{width:23px;height:23px;flex-basis:23px}
 }
 </style>
+<style id="quick-d20-icon-fit">
+/* El icono d20 ocupa el botón completo, sin que el texto desborde el control compacto. */
+.stage-tools .quick-die-roll{width:42px;height:42px;min-height:42px;padding:4px;border-radius:50%;font-size:0;gap:0;overflow:hidden}
+.stage-tools .quick-die-roll-icon{width:32px;height:32px;flex:0 0 32px;object-fit:contain}
+@media(max-width:650px){.stage-tools .quick-die-roll{width:38px;height:38px;min-height:38px;padding:3px}.stage-tools .quick-die-roll-icon{width:30px;height:30px;flex-basis:30px}}
+</style>
 <style id="quick-dice-compact-toolbar">
 /* Barra compacta: conserva todos los controles sin ocupar tanto escenario. */
 .stage-tools .quick-dice-dock{gap:7px}
