@@ -1,12 +1,90 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calibración d20 dorado</title><style>*{box-sizing:border-box}body{margin:0;padding:24px;background:#171520;color:#eee;font:14px system-ui}h1{color:#d9ad50;font-size:22px}p{color:#c8c2d2;max-width:850px;line-height:1.5}#status{color:#d9ad50;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.card{background:#252132;border:1px solid #59496e;border-radius:12px;padding:10px;text-align:center}canvas{width:100%;height:170px;display:block}.card strong{color:#f0d18a}.card small{display:block;color:#aaa2b8;margin-top:3px}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body><h1>Calibración del d20 dorado</h1><p>Cada recuadro muestra el mismo modelo GLB con una orientación final distinta. El número bajo cada dado identifica la orientación objetivo del motor actual. Anota qué número del dado queda arriba en cada recuadro.</p><div id="status">Cargando modelo…</div><main class="grid" id="grid"></main><script type="module">
-import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calibración del d20 dorado</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px;background:#171520;color:#eee;font:14px system-ui,sans-serif}
+main{max-width:760px;margin:auto}h1{color:#d9ad50;font-size:23px;margin:0 0 8px}
+p{color:#c8c2d2;line-height:1.5;margin:8px 0}
+#status{color:#d9ad50;margin:14px 0}
+.viewer{height:min(58vh,470px);min-height:300px;border:1px solid #59496e;border-radius:14px;background:radial-gradient(ellipse at 50% 42%,#393044 0%,#211c2c 55%,#171520 100%);overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;flex-wrap:wrap}
+button{background:#30283d;color:#f0dfbd;border:1px solid #76608f;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#orientation{color:#e4c47f;font-weight:800;min-width:130px;text-align:center}
+.entry{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0}
+input{width:72px;padding:10px;border:1px solid #806b9a;border-radius:8px;background:#252132;color:#fff;font-size:18px;text-align:center}
+#save{background:#76572a;border-color:#d0a44b}
+#saved{margin:14px 0;padding:12px;background:#211c2c;border:1px solid #514467;border-radius:10px}
+#saved strong{color:#d9ad50}
+#list{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:9px}
+.item{padding:7px 3px;font-size:12px;border-radius:6px;border:1px solid #514467;background:#292536;color:#ddd}
+.item.active{border-color:#e2b84f;background:#4a3a27}
+.item.done{border-color:#64856a;color:#c5e2c7}
+@media(max-width:520px){body{padding:14px}.viewer{height:54vh;min-height:270px}.controls{gap:7px}button{padding:9px 11px}#list{grid-template-columns:repeat(4,1fr)}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body><main>
+<h1>Calibración del d20 dorado</h1>
+<p>Selecciona cada orientación y escribe el número que aparece en la cara que mira directamente hacia ti. La cara queda centrada frente a la cámara; no hace falta identificar la cara superior.</p>
+<div id="status">Cargando modelo…</div>
+<div class="viewer" id="viewer"></div>
+<div class="controls">
+<button id="prev" type="button">← Anterior</button>
+<div id="orientation">Orientación 1 / 20</div>
+<button id="next" type="button">Siguiente →</button>
+</div>
+<div class="entry">
+<label for="faceNumber">Número visible:</label>
+<input id="faceNumber" type="number" min="1" max="20" inputmode="numeric" placeholder="1–20">
+<button id="save" type="button">Guardar</button>
+</div>
+<div id="saved"><strong>Registro de caras</strong><div id="list"></div></div>
+<p>Los datos se guardan en este navegador. Al terminar, puedes copiar el registro y enviármelo.</p>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
 const norm=v=>{const l=Math.hypot(...v)||1;return v.map(n=>n/l)};
 function geometry(){const t=(1+Math.sqrt(5))/2,base=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(norm),f=[];for(let a=0;a<12;a++)for(let b=a+1;b<12;b++)for(let c=b+1;c<12;c++){const A=base[a],B=base[b],C=base[c],u=B.map((q,k)=>q-A[k]),v=C.map((q,k)=>q-A[k]),N=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],dots=base.map(P=>(P[0]-A[0])*N[0]+(P[1]-A[1])*N[1]+(P[2]-A[2])*N[2]);if(dots.every(d=>d<=1e-6)||dots.every(d=>d>=-1e-6))f.push([a,b,c])}return {v:base,f}}
 function qm(a,b){return [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]]}
-function qa(axis,a){const h=a/2,s=Math.sin(h);return [Math.cos(h),axis[0]*s,axis[1]*s,axis[2]*s]}function qr(q,p){return qm(qm(q,[0,...p]),[q[0],-q[1],-q[2],-q[3]]).slice(1)}
+function qa(axis,a){const h=a/2,s=Math.sin(h);return [Math.cos(h),axis[0]*s,axis[1]*s,axis[2]*s]}
+function qr(q,p){return qm(qm(q,[0,...p]),[q[0],-q[1],-q[2],-q[3]]).slice(1)}
 function faceEnd(g,index){const f=g.f[index],a=g.v[f[0]],b=g.v[f[1]],c=g.v[f[2]],u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]),cross=norm([u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]),center=norm(f.reduce((p,j)=>p.map((x,k)=>x+g.v[j][k]),[0,0,0])),n=cross.reduce((p,x,i)=>p+x*center[i],0)<0?cross.map(x=>-x):cross,dot=Math.max(-1,Math.min(1,n[2])),axis=norm([n[1],-n[0],0]);let align;if(dot>.999999)align=[1,0,0,0];else if(dot<-.999999)align=qa([1,0,0],Math.PI);else align=qa(axis,Math.acos(dot));let up=norm([-n[0]*n[1],1-n[1]*n[1],-n[2]*n[1]]);if(Math.hypot(...up)<1e-5)up=norm([1-n[0]*n[0],-n[0]*n[1],-n[0]*n[2]]);const turned=qr(align,up),twist=Math.atan2(turned[0],turned[1]);const q=qm(qa([0,0,1],twist),align),l=Math.hypot(...q);return q.map(x=>x/l)}
-const grid=document.querySelector('#grid'),status=document.querySelector('#status');
-try{const gltf=await new GLTFLoader().loadAsync('./assets/D20%20dorado.glb'),source=gltf.scene,g=geometry(),bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),envScene=new RoomEnvironment(),pmremRenderer=new THREE.WebGLRenderer({antialias:true}),pmrem=new THREE.PMREMGenerator(pmremRenderer),environment=pmrem.fromScene(envScene,.04).texture;pmremRenderer.dispose();envScene.dispose();
-for(let i=0;i<20;i++){const card=document.createElement('section');card.className='card';const canvas=document.createElement('canvas');canvas.width=480;canvas.height=340;const title=document.createElement('strong');title.textContent='Orientación objetivo '+(i+1);const note=document.createElement('small');note.textContent='Número visible en la cara superior';card.append(canvas,title,note);grid.append(card);const scene=new THREE.Scene();scene.background=new THREE.Color('#252132');scene.environment=environment;const camera=new THREE.PerspectiveCamera(32,canvas.width/canvas.height,.1,100);camera.position.set(0,.15,7.6);const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setSize(canvas.width,canvas.height,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;scene.add(new THREE.HemisphereLight(0xffffff,0xc2b9a5,1.15),new THREE.AmbientLight(0xffffff,.65));const light=new THREE.DirectionalLight(0xfff1d6,.35);light.position.set(-3,4,5);scene.add(light);const model=source.clone(true);model.position.sub(center);model.scale.setScalar(2.5/Math.max(size.x,size.y,size.z));const die=new THREE.Group();die.add(model);const q=faceEnd(g,i);die.quaternion.set(q[1],q[2],q[3],q[0]);scene.add(die);renderer.render(scene,camera)}
-status.textContent='Modelo cargado. Revisa las 20 orientaciones.'}catch(e){status.textContent='Error al cargar el GLB: '+e.message;console.error(e)}
-</script></body></html>
+
+const viewer=document.querySelector('#viewer'),status=document.querySelector('#status'),input=document.querySelector('#faceNumber');
+const orientation=document.querySelector('#orientation'),list=document.querySelector('#list');
+const records=JSON.parse(localStorage.getItem('d20-face-calibration')||'{}');
+let selected=0,modelGroup,renderer,scene,camera,raf=0;
+function renderList(){list.replaceChildren();for(let i=0;i<20;i++){const b=document.createElement('button');b.type='button';b.className='item'+(i===selected?' active':'')+(records[i+1]?' done':'');b.textContent=(i+1)+': '+(records[i+1]||'—');b.addEventListener('click',()=>select(i));list.append(b)}}
+function select(i){selected=(i+20)%20;const q=faceEnd(geometry(),selected);modelGroup.quaternion.set(q[1],q[2],q[3],q[0]);orientation.textContent='Orientación '+(selected+1)+' / 20';input.value=records[selected+1]||'';document.querySelector('#prev').disabled=selected===0;document.querySelector('#next').disabled=selected===19;renderList()}
+document.querySelector('#prev').addEventListener('click',()=>select(selected-1));
+document.querySelector('#next').addEventListener('click',()=>select(selected+1));
+document.querySelector('#save').addEventListener('click',()=>{const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>20){input.focus();return}records[selected+1]=n;localStorage.setItem('d20-face-calibration',JSON.stringify(records));renderList();if(selected<19)select(selected+1)});
+try{
+ const gltf=await new GLTFLoader().loadAsync('./assets/D20%20dorado.glb');
+ const source=gltf.scene;const bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ scene=new THREE.Scene();scene.background=new THREE.Color('#211c2c');
+ camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.1,7.4);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+ viewer.replaceChildren(renderer.domElement);
+ const pmremGenerator=new THREE.PMREMGenerator(renderer),environmentScene=new RoomEnvironment(),environmentTarget=pmremGenerator.fromScene(environmentScene,.04);
+ scene.environment=environmentTarget.texture;scene.environmentIntensity=1.6;environmentScene.dispose();pmremGenerator.dispose();
+ scene.add(new THREE.HemisphereLight(0xffffff,0xc2b9a5,1.15),new THREE.AmbientLight(0xffffff,.65));
+ const softKey=new THREE.DirectionalLight(0xfff1d6,.35);softKey.position.set(-3,4,5);scene.add(softKey);
+ const model=source.clone(true);model.position.sub(center);model.scale.setScalar(2.25/(Math.max(size.x,size.y,size.z)||1));
+ model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;o.receiveShadow=false}});
+ modelGroup=new THREE.Group();modelGroup.add(model);modelGroup.scale.setScalar(2.61437);scene.add(modelGroup);
+ function resize(){const w=Math.max(1,viewer.clientWidth),h=Math.max(1,viewer.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera)}
+ new ResizeObserver(resize).observe(viewer);resize();select(0);
+ const animate=()=>{raf=requestAnimationFrame(animate);renderer.render(scene,camera)};animate();
+ status.textContent='Modelo cargado con la iluminación original de DM Station.';
+}catch(e){status.textContent='Error al cargar el modelo: '+e.message;console.error(e)}
+</script>
+</body></html>
