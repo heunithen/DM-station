@@ -930,6 +930,14 @@ ensureFolders(state);renderCampaigns();
  .dice-canvas-wrap{width:clamp(56px,19vw,80px);height:clamp(56px,19vw,80px)}
  .dice-banner-info{min-width:0;max-width:100%}
 }
+/* Centrar la tarjeta respecto al workspace visible, descontando rail y panel lateral. */
+.dice-overlay{left:calc((100vw + 58px - 280px)/2)}
+@media(max-width:850px){
+ .dice-overlay{left:calc((100vw + 58px - 210px)/2)}
+}
+@media(max-width:650px){
+ .dice-overlay{left:calc((100vw + 46px - 170px)/2)}
+}
 </style><script>
 (function(){const key='dmstation-dice-log-v1';let last=null,frames=[];const E=id=>document.getElementById(id);
 function parse(raw){const t=String(raw||'').replace(/\s+/g,'').toLowerCase();if(!t)throw Error('Escribe una fórmula.');const parts=t.match(/[+-]?[^+-]+/g);if(!parts)throw Error('Fórmula no válida.');let ds=[],mod=0;for(const p of parts){const sign=p[0]==='-'?-1:1,term=p.replace(/^[+-]/,'');const m=term.match(/^(\d*)d(4|6|8|10|12|20|100)$/);if(m){const n=Number(m[1]||1),v=Number(m[2]);if(n<1||n>20)throw Error('Cada término admite 1–20 dados.');for(let i=0;i<n;i++)ds.push({sides:v,sign});}else if(/^\d+$/.test(term)){mod+=sign*Number(term);if(Math.abs(mod)>9999)throw Error('Modificador demasiado grande.');}else throw Error('Usa fórmulas como 2d6+3 o 1d20-1.');}if(!ds.length||ds.length>20)throw Error('La tirada debe contener 1–20 dados.');return {dice:ds,modifier:mod,formula:t};}
