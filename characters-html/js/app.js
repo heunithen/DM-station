@@ -24,20 +24,37 @@ const DRAFT_KEY='dm-station-html-builder-draft-v1';
 try { const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); if(saved&&saved.version===1&&saved.data&&typeof saved.data==='object') builder={...builder,...saved.data}; } catch {}
 let draftSaveTimer;
 function saveBuilderDraft(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,data:builder,rolled}));}catch{}},250);}
-function normalizeEquipmentName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function normalizeEquipmentName(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();}
 function resolveStartingItem(rawName,selectedTools=[]){
  const raw=String(rawName||'').trim();
- const clean=raw.replace(/^(un|una|el|la|los|las|unos|unas)\s+/i,'').replace(/\s+elegid[oa]s?$/i,'').trim();
- const aliases={'flechas':'Munición','virotes':'Munición','instrumento musical':selectedTools.find(x=>['Chirimía','Cuerno','Dulcémele','Flauta','Flauta de pan','Gaita','Laúd','Lira','Tambor','Viola'].includes(x))||'Instrumento musical (a elegir)','juego elegido':'Juego','herramientas de artesano':'Herramientas de artesano (a elegir)','libro de conocimiento oculto':'Libro','libro de historia':'Libro','libro de filosofía':'Libro','canalizador arcano (orbe)':'Canalizador arcano','canalizador arcano (cristal)':'Canalizador arcano','canalizador arcano (bastón)':'Canalizador arcano','canalizador druídico (bastón)':'Canalizador druídico','canalizador druídico (rama de muérdago)':'Canalizador druídico'};
- const candidate=aliases[normalizeEquipmentName(clean)]||clean;
+ const clean=raw.replace(/^(un|una|el|la|los|las|unos|unas)\\s+/i,'').trim();
+ const normalized=normalizeEquipmentName(clean);
+ const aliases={'dagas':'Daga','hachas de mano':'Hacha de mano','jabalinas':'Jabalina','bolsas':'Bolsa','flechas':'Munición','virotes':'Munición','hojas de pergamino':'Pergamino','frascos de aceite':'Aceite','instrumento musical':'Instrumento musical','juego elegido':'Juego','juego a eleccion':'Juego','herramientas de artesano elegidas':'Herramientas de artesano','libro de conocimiento oculto':'Libro','libro de historia':'Libro','libro de filosofia':'Libro','canalizador arcano orbe':'Canalizador arcano','canalizador arcano cristal':'Canalizador arcano','canalizador arcano baston':'Canalizador arcano','canalizador druidico baston':'Canalizador druídico','canalizador druidico rama de muerdago':'Canalizador druídico'};
+ let candidate=aliases[normalized]||clean,selection='';
+ const selectedCatalogTool=selectedTools.find(x=>equipmentCatalog.some(item=>normalizeEquipmentName(item.name)===normalizeEquipmentName(x)));
+ if(['instrumento musical','juego elegido','juego a eleccion'].includes(normalized)&&selectedCatalogTool){candidate=selectedCatalogTool;selection=selectedCatalogTool;}
+ if(normalized==='herramientas de artesano elegidas'){
+  const selected=selectedTools.find(x=>/^herramientas de /i.test(x)&&equipmentCatalog.some(item=>normalizeEquipmentName(item.name)===normalizeEquipmentName(x)));
+  if(selected){candidate=selected;selection=selected;}
+ }
  const found=equipmentCatalog.find(item=>normalizeEquipmentName(item.name)===normalizeEquipmentName(candidate));
- return found?{name:found.name,catalogId:found.name,description:found.description||'',type:found.type||'',price:found.price||'',resolved:true}:{name:candidate,catalogId:null,description:'Elección pendiente de concretar o entrada no identificada en el catálogo.',type:'Pendiente',price:'',resolved:false};
+ if(!found)return {name:candidate,catalogId:null,description:'Entrada no identificada en el catálogo; requiere revisión.',type:'Pendiente',price:'',resolved:false,originalName:raw,selection};
+ const variant=/^(libro de |canalizador )/i.test(clean)?clean:'';
+ return {name:found.name,catalogId:found.name,description:found.description||'',type:found.type||'',price:found.price||'',resolved:true,originalName:raw,variant,selection};
 }
 function parseStartingEquipment(packageText,selectedTools=[]){
  const text=String(packageText||'');
- const currency=[...text.matchAll(/(\d+)\s*po\b/gi)].reduce((sum,m)=>sum+Number(m[1]||0),0);
+ const currency=[...text.matchAll(/(\\d+)\\s*po\\b/gi)].reduce((sum,m)=>sum+Number(m[1]||0),0);
  const entries=[];
- for(let part of text.split(',')){part=part.trim();if(!part||/\d+\s*po\b/i.test(part))continue;const qm=part.match(/^(\d+)\s+(.+)$/);const quantity=qm?Math.max(1,Number(qm[1])):1;const rawName=qm?qm[2]:part;const item=resolveStartingItem(rawName,selectedTools);const existing=entries.find(x=>x.name===item.name&&x.resolved===item.resolved);if(existing)existing.quantity+=quantity;else entries.push({...item,quantity});}
+ for(let part of text.split(',')){
+  part=part.trim();if(!part||/\\d+\\s*po\\b/i.test(part))continue;
+  const qm=part.match(/^(\\d+)\\s+(.+)$/);const quantity=qm?Math.max(1,Number(qm[1])):1;
+  let rawName=qm?qm[2]:part;
+  rawName=rawName.replace(/\\s+(elegid[oa]s?|a eleccion)$/i,'').trim();
+  const item=resolveStartingItem(rawName,selectedTools);
+  const existing=entries.find(x=>x.name===item.name&&x.resolved===item.resolved&&x.variant===item.variant&&x.selection===item.selection);
+  if(existing)existing.quantity+=quantity;else entries.push({...item,quantity});
+ }
  return {items:entries,currencyGold:currency};
 }
 function getSelectedStartingEquipment(){
