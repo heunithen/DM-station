@@ -11,3 +11,5 @@
 
 
 .portrait-editor{display:grid;grid-template-columns:104px minmax(160px,1fr);gap:8px 14px;align-items:center;margin:10px 0 18px;max-width:540px}.builder-portrait,.portrait-placeholder{grid-row:span 3;width:104px;height:124px;object-fit:cover;border-radius:8px;border:1px solid var(--border-accent);background:var(--bg)}.portrait-placeholder{display:grid;place-items:center;text-align:center;color:var(--muted);font-size:10px}.portrait-editor label{font-size:11px}.portrait-editor input[type=file]{width:100%;margin-top:6px;font-size:10px}.portrait-editor button{justify-self:start;padding:6px 10px}.builder-section textarea{box-sizing:border-box;width:100%;min-height:58px;margin-top:7px;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);resize:vertical}.builder-section .field-grid>label{display:block;font-size:11px}
+
+.library-portrait{width:88px;height:104px;object-fit:cover;border-radius:7px;border:1px solid var(--border);margin-bottom:10px}
