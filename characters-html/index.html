@@ -42,17 +42,11 @@
       </section>
 
       <section id="builder" class="view">
-        <div class="section-head"><div><p class="eyebrow">CREACIÓN</p><h2>Nuevo personaje</h2></div><span class="phase-tag">FORMULARIO INICIAL</span></div>
-        <form id="character-form" class="panel">
-          <div class="field-grid">
-            <label>Nombre del personaje<input name="name" maxlength="60" required placeholder="Ej. Arannis"></label>
-            <label>Especie<input name="species" maxlength="60" placeholder="Ej. Elfo"></label>
-            <label>Clase<input name="characterClass" maxlength="60" placeholder="Ej. Explorador"></label>
-            <label>Nivel<input name="level" type="number" min="1" max="20" value="1" required></label>
-          </div>
-          <label>Concepto<textarea name="concept" rows="3" maxlength="500" placeholder="Describe brevemente al personaje..."></textarea></label>
-          <div class="form-actions"><button class="secondary" data-go="library" type="button">Cancelar</button><button class="primary" type="submit">Guardar borrador</button></div>
-          <p id="form-message" class="form-message" role="status"></p>
+        <div class="section-head"><div><p class="eyebrow">CREACIÓN · REGLAS 2024</p><h2>Constructor de personaje</h2></div><span class="phase-tag">FASE 1 · BASE</span></div>
+        <form id="character-form" class="panel builder-panel">
+          <div id="builder-content"></div>
+          <div class="form-actions"><button class="secondary" data-go="library" type="button">Cancelar</button><button class="primary" type="submit">Validar y guardar personaje</button></div>
+          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
         </form>
       </section>
 
