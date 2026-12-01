@@ -1,5 +1,5 @@
 import { CharacterStorageHTML } from './storage.js';
-import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS, SPECIES_RULES, SPECIES_SIZES, MAGIC_ABILITIES } from './builder-data.js';
+import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS, SPECIES_RULES, SPECIES_SIZES, MAGIC_ABILITIES, ORIGIN_FEATS, FEAT_SKILLS, FEAT_ARTISAN_TOOLS, FEAT_INSTRUMENTS, FEAT_GEAR_CHOICES, CLASS_SPECIALS, CLASS_EQUIPMENT, WEAPON_MASTERY_OPTIONS } from './builder-data.js';
 import { getBackgroundCharacteristics } from './background-characteristics.js';
 
 const views = ['library','builder','progress'];
@@ -12,7 +12,7 @@ const freshBuilder = () => ({
   className:'Guerrero', background:'Soldado', backgroundToolChoice:'', abilityMethod:'standard',
   abilities:{Fuerza:15,Destreza:14,Constitución:13,Inteligencia:12,Sabiduría:10,Carisma:8},
   increaseMode:'two', increaseA:'Fuerza', increaseB:'Destreza', increaseC:'Constitución',
-  classSkills:[], level:1, alignment:'Neutral', concept:''
+  classSkills:[], backgroundFeatChoices:[], speciesFeatChoices:[], classSpecialChoice:'', classEquipmentChoice:'A', weaponMasteries:[], level:1, alignment:'Neutral', concept:''
 });
 let builder = freshBuilder();
 let rolled = {};
@@ -85,6 +85,12 @@ function renderBuilder() {
   const speciesSkillOptions=builder.species==='Elfo'?['Percepción','Perspicacia','Supervivencia']:builder.species==='Humano'?STANDARD_SKILLS:[];
   const lineage=speciesOptions.length?selectField('Linaje / legado','speciesChoice',speciesOptions,builder.speciesChoice,'Selecciona una opción'):'';
   const speciesRule=SPECIES_RULES[builder.species]||{};
+  const special=CLASS_SPECIALS[builder.className]||null;
+  const featOptions=featChoicesFor(bg.feat);
+  const humanFeatOptions=ORIGIN_FEATS.filter(f=>f!==bg.feat);
+  const classWeaponCount=builder.className==='Guerrero'?3:['Bárbaro','Explorador','Paladín','Pícaro'].includes(builder.className)?2:0;
+  const masteryOptions=WEAPON_MASTERY_OPTIONS.filter(w=>builder.className==='Bárbaro'?!['Arco corto','Arco largo','Ballesta de mano','Ballesta pesada','Ballesta ligera','Cerbatana','Honda','Mosquete','Pistola','Dardo'].includes(w):builder.className==='Pícaro'?['Bastón','Daga','Garrote','Garrote grande','Hacha de mano','Hoz','Jabalina','Lanza','Martillo ligero','Maza','Arco corto','Ballesta ligera','Dardo','Honda','Cimitarra','Espada corta','Estoque','Látigo','Ballesta de mano'].includes(w):true);
+  const featChoiceFields=(feat,source,selected)=>{const opts=featChoicesFor(feat);if(!opts.length)return '';return '<div class="field-grid"><p class="muted">Elige tres opciones distintas para '+esc(feat)+'.</p>'+[0,1,2].map(index=>{const blocked=featBlocked(source).concat(selected.filter((_,i)=>i!==index));return selectField('Elección '+(index+1),source+'FeatChoice'+index,opts.filter(x=>!blocked.includes(x)||x===selected[index]),selected[index]||'','Selecciona una opción');}).join('')+'</div>';};
   const speciesSize=speciesRule.size?selectField('Tamaño','speciesSize',SPECIES_SIZES,builder.speciesSize):'';
   const speciesMagic=speciesRule.magicAbility?selectField('Aptitud mágica del linaje','speciesMagicAbility',MAGIC_ABILITIES,builder.speciesMagicAbility):'';
   const skillBoxes=cls.options.map(skill=>'<label class="check-option"><input type="checkbox" name="classSkills" value="'+esc(skill)+'" '+(builder.classSkills.includes(skill)?'checked':'')+' '+(bg.skills.includes(skill)||skill===builder.speciesSkill?'disabled':'')+'> '+esc(skill)+(bg.skills.includes(skill)?' · ya obtenida por trasfondo':'')+'</label>').join('');
@@ -94,19 +100,20 @@ function renderBuilder() {
   builderContent.innerHTML=
     '<div class="builder-progress"><span>01 · Identidad</span><span>02 · Clase</span><span>03 · Especie</span><span>04 · Trasfondo</span><span>05 · Características</span></div>'+
     '<section class="builder-section"><h3>Identidad y apariencia</h3><div class="portrait-editor">'+(builder.portrait?'<img class="builder-portrait" src="'+builder.portrait+'" alt="Retrato del personaje">':'<div class="portrait-placeholder">Sin retrato</div>')+'<label>Subir retrato<input name="portraitFile" type="file" accept="image/*"></label><button type="button" class="secondary" data-clear-portrait '+(!builder.portrait?'disabled':'')+'>Quitar retrato</button><small class="muted">Imagen de hasta 8 MB. Se guarda únicamente en esta versión HTML.</small></div><div class="field-grid"><label>Nombre<input name="name" maxlength="60" required value="'+esc(builder.name)+'" placeholder="Nombre del personaje"></label><label>Jugador<input name="player" maxlength="60" value="'+esc(builder.player)+'"></label><label>Edad<input name="age" maxlength="40" value="'+esc(builder.age)+'" placeholder="Edad"></label><label>Altura<input name="height" maxlength="40" value="'+esc(builder.height)+'" placeholder="Altura"></label><label>Nivel<input name="level" type="number" min="1" max="1" value="1" disabled></label>'+selectField('Alineamiento','alignment',['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'],builder.alignment)+'</div><label>Concepto<textarea name="concept" rows="2" maxlength="500" placeholder="Idea general del personaje">'+esc(builder.concept)+'</textarea></label><label>Apariencia<textarea name="appearance" rows="2" maxlength="500">'+esc(builder.appearance)+'</textarea></label></section>'+
-    '<section class="builder-section"><h3>Clase</h3>'+selectField('Clase','className',CLASSES,builder.className)+'<p class="muted">La clase determina las competencias disponibles y la prioridad del arreglo estándar. En esta fase se implementan las habilidades iniciales de clase; las elecciones especiales y los conjuros se incorporarán después.</p><p><strong>Habilidades de clase:</strong> elige '+cls.count+'.</p><div class="check-grid">'+skillBoxes+'</div><p class="validation">'+builder.classSkills.length+' / '+cls.count+' seleccionadas</p></section>'+
+    '<section class="builder-section"><h3>Clase</h3>'+selectField('Clase','className',CLASSES,builder.className)+'<p class="muted">Competencias iniciales y elecciones principales de clase.</p><p><strong>Habilidades de clase:</strong> elige '+cls.count+'.</p><div class="check-grid">'+skillBoxes+'</div><p class="validation">'+builder.classSkills.length+' / '+cls.count+' seleccionadas</p>'+(special?selectField(special.label,'classSpecialChoice',special.options,builder.classSpecialChoice,'Selecciona una opción'):'')+(classWeaponCount?'<p><strong>Maestrías con armas:</strong> elige '+classWeaponCount+'.</p><div class="check-grid">'+masteryOptions.map(w=>'<label class="check-option"><input type="checkbox" name="weaponMasteries" value="'+esc(w)+'" '+(builder.weaponMasteries.includes(w)?'checked':'')+' '+(!builder.weaponMasteries.includes(w)&&builder.weaponMasteries.length>=classWeaponCount?'disabled':'')+'> '+esc(w)+'</label>').join('')+'</div><p class="validation">'+builder.weaponMasteries.length+' / '+classWeaponCount+' seleccionadas</p>':'')+selectField('Equipo inicial','classEquipmentChoice',['A','B'],builder.classEquipmentChoice).replace('>A</option>','>Paquete A</option>').replace('>B</option>','>Paquete B</option>')+'<p class="muted">'+esc((CLASS_EQUIPMENT[builder.className]||[])[builder.classEquipmentChoice==='B'?1:0]||'')+'</p></section>'+
     '<section class="builder-section"><h3>Especie</h3>'+selectField('Especie','species',SPECIES,builder.species)+lineage+speciesSize+speciesMagic+
     '<p class="muted">'+esc(speciesRule.traits||'')+'</p>'+
     (speciesSkillOptions.length?selectField('Competencia adicional de especie','speciesSkill',speciesSkillOptions,builder.speciesSkill,'Selecciona una habilidad'):'')+
-    (builder.species==='Humano'?selectField('Dote adicional de especie','speciesExtraFeat',['Alerta','Afortunado','Atacante salvaje','Duro','Fabricante','Habilidoso','Iniciado en la magia (Clérigo)','Iniciado en la magia (Druida)','Iniciado en la magia (Mago)','Matón de taberna','Músico','Sanador'].filter(f=>f!==bg.feat),builder.speciesExtraFeat):'')+
+    (builder.species==='Humano'?selectField('Dote adicional de especie','speciesExtraFeat',humanFeatOptions,builder.speciesExtraFeat):'')+(builder.species==='Humano'?featChoiceFields(builder.speciesExtraFeat,'species',builder.speciesFeatChoices):'')+
     '</section>'+
     '<section class="builder-section"><h3>Trasfondo</h3>'+selectField('Trasfondo','background',Object.keys(BACKGROUNDS),builder.background)+
-    '<p class="muted">Competencias: '+bg.skills.join(', ')+'. Dote de origen: '+bg.feat+'. Herramienta: '+bg.tool+'.</p>'+
+    '<p class="muted">Competencias: '+bg.skills.join(', ')+'. Dote de origen: '+bg.feat+'. Herramienta: '+bg.tool+'.</p>'+featChoiceFields(bg.feat,'background',builder.backgroundFeatChoices)+
     (backgroundToolOptions.length?selectField('Elección de herramienta','backgroundToolChoice',backgroundToolOptions,builder.backgroundToolChoice,'Selecciona una opción'):'')+
     '<div class="form-actions"><button type="button" class="secondary" data-generate-background>Generar personalidad, ideal, vínculo y defecto</button></div>'+
     '<div class="field-grid"><label>Rasgos de personalidad<textarea name="personality" rows="3">'+esc(builder.personality)+'</textarea></label><label>Ideal<textarea name="ideals" rows="2">'+esc(builder.ideals)+'</textarea></label><label>Vínculo<textarea name="bonds" rows="2">'+esc(builder.bonds)+'</textarea></label><label>Defecto<textarea name="flaws" rows="2">'+esc(builder.flaws)+'</textarea></label></div>'+
     '</section>'+renderAbilities();
   builderContent.querySelectorAll('select,input:not([type=file]),textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));
+  builderContent.querySelectorAll('input[name="weaponMasteries"]').forEach(el=>el.addEventListener('change',handleBuilderChange));
   builderContent.querySelector('[data-generate-background]')?.addEventListener('click',()=>{const generated=getBackgroundCharacteristics(builder.background,builder.alignment);if(generated)Object.assign(builder,generated);renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-clear-portrait]')?.addEventListener('click',()=>{builder.portrait='';renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('input[name="portraitFile"]')?.addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>8*1024*1024){message.textContent='Selecciona una imagen válida de hasta 8 MB.';message.classList.add('error');return;}const reader=new FileReader();reader.onload=()=>{builder.portrait=String(reader.result);renderBuilder();saveBuilderDraft();};reader.onerror=()=>{message.textContent='No se pudo leer la imagen.';message.classList.add('error');};reader.readAsDataURL(file);});
@@ -121,10 +128,18 @@ function renderBuilder() {
     builder.abilities[el.dataset.roll]=dice.slice(1).reduce((a,b)=>a+b,0);rolled[el.dataset.roll]=dice;renderBuilder();
   }));
 }
+function featChoicesFor(feat){if(feat==='Habilidoso')return [...FEAT_SKILLS,...FEAT_GEAR_CHOICES];if(feat==='Fabricante')return FEAT_ARTISAN_TOOLS;if(feat==='Músico')return FEAT_INSTRUMENTS;return [];}
+function featBlocked(source){const bg=BACKGROUNDS[builder.background];return source==='background'?[...bg.skills,builder.speciesSkill,...builder.speciesFeatChoices,...builder.classSkills]:[...bg.skills,builder.speciesSkill,...builder.backgroundFeatChoices,...builder.classSkills];}
 function handleBuilderChange(event) {
   const el=event.target;
   if(el.name==='classSkills') {
     builder.classSkills=[...builderContent.querySelectorAll('input[name="classSkills"]:checked')].map(x=>x.value);
+  } else if(el.name==='weaponMasteries') {
+    builder.weaponMasteries=[...builderContent.querySelectorAll('input[name="weaponMasteries"]:checked')].map(x=>x.value).slice(0,builder.className==='Guerrero'?3:['Bárbaro','Explorador','Paladín','Pícaro'].includes(builder.className)?2:0);
+  } else if(/^backgroundFeatChoice[0-2]$/.test(el.name)) {
+    const index=Number(el.name.slice(-1));builder.backgroundFeatChoices[index]=el.value;builder.backgroundFeatChoices=builder.backgroundFeatChoices.filter(Boolean);
+  } else if(/^speciesFeatChoice[0-2]$/.test(el.name)) {
+    const index=Number(el.name.slice(-1));builder.speciesFeatChoices[index]=el.value;builder.speciesFeatChoices=builder.speciesFeatChoices.filter(Boolean);
   } else if(el.dataset.ability) {
     const ability=el.dataset.ability,value=Number(el.value),other=ABILITIES.find(a=>a!==ability&&builder.abilities[a]===value);
     if(other){const old=builder.abilities[ability];builder.abilities[ability]=value;builder.abilities[other]=old;}
@@ -134,16 +149,16 @@ function handleBuilderChange(event) {
     if(el.value==='pointBuy') builder.abilities=Object.fromEntries(ABILITIES.map(a=>[a,8]));
     if(el.value==='roll') builder.abilities=Object.fromEntries(ABILITIES.map(a=>[a,0]));
   } else if(el.name==='className') {
-    builder.className=el.value;builder.classSkills=[];if(builder.abilityMethod==='standard')applyStandard();
+    builder.className=el.value;builder.classSkills=[];builder.weaponMasteries=[];builder.classSpecialChoice=(CLASS_SPECIALS[el.value]?.options||[]).length===1?CLASS_SPECIALS[el.value].options[0]:'';builder.classEquipmentChoice='A';if(builder.abilityMethod==='standard')applyStandard();
   } else if(el.name==='background') {
-    builder.background=el.value;builder.classSkills=builder.classSkills.filter(skill=>!BACKGROUNDS[el.value].skills.includes(skill));builder.backgroundToolChoice='';builder.increaseA=BACKGROUNDS[el.value].abilities[0];builder.increaseB=BACKGROUNDS[el.value].abilities[1];builder.increaseC=BACKGROUNDS[el.value].abilities[2];
+    builder.background=el.value;builder.classSkills=builder.classSkills.filter(skill=>!BACKGROUNDS[el.value].skills.includes(skill));builder.backgroundFeatChoices=[];builder.speciesFeatChoices=[];builder.backgroundToolChoice='';builder.increaseA=BACKGROUNDS[el.value].abilities[0];builder.increaseB=BACKGROUNDS[el.value].abilities[1];builder.increaseC=BACKGROUNDS[el.value].abilities[2];
   } else if(el.name==='species') {
-    builder.species=el.value;builder.classSkills=[];builder.speciesChoice='';builder.speciesSkill='';if(el.value==='Humano')builder.speciesExtraFeat='Habilidoso';builder.speciesSize='Mediano';builder.speciesMagicAbility='Inteligencia';
+    builder.species=el.value;builder.classSkills=[];builder.speciesFeatChoices=[];builder.speciesChoice='';builder.speciesSkill='';if(el.value==='Humano')builder.speciesExtraFeat='Habilidoso';builder.speciesSize='Mediano';builder.speciesMagicAbility='Inteligencia';
   } else if(el.name==='increaseMode') {
     builder.increaseMode=el.value;const allowed=BACKGROUNDS[builder.background].abilities;builder.increaseA=allowed[0];builder.increaseB=allowed[1];builder.increaseC=allowed[2];
   } else if(el.name==='speciesSkill') {
     builder.speciesSkill=el.value;builder.classSkills=builder.classSkills.filter(skill=>skill!==el.value);
-  } else if(el.name) builder[el.name]=el.type==='number'?Number(el.value):el.value;
+  } else if(el.name) {builder[el.name]=el.type==='number'?Number(el.value):el.value;if(el.name==='speciesExtraFeat')builder.speciesFeatChoices=[];if(el.name==='classSpecialChoice')builder.classSpecialChoice=el.value;}
   message.textContent='';renderBuilder();saveBuilderDraft();
 }
 function applyStandard() {
@@ -159,7 +174,12 @@ function validateBuilder() {
   if(SPECIES_RULES[builder.species]?.magicAbility&&!MAGIC_ABILITIES.includes(builder.speciesMagicAbility))errors.push('Selecciona la aptitud mágica del linaje.');
   if(builder.species==='Elfo'&&!['Percepción','Perspicacia','Supervivencia'].includes(builder.speciesSkill))errors.push('Elige una habilidad permitida por Elfo.');
   if(builder.species==='Humano'&&(!builder.speciesSkill||!STANDARD_SKILLS.includes(builder.speciesSkill)))errors.push('Elige la habilidad adicional de Humano.');
-  if(builder.species==='Humano'&&(!['Alerta','Afortunado','Atacante salvaje','Duro','Fabricante','Habilidoso','Iniciado en la magia (Clérigo)','Iniciado en la magia (Druida)','Iniciado en la magia (Mago)','Matón de taberna','Músico','Sanador'].includes(builder.speciesExtraFeat)||builder.speciesExtraFeat===bg.feat))errors.push('La dote adicional de Humano debe ser válida y distinta de la dote del trasfondo.');
+  if(builder.species==='Humano'&&(!ORIGIN_FEATS.includes(builder.speciesExtraFeat)||builder.speciesExtraFeat===bg.feat))errors.push('La dote adicional de Humano debe ser válida y distinta de la dote del trasfondo.');
+  if(!validFeatChoices(bg.feat,builder.backgroundFeatChoices,'background'))errors.push('Completa las tres elecciones de la dote del trasfondo sin repetir competencias o herramientas.');
+  if(builder.species==='Humano'&&!validFeatChoices(builder.speciesExtraFeat,builder.speciesFeatChoices,'species'))errors.push('Completa las tres elecciones de la dote adicional humana sin duplicados.');
+  const requiredMasteries=builder.className==='Guerrero'?3:['Bárbaro','Explorador','Paladín','Pícaro'].includes(builder.className)?2:0;
+  if(builder.weaponMasteries.length!==requiredMasteries||new Set(builder.weaponMasteries).size!==requiredMasteries)errors.push('Selecciona el número requerido de maestrías con armas.');
+  if(CLASS_SPECIALS[builder.className]?.options.length&&!CLASS_SPECIALS[builder.className].options.includes(builder.classSpecialChoice))errors.push('Selecciona la aptitud especial de clase.');
   if(builder.speciesSkill&&bg.skills.includes(builder.speciesSkill))errors.push('La habilidad de especie no puede repetir una competencia del trasfondo.');
   if(builder.classSkills.length!==cls.count||new Set(builder.classSkills).size!==cls.count||!builder.classSkills.every(s=>cls.options.includes(s)&&!bg.skills.includes(s)&&s!==builder.speciesSkill))errors.push('Elige exactamente '+cls.count+' habilidades de clase permitidas, sin duplicar las del trasfondo o especie.');
   if(backgroundNeedsTool(builder.background)&&!builder.backgroundToolChoice)errors.push('Selecciona la herramienta indicada por el trasfondo.');
@@ -172,6 +192,7 @@ function validateBuilder() {
   if(ABILITIES.some(a=>adjusted[a]>20))errors.push('Los aumentos no pueden elevar una característica por encima de 20.');
   return {errors,adjusted};
 }
+function validFeatChoices(feat,choices,source){const opts=featChoicesFor(feat);if(!opts.length)return choices.length===0;const blocked=featBlocked(source);return choices.length===3&&new Set(choices).size===3&&choices.every(c=>opts.includes(c)&&!blocked.includes(c));}
 function backgroundNeedsTool(name){return ['Animador','Artesano','Guardia','Noble','Soldado'].includes(name);}
 form.addEventListener('submit',async event=>{
   event.preventDefault();
@@ -184,10 +205,10 @@ form.addEventListener('submit',async event=>{
   if(errors.length){message.textContent=errors.join(' ');message.classList.add('error');return;}
   const bg=BACKGROUNDS[builder.background];
   const record={
-    name:builder.name,player:builder.player,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
+    name:builder.name,player:builder.player,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
     speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
     characterClass:builder.className,background:builder.background,backgroundFeat:bg.feat,
-    backgroundSkills:bg.skills,classSkills:builder.classSkills,backgroundTool:bg.tool,backgroundToolChoice:builder.backgroundToolChoice,
+    backgroundSkills:bg.skills,classSkills:builder.classSkills,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,classEquipment:(CLASS_EQUIPMENT[builder.className]||[])[builder.classEquipmentChoice==='B'?1:0]||'',weaponMasteries:builder.weaponMasteries,backgroundTool:bg.tool,backgroundToolChoice:builder.backgroundToolChoice,
     level:1,alignment:builder.alignment,concept:builder.concept,abilityMethod:builder.abilityMethod,
     abilities:adjusted,baseAbilities:{...builder.abilities},abilityIncreases:{mode:builder.increaseMode,choices:builder.increaseMode==='two'?[builder.increaseA,builder.increaseB]:[builder.increaseA,builder.increaseB,builder.increaseC]},
     skills:[...new Set([...bg.skills,...builder.classSkills,builder.speciesSkill].filter(Boolean))],
