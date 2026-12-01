@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 24 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 29 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -41,3 +41,12 @@ Pendiente:
 3. Migrar inventario, conjuros y herramientas de consulta integradas en la ficha.
 4. Migrar progresión y subida de nivel.
 5. Comparar y validar funciones antes de cualquier sustitución.
+
+
+### Iteración 5 — 29 %
+- Reglas de especie incorporadas como datos explícitos: rasgos principales de las diez especies.
+- Elección de tamaño para Aasimar, Humano y Tiefling.
+- Elección de aptitud mágica para Elfo, Gnomo y Tiefling.
+- Validación de tamaño, aptitud mágica, dote adicional humana y duplicación de habilidad entre especie y trasfondo.
+- Los datos elegidos se guardan en el personaje.
+- La aplicación Svelte original permanece sin modificaciones.
