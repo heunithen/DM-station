@@ -29,16 +29,33 @@ function resolveStartingItem(rawName,selectedTools=[]){
  const raw=String(rawName||'').trim();
  const clean=raw.replace(/^(un|una|el|la|los|las|unos|unas)\\s+/i,'').trim();
  const normalized=normalizeEquipmentName(clean);
- const aliases={'dagas':'Daga','hachas de mano':'Hacha de mano','jabalinas':'Jabalina','bolsas':'Bolsa','flechas':'Munición','virotes':'Munición','hojas de pergamino':'Pergamino','frascos de aceite':'Aceite','instrumento musical':'Instrumento musical','juego elegido':'Juego','juego a eleccion':'Juego','herramientas de artesano elegidas':'Herramientas de artesano','libro de conocimiento oculto':'Libro','libro de historia':'Libro','libro de filosofia':'Libro','canalizador arcano orbe':'Canalizador arcano','canalizador arcano cristal':'Canalizador arcano','canalizador arcano baston':'Canalizador arcano','canalizador druidico baston':'Canalizador druídico','canalizador druidico rama de muerdago':'Canalizador druídico'};
+ const aliases={
+  'dagas':'Daga','hachas de mano':'Hacha de mano','jabalinas':'Jabalina','bolsas':'Bolsa',
+  'flechas':'Munición','virotes':'Munición','hojas de pergamino':'Pergamino','frascos de aceite':'Aceite',
+  'instrumento musical':'Instrumento musical','juego elegido':'Juego','juego a eleccion':'Juego',
+  'herramientas de artesano elegidas':'Herramientas de artesano',
+  'herramientas de artesano o instrumento musical elegido':'Herramientas de artesano',
+  'libro de conocimiento oculto':'Libro','libro de historia':'Libro','libro de filosofia':'Libro','libro de conjuros':'Libro',
+  'canalizador arcano orbe':'Canalizador arcano','canalizador arcano cristal':'Canalizador arcano',
+  'canalizador arcano baston':'Canalizador arcano','canalizador druidico baston':'Canalizador druídico',
+  'canalizador druidico rama de muerdago':'Canalizador druídico','cuerno':'Cuerno (instrumento musical)'
+ };
  let candidate=aliases[normalized]||clean,selection='';
- const selectedCatalogTool=selectedTools.find(x=>equipmentCatalog.some(item=>normalizeEquipmentName(item.name)===normalizeEquipmentName(x)));
- if(['instrumento musical','juego elegido','juego a eleccion'].includes(normalized)&&selectedCatalogTool){candidate=selectedCatalogTool;selection=selectedCatalogTool;}
- if(normalized==='herramientas de artesano elegidas'){
-  const selected=selectedTools.find(x=>/^herramientas de /i.test(x)&&equipmentCatalog.some(item=>normalizeEquipmentName(item.name)===normalizeEquipmentName(x)));
+ const pickSelected=(test)=>selectedTools.find(x=>test(x));
+ if(normalized==='instrumento musical'){
+  const selected=pickSelected(x=>FEAT_INSTRUMENTS.includes(x));
+  if(selected){candidate=selected==='Cuerno'?'Cuerno (instrumento musical)':selected;selection=selected;}
+ }
+ if(normalized==='juego elegido'||normalized==='juego a eleccion'){
+  const selected=pickSelected(x=>['Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes'].includes(x));
   if(selected){candidate=selected;selection=selected;}
  }
+ if(normalized==='herramientas de artesano elegidas'||normalized==='herramientas de artesano o instrumento musical elegido'){
+  const selected=pickSelected(x=>FEAT_ARTISAN_TOOLS.includes(x)||FEAT_INSTRUMENTS.includes(x));
+  if(selected){candidate=selected==='Cuerno'?'Cuerno (instrumento musical)':selected;selection=selected;}
+ }
  const found=equipmentCatalog.find(item=>normalizeEquipmentName(item.name)===normalizeEquipmentName(candidate));
- if(!found)return {name:candidate,catalogId:null,description:'Entrada no identificada en el catálogo; requiere revisión.',type:'Pendiente',price:'',resolved:false,originalName:raw,selection};
+ if(!found)return {name:selection||candidate,catalogId:null,description:'Entrada no identificada en el catálogo; requiere revisión.',type:'Pendiente',price:'',resolved:false,originalName:raw,selection};
  const variant=/^(libro de |canalizador )/i.test(clean)?clean:'';
  return {name:found.name,catalogId:found.name,description:found.description||'',type:found.type||'',price:found.price||'',resolved:true,originalName:raw,variant,selection};
 }
