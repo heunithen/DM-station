@@ -2,90 +2,73 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Calibración del d20 dorado</title>
+<title>Calibración manual del d20 dorado</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:22px;background:#171520;color:#eee;font:14px system-ui,sans-serif}
-main{max-width:760px;margin:auto}h1{color:#d9ad50;font-size:23px;margin:0 0 8px}
-p{color:#c8c2d2;line-height:1.5;margin:8px 0}
-#status{color:#d9ad50;margin:14px 0}
-.viewer{height:min(58vh,470px);min-height:300px;border:1px solid #59496e;border-radius:14px;background:radial-gradient(ellipse at 50% 42%,#393044 0%,#211c2c 55%,#171520 100%);overflow:hidden}
-canvas{display:block;width:100%;height:100%}
-.controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;flex-wrap:wrap}
-button{background:#30283d;color:#f0dfbd;border:1px solid #76608f;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
-button:disabled{opacity:.4;cursor:default}
-#orientation{color:#e4c47f;font-weight:800;min-width:130px;text-align:center}
-.entry{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0}
-input{width:72px;padding:10px;border:1px solid #806b9a;border-radius:8px;background:#252132;color:#fff;font-size:18px;text-align:center}
-#save{background:#76572a;border-color:#d0a44b}
-#saved{margin:14px 0;padding:12px;background:#211c2c;border:1px solid #514467;border-radius:10px}
-#saved strong{color:#d9ad50}
-#list{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:9px}
-.item{padding:7px 3px;font-size:12px;border-radius:6px;border:1px solid #514467;background:#292536;color:#ddd}
-.item.active{border-color:#e2b84f;background:#4a3a27}
-.item.done{border-color:#64856a;color:#c5e2c7}
-@media(max-width:520px){body{padding:14px}.viewer{height:54vh;min-height:270px}.controls{gap:7px}button{padding:9px 11px}#list{grid-template-columns:repeat(4,1fr)}}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#171520;color:#eee;font:14px system-ui,sans-serif}
+main{max-width:850px;margin:auto}h1{color:#d9ad50;font-size:23px;margin:0 0 8px}p{color:#c8c2d2;line-height:1.5;margin:8px 0}
+#status{color:#d9ad50;margin:12px 0}.viewer{height:min(58vh,490px);min-height:300px;border:1px solid #59496e;border-radius:14px;background:radial-gradient(ellipse at 50% 42%,#393044 0%,#211c2c 55%,#171520 100%);overflow:hidden;touch-action:none;cursor:grab}
+.viewer:active{cursor:grabbing}canvas{display:block;width:100%;height:100%}
+.panel{margin-top:14px;padding:14px;background:#211c2c;border:1px solid #514467;border-radius:10px}
+.axis{display:grid;grid-template-columns:22px 1fr 74px 30px;align-items:center;gap:9px;margin:10px 0}
+.axis label{color:#e4c47f;font-weight:800}.axis input[type=range]{width:100%;accent-color:#d9ad50}
+.axis input[type=number]{width:74px;padding:7px 5px;border:1px solid #655477;border-radius:6px;background:#292536;color:#fff;text-align:center;font-variant-numeric:tabular-nums}
+.step{display:flex;gap:5px;align-items:center;justify-content:center}.step button{padding:5px 7px;min-width:32px}
+button{background:#30283d;color:#f0dfbd;border:1px solid #76608f;border-radius:7px;padding:8px 11px;font-weight:700;cursor:pointer}
+button:hover{border-color:#d9ad50}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+#reset{background:#493a2a;border-color:#a77c3d}
+.readout{margin-top:13px;padding:11px;background:#171520;border-radius:7px;font:12px/1.65 ui-monospace,monospace;color:#cfc6db;overflow-wrap:anywhere}
+.readout strong{color:#d9ad50;font-family:system-ui,sans-serif}
+@media(max-width:560px){body{padding:12px}.viewer{height:52vh;min-height:270px}.panel{padding:10px}.axis{grid-template-columns:18px 1fr 66px;gap:6px}.axis input[type=number]{width:66px}.step{grid-column:2/4;justify-content:flex-end;margin-top:-3px}.toolbar button{flex:1}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body><main>
-<h1>Calibración del d20 dorado</h1>
-<p>Selecciona cada orientación y escribe el número que aparece en la cara que mira directamente hacia ti. La cara queda centrada frente a la cámara; no hace falta identificar la cara superior.</p>
+<h1>Calibración manual del d20 dorado</h1>
+<p>Arrastra el dado para girarlo libremente. También puedes ajustar X, Y y Z con los controles para centrar una cara y dejarla mirando directamente hacia ti. Cuando la cara esté frontal y sin inclinación visible, anota el número y copia la orientación exacta.</p>
 <div id="status">Cargando modelo…</div>
 <div class="viewer" id="viewer"></div>
-<div class="controls">
-<button id="prev" type="button">← Anterior</button>
-<div id="orientation">Orientación 1 / 20</div>
-<button id="next" type="button">Siguiente →</button>
-</div>
-<div class="entry">
-<label for="faceNumber">Número visible:</label>
-<input id="faceNumber" type="number" min="1" max="20" inputmode="numeric" placeholder="1–20">
-<button id="save" type="button">Guardar</button><button id="copy" type="button">Copiar registro</button>
-</div>
-<div id="saved"><strong>Registro de caras</strong><div id="list"></div></div>
-<p>Los datos se guardan en este navegador. Al terminar, puedes copiar el registro y enviármelo.</p>
+<section class="panel">
+ <div class="axis"><label for="rx">X</label><input id="rx" type="range" min="-180" max="180" step="0.1" value="0"><input id="nx" type="number" min="-360" max="360" step="0.1" value="0"><span>°</span><div class="step"><button data-axis="x" data-step="-1">−1°</button><button data-axis="x" data-step="1">+1°</button><button data-axis="x" data-step="-0.1">−.1°</button><button data-axis="x" data-step="0.1">+.1°</button></div></div>
+ <div class="axis"><label for="ry">Y</label><input id="ry" type="range" min="-180" max="180" step="0.1" value="0"><input id="ny" type="number" min="-360" max="360" step="0.1" value="0"><span>°</span><div class="step"><button data-axis="y" data-step="-1">−1°</button><button data-axis="y" data-step="1">+1°</button><button data-axis="y" data-step="-0.1">−.1°</button><button data-axis="y" data-step="0.1">+.1°</button></div></div>
+ <div class="axis"><label for="rz">Z</label><input id="rz" type="range" min="-180" max="180" step="0.1" value="0"><input id="nz" type="number" min="-360" max="360" step="0.1" value="0"><span>°</span><div class="step"><button data-axis="z" data-step="-1">−1°</button><button data-axis="z" data-step="1">+1°</button><button data-axis="z" data-step="-0.1">−.1°</button><button data-axis="z" data-step="0.1">+.1°</button></div></div>
+ <div class="toolbar"><button id="reset" type="button">Restablecer orientación</button><button id="copy" type="button">Copiar orientación exacta</button></div>
+ <div class="readout" id="readout"></div>
+</section>
+<p>El registro incluye el número de la cara, los ángulos y el cuaternión exacto. Esa información permite relacionar la cara física del GLB con su orientación matemática.</p>
 </main>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-
-const norm=v=>{const l=Math.hypot(...v)||1;return v.map(n=>n/l)};
-function geometry(){const t=(1+Math.sqrt(5))/2,base=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(norm),f=[];for(let a=0;a<12;a++)for(let b=a+1;b<12;b++)for(let c=b+1;c<12;c++){const A=base[a],B=base[b],C=base[c],u=B.map((q,k)=>q-A[k]),v=C.map((q,k)=>q-A[k]),N=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],dots=base.map(P=>(P[0]-A[0])*N[0]+(P[1]-A[1])*N[1]+(P[2]-A[2])*N[2]);if(dots.every(d=>d<=1e-6)||dots.every(d=>d>=-1e-6))f.push([a,b,c])}return {v:base,f}}
-function qm(a,b){return [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]]}
-function qa(axis,a){const h=a/2,s=Math.sin(h);return [Math.cos(h),axis[0]*s,axis[1]*s,axis[2]*s]}
-function qr(q,p){return qm(qm(q,[0,...p]),[q[0],-q[1],-q[2],-q[3]]).slice(1)}
-function extractFaceNormals(root){
- root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),clusters=[];
- root.traverse(mesh=>{if(!mesh.isMesh||!mesh.geometry?.attributes?.position)return;
- const pos=mesh.geometry.attributes.position,index=mesh.geometry.index,triCount=index?index.count/3:pos.count/3;
- const toRoot=new THREE.Matrix4().multiplyMatrices(inv,mesh.matrixWorld);
- for(let i=0;i<triCount;i++){const ids=index?[index.getX(i*3),index.getX(i*3+1),index.getX(i*3+2)]:[i*3,i*3+1,i*3+2];
- const a=new THREE.Vector3().fromBufferAttribute(pos,ids[0]).applyMatrix4(toRoot),b=new THREE.Vector3().fromBufferAttribute(pos,ids[1]).applyMatrix4(toRoot),d=new THREE.Vector3().fromBufferAttribute(pos,ids[2]).applyMatrix4(toRoot);
- const ab=b.clone().sub(a),ac=d.clone().sub(a),cross=ab.cross(ac),area=cross.length()*.5;if(area<1e-7)continue;
- const normal=cross.normalize(),center=a.add(b).add(d).multiplyScalar(1/3);
- if(normal.dot(center.clone().normalize())<0)normal.negate();
- if(normal.dot(center.clone().normalize())<.94)continue;
- let cluster=clusters.find(x=>x.normal.dot(normal)>.997);
- if(!cluster){cluster={normal:normal.clone(),area:0,center:new THREE.Vector3()};clusters.push(cluster)}
- cluster.area+=area;cluster.center.addScaledVector(center,area);
- }});
- return clusters.filter(x=>x.area>1e-5).sort((a,b)=>b.area-a.area).slice(0,20).map(x=>({normal:x.normal.normalize(),area:x.area}));
+const viewer=document.querySelector('#viewer'),status=document.querySelector('#status'),readout=document.querySelector('#readout');
+let renderer,scene,camera,die,raf=0,drag=null;
+const axes=['x','y','z'],radToDeg=THREE.MathUtils.radToDeg;
+function updateUI(){
+ for(const a of axes){const v=radToDeg(die.rotation[a]);document.querySelector('#r'+a).value=THREE.MathUtils.euclideanModulo(v+180,360)-180;document.querySelector('#n'+a).value=v.toFixed(2)}
+ const q=die.quaternion.clone().normalize(),normal=new THREE.Vector3(0,0,1).applyQuaternion(q.clone().invert()).normalize();
+ const fmt=v=>v.toFixed(6);
+ readout.innerHTML='<strong>Orientación actual</strong><br>Euler XYZ (grados): '+axes.map(a=>radToDeg(die.rotation[a]).toFixed(3)).join(', ')+'<br>Cuaternión [x, y, z, w]: '+[q.x,q.y,q.z,q.w].map(fmt).join(', ')+'<br>Normal de la cara frontal en el modelo [x, y, z]: '+[normal.x,normal.y,normal.z].map(fmt).join(', ');
 }
-
-const viewer=document.querySelector('#viewer'),status=document.querySelector('#status'),input=document.querySelector('#faceNumber');
-const orientation=document.querySelector('#orientation'),list=document.querySelector('#list');
-const records=JSON.parse(localStorage.getItem('d20-face-calibration')||'{}');
-let selected=0,modelGroup,renderer,scene,camera,raf=0,faceNormals=[];
-function renderList(){list.replaceChildren();for(let i=0;i<20;i++){const b=document.createElement('button');b.type='button';b.className='item'+(i===selected?' active':'')+(records[i+1]?' done':'');b.textContent=(i+1)+': '+(records[i+1]||'—');b.addEventListener('click',()=>select(i));list.append(b)}}
-function select(i){selected=(i+20)%20;const q=new THREE.Quaternion().setFromUnitVectors(faceNormals[selected],new THREE.Vector3(0,0,1));modelGroup.quaternion.copy(q);orientation.textContent='Orientación '+(selected+1)+' / 20';input.value=records[selected+1]||'';document.querySelector('#prev').disabled=selected===0;document.querySelector('#next').disabled=selected===19;renderList()}
-document.querySelector('#prev').addEventListener('click',()=>select(selected-1));
-document.querySelector('#next').addEventListener('click',()=>select(selected+1));
-document.querySelector('#save').addEventListener('click',()=>{const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>20){input.focus();return}records[selected+1]=n;localStorage.setItem('d20-face-calibration',JSON.stringify(records));renderList();if(selected<19)select(selected+1)});
-document.querySelector('#copy').addEventListener('click',async()=>{const text=Array.from({length:20},(_,i)=>(i+1)+': '+(records[i+1]||'—')).join('\n');try{await navigator.clipboard.writeText(text);status.textContent='Registro copiado. Pégalo aquí en el chat.'}catch{status.textContent=text}});
+function draw(){renderer.render(scene,camera)}
+function changed(){updateUI();draw()}
+for(const a of axes){
+ document.querySelector('#r'+a).addEventListener('input',e=>{die.rotation[a]=THREE.MathUtils.degToRad(Number(e.target.value));changed()});
+ document.querySelector('#n'+a).addEventListener('change',e=>{die.rotation[a]=THREE.MathUtils.degToRad(Number(e.target.value)||0);changed()});
+}
+document.querySelectorAll('[data-axis]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.axis;die.rotation[a]+=THREE.MathUtils.degToRad(Number(b.dataset.step));changed()}));
+document.querySelector('#reset').addEventListener('click',()=>{die.rotation.set(0,0,0,'XYZ');changed()});
+document.querySelector('#copy').addEventListener('click',async()=>{
+ const q=die.quaternion.clone().normalize(),n=new THREE.Vector3(0,0,1).applyQuaternion(q.clone().invert()).normalize();
+ const text='Ángulos XYZ (grados): '+axes.map(a=>radToDeg(die.rotation[a]).toFixed(3)).join(', ')+'\nCuaternión [x,y,z,w]: '+[q.x,q.y,q.z,q.w].map(v=>v.toFixed(8)).join(', ')+'\nNormal frontal local [x,y,z]: '+[n.x,n.y,n.z].map(v=>v.toFixed(8)).join(', ');
+ try{await navigator.clipboard.writeText(text);status.textContent='Orientación copiada. Pégala aquí junto con el número de la cara.'}catch{status.textContent=text}
+});
+viewer.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};viewer.setPointerCapture(e.pointerId)});
+viewer.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;const qYaw=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),dx*.008),qPitch=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),dy*.008);die.quaternion.premultiply(qYaw).premultiply(qPitch);die.rotation.order='XYZ';changed()});
+function endDrag(){drag=null}viewer.addEventListener('pointerup',endDrag);viewer.addEventListener('pointercancel',endDrag);
 try{
- const gltf=await new GLTFLoader().loadAsync('./assets/D20%20dorado.glb');
- const source=gltf.scene;faceNormals=extractFaceNormals(source);if(faceNormals.length!==20)throw new Error('No se pudieron identificar las 20 caras del modelo (detectadas: '+faceNormals.length+').');const bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ const gltf=await new GLTFLoader().loadAsync('./assets/D20%20dorado.glb'),source=gltf.scene;
+ const bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
  scene=new THREE.Scene();scene.background=new THREE.Color('#211c2c');
  camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.1,7.4);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -97,11 +80,10 @@ try{
  const softKey=new THREE.DirectionalLight(0xfff1d6,.35);softKey.position.set(-3,4,5);scene.add(softKey);
  const model=source.clone(true);model.position.sub(center);model.scale.setScalar(2.25/(Math.max(size.x,size.y,size.z)||1));
  model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;o.receiveShadow=false}});
- modelGroup=new THREE.Group();modelGroup.add(model);modelGroup.scale.setScalar(2.61437);scene.add(modelGroup);
- function resize(){const w=Math.max(1,viewer.clientWidth),h=Math.max(1,viewer.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera)}
- new ResizeObserver(resize).observe(viewer);resize();select(0);
- const animate=()=>{raf=requestAnimationFrame(animate);renderer.render(scene,camera)};animate();
- status.textContent='Modelo cargado con la iluminación original de DM Station; orientaciones calculadas desde las caras reales del GLB.';
+ die=new THREE.Group();die.add(model);die.scale.setScalar(2.61437);scene.add(die);
+ function resize(){const w=Math.max(1,viewer.clientWidth),h=Math.max(1,viewer.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw()}
+ new ResizeObserver(resize).observe(viewer);resize();updateUI();
+ const animate=()=>{raf=requestAnimationFrame(animate);draw()};animate();
+ status.textContent='Modelo cargado. Arrastra el dado o usa los controles X, Y y Z.';
 }catch(e){status.textContent='Error al cargar el modelo: '+e.message;console.error(e)}
-</script>
-</body></html>
+</script></body></html>
