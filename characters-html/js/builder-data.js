@@ -183,3 +183,5 @@ export const CLASS_SPELL_COUNTS = {
   'Mago':{cantrips:3,spells:4,spellbook:6},
   'Paladín':{cantrips:0,spells:2}
 };
+
+export const BUILDER_LANGUAGES = ['Abisal','Celestial','Dracónico','Druídico','Elfo','Enano','Gigante','Gnomo','Goblin','Habla de las profundidades','Infernal','Infracomún','Jerga de ladrones','Lenguaje de signos común','Mediano','Orco','Primordial','Silvano'];
