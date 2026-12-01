@@ -1,5 +1,6 @@
 import { CharacterStorageHTML } from './storage.js';
 import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS } from './builder-data.js';
+import { getBackgroundCharacteristics } from './background-characteristics.js';
 
 const views = ['library','builder','progress'];
 const list = document.querySelector('#character-list');
@@ -7,7 +8,7 @@ const form = document.querySelector('#character-form');
 const message = document.querySelector('#form-message');
 const builderContent = document.querySelector('#builder-content');
 const freshBuilder = () => ({
-  name:'', player:'', species:'Humano', speciesChoice:'', speciesSkill:'', speciesExtraFeat:'Habilidoso',
+  name:'', player:'', portrait:'', age:'', height:'', appearance:'', personality:'', ideals:'', bonds:'', flaws:'', species:'Humano', speciesChoice:'', speciesSkill:'', speciesExtraFeat:'Habilidoso',
   className:'Guerrero', background:'Soldado', backgroundToolChoice:'', abilityMethod:'standard',
   abilities:{Fuerza:15,Destreza:14,Constitución:13,Inteligencia:12,Sabiduría:10,Carisma:8},
   increaseMode:'two', increaseA:'Fuerza', increaseB:'Destreza', increaseC:'Constitución',
@@ -15,6 +16,10 @@ const freshBuilder = () => ({
 });
 let builder = freshBuilder();
 let rolled = {};
+const DRAFT_KEY='dm-station-html-builder-draft-v1';
+try { const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); if(saved&&saved.version===1&&saved.data&&typeof saved.data==='object') builder={...builder,...saved.data}; } catch {}
+let draftSaveTimer;
+function saveBuilderDraft(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,data:builder,rolled}));}catch{}},250);}
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function readCharacters() { return CharacterStorageHTML.list(); }
 async function renderLibrary() {
@@ -84,7 +89,7 @@ function renderBuilder() {
     ['Guardia','Noble','Soldado'].includes(builder.background)?['Ajedrez dragón','Apuesta de los tres dragones','Dados','Naipes']:[];
   builderContent.innerHTML=
     '<div class="builder-progress"><span>01 · Identidad</span><span>02 · Clase</span><span>03 · Especie</span><span>04 · Trasfondo</span><span>05 · Características</span></div>'+
-    '<section class="builder-section"><h3>Identidad</h3><div class="field-grid"><label>Nombre<input name="name" maxlength="60" required value="'+esc(builder.name)+'" placeholder="Nombre del personaje"></label><label>Jugador<input name="player" maxlength="60" value="'+esc(builder.player)+'"></label><label>Nivel<input name="level" type="number" min="1" max="1" value="1" disabled></label>'+selectField('Alineamiento','alignment',['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'],builder.alignment)+'</div><label>Concepto<textarea name="concept" rows="2" maxlength="500" placeholder="Idea general del personaje">'+esc(builder.concept)+'</textarea></label></section>'+
+    '<section class="builder-section"><h3>Identidad y apariencia</h3><div class="portrait-editor">'+(builder.portrait?'<img class="builder-portrait" src="'+builder.portrait+'" alt="Retrato del personaje">':'<div class="portrait-placeholder">Sin retrato</div>')+'<label>Subir retrato<input name="portraitFile" type="file" accept="image/*"></label><button type="button" class="secondary" data-clear-portrait '+(!builder.portrait?'disabled':'')+'>Quitar retrato</button><small class="muted">Imagen de hasta 8 MB. Se guarda únicamente en esta versión HTML.</small></div><div class="field-grid"><label>Nombre<input name="name" maxlength="60" required value="'+esc(builder.name)+'" placeholder="Nombre del personaje"></label><label>Jugador<input name="player" maxlength="60" value="'+esc(builder.player)+'"></label><label>Edad<input name="age" maxlength="40" value="'+esc(builder.age)+'" placeholder="Edad"></label><label>Altura<input name="height" maxlength="40" value="'+esc(builder.height)+'" placeholder="Altura"></label><label>Nivel<input name="level" type="number" min="1" max="1" value="1" disabled></label>'+selectField('Alineamiento','alignment',['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'],builder.alignment)+'</div><label>Concepto<textarea name="concept" rows="2" maxlength="500" placeholder="Idea general del personaje">'+esc(builder.concept)+'</textarea></label><label>Apariencia<textarea name="appearance" rows="2" maxlength="500">'+esc(builder.appearance)+'</textarea></label></section>'+
     '<section class="builder-section"><h3>Clase</h3>'+selectField('Clase','className',CLASSES,builder.className)+'<p class="muted">La clase determina las competencias disponibles y la prioridad del arreglo estándar. En esta fase se implementan las habilidades iniciales de clase; las elecciones especiales y los conjuros se incorporarán después.</p><p><strong>Habilidades de clase:</strong> elige '+cls.count+'.</p><div class="check-grid">'+skillBoxes+'</div><p class="validation">'+builder.classSkills.length+' / '+cls.count+' seleccionadas</p></section>'+
     '<section class="builder-section"><h3>Especie</h3>'+selectField('Especie','species',SPECIES,builder.species)+lineage+
     (speciesSkillOptions.length?selectField('Competencia adicional de especie','speciesSkill',speciesSkillOptions,builder.speciesSkill,'Selecciona una habilidad'):'')+
@@ -93,8 +98,13 @@ function renderBuilder() {
     '<section class="builder-section"><h3>Trasfondo</h3>'+selectField('Trasfondo','background',Object.keys(BACKGROUNDS),builder.background)+
     '<p class="muted">Competencias: '+bg.skills.join(', ')+'. Dote de origen: '+bg.feat+'. Herramienta: '+bg.tool+'.</p>'+
     (backgroundToolOptions.length?selectField('Elección de herramienta','backgroundToolChoice',backgroundToolOptions,builder.backgroundToolChoice,'Selecciona una opción'):'')+
+    '<div class="form-actions"><button type="button" class="secondary" data-generate-background>Generar personalidad, ideal, vínculo y defecto</button></div>'+
+    '<div class="field-grid"><label>Rasgos de personalidad<textarea name="personality" rows="3">'+esc(builder.personality)+'</textarea></label><label>Ideal<textarea name="ideals" rows="2">'+esc(builder.ideals)+'</textarea></label><label>Vínculo<textarea name="bonds" rows="2">'+esc(builder.bonds)+'</textarea></label><label>Defecto<textarea name="flaws" rows="2">'+esc(builder.flaws)+'</textarea></label></div>'+
     '</section>'+renderAbilities();
-  builderContent.querySelectorAll('select,input,textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));
+  builderContent.querySelectorAll('select,input:not([type=file]),textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));
+  builderContent.querySelector('[data-generate-background]')?.addEventListener('click',()=>{const generated=getBackgroundCharacteristics(builder.background,builder.alignment);if(generated)Object.assign(builder,generated);renderBuilder();saveBuilderDraft();});
+  builderContent.querySelector('[data-clear-portrait]')?.addEventListener('click',()=>{builder.portrait='';renderBuilder();saveBuilderDraft();});
+  builderContent.querySelector('input[name="portraitFile"]')?.addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>8*1024*1024){message.textContent='Selecciona una imagen válida de hasta 8 MB.';message.classList.add('error');return;}const reader=new FileReader();reader.onload=()=>{builder.portrait=String(reader.result);renderBuilder();saveBuilderDraft();};reader.onerror=()=>{message.textContent='No se pudo leer la imagen.';message.classList.add('error');};reader.readAsDataURL(file);});
   builderContent.querySelectorAll('[data-adjust]').forEach(el=>el.addEventListener('click',()=>{
     const ability=el.dataset.adjust,delta=Number(el.dataset.delta),current=builder.abilities[ability],next=current+delta;
     if(next<8||next>15)return;
@@ -129,7 +139,7 @@ function handleBuilderChange(event) {
   } else if(el.name==='speciesSkill') {
     builder.speciesSkill=el.value;builder.classSkills=builder.classSkills.filter(skill=>skill!==el.value);
   } else if(el.name) builder[el.name]=el.type==='number'?Number(el.value):el.value;
-  message.textContent='';renderBuilder();
+  message.textContent='';renderBuilder();saveBuilderDraft();
 }
 function applyStandard() {
   const priority=PRIORITY[builder.className]||PRIORITY.Guerrero;
@@ -160,13 +170,13 @@ form.addEventListener('submit',async event=>{
   const data=new FormData(form);
   builder.name=String(data.get('name')||builder.name).trim();
   builder.player=String(data.get('player')||'').trim();
-  builder.concept=String(data.get('concept')||'').trim();
+  for(const key of ['concept','appearance','personality','ideals','bonds','flaws','age','height']) builder[key]=String(data.get(key)||'').trim();
   builder.alignment=String(data.get('alignment')||builder.alignment);
   const {errors,adjusted}=validateBuilder();
   if(errors.length){message.textContent=errors.join(' ');message.classList.add('error');return;}
   const bg=BACKGROUNDS[builder.background];
   const record={
-    name:builder.name,player:builder.player,species:builder.species,speciesChoice:builder.speciesChoice,
+    name:builder.name,player:builder.player,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,
     speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
     characterClass:builder.className,background:builder.background,backgroundFeat:bg.feat,
     backgroundSkills:bg.skills,classSkills:builder.classSkills,backgroundTool:bg.tool,backgroundToolChoice:builder.backgroundToolChoice,
@@ -175,7 +185,7 @@ form.addEventListener('submit',async event=>{
     skills:[...new Set([...bg.skills,...builder.classSkills,builder.speciesSkill].filter(Boolean))],
     createdWith:'characters-html-builder-v1'
   };
-  try { await CharacterStorageHTML.save(record);message.classList.remove('error');message.textContent='Personaje validado y guardado en la biblioteca HTML independiente.';await renderLibrary();setTimeout(()=>showView('library'),500); }
+  try { await CharacterStorageHTML.save(record);localStorage.removeItem(DRAFT_KEY);message.classList.remove('error');message.textContent='Personaje validado y guardado en la biblioteca HTML independiente.';await renderLibrary();setTimeout(()=>showView('library'),500); }
   catch(error){message.textContent='No se pudo guardar: '+error.message;}
 });
 renderLibrary();applyStandard();renderBuilder();
