@@ -290,7 +290,7 @@ function renderBuilder() {
 }
 function checkboxGroup(name,label,options,selected,count){if(!count)return '';return '<p><strong>'+esc(label)+':</strong> elige '+count+'.</p><div class="check-grid">'+options.map(x=>'<label class="check-option"><input type="checkbox" name="'+esc(name)+'" value="'+esc(x)+'" '+(selected.includes(x)?'checked':'')+' '+(!selected.includes(x)&&selected.length>=count?'disabled':'')+'> '+esc(x)+'</label>').join('')+'</div><p class="validation">'+selected.length+' / '+count+' seleccionados</p>';}
 function featChoicesFor(feat){if(feat==='Habilidoso')return [...FEAT_SKILLS,...FEAT_GEAR_CHOICES];if(feat==='Fabricante')return FEAT_ARTISAN_TOOLS;if(feat==='Músico')return FEAT_INSTRUMENTS;return [];}
-function featBlocked(source){const bg=BACKGROUNDS[builder.background];return source==='background'?[...bg.skills,builder.speciesSkill,...builder.speciesFeatChoices,...builder.classSkills]:[...bg.skills,builder.speciesSkill,...builder.backgroundFeatChoices,...builder.classSkills];}
+function featBlocked(source){const bg=BACKGROUNDS[builder.background],fixedTools=CLASS_TOOL_RULES[builder.className]?.fixed||[];return source==='background'?[...bg.skills,builder.speciesSkill,...builder.speciesFeatChoices,...builder.classSkills,...fixedTools]:[...bg.skills,builder.speciesSkill,...builder.backgroundFeatChoices,...builder.classSkills,...fixedTools];}
 function handleBuilderChange(event) {
   const el=event.target;
   if(el.name==='classSpellSelectionMode') {\n    builder.classSpellSelectionMode=el.value;\n    if(el.value==='suggested') applySuggestedClassSpells();\n  } else if(['classCantrips','classSpells','wizardSpellbook','warlockTomeCantrips','warlockTomeRituals','languages'].includes(el.name)) {
@@ -389,7 +389,7 @@ function validateBuilder() {
   const featSkills=[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>STANDARD_SKILLS.includes(x));
   if(builder.classSkills.length!==cls.count||new Set(builder.classSkills).size!==cls.count||!builder.classSkills.every(s=>cls.options.includes(s)&&!bg.skills.includes(s)&&s!==builder.speciesSkill&&!featSkills.includes(s)))errors.push('Elige exactamente '+cls.count+' habilidades de clase permitidas, sin duplicar las del trasfondo, especie o dotes.');
   const toolRule=CLASS_TOOL_RULES[builder.className]||{fixed:[],count:0,options:[]};
-  const blockedTools=[backgroundNeedsTool(builder.background)?builder.backgroundToolChoice:bg.tool,...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>FEAT_GEAR_CHOICES.includes(x));
+  const blockedTools=[...(CLASS_TOOL_RULES[builder.className]?.fixed||[]),backgroundNeedsTool(builder.background)?builder.backgroundToolChoice:bg.tool,...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>FEAT_GEAR_CHOICES.includes(x));
   if(builder.classToolsChoices.length!==toolRule.count||new Set(builder.classToolsChoices).size!==toolRule.count||!builder.classToolsChoices.every(t=>toolRule.options.includes(t)&&!blockedTools.includes(t)))errors.push('Completa las competencias con herramientas de clase sin repetir herramientas del trasfondo o de las dotes.');
   const eligibleSkills=[...new Set([...bg.skills,...builder.classSkills,builder.speciesSkill,...featSkills].filter(Boolean))];
   if(builder.className==='Bardo'&&builder.classEquipmentChoice==='A'&&!builder.bardStartingInstrument)errors.push('Elige el instrumento musical incluido en el equipo inicial del Bardo.');
