@@ -243,7 +243,7 @@ export async function render(container, items, onComplete, onError) {
     } else {
       group = makeDie(item);
     }
-    const scale = grid ? 0.52 : items.length > 4 ? 0.68 : items.length > 2 ? 0.82 : 1;
+    const scale = (grid ? 0.52 : items.length > 4 ? 0.68 : items.length > 2 ? 0.82 : 1) * (item.sides === 20 ? 0.5 : 1);
     group.scale.multiplyScalar(scale);
     const column = grid ? index % columns : index;
     const row = grid ? Math.floor(index / columns) : 0;
