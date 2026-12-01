@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 55 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 57 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -20,13 +20,15 @@ Implementado:
 - Guardado, lectura y eliminación de borradores mediante IndexedDB aislada.
 - Catálogos originales disponibles como datos de referencia para su integración en inventario y selección de conjuros.
 - Retrato subido por el usuario, datos de apariencia y características narrativas de trasfondo.
+- El equipo inicial de clase y trasfondo se incorpora al inventario de la ficha HTML, agrupando objetos repetidos y conservando cantidades y procedencia.
+- Inventario editable: añadir objetos del catálogo, ajustar cantidades, retirar objetos y modificar el oro inicial; los elementos pendientes de identificar permanecen señalados.
 - Generación aleatoria de personalidad, ideal, vínculo y defecto usando las tablas originales.
 - Recuperación automática de borrador de creación en almacenamiento local separado.
 - Despliegue bajo `/characters-html/`.
 
 Pendiente:
 - Completar elecciones especiales de clase y especie, dotes mágicas, equipo inicial y progresión de conjuros.
-- Integrar la búsqueda de objetos dentro del inventario, como en la versión Svelte (no como sección independiente).
+- Completar la ficha y acercar el inventario a la versión Svelte: equipar/desequipar armas, armaduras y escudos, aplicar sus efectos derivados y reflejar todos los cambios en la hoja.
 - Terminar la validación integral del constructor y compararla con Svelte.
 - Hoja completa del personaje.
 - Inventario, equipo, conjuros y administración de recursos.
@@ -160,3 +162,15 @@ Pendiente:
 - No se sustituyen suministros de calígrafo por herramientas distintas ni se inventan referencias de catálogo.
 - La aplicación Svelte original permanece intacta.
 - Pendiente: incorporar o documentar correctamente el registro ausente de suministros de calígrafo, conectar el equipo inicial al inventario editable y validar el flujo completo en navegador.
+
+
+### Iteración 15 — 57 %
+- Se incorpora una vista de ficha accesible desde cada personaje de la biblioteca HTML.
+- El inventario recibe automáticamente los objetos iniciales de clase y trasfondo; los objetos repetidos se agrupan y suman sus cantidades.
+- Se conservan nombre, tipo, descripción, cantidad, procedencia y estado de identificación de cada objeto.
+- Se añade búsqueda del inventario y búsqueda dentro del catálogo para agregar objetos.
+- Se puede aumentar o reducir la cantidad, retirar objetos y modificar las monedas de oro; los cambios se guardan en la IndexedDB independiente.
+- Los objetos que aún no tienen correspondencia en el catálogo no se descartan ni se sustituyen: quedan marcados para revisión.
+- La aplicación Svelte original permanece intacta.
+- Pendiente: equipar y desequipar armas, armaduras y escudos, aplicar sus efectos derivados en la ficha y continuar con el resto de la hoja de personaje.
+- No se ha realizado todavía una prueba funcional completa en navegador.
