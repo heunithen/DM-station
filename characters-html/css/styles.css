@@ -50,3 +50,13 @@
 .portrait-picker-option img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
 .portrait-picker-option.selected{border:2px solid var(--accent,#d4b36a);padding:2px;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#d4b36a) 25%,transparent)}
 .portrait-picker-option:focus-visible{outline:2px solid var(--accent,#d4b36a);outline-offset:2px}
+
+
+/* Etapa de concepto y selección de nombre */
+.builder-portrait-selected{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.builder-portrait-selected .builder-portrait{width:104px;height:132px;object-fit:cover;border-radius:10px}
+.builder-portrait-selected span{font-weight:600}
+.builder-name-block{display:grid;gap:10px;margin:14px 0}
+.name-generator-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.name-generator-controls label{flex:1;min-width:180px}
+.name-generator-button{white-space:nowrap}
