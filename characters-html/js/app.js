@@ -3,9 +3,7 @@ import { loadCatalog } from './data-catalog.js';
 import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PRIORITY, POINT_COST, CLASS_SKILLS, STANDARD_SKILLS, SPECIES_RULES, SPECIES_SIZES, MAGIC_ABILITIES, ORIGIN_FEATS, FEAT_SKILLS, FEAT_ARTISAN_TOOLS, FEAT_INSTRUMENTS, FEAT_GEAR_CHOICES, CLASS_SPECIALS, CLASS_EQUIPMENT, WEAPON_MASTERY_OPTIONS, CLASS_TOOL_RULES, CLASS_ARMOR_PROFICIENCIES, CLASS_WEAPON_PROFICIENCIES, CLASS_SAVING_THROW_PROFICIENCIES, CLASS_SPELL_LISTS, CLASS_SPELL_COUNTS, SUGGESTED_CLASS_SPELLS, WARLOCK_TOME_RITUALS, BUILDER_LANGUAGES, STANDARD_LANGUAGES, BACKGROUND_EQUIPMENT } from './builder-data.js';
 import { getBackgroundCharacteristics } from './background-characteristics.js';
 
-const views = ['library','builder','character','progress'];
-let activeCharacter = null;
-let inventorySearch = '';
+const views = ['library','builder'];
 const list = document.querySelector('#character-list');
 const form = document.querySelector('#character-form');
 const message = document.querySelector('#form-message');
@@ -99,195 +97,11 @@ async function renderLibrary() {
       const details=document.createElement('p');details.textContent=[character.species||'Especie pendiente',character.characterClass||'Clase pendiente','Nivel '+character.level].join(' · ');
       const concept=document.createElement('p');concept.textContent=character.concept||'Sin concepto registrado.';
       const actions=document.createElement('div');actions.className='card-actions';
-      const open=document.createElement('button');open.type='button';open.className='primary';open.textContent='Abrir ficha';
-      open.addEventListener('click',()=>openCharacter(character));
       const remove=document.createElement('button');remove.type='button';remove.className='delete-button';remove.textContent='Eliminar personaje';
       remove.addEventListener('click',async()=>{if(!confirm('¿Eliminar este personaje experimental?'))return;await CharacterStorageHTML.remove(character.id);await renderLibrary();});
-      actions.append(open,remove);card.append(title,details,concept,actions);list.append(card);
+      actions.append(remove);card.append(title,details,concept,actions);list.append(card);
     }
   } catch(error) { const box=document.createElement('div');box.className='empty-state';box.textContent='Error al abrir la biblioteca: '+error.message;list.replaceChildren(box); }
-}
-function buildStartingInventory(items=[]) {
-  const merged=new Map();
-  for(const item of items){
-    const key=normalizeEquipmentName(item.name);
-    if(!key)continue;
-    const current=merged.get(key);
-    if(current){current.quantity+=Math.max(1,Number(item.quantity)||1);current.source=[...new Set([...(current.source||'').split(' / '),item.source].filter(Boolean))].join(' / ');}
-    else merged.set(key,{...item,id:key,quantity:Math.max(1,Number(item.quantity)||1)});
-  }
-  return [...merged.values()];
-}
-function characterInventory(character) {
-  if (Array.isArray(character.inventory)) return character.inventory;
-  return buildStartingInventory(character.startingEquipment || []);
-}
-function catalogItemFor(item) {
-  return equipmentCatalog.find(entry=>normalizeEquipmentName(entry.name)===normalizeEquipmentName(item.catalogId||item.name))||null;
-}
-function ensureEquipmentState(character) {
-  if(character.equipmentState&&typeof character.equipmentState==='object')return character.equipmentState;
-  const inventory=characterInventory(character);
-  const armor=inventory.find(item=>{const entry=catalogItemFor(item);return entry?.type==='Armadura'&&typeof entry.armorBase==='number';});
-  character.equipmentState={weapons:[],armor:armor?.name||'',shield:''};
-  return character.equipmentState;
-}
-const HTML_WEAPON_PROFILES = {
-  'Garrote':{damage:'1d4',damageType:'contundente',category:'simple',ability:'strength',properties:'Ligera'},
-  'Daga':{damage:'1d4',damageType:'perforante',category:'simple',ability:'finesse',properties:'Sutil, ligera, arrojadiza (6/18 m)'},
-  'Garrote grande':{damage:'1d8',damageType:'contundente',category:'simple',ability:'strength',properties:'A dos manos'},
-  'Hacha de mano':{damage:'1d6',damageType:'cortante',category:'simple',ability:'strength',properties:'Ligera, arrojadiza (6/18 m)'},
-  'Jabalina':{damage:'1d6',damageType:'perforante',category:'simple',ability:'strength',properties:'Arrojadiza (9/36 m)'},
-  'Martillo ligero':{damage:'1d4',damageType:'contundente',category:'simple',ability:'strength',properties:'Ligera, arrojadiza (6/18 m)'},
-  'Maza':{damage:'1d6',damageType:'contundente',category:'simple',ability:'strength',properties:'—'},
-  'Bastón':{damage:'1d6',damageType:'contundente',category:'simple',ability:'strength',properties:'Versátil (1d8)'},
-  'Hoz':{damage:'1d4',damageType:'cortante',category:'simple',ability:'strength',properties:'Ligera'},
-  'Lanza':{damage:'1d6',damageType:'perforante',category:'simple',ability:'strength',properties:'Arrojadiza (6/18 m), versátil (1d8)'},
-  'Dardo':{damage:'1d4',damageType:'perforante',category:'simple',ability:'finesse',properties:'Arrojadiza (6/18 m)'},
-  'Arco corto':{damage:'1d6',damageType:'perforante',category:'simple',ability:'dexterity',properties:'Munición (24/96 m), a dos manos'},
-  'Ballesta ligera':{damage:'1d8',damageType:'perforante',category:'simple',ability:'dexterity',properties:'Munición (24/96 m), carga, a dos manos'},
-  'Honda':{damage:'1d4',damageType:'contundente',category:'simple',ability:'dexterity',properties:'Munición (9/36 m)'},
-  'Hacha de guerra':{damage:'1d8',damageType:'cortante',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
-  'Mangual':{damage:'1d8',damageType:'contundente',category:'martial',ability:'strength',properties:'—'},
-  'Alabarda':{damage:'1d10',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, alcance, a dos manos'},
-  'Hacha a dos manos':{damage:'1d12',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, a dos manos'},
-  'Espadón':{damage:'2d6',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, a dos manos'},
-  'Guja':{damage:'1d10',damageType:'cortante',category:'martial',ability:'strength',properties:'Pesada, alcance, a dos manos'},
-  'Lanza de caballería':{damage:'1d10',damageType:'perforante',category:'martial',ability:'strength',properties:'Alcance, especial'},
-  'Espada larga':{damage:'1d8',damageType:'cortante',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
-  'Maza a dos manos':{damage:'2d6',damageType:'contundente',category:'martial',ability:'strength',properties:'Pesada, a dos manos'},
-  'Lucero del alba':{damage:'1d8',damageType:'perforante',category:'martial',ability:'strength',properties:'—'},
-  'Pica':{damage:'1d10',damageType:'perforante',category:'martial',ability:'strength',properties:'Pesada, alcance, a dos manos'},
-  'Estoque':{damage:'1d8',damageType:'perforante',category:'martial',ability:'finesse',properties:'Sutil'},
-  'Cimitarra':{damage:'1d6',damageType:'cortante',category:'martial',ability:'finesse',properties:'Sutil, ligera'},
-  'Espada corta':{damage:'1d6',damageType:'perforante',category:'martial',ability:'finesse',properties:'Sutil, ligera'},
-  'Tridente':{damage:'1d8',damageType:'perforante',category:'martial',ability:'strength',properties:'Arrojadiza (6/18 m), versátil (1d10)'},
-  'Pico de guerra':{damage:'1d8',damageType:'perforante',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
-  'Martillo de guerra':{damage:'1d8',damageType:'contundente',category:'martial',ability:'strength',properties:'Versátil (1d10)'},
-  'Látigo':{damage:'1d4',damageType:'cortante',category:'martial',ability:'finesse',properties:'Sutil, alcance'},
-  'Arco largo':{damage:'1d8',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (45/180 m), pesada, a dos manos'},
-  'Ballesta de mano':{damage:'1d6',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (9/36 m), ligera, carga'},
-  'Ballesta pesada':{damage:'1d10',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (30/120 m), pesada, carga, a dos manos'},
-  'Cerbatana':{damage:'1',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (7,5/30 m), carga'},
-  'Mosquete':{damage:'1d12',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (12/36 m), carga, a dos manos'},
-  'Pistola':{damage:'1d10',damageType:'perforante',category:'martial',ability:'dexterity',properties:'Munición (9/27 m), carga'}
-};
-function htmlClassWeaponSpecialProficiency(proficiencyText,profile) {
-  if(proficiencyText.includes('armas marciales con propiedad ligera o sutil'))return profile.category==='martial'&&/sutil|ligera/i.test(profile.properties);
-  if(proficiencyText.includes('armas marciales cuerpo a cuerpo ligeras'))return profile.category==='martial'&&/ligera/i.test(profile.properties);
-  return false;
-}
-function htmlWeaponAttacks(character) {
-  const names=ensureEquipmentState(character).weapons||[];
-  if(!names.length)return '<p class="muted">No hay armas equipadas. Equipa un arma desde el inventario para calcular sus ataques.</p>';
-  const level=Math.max(1,Number(character.level)||1),pb=Math.floor((level-1)/4)+2;
-  const str=Math.floor(((Number(character.abilities?.Fuerza)||10)-10)/2),dex=Math.floor(((Number(character.abilities?.Destreza)||10)-10)/2);
-  const profText=normalizeEquipmentName(character.weaponProficiencies||''),masteries=(character.weaponMasteries||[]).map(normalizeEquipmentName);
-  return names.map(name=>{
-    const p=HTML_WEAPON_PROFILES[name];
-    if(!p)return '<article class="weapon-attack"><h4>'+esc(name)+'</h4><p class="muted">Perfil de ataque y daño no disponible en los datos de armas de la versión original.</p></article>';
-    const mod=p.ability==='finesse'?Math.max(str,dex):p.ability==='dexterity'?dex:str,n=normalizeEquipmentName(name);
-    const trained=(p.category==='simple'&&profText.includes('sencillas'))||(p.category==='martial'&&profText.includes('marciales'))||profText.includes(n)||htmlClassWeaponSpecialProficiency(profText,p);
-    const bonus=mod+(trained?pb:0),damage=p.damage+(mod===0?'':(mod>0?'+':'')+mod);
-    const range=p.properties.match(/(?:Munición|Arrojadiza)\s*\(([^)]+)\)/i);
-    const reach=range?range[1]:/alcance/i.test(p.properties)?'3 m':'1,5 m';
-    const signed=value=>(value>=0?'+':'')+value;
-    return '<article class="weapon-attack"><div class="weapon-attack-heading"><h4>'+esc(name)+'</h4><span class="weapon-attack-bonus">Ataque '+signed(bonus)+'</span></div><p><strong>Daño:</strong> '+esc(damage)+' '+esc(p.damageType)+'</p><p class="muted"><strong>Alcance:</strong> '+esc(reach)+' · '+esc(p.properties)+'</p>'+(trained?'':'<p class="validation">Sin competencia con esta arma</p>')+(masteries.includes(n)?'<span class="equipped-tag">Maestría elegida</span>':'')+'</article>';
-  }).join('');
-}
-function equipmentArmorPreview(character) {
-  const state=ensureEquipmentState(character),inventory=characterInventory(character);
-  const armorEntry=inventory.map(item=>catalogItemFor(item)).find(entry=>entry&&normalizeEquipmentName(entry.name)===normalizeEquipmentName(state.armor));
-  const dexterity=Number(character.abilities?.Destreza)||10,dexMod=Math.floor((dexterity-10)/2);
-  const base=armorEntry&&typeof armorEntry.armorBase==='number'?armorEntry.armorBase:10;
-  const dexBonus=armorEntry?Math.min(dexMod,Number.isFinite(armorEntry.armorMaxDex)?armorEntry.armorMaxDex:99):dexMod;
-  const shieldBonus=state.shield?2:0;
-  return {value:base+dexBonus+shieldBonus,armor:state.armor||'Sin armadura',shield:state.shield||'',dexBonus,shieldBonus};
-}
-
-async function openCharacter(character) {
-  activeCharacter={...character,inventory:characterInventory(character),currencyGold:Number(character.currencyGold ?? character.startingCurrencyGold ?? 0)};
-  ensureEquipmentState(activeCharacter);
-  inventorySearch='';
-  showView('character');
-  renderCharacter();
-}
-async function saveActiveCharacter() {
-  if(!activeCharacter)return;
-  activeCharacter=await CharacterStorageHTML.save(activeCharacter);
-  await renderLibrary();
-}
-function renderCharacter() {
-  const root=document.querySelector('#character-content');
-  if(!root||!activeCharacter)return;
-  const inventory=characterInventory(activeCharacter);
-  activeCharacter.inventory=inventory;
-  const state=ensureEquipmentState(activeCharacter);
-  const armorPreview=equipmentArmorPreview(activeCharacter);
-  const query=normalizeEquipmentName(inventorySearch);
-  const visible=inventory.filter(item=>!query||normalizeEquipmentName(item.name+' '+item.type+' '+item.description+' '+item.source).includes(query));
-  const equippedWeapons=state.weapons||[];
-  root.innerHTML='<div class="character-heading">'+
-    (activeCharacter.portrait?'<img class="sheet-portrait" src="'+esc(activeCharacter.portrait)+'" alt="Retrato de '+esc(activeCharacter.name)+'">':'')+
-    '<div><p class="eyebrow">FICHA DE PERSONAJE · NIVEL '+esc(activeCharacter.level||1)+'</p><h2>'+esc(activeCharacter.name)+'</h2><p class="muted">'+esc([activeCharacter.species,activeCharacter.characterClass,activeCharacter.background].filter(Boolean).join(' · '))+'</p></div></div>'+
-    '<section class="equipment-summary"><div><p class="eyebrow">COMBATE</p><h3>Equipo equipado</h3><p><strong>Clase de armadura estimada: '+armorPreview.value+'</strong></p><p class="muted">Armadura: '+esc(armorPreview.armor)+' · Escudo: '+esc(armorPreview.shield||'Ninguno')+' · Destreza: '+(armorPreview.dexBonus>=0?'+':'')+armorPreview.dexBonus+' · Escudo: +'+armorPreview.shieldBonus+'</p><p class="muted">Estimación con la fórmula de armadura del catálogo. No incluye defensas especiales de clase, especie, dotes ni efectos mágicos.</p><p><strong>Armas equipadas:</strong> '+(equippedWeapons.length?equippedWeapons.map(esc).join(', '):'Ninguna')+'</p><div class="weapon-attacks"><h4>Ataques</h4>'+htmlWeaponAttacks(activeCharacter)+'</div></div></section>'+
-    '<section class="inventory-panel"><div class="section-head"><div><p class="eyebrow">EQUIPO</p><h3>Inventario unificado</h3></div><span class="phase-tag">'+inventory.length+' tipos de objeto</span></div>'+
-    '<p class="muted">El equipo de clase y trasfondo ya está cargado. Puedes añadir objetos del catálogo, ajustar cantidades, equipar armas y armaduras o retirar entradas.</p>'+
-    '<label>Buscar en el inventario<input id="inventory-search" type="search" value="'+esc(inventorySearch)+'" placeholder="Nombre, tipo o descripción"></label>'+
-    '<div class="currency-row"><label>Monedas de oro<input id="inventory-gold" type="number" min="0" step="1" value="'+Math.max(0,Number(activeCharacter.currencyGold)||0)+'"></label></div>'+
-    '<div class="inventory-add-row"><label>Buscar objeto del catálogo<input id="catalog-search" type="search" placeholder="Buscar arma, armadura, herramienta…"></label><label>Objeto<select id="catalog-item"><option value="">Selecciona un objeto</option>'+equipmentCatalog.filter(item=>item&&item.name).slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(item=>'<option value="'+esc(item.name)+'">'+esc(item.name)+' · '+esc(item.type||'Equipo')+'</option>').join('')+'</select></label><button class="primary" id="inventory-add" type="button">Añadir</button></div>'+
-    (visible.length?'<div class="inventory-grid">'+visible.map(item=>{
-      const catalog=catalogItemFor(item),type=catalog?.type||item.type||'Equipo';
-      const canEquip=type==='Arma'||type==='Escudo'||(type==='Armadura'&&typeof catalog?.armorBase==='number');
-      const isEquipped=type==='Arma'?equippedWeapons.some(name=>normalizeEquipmentName(name)===normalizeEquipmentName(item.name)):type==='Escudo'?normalizeEquipmentName(state.shield)===normalizeEquipmentName(item.name):type==='Armadura'?normalizeEquipmentName(state.armor)===normalizeEquipmentName(item.name):false;
-      return '<article class="inventory-item"><div><h4>'+esc(item.name)+'</h4><p class="muted">'+esc(type)+' · ×'+Math.max(1,Number(item.quantity)||1)+(item.source?' · '+esc(item.source):'')+'</p>'+(item.description?'<p>'+esc(item.description)+'</p>':'')+(!item.resolved?'<p class="validation">Pendiente de identificar en el catálogo</p>':'')+(isEquipped?'<span class="equipped-tag">Equipado</span>':'')+'</div><div class="inventory-controls">'+(canEquip?'<button type="button" class="equip-button" data-equip="'+esc(item.id||item.name)+'">'+(isEquipped?'Desequipar':'Equipar')+'</button>':'')+'<button type="button" data-quantity="-1" data-item="'+esc(item.id||item.name)+'" aria-label="Restar una unidad">−</button><strong>×'+Math.max(1,Number(item.quantity)||1)+'</strong><button type="button" data-quantity="1" data-item="'+esc(item.id||item.name)+'" aria-label="Añadir una unidad">+</button><button type="button" class="delete-button" data-remove="'+esc(item.id||item.name)+'">Retirar</button></div></article>';
-    }).join('')+'</div>':'<p class="empty-state">'+(inventory.length?'No hay objetos que coincidan con la búsqueda.':'El inventario está vacío.')+'</p>')+
-    '</section>';
-  root.querySelector('#inventory-search').addEventListener('input',event=>{inventorySearch=event.target.value;renderCharacter();const field=root.querySelector('#inventory-search');field.focus();field.setSelectionRange(field.value.length,field.value.length);});
-  root.querySelector('#inventory-gold').addEventListener('change',async event=>{activeCharacter.currencyGold=Math.max(0,Math.floor(Number(event.target.value)||0));await saveActiveCharacter();});
-  root.querySelector('#catalog-search').addEventListener('input',event=>{
-    const select=root.querySelector('#catalog-item'),term=normalizeEquipmentName(event.target.value),current=select.value;
-    const matches=equipmentCatalog.filter(item=>item&&item.name&&normalizeEquipmentName(item.name+' '+item.type+' '+item.description).includes(term)).slice(0,100);
-    select.innerHTML='<option value="">Selecciona un objeto</option>'+matches.map(item=>'<option value="'+esc(item.name)+'">'+esc(item.name)+' · '+esc(item.type||'Equipo')+'</option>').join('');
-    if(matches.some(item=>item.name===current))select.value=current;
-  });
-  root.querySelector('#inventory-add').addEventListener('click',async()=>{
-    const name=root.querySelector('#catalog-item').value,item=equipmentCatalog.find(entry=>entry.name===name);
-    if(!item)return;
-    const existing=inventory.find(entry=>normalizeEquipmentName(entry.name)===normalizeEquipmentName(item.name));
-    if(existing)existing.quantity=Math.max(1,Number(existing.quantity)||1)+1;
-    else inventory.push({id:item.name,name:item.name,type:item.type||'Equipo',description:item.description||'',price:item.price||'',resolved:true,source:'Añadido',quantity:1,catalogId:item.name});
-    activeCharacter.inventory=inventory;await saveActiveCharacter();renderCharacter();
-  });
-  root.querySelectorAll('[data-equip]').forEach(button=>button.addEventListener('click',async()=>{
-    const item=inventory.find(entry=>(entry.id||entry.name)===button.dataset.equip);
-    if(!item||Math.max(1,Number(item.quantity)||1)<1)return;
-    const catalog=catalogItemFor(item),type=catalog?.type||item.type||'Equipo';
-    if(type==='Arma'){
-      const names=state.weapons||[],exists=names.some(name=>normalizeEquipmentName(name)===normalizeEquipmentName(item.name));
-      state.weapons=exists?names.filter(name=>normalizeEquipmentName(name)!==normalizeEquipmentName(item.name)):[...names,item.name];
-    }else if(type==='Escudo'){
-      state.shield=normalizeEquipmentName(state.shield)===normalizeEquipmentName(item.name)?'':item.name;
-    }else if(type==='Armadura'&&typeof catalog?.armorBase==='number'){
-      state.armor=normalizeEquipmentName(state.armor)===normalizeEquipmentName(item.name)?'':item.name;
-    }
-    activeCharacter.equipmentState=state;await saveActiveCharacter();renderCharacter();
-  }));
-  root.querySelectorAll('[data-quantity]').forEach(button=>button.addEventListener('click',async()=>{
-    const item=inventory.find(entry=>(entry.id||entry.name)===button.dataset.item);
-    if(!item)return;
-    item.quantity=Math.max(1,Number(item.quantity)||1)+Number(button.dataset.quantity);
-    activeCharacter.inventory=inventory;await saveActiveCharacter();renderCharacter();
-  }));
-  root.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',async()=>{
-    const index=inventory.findIndex(entry=>(entry.id||entry.name)===button.dataset.remove);
-    if(index<0||!confirm('¿Retirar '+inventory[index].name+' del inventario?'))return;
-    const removed=inventory[index],catalog=catalogItemFor(removed),type=catalog?.type||removed.type;
-    if(type==='Arma')state.weapons=(state.weapons||[]).filter(name=>normalizeEquipmentName(name)!==normalizeEquipmentName(removed.name));
-    if(type==='Armadura'&&normalizeEquipmentName(state.armor)===normalizeEquipmentName(removed.name))state.armor='';
-    if(type==='Escudo'&&normalizeEquipmentName(state.shield)===normalizeEquipmentName(removed.name))state.shield='';
-    inventory.splice(index,1);activeCharacter.inventory=inventory;activeCharacter.equipmentState=state;await saveActiveCharacter();renderCharacter();
-  }));
 }
 function showView(name) {
   for(const view of views) document.querySelector('#'+view).classList.toggle('active',view===name);
@@ -525,7 +339,7 @@ form.addEventListener('submit',async event=>{
   if(errors.length){message.textContent=errors.join(' ');message.classList.add('error');return;}
   const bg=BACKGROUNDS[builder.background];
   const record={
-    name:builder.name,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,inventory:buildStartingInventory(getSelectedStartingEquipment().items),currencyGold:getSelectedStartingEquipment().currencyGold,equipmentState:{weapons:[],armor:getSelectedStartingEquipment().items.find(item=>{const entry=equipmentCatalog.find(row=>normalizeEquipmentName(row.name)===normalizeEquipmentName(item.catalogId||item.name));return entry?.type==='Armadura'&&typeof entry.armorBase==='number';})?.name||'',shield:''},portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
+    name:builder.name,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
     speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
     classToolsChoices:builder.classToolsChoices,classExpertise:builder.classExpertise,bardStartingInstrument:builder.bardStartingInstrument,
     classSpellSelectionMode:builder.classSpellSelectionMode,classCantrips:builder.classCantrips,classSpells:builder.classSpells,wizardSpellbook:builder.wizardSpellbook,
