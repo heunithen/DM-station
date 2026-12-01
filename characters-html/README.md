@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 49 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 51 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -105,3 +105,13 @@ Pendiente:
 - Se guardan las elecciones de equipo e idiomas en el registro del personaje y se validan antes de guardar.
 - La aplicación Svelte original permanece intacta.
 - Pendiente: confirmar validación y despliegue; todavía no se han realizado pruebas funcionales de navegador.
+
+
+### Iteración 11 — 51 %
+- Incorporada la modalidad de selección sugerida de conjuros iniciales para las clases lanzadoras, además de la selección manual.
+- Las propuestas usan las listas sugeridas de la aplicación Svelte original y permanecen editables después de cargarse.
+- Al cambiar la especialidad del Clérigo o Druida, se actualiza la selección sugerida y se contempla el truco adicional de Taumaturgo o Naturalista.
+- La elección manual no se sobrescribe al cambiar entre modalidades.
+- Se guarda el método de selección junto con los conjuros elegidos.
+- La aplicación Svelte original permanece intacta.
+- Pendiente: validar el flujo completo en navegador y continuar con las aptitudes especiales de clase y el inventario inicial estructurado.
