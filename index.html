@@ -1021,7 +1021,34 @@ ensureFolders(state);renderCampaigns();
 .quick-roll-bonus button{width:27px;height:25px;padding:0;font-size:16px;line-height:1}
 .quick-roll-bonus output{min-width:28px;text-align:center;color:#e8c16d;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.stage-tools{left:50%;right:auto;bottom:8px;transform:translateX(-50%);padding:6px 8px;gap:8px}.quick-dice-dock{gap:8px}.quick-die{min-width:46px}.stage-tools .quick-die-roll{width:46px;height:46px}.stage-tools .die-icon{width:36px;height:36px}.quick-roll-controls{min-width:0}.quick-roll-modes button{padding:6px 5px;font-size:9px}.quick-roll-bonus{gap:5px}.quick-roll-bonus button{width:25px;height:24px}}
-</style><script>
+</style>
+<style id="quick-dice-compact-toolbar">
+/* Barra compacta: conserva todos los controles sin ocupar tanto escenario. */
+.stage-tools .quick-dice-dock{gap:7px}
+.stage-tools .quick-die-roll{width:34px;height:34px;padding:3px}
+.stage-tools .die-icon{width:27px;height:27px;font-size:10px}
+.stage-tools .quick-roll-controls{display:flex;flex-direction:column;gap:3px;min-width:0;width:126px}
+.stage-tools .quick-roll-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.stage-tools .quick-roll-modes button{width:auto;min-width:0;padding:4px 2px;font-size:8px;line-height:1.1;border-radius:4px}
+.stage-tools .quick-roll-bonus{gap:4px;font-size:8px;line-height:1}
+.stage-tools .quick-roll-bonus button{width:19px;height:18px;font-size:12px;border-radius:4px}
+.stage-tools .quick-roll-bonus output{min-width:20px;font-size:10px}
+.stage-tools .quick-die-caption{font-size:6px!important;letter-spacing:.7px}
+@media(max-width:650px){
+ .stage-tools{gap:5px;padding:3px 5px}
+ .stage-tools .quick-dice-dock{gap:5px}
+ .stage-tools .quick-die{min-width:0}
+ .stage-tools .quick-die-roll{width:30px;height:30px;padding:2px}
+ .stage-tools .die-icon{width:24px;height:24px;font-size:9px}
+ .stage-tools .quick-roll-controls{width:116px;gap:2px}
+ .stage-tools .quick-roll-modes{gap:2px}
+ .stage-tools .quick-roll-modes button{padding:3px 1px;font-size:7px}
+ .stage-tools .quick-roll-bonus{gap:3px;font-size:7px}
+ .stage-tools .quick-roll-bonus button{width:17px;height:17px;font-size:11px}
+ .stage-tools .quick-roll-bonus output{min-width:18px;font-size:9px}
+}
+</style>
+<script>
 (function(){const key='dmstation-dice-log-v1';let last=null,frames=[];const E=id=>document.getElementById(id);
 function parse(raw){const t=String(raw||'').replace(/\s+/g,'').toLowerCase();if(!t)throw Error('Escribe una fórmula.');const parts=t.match(/[+-]?[^+-]+/g);if(!parts)throw Error('Fórmula no válida.');let ds=[],mod=0;for(const p of parts){const sign=p[0]==='-'?-1:1,term=p.replace(/^[+-]/,'');const m=term.match(/^(\d*)d(4|6|8|10|12|20|100)$/);if(m){const n=Number(m[1]||1),v=Number(m[2]);if(n<1||n>20)throw Error('Cada término admite 1–20 dados.');for(let i=0;i<n;i++)ds.push({sides:v,sign});}else if(/^\d+$/.test(term)){mod+=sign*Number(term);if(Math.abs(mod)>9999)throw Error('Modificador demasiado grande.');}else throw Error('Usa fórmulas como 2d6+3 o 1d20-1.');}if(!ds.length||ds.length>20)throw Error('La tirada debe contener 1–20 dados.');return {dice:ds,modifier:mod,formula:t};}
 function mode(){return document.querySelector('input[name="diceMode"]:checked')?.value||'normal'}
