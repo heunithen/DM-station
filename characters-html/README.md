@@ -12,7 +12,7 @@ Conversión experimental independiente del creador Svelte.
 
 ## Estado de conversión
 
-**Estimación global: 38 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
+**Estimación global: 43 %.** Se contabiliza la funcionalidad de la aplicación Svelte que ya ha sido reproducida en HTML/JavaScript, no el número de archivos creados.
 
 Implementado:
 - Estructura HTML/CSS/JavaScript independiente.
@@ -25,7 +25,7 @@ Implementado:
 - Despliegue bajo `/characters-html/`.
 
 Pendiente:
-- Completar elecciones especiales de clase y especie, dotes mágicas, equipo inicial y conjuros.
+- Completar elecciones especiales de clase y especie, dotes mágicas, equipo inicial y progresión de conjuros.
 - Integrar la búsqueda de objetos dentro del inventario, como en la versión Svelte (no como sección independiente).
 - Terminar la validación integral del constructor y compararla con Svelte.
 - Hoja completa del personaje.
@@ -71,3 +71,14 @@ Pendiente:
 - Se registran en el personaje las competencias con herramientas, armaduras, armas y tiradas de salvación de cada clase, incluidos los cambios de Protector y Guardián.
 - Svelte original permanece sin modificaciones.
 - Pendiente: probar el constructor en navegador y completar el resto de las etapas.
+
+
+### Iteración 8 — 43 %
+- Incorporadas las listas de trucos y conjuros de nivel 1 de las clases lanzadoras desde los datos originales.
+- Selección validada de trucos y conjuros iniciales para Bardo, Brujo, Clérigo, Druida, Explorador, Hechicero, Mago y Paladín.
+- Para el Mago, selección de seis conjuros para el libro y cuatro conjuros preparados que deben pertenecer a ese libro.
+- Implementadas las elecciones internas de la dote Iniciado en la magia para las variantes de Clérigo, Druida y Mago: dos trucos, un conjuro de nivel 1 y aptitud mágica.
+- Se guardan las selecciones de magia de clase y de las dotes dentro del personaje.
+- Se mantienen separadas las elecciones de la dote del trasfondo y la dote adicional del Humano.
+- Svelte original permanece sin modificaciones.
+- Pendiente: validar el flujo completo en navegador, completar aptitudes especiales de clase y continuar con las etapas restantes.
