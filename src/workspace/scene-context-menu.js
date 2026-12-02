@@ -24,6 +24,6 @@
   const node=ref.node;if(!node)return;
   const content=(node.innerText||'').trim();
   if(action==='copy'){try{await navigator.clipboard.writeText(content);contextCore.notify('Contenido copiado.')}catch(err){contextCore.notify('No se pudo acceder al portapapeles.')}return}
-  if(action==='note'){const title=ref.name||'Referencia';const layer=contextCore.getScene().layers[contextCore.getSelectedLayer()]||contextCore.getScene().layers[0],v=contextCore.getScene().viewport||{x:2000,y:1500};layer.items.push({type:'note',name:title.slice(0,80),text:content.slice(0,1800),color:'blue',x:Math.round(v.x/50)*50,y:Math.round(v.y/50)*50});layer.visible=true;contextCore.render();contextCore.persist();contextCore.notify('Referencia añadida como nota a la escena.')}
+  if(action==='note'){const title=ref.name||'Referencia';const v=contextCore.getScene().viewport||{x:2000,y:1500};contextCore.addSceneItem('Notas',{type:'note',name:title.slice(0,80),text:content.slice(0,1800),color:'blue',x:Math.round(v.x/50)*50,y:Math.round(v.y/50)*50});contextCore.notify('Referencia añadida como nota a la escena.')}
  });
 })();

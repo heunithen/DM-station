@@ -93,7 +93,7 @@ test('index loads the core before modules that register services', () => {
 
 test('auxiliary workspace scripts use explicit APIs instead of removed globals', () => {
   assert.match(integrations.contextMenu, /contextCore\.call\('panels','openModule'/);
-  assert.match(integrations.contextMenu, /contextCore\.getSelectedLayer\(\)/);
+  assert.match(integrations.contextMenu, /contextCore\.addSceneItem\('Notas'/);
   assert.doesNotMatch(integrations.contextMenu, /(?<![\\w$.])(?:openModule|closeModule|scene|selectedLayer|render|persist|toast)\s*\(/);
 
   assert.match(integrations.dice, /diceCore\.notify\(/);

@@ -103,8 +103,8 @@ function ensureToolLayers(target=scene()){
  if(!target)return null;
  if(!Array.isArray(target.layers))target.layers=[];
  const specs=[['Tokens','Tokens y criaturas'],['Fichas','Fichas y estadísticas'],['Conjuros','Cartas de conjuros'],['Reglas','Reglas'],['Notas','Notas y marcadores'],['Maps','Mapas y fondos']];
+ target.layers=target.layers.filter(layer=>layer&&typeof layer==='object');
  target.layers.forEach(layer=>{
-  if(!layer||typeof layer!=='object')return;
   if(layer.kind==='Mapa'||layer.kind==='Fondo')layer.kind='Maps';
   if(!Array.isArray(layer.items))layer.items=[];
   if(typeof layer.visible!=='boolean')layer.visible=true;

@@ -108,11 +108,9 @@ function bind(){
  };
  $('#journalPlaceNote').onclick=()=>{
   const {page}=journal(),scene=core.getScene();if(!scene)return;
-  let layer=scene.layers.find(x=>x.kind==='Notas');
-  if(!layer){layer={name:'Notas y marcadores',kind:'Notas',visible:true,items:[]};scene.layers.push(layer)}
-  const view=scene.viewport||{x:2000,y:1500};layer.visible=true;
-  layer.items.push({type:'note',name:page.title||'Página de bitácora',text:page.content||'',color:'yellow',journalPageId:page.id,x:Math.round((view.x+120)/50)*50,y:Math.round((view.y+80)/50)*50});
-  core.render();core.persist();core.notify('Hoja colocada en la escena y vinculada a la Bitácora.');
+  const view=scene.viewport||{x:2000,y:1500};
+  core.addSceneItem('Notas',{type:'note',name:page.title||'Página de bitácora',text:page.content||'',color:'yellow',journalPageId:page.id,x:Math.round((view.x+120)/50)*50,y:Math.round((view.y+80)/50)*50});
+  core.notify('Hoja colocada en la escena y vinculada a la Bitácora.');
  };
 }
 function removeLinkedNotes(ids){
