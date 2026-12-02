@@ -981,7 +981,7 @@ document.querySelector('#character-sheet-content')?.addEventListener('input',eve
  }
  if(ability==='Destreza'){
   const initiative=document.querySelector('#character-sheet-content [data-sheet-derived="Iniciativa"]');if(initiative)initiative.textContent=signedValue(modifier);
-  const armorSelect=document.querySelector('#character-sheet-content [data-sheet-edit="equippedArmor"]');const option=armorSelect?.selectedOptions?.[0];const armorBase=option?.dataset.armorBase===''?null:Number(option?.dataset.armorBase??10);const armorMaxDex=Number(option?.dataset.armorMaxDex??99);const shield=Boolean(document.querySelector('#character-sheet-content [data-sheet-edit="equippedShield"]')?.checked);const ac=document.querySelector('#character-sheet-content [data-sheet-derived="Clase de armadura"]');if(ac)ac.textContent=String(calculateArmorClass({abilities:{Destreza:{value:score}}},armorBase,armorMaxDex,shield));
+  const armorSelect=document.querySelector('#character-sheet-content [data-sheet-edit="equippedArmor"]');const option=armorSelect?.selectedOptions?.[0];const armorBase=option?.dataset.armorBase===''?null:Number(option?.dataset.armorBase??10);const armorMaxDex=Number(option?.dataset.armorMaxDex??99);const shield=Boolean(document.querySelector('#character-sheet-content [data-sheet-edit="equippedShield"]')?.checked);const ac=document.querySelector('#character-sheet-content [data-sheet-derived="Clase de armadura"]');if(ac)ac.textContent=String(calculateArmorClass({abilities:{Destreza:score}},armorBase,armorMaxDex,shield));
  }
 });
 let sheetAutosaveTimer=null;
