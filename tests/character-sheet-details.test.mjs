@@ -79,6 +79,15 @@ test('el modificador aumenta al cruzar cada umbral de puntuación', () => {
   assert.equal(abilityMod(18), 4);
 });
 
+test('la hoja guarda automáticamente los cambios sin botón manual', () => {
+  assert.ok(!app.includes('id="save-sheet-values"'));
+  assert.ok(app.includes("addEventListener('input',event=>{\n if(event.target.closest('[data-sheet-edit]'))scheduleSheetAutosave(false);"));
+  assert.ok(app.includes("addEventListener('change',event=>{\n if(event.target.closest('[data-sheet-edit]'))scheduleSheetAutosave(true);"));
+  assert.ok(app.includes('async function persistCharacterSheetEdits()'));
+  assert.ok(app.includes('await CharacterStorageHTML.save(character);await publishHtmlCharacters();'));
+  assert.ok(app.includes("status.textContent='Guardado automáticamente.'"));
+});
+
 test('las seis puntuaciones de característica son la única fuente de sus bonificadores y habilidades derivadas', () => {
   assert.ok(app.includes("sheetInput('ability:'+n,score,'Puntuación de '+n)"));
   assert.ok(app.includes('data-ability-modifier'));
