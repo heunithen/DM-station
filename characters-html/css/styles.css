@@ -338,3 +338,14 @@
 #sheet-full-edit:focus{outline:2px solid var(--accent,#b99add);outline-offset:1px}
 .sheet-full-editor .sheet-actions{align-items:center;margin-top:10px}
 #sheet-full-edit-status{font-size:11px;color:var(--muted,#aaa)}
+
+
+/* Edición directa de valores en la hoja del personaje */
+.sheet-value-input{box-sizing:border-box;width:68px;max-width:100%;padding:5px 6px;border:1px solid var(--border,#665b78);border-radius:5px;background:rgba(0,0,0,.24);color:var(--text,#f4effa);font:700 13px/1.2 inherit;text-align:center}
+.sheet-ability-card>.sheet-value-input{display:block;width:62px;margin:7px auto;font-size:17px}
+.sheet-ability-card small .sheet-value-input{width:54px;margin-left:4px;font-size:11px}
+.sheet-stat .sheet-value-input{display:block;width:100%;margin-top:5px}
+.sheet-skill-row .sheet-value-input{width:55px;padding:3px}
+.sheet-value-input:focus{outline:2px solid var(--accent,#c9b0e7);outline-offset:1px}
+.sheet-value-save{justify-content:flex-start;align-items:center;gap:12px;margin:14px 0;padding:12px;border:1px solid var(--border,#665b78);border-radius:8px;background:rgba(157,122,197,.08)}
+#sheet-value-save-status{font-size:11px;color:var(--muted,#aaa)}
