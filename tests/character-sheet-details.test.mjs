@@ -70,6 +70,15 @@ test('los espacios de conjuro siguen la progresión de las clases y se pueden ma
   assert.ok(app.includes('orderedSpellEntries'));
 });
 
+test('el modificador aumenta al cruzar cada umbral de puntuación', () => {
+  const source = extract('function abilityMod(n){', 'function effectiveAbilityMod');
+  const abilityMod = new Function(source + '; return abilityMod;')();
+  assert.equal(abilityMod(15), 2);
+  assert.equal(abilityMod(16), 3);
+  assert.equal(abilityMod(17), 3);
+  assert.equal(abilityMod(18), 4);
+});
+
 test('las seis puntuaciones de característica son la única fuente de sus bonificadores y habilidades derivadas', () => {
   assert.ok(app.includes("sheetInput('ability:'+n,score,'Puntuación de '+n)"));
   assert.ok(app.includes('data-ability-modifier'));
