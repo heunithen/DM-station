@@ -188,13 +188,8 @@ $('#zoomOut').onclick=()=>zoomAt((scene().viewport?.zoom||1)/1.2);
 $('#zoomLabel').onclick=()=>{scene().viewport={x:2000,y:1500,zoom:1};applySceneCamera();saveCamera()};
 const sceneMenu=document.createElement('div');sceneMenu.id='sceneContextMenu';sceneMenu.className='stage-context-menu';document.body.appendChild(sceneMenu);
 let workspaceTool='select';
-const workspaceToolbar=document.createElement('div');
-workspaceToolbar.className='workspace-toolbar';
-workspaceToolbar.setAttribute('role','toolbar');
-workspaceToolbar.setAttribute('aria-label','Herramientas del espacio de trabajo');
-workspaceToolbar.innerHTML='<button type="button" class="workspace-tool active" data-workspace-tool="select" title="Seleccionar y mover"><span>↖</span>Seleccionar</button><button type="button" class="workspace-tool" data-workspace-tool="scale" title="Escalar objetos"><span>⤢</span>Escalar</button><button type="button" class="workspace-tool" data-workspace-tool="delete" title="Eliminar objetos"><span>⌫</span>Eliminar</button>';
-document.querySelector('.stage-wrap')?.appendChild(workspaceToolbar);
-workspaceToolbar.addEventListener('click',e=>{const b=e.target.closest('[data-workspace-tool]');if(!b)return;workspaceTool=b.dataset.workspaceTool;workspaceToolbar.querySelectorAll('.workspace-tool').forEach(x=>x.classList.toggle('active',x===b));});
+const workspaceToolbar=document.querySelector('.rail-edit-tools');
+workspaceToolbar?.addEventListener('click',e=>{const b=e.target.closest('[data-workspace-tool]');if(!b)return;workspaceTool=b.dataset.workspaceTool;workspaceToolbar.querySelectorAll('.workspace-tool').forEach(x=>x.classList.toggle('active',x===b));});
 function activateObjectScaleMode(ref){workspaceTool='scale';workspaceToolbar.querySelectorAll('.workspace-tool').forEach(x=>x.classList.toggle('active',x.dataset.workspaceTool==='scale'));const [li,ii]=String(ref||'').split(':').map(Number);if(scene().layers[li]?.items[ii]){selectedLayer=li;selectedItem={layer:li,item:ii};render()}DMWorkspaceCore.notify('Modo de escalado activo. Arrastra el elemento para ajustar su tamaño.');}
 function startObjectScaling(el,ref,event){
  const [li,ii]=ref.split(':').map(Number),item=scene().layers[li]?.items[ii];
