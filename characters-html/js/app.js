@@ -236,13 +236,13 @@ function setBuilderStepVisibility(){
  }
 }
 function chooseBuilderClass(next){
- if(builder.className!==next){builder.className=next;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.classCantrips=[];builder.classSpells=[];builder.wizardSpellbook=[];builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];builder.rogueLanguage='';builder.weaponMasteries=[];builder.classSpecialChoice=(CLASS_SPECIALS[next]?.options||[]).length===1?CLASS_SPECIALS[next].options[0]:'';builder.classEquipmentChoice='A';if(builder.abilityMethod==='standard')applyStandard();}
+ if(builder.className!==next){builder.className=next;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.classSpellSelectionMode='manual';builder.classCantrips=[];builder.classSpells=[];builder.wizardSpellbook=[];builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];builder.rogueLanguage='';builder.weaponMasteries=[];builder.classSpecialChoice=(CLASS_SPECIALS[next]?.options||[]).length===1?CLASS_SPECIALS[next].options[0]:'';builder.classEquipmentChoice='A';if(builder.abilityMethod==='standard')applyStandard();}
  classChosen=true;
 }
 function chooseBuilderBackground(value){
  const nextFeat=BACKGROUNDS[value].feat;
- if(builder.species==='Humano'&&builder.speciesExtraFeat===nextFeat){builder.speciesExtraFeat=ORIGIN_FEATS.find(feat=>feat!==nextFeat)||'';builder.speciesFeatChoices=[];builder.speciesMagic={cantrips:[],spell:'',ability:'Inteligencia'};}
- builder.background=value;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.backgroundToolChoice=(BACKGROUND_TOOL_OPTIONS[value]?.length===1?BACKGROUND_TOOL_OPTIONS[value][0]:'');builder.backgroundFeatChoices=[];builder.backgroundMagic={cantrips:[],spell:'',ability:'Inteligencia'};builder.feat=nextFeat;builder.increaseA=BACKGROUNDS[value].abilities[0];builder.increaseB=BACKGROUNDS[value].abilities[1];builder.increaseC=BACKGROUNDS[value].abilities[2];
+ if(builder.species==='Humano'&&builder.speciesExtraFeat===nextFeat){builder.speciesExtraFeat=ORIGIN_FEATS.find(feat=>feat!==nextFeat)||'';builder.speciesFeatChoices=[];builder.speciesMagic={cantrips:[],spell:'',ability:builder.speciesMagic?.ability||'Inteligencia'};}
+ builder.background=value;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.backgroundToolChoice=(BACKGROUND_TOOL_OPTIONS[value]?.length===1?BACKGROUND_TOOL_OPTIONS[value][0]:'');builder.backgroundFeatChoices=[];builder.backgroundMagic={cantrips:[],spell:'',ability:builder.backgroundMagic?.ability||'Inteligencia'};builder.feat=nextFeat;builder.increaseA=BACKGROUNDS[value].abilities[0];builder.increaseB=BACKGROUNDS[value].abilities[1];builder.increaseC=BACKGROUNDS[value].abilities[2];
 }
 function builderWizardNext(){
  if(builderStep===1){chooseBuilderClass(CLASSES[classSlideIndex]);}
@@ -447,7 +447,7 @@ function handleBuilderChange(event) {
   } else if(el.name==='bardStartingInstrument') {
     builder.bardStartingInstrument=el.value;
   } else if(el.name==='className') {
-    builder.className=el.value;builder.bardStartingInstrument='';builder.classSpellSelectionMode='manual';builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.classCantrips=[];builder.classSpells=[];builder.wizardSpellbook=[];builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];builder.rogueLanguage='';builder.weaponMasteries=[];builder.classSpecialChoice=(CLASS_SPECIALS[el.value]?.options||[]).length===1?CLASS_SPECIALS[el.value].options[0]:'';builder.classEquipmentChoice='A';if(builder.abilityMethod==='standard')applyStandard();
+    builder.className=el.value;builder.bardStartingInstrument='';builder.classSpellSelectionMode='manual';builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.classSpellSelectionMode='manual';builder.classCantrips=[];builder.classSpells=[];builder.wizardSpellbook=[];builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];builder.rogueLanguage='';builder.weaponMasteries=[];builder.classSpecialChoice=(CLASS_SPECIALS[el.value]?.options||[]).length===1?CLASS_SPECIALS[el.value].options[0]:'';builder.classEquipmentChoice='A';if(builder.abilityMethod==='standard')applyStandard();
   } else if(el.name==='background') {
     builder.background=el.value;builder.backgroundMagic={cantrips:[],spell:'',ability:'Inteligencia'};builder.classSkills=builder.classSkills.filter(skill=>!BACKGROUNDS[el.value].skills.includes(skill));builder.classToolsChoices=[];builder.classExpertise=[];builder.backgroundFeatChoices=[];builder.speciesFeatChoices=[];builder.backgroundToolChoice='';builder.increaseA=BACKGROUNDS[el.value].abilities[0];builder.increaseB=BACKGROUNDS[el.value].abilities[1];builder.increaseC=BACKGROUNDS[el.value].abilities[2];
   } else if(el.name==='species') {
