@@ -86,6 +86,30 @@
     return workspace;
   }
 
+
+  async function pruneUnused(workspaces) {
+    const used = new Set();
+    const visit = workspace => {
+      for (const scene of workspace?.scenes || []) {
+        for (const file of scene.files || []) if (file.assetId) used.add(file.assetId);
+        for (const layer of scene.layers || []) for (const item of layer.items || []) if (item.assetId) used.add(item.assetId);
+      }
+    };
+    for (const workspace of workspaces || []) visit(workspace);
+    const db = await openDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+      const request = store.getAll();
+      request.onsuccess = () => {
+        for (const record of request.result || []) if (!used.has(record.id)) store.delete(record.id);
+      };
+      request.onerror = () => reject(request.error || new Error('No se pudo revisar el almacenamiento de archivos.'));
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error('No se pudo limpiar el almacenamiento de archivos.'));
+    });
+  }
+
   async function prepareWorkspace(workspace) {
     // This step is idempotent. Base64 is removed only after its blob is committed.
     for (const scene of workspace?.scenes || []) {
@@ -102,5 +126,5 @@
     return saved;
   }
 
-  window.DMSceneAssets = Object.freeze({ hydrateWorkspace, prepareWorkspace, get, getUrl, putBlob, putDataUrl });
+  window.DMSceneAssets = Object.freeze({ hydrateWorkspace, prepareWorkspace, pruneUnused, get, getUrl, putBlob, putDataUrl });
 })();
