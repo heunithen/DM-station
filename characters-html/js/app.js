@@ -285,6 +285,7 @@ function builderWizardNext(){
 
 function renderBuilder() {
   const bg=BACKGROUNDS[builder.background], speciesOptions=SPECIES_CHOICES[builder.species]||[], cls=CLASS_SKILLS[builder.className];
+  const featSkills=[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>STANDARD_SKILLS.includes(x));
   const speciesSkillOptions=(builder.species==='Elfo'?['Percepción','Perspicacia','Supervivencia']:builder.species==='Humano'?STANDARD_SKILLS:[]).filter(skill=>!bg.skills.includes(skill)&&!featSkills.includes(skill));
   const lineageLabel=builder.species==='Dracónido'?'Linaje dracónico':builder.species==='Elfo'?'Linaje élfico':builder.species==='Gnomo'?'Linaje gnomo':builder.species==='Goliat'?'Linaje gigante':'Legado infernal';
   const lineage=speciesOptions.length?selectField(lineageLabel,'speciesChoice',speciesOptions,builder.speciesChoice,'Elige una opción'):'';
@@ -295,7 +296,6 @@ function renderBuilder() {
   const classWeaponCount=builder.className==='Guerrero'?3:['Bárbaro','Explorador','Paladín','Pícaro'].includes(builder.className)?2:0;
   const masteryOptions=WEAPON_MASTERY_OPTIONS.filter(w=>builder.className==='Bárbaro'?!['Arco corto','Arco largo','Ballesta de mano','Ballesta pesada','Ballesta ligera','Cerbatana','Honda','Mosquete','Pistola','Dardo'].includes(w):builder.className==='Pícaro'?['Bastón','Daga','Garrote','Garrote grande','Hacha de mano','Hoz','Jabalina','Lanza','Martillo ligero','Maza','Arco corto','Ballesta ligera','Dardo','Honda','Cimitarra','Espada corta','Estoque','Látigo','Ballesta de mano'].includes(w):true);
   const toolRule=CLASS_TOOL_RULES[builder.className]||{fixed:[],count:0,options:[]};
-  const featSkills=[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>STANDARD_SKILLS.includes(x));
   const speciesSkillMarkup=builder.species==='Elfo'?'<label>Competencia adicional del elfo<select name="speciesSkill"><option value="">Elige una habilidad</option>'+speciesSkillOptions.map(skill=>'<option value="'+esc(skill)+'" '+(builder.speciesSkill===skill?'selected':'')+' '+((bg.skills.includes(skill)||featSkills.includes(skill))&&builder.speciesSkill!==skill?'disabled':'')+'>'+esc(skill)+'</option>').join('')+'</select></label>':builder.species==='Humano'?selectField('Ganas competencia en una habilidad adicional','speciesSkill',speciesSkillOptions,builder.speciesSkill,'Elige una habilidad'):'';
   const eligibleSkills=[...new Set([...bg.skills,...builder.classSkills,builder.speciesSkill,...featSkills].filter(Boolean))];
   const backgroundTool=/a elección|a elegir/i.test(bg.tool||'')?builder.backgroundToolChoice:(bg.tool||'');
