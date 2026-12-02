@@ -1003,7 +1003,7 @@ async function publishHtmlCharacters(){
    const cls=classes.filter(x=>x.className===c.characterClass&&Number(x.level)<=Number(c.level||1));
    const sub=(c.manualClassTraits||[]).map(x=>({...x,origin:x.origin||'Clase'}));
    const features=[...cls,...sub].map(x=>({name:x.name,section:x.subclassName||'Clase',value:x.description||''}));
-   return {id:c.id,name:c.name,className:c.characterClass,level:c.level||1,portrait:c.portrait||'',hp:Number(c.sheet?.hitPoints||0),maxHp:Number(c.sheet?.maxHitPoints||c.sheet?.hitPoints||0),tempHp:0,ac:Number(c.sheet?.armorClass||10),initiative:Number(c.sheet?.initiative||abilityMod(c.abilities?.Destreza)),speed:c.sheet?.speed||30,traits:features,equipment:(c.startingEquipment||[]).map(x=>x.name||x.item||x)};
+   return {id:c.id,name:c.name,className:c.characterClass,level:c.level||1,portrait:c.portrait||'',hp:Number(c.sheet?.hitPoints||0),maxHp:Number(c.sheet?.maxHitPoints||c.sheet?.hitPoints||0),tempHp:0,ac:Number(c.sheet?.armorClass||10),initiative:Number(c.sheet?.initiative??abilityMod(c.abilities?.Destreza)),speed:c.sheet?.speed||30,traits:features,equipment:(c.startingEquipment||[]).map(x=>x.name||x.item||x)};
   });
   window.parent.postMessage({type:'dm-station:characters',characters:simplified},window.location.origin);
  }catch(error){console.error('No se pudieron enviar personajes a DM Station:',error);}
