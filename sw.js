@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'dm-station-shell-v1';
+const CACHE_VERSION = 'dm-station-shell-__BUILD_VERSION__';
 const SHELL_CACHE = CACHE_VERSION;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
