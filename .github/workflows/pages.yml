@@ -30,7 +30,7 @@ jobs:
           node --input-type=module --check < characters-html/js/data-catalog.js
           node --input-type=module --check < characters-html/js/app.js
           node --input-type=module --check < characters-html/js/storage.js
-          node --check src/workspace/workspace.js
+          node --check src/workspace/workspace-core.js && node --check src/workspace/workspace-tools.js && node --check src/workspace/workspace-scene.js && node --check src/workspace/workspace-panels.js
           node --check src/workspace/dice-log.js
           node --check src/workspace/grid-emphasis.js
           node --check src/workspace/scene-context-menu.js
@@ -56,7 +56,7 @@ jobs:
           test -s dist/assets/dungeons__dragons_d20_die.glb
           test -s dist/assets/dice3d.js
           test -s dist/characters-html/index.html
-          test -s dist/src/workspace/workspace.js
+          test -s dist/src/workspace/workspace-core.js
           test -s dist/src/workspace/styles/01-base.css
           test -s dist/manifest.webmanifest
           test -s dist/sw.js
