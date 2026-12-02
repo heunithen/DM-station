@@ -14,6 +14,7 @@ const vendorFiles = [
 
 test('Three.js import map resolves to local vendor modules', () => {
   const html = read('index.html');
+  const calibration = read('calibracion-d20.html');
   assert.match(html, /"three":"\.\/assets\/vendor\/three\/build\/three\.module\.js"/);
   assert.match(html, /"three\/addons\/":"\.\/assets\/vendor\/three\/examples\/jsm\//);
   assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/three/);
