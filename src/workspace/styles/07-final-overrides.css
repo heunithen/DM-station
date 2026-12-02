@@ -177,3 +177,19 @@
 #sceneElements .canvas-note[data-note-color="green"]{background:#c2dfbd;color:#263725}
 #sceneElements .canvas-note[data-note-color="pink"]{background:#ecc5d5;color:#3a2630}
 #sceneElements .canvas-note[data-note-color="purple"]{background:#d4c2e8;color:#30253b}
+
+/* Mejor contraste y lectura de las explicaciones de las herramientas. */
+#moduleBody>p,#moduleBody .bestiary-tool>p,#moduleBody .rules-tool>p,#moduleBody .initiative-tool>p,#moduleBody .dice-tool>p,#moduleBody .notes-tool>p,#moduleBody .music-tool>p,#moduleBody .spell-filters>p{
+ color:#c9c4d5!important;font-size:12px!important;line-height:1.65!important;
+}
+#moduleBody .module-row small,#moduleBody .tool-count,#moduleBody .bestiary-filters label,#moduleBody .spell-filter-grid label{color:#b8b1c8}
+#moduleBody .character-choice-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:100%}
+#moduleBody .character-choice-actions .module-btn{padding:7px 9px;font-size:10px;white-space:nowrap}
+#moduleBody .character-choice-actions .character-statblock-action{border-color:#8063ad;background:#332842;color:#eadcff}
+#moduleBody .bestiary-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+#moduleBody .bestiary-actions .module-btn{font-size:10px;white-space:nowrap}
+#moduleBody .bestiary-actions .bestiary-statblock{border-color:#8063ad;background:#332842;color:#eadcff}
+#moduleBody .spell-card-footer [data-spell-card]{flex:none;padding:10px 14px;border:1px solid #d5b66e;border-radius:6px;background:linear-gradient(135deg,#80613a,#59422f);color:#fff4d8;box-shadow:0 2px 8px #08081066;font-size:11px;font-weight:800;letter-spacing:.15px}
+#moduleBody .spell-card-footer [data-spell-card]:hover{background:linear-gradient(135deg,#a17a45,#705239);border-color:#f0d18a;transform:translateY(-1px)}
+@media(max-width:520px){#moduleBody .character-choice{align-items:flex-start;flex-direction:column}#moduleBody .character-choice-actions{justify-content:flex-start}}
+
