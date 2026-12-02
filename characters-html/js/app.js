@@ -235,9 +235,18 @@ function setBuilderStepVisibility(){
   builderContent.append(summary);
  }
 }
+function chooseBuilderClass(next){
+ if(builder.className!==next){builder.className=next;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.classCantrips=[];builder.classSpells=[];builder.wizardSpellbook=[];builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];builder.rogueLanguage='';builder.weaponMasteries=[];builder.classSpecialChoice=(CLASS_SPECIALS[next]?.options||[]).length===1?CLASS_SPECIALS[next].options[0]:'';builder.classEquipmentChoice='A';if(builder.abilityMethod==='standard')applyStandard();}
+ classChosen=true;
+}
+function chooseBuilderBackground(value){
+ const nextFeat=BACKGROUNDS[value].feat;
+ if(builder.species==='Humano'&&builder.speciesExtraFeat===nextFeat){builder.speciesExtraFeat=ORIGIN_FEATS.find(feat=>feat!==nextFeat)||'';builder.speciesFeatChoices=[];builder.speciesMagic={cantrips:[],spell:'',ability:'Inteligencia'};}
+ builder.background=value;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.backgroundToolChoice=(BACKGROUND_TOOL_OPTIONS[value]?.length===1?BACKGROUND_TOOL_OPTIONS[value][0]:'');builder.backgroundFeatChoices=[];builder.backgroundMagic={cantrips:[],spell:'',ability:'Inteligencia'};builder.feat=nextFeat;builder.increaseA=BACKGROUNDS[value].abilities[0];builder.increaseB=BACKGROUNDS[value].abilities[1];builder.increaseC=BACKGROUNDS[value].abilities[2];
+}
 function builderWizardNext(){
- if(builderStep===1){builder.className=CLASSES[classSlideIndex];classChosen=true;}
- if(builderStep===2&&!backgroundSetup){builder.background=Object.keys(BACKGROUNDS)[backgroundSlideIndex];backgroundChosen=true;backgroundSetup=true;const selected=BACKGROUNDS[builder.background];builder.increaseA=selected.abilities[0];builder.increaseB=selected.abilities[1];builder.increaseC=selected.abilities[2];builder.backgroundMagic={cantrips:[],spell:'',ability:'Inteligencia'};builder.backgroundFeatChoices=[];builder.backgroundToolChoice='';renderBuilder();saveBuilderDraft();return;}
+ if(builderStep===1){chooseBuilderClass(CLASSES[classSlideIndex]);}
+ if(builderStep===2&&!backgroundSetup){chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);backgroundChosen=true;backgroundSetup=true;renderBuilder();saveBuilderDraft();return;}
  if(builderStep<11){
   const stepErrors=validateBuilder().errors.filter(error=>builderStepForError(error)===builderStep);
   if(stepErrors.length){message.textContent=stepErrors.join(' ');message.classList.add('error');return;}
@@ -312,10 +321,10 @@ function renderBuilder() {
   builderContent.querySelectorAll('select,input:not([type=file]),textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));
   builderContent.querySelector('[data-class-prev]')?.addEventListener('click',()=>{classSlideIndex=(classSlideIndex+11)%12;renderBuilder();});
   builderContent.querySelector('[data-class-next]')?.addEventListener('click',()=>{classSlideIndex=(classSlideIndex+1)%12;renderBuilder();});
-  builderContent.querySelectorAll('[data-choose-class]').forEach(el=>el.addEventListener('click',()=>{const next=CLASSES[classSlideIndex];if(builder.className!==next){builder.className=next;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.classCantrips=[];builder.classSpells=[];builder.wizardSpellbook=[];builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];builder.rogueLanguage='';builder.weaponMasteries=[];builder.classSpecialChoice=(CLASS_SPECIALS[next]?.options||[]).length===1?CLASS_SPECIALS[next].options[0]:'';builder.classEquipmentChoice='A';if(builder.abilityMethod==='standard')applyStandard();}classChosen=true;renderBuilder();saveBuilderDraft();}));
+  builderContent.querySelectorAll('[data-choose-class]').forEach(el=>el.addEventListener('click',()=>{chooseBuilderClass(CLASSES[classSlideIndex]);renderBuilder();saveBuilderDraft();}));
   builderContent.querySelector('[data-background-prev]')?.addEventListener('click',()=>{backgroundSlideIndex=(backgroundSlideIndex+15)%16;renderBuilder();});
   builderContent.querySelector('[data-background-next]')?.addEventListener('click',()=>{backgroundSlideIndex=(backgroundSlideIndex+1)%16;renderBuilder();});
-  builderContent.querySelector('[data-choose-background]')?.addEventListener('click',()=>{builder.background=Object.keys(BACKGROUNDS)[backgroundSlideIndex];backgroundChosen=true;const selected=BACKGROUNDS[builder.background];builder.increaseA=selected.abilities[0];builder.increaseB=selected.abilities[1];builder.increaseC=selected.abilities[2];builder.backgroundMagic={cantrips:[],spell:'',ability:'Inteligencia'};builder.backgroundFeatChoices=[];builder.backgroundToolChoice='';backgroundSetup=true;renderBuilder();saveBuilderDraft();});
+  builderContent.querySelector('[data-choose-background]')?.addEventListener('click',()=>{chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);backgroundChosen=true;backgroundSetup=true;renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-generate-background]')?.addEventListener('click',()=>{const generated=getBackgroundCharacteristics(builder.background,builder.alignment);if(generated)Object.assign(builder,generated);renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-generate-name]')?.addEventListener('click',()=>{const names=['Aldren','Brina','Caelan','Darian','Elira','Faelan','Galen','Ilyra','Kael','Liora','Maeron','Neris','Orin','Sylva','Thalen','Vaela'];const surnames=['Valdoria','Piedra Gris','Viento Norte','de la Aurora','Hojaplata','Umbría','del Roble','Río Claro'];builder.name=names[Math.floor(Math.random()*names.length)]+' '+surnames[Math.floor(Math.random()*surnames.length)];renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-open-portrait-gallery]')?.addEventListener('click',()=>{portraitGalleryOpen=true;renderBuilder();});
