@@ -298,3 +298,29 @@
 .sheet-level-table tr.is-next{background:rgba(201,176,231,.07);color:#d9c5ef}
 .sheet-level-table tr.is-next td:first-child::after{content:' · SIGUIENTE';font-size:7px;color:var(--accent,#c9b0e7)}
 .sheet-level-note{padding-top:7px;border-top:1px solid var(--border,#555)}
+
+
+/* Hoja HTML: rasgos y entradas desplegables */
+.sheet-feature-row,.sheet-catalog-entry{display:block;margin:8px 0;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px}
+.sheet-feature-row summary,.sheet-catalog-entry summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.sheet-feature-row summary::-webkit-details-marker,.sheet-catalog-entry summary::-webkit-details-marker{display:none}
+.sheet-feature-row summary:before,.sheet-catalog-entry summary:before{content:'＋';color:var(--accent);font-weight:800;margin-right:5px}
+.sheet-feature-row[open] summary:before,.sheet-catalog-entry[open] summary:before{content:'−'}
+.sheet-feature-title,.sheet-feature-row summary strong,.sheet-catalog-entry summary strong{font-size:13px;color:var(--text)}
+.sheet-origin,.sheet-catalog-entry summary span{font-size:10px;color:var(--accent-strong);text-align:right}
+.sheet-feature-row p,.sheet-entry-description p{white-space:pre-wrap;font-size:12px;line-height:1.7;color:var(--muted);margin:12px 0 2px}
+.sheet-entry-description small{display:block;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:10px;line-height:1.6;color:var(--accent-strong)}
+.sheet-add-row{display:flex;align-items:end;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.sheet-add-row label{flex:1;margin:0}
+.sheet-add-row input,.sheet-add-row select{display:block;width:100%;margin-top:7px;padding:11px 12px;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text)}
+.sheet-muted{font-size:11px;color:var(--muted);line-height:1.6}
+.sheet-subtabs{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 12px}
+.sheet-subtabs button{padding:10px 15px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}
+.sheet-subtabs button.active{background:var(--accent);border-color:var(--accent);color:#171821}
+.sheet-tab-panel{display:none}.sheet-tab-panel.active{display:block}
+.sheet-level-table-wrap{overflow-x:auto}
+.sheet-level-table{width:100%;border-collapse:collapse;font-size:11px}
+.sheet-level-table th,.sheet-level-table td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.sheet-level-table th{color:var(--accent-strong);font-size:10px;text-transform:uppercase}
+.sheet-level-table .is-current{background:#a78bfa18;color:var(--accent-strong);font-weight:700}
+@media(max-width:600px){.sheet-add-row{align-items:stretch;flex-direction:column}.sheet-add-row button{width:100%}.sheet-feature-row summary,.sheet-catalog-entry summary{align-items:flex-start;flex-direction:column}.sheet-origin,.sheet-catalog-entry summary span{text-align:left}}
