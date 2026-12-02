@@ -201,8 +201,7 @@ function renderBuilderNavigation(){
 function setBuilderStepVisibility(){
  const g=builderStepSections();
  const classSkillGroup=g.cl?.querySelector('[data-wizard-group="class-skills"]');
- const speciesChoicesGroup=g.sp?.querySelector('[data-wizard-group="species-choices"]');
- if(classSkillGroup&&speciesChoicesGroup&&!speciesChoicesGroup.contains(classSkillGroup))speciesChoicesGroup.append(classSkillGroup);
+ if(classSkillGroup&&g.sp&&!g.sp.contains(classSkillGroup))g.sp.append(classSkillGroup);
  const nameLabel=g.identity?.querySelector('input[name="name"]')?.closest('label');
  if(nameLabel&&g.sp&&!g.sp.contains(nameLabel))g.sp.insertBefore(nameLabel,g.sp.children[1]||null);
  const personalGrid=g.bg?.querySelector('textarea[name="personality"]')?.closest('.field-grid');
