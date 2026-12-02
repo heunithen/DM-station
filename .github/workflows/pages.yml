@@ -23,11 +23,11 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Validate HTML creator modules
         run: |
-          node --check characters-html/js/app.js
-          node --check characters-html/js/builder-data.js
-          node --check characters-html/js/background-characteristics.js
-          node --check characters-html/js/storage.js
-          node --check characters-html/js/data-catalog.js
+          node --input-type=module --check < characters-html/js/app.js
+          node --input-type=module --check < characters-html/js/builder-data.js
+          node --input-type=module --check < characters-html/js/background-characteristics.js
+          node --input-type=module --check < characters-html/js/storage.js
+          node --input-type=module --check < characters-html/js/data-catalog.js
       - name: Assemble static site
         run: |
           mkdir -p dist/src/tools-data dist/src/characters/data dist/assets dist/characters-html/data dist/characters/public/images
