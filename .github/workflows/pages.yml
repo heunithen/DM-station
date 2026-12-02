@@ -58,7 +58,7 @@ jobs:
           import { resolve } from 'node:path';
           const root = resolve('dist');
           const worker = readFileSync('dist/sw.js', 'utf8');
-          const urls = [...worker.matchAll(/'(./[^']+)'/g)].map(match => decodeURIComponent(match[1]));
+          const urls = [...worker.matchAll(/'(\.\/[^']+)'/g)].map(match => decodeURIComponent(match[1]));
           for (const url of urls) {
             const target = resolve(root, url.slice(2));
             if (target !== root && !target.startsWith(root + '/')) throw new Error('Invalid PWA cache path: ' + url);
