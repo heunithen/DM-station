@@ -218,6 +218,7 @@ function setBuilderStepVisibility(){
   const adjusted=validateBuilder().adjusted;
   const starting=getSelectedStartingEquipment();
   const reviewRows=[
+   ['Concepto',builder.concept],
    ['Alineamiento',builder.alignment],
    ['Características finales',ABILITIES.map(a=>a+' '+(adjusted?.[a]??builder.abilities[a])).join(' · ')],
    ['Aumentos del trasfondo',builder.increaseMode==='two'?'+2 '+builder.increaseA+', +1 '+builder.increaseB:'+1 '+[builder.increaseA,builder.increaseB,builder.increaseC].join(', ')],
@@ -684,7 +685,7 @@ form.addEventListener('submit',async event=>{
   if(errors.length){builderStep=builderStepForError(errors[0]);message.textContent=errors.join(' ');message.classList.add('error');renderBuilder();return;}
   const bg=BACKGROUNDS[builder.background];
   const record={
-    name:builder.name,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
+    name:builder.name,concept:builder.concept,player:builder.player,startingEquipment:getSelectedStartingEquipment().items,startingCurrencyGold:getSelectedStartingEquipment().currencyGold,portrait:builder.portrait,age:builder.age,height:builder.height,appearance:builder.appearance,personality:builder.personality,ideals:builder.ideals,bonds:builder.bonds,flaws:builder.flaws,species:builder.species,speciesChoice:builder.speciesChoice,backgroundFeatChoices:builder.backgroundFeatChoices,speciesFeatChoices:builder.speciesFeatChoices,classSpecialChoice:builder.classSpecialChoice,classEquipmentChoice:builder.classEquipmentChoice,weaponMasteries:builder.weaponMasteries,speciesSize:SPECIES_RULES[builder.species]?.size?builder.speciesSize:'',speciesMagicAbility:SPECIES_RULES[builder.species]?.magicAbility?builder.speciesMagicAbility:'',speciesTraits:SPECIES_RULES[builder.species]?.traits||'',
     speciesSkill:builder.speciesSkill,speciesExtraFeat:builder.species==='Humano'?builder.speciesExtraFeat:'',
     classToolsChoices:builder.classToolsChoices,classExpertise:builder.classExpertise,bardStartingInstrument:builder.className==='Bardo'&&builder.classToolsChoices.length?builder.classToolsChoices[0]:'',
     classSpellSelectionMode:builder.classSpellSelectionMode,classCantrips:builder.classCantrips,classSpells:builder.classSpells,wizardSpellbook:builder.wizardSpellbook,
