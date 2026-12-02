@@ -1,8 +1,9 @@
+const DATA_ROOT = '../characters/src';
 const DATA_FILES = {
-  items: './data/equipmentCatalog.json',
-  spells: './data/spells.json',
-  monsters: './data/monsters.json',
-  classes: './data/classFeatures.json'
+  items: DATA_ROOT + '/equipmentCatalog.json',
+  spells: DATA_ROOT + '/spells.json',
+  monsters: DATA_ROOT + '/monsters.json',
+  classes: DATA_ROOT + '/classFeatures.json'
 };
 const cache = new Map();
 export async function loadCatalog(type) {
