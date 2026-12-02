@@ -135,3 +135,14 @@ test('shared character, music, dice and scene state stays inside registered modu
     'window.DMStationDice3D'
   ]) assert.ok(!all.includes(removedGlobal), 'unexpected shared global: ' + removedGlobal);
 });
+
+test('workspace modules expose only the core as an application-level window API', () => {
+  const all = [...Object.values(sources), ...Object.values(integrations)].join('\n');
+  const browserProperties = new Set(['location', 'addEventListener', 'innerHeight']);
+  const applicationGlobals = [...new Set(
+    [...all.matchAll(/window\.([A-Za-z_$][\w$]*)/g)]
+      .map(match => match[1])
+      .filter(name => !browserProperties.has(name))
+  )];
+  assert.deepEqual(applicationGlobals, ['DMWorkspaceCore']);
+});
