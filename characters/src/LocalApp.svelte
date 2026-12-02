@@ -69,6 +69,11 @@
   let inventoryAddOpen = false;
   let inventoryItemSearch = '';
   let inventorySelectedName = '';
+  let inventoryCatalogEntries: any[] = [];
+  let traitAddOpen = false;
+  let traitAddLevel = '';
+  let traitAddSelectedName = '';
+  let traitAddOptions: any[] = [];
   let spellLetterFilter = '';
   let spellLevelFilter = '';
   let spellClassFilter = '';
@@ -3166,7 +3171,9 @@ import ITEMS from './items.json';
   $: inventoryItems = sheet ? getInventoryItems(sheet) : [];
   $: if (sheet) inventoryEnsureDefaultArmor(sheet);
 
-  $: spellLearnOptions = SPELLS.filter((spell:any) => !spellIsKnown(sheet,spell) && normalizeLevelText(spell.name+' '+spell.school+' '+spell.level).includes(normalizeLevelText(spellLearnSearch))).slice(0,12);
+  $: spellLearnOptions = SPELLS.filter((spell:any) => !spellIsKnown(sheet,spell) && normalizeLevelText(spell.name+' '+spell.school+' '+spell.level).includes(normalizeLevelText(spellLearnSearch))).sort((a:any,b:any)=>String(a.name).localeCompare(String(b.name),'es'));
+  $: inventoryCatalogEntries = [...new Map([...(ITEMS as any[]), ...(EQUIPMENT_CATALOG as any[])].map((entry:any)=>[normalizeLevelText(entry.name),entry])).values()].sort((a:any,b:any)=>String(a.name).localeCompare(String(b.name),'es'));
+  $: traitAddOptions = sheet && traitAddLevel ? playerClassTraitOptions(sheet,Number(traitAddLevel)) : [];
 
   function inventoryFields() { return ['Equipo de clase','Equipo de trasfondo','Equipo adicional']; }
   function pluralInventoryName(name:string): string {
@@ -3328,9 +3335,11 @@ import ITEMS from './items.json';
 
   function addInventoryCatalogItem() {
     if(!sheet) return;
-    const selected=(ITEMS as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(inventorySelectedName));
+    const selected=inventoryCatalogEntries.find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(inventorySelectedName));
     if(!selected) { inventoryNotice='Selecciona un objeto del compendio.'; return; }
-    const item=(EQUIPMENT_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(selected.name)) || selected;
+    const itemRecord=(ITEMS as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(selected.name));
+    const equipmentRecord=(EQUIPMENT_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===normalizeLevelText(selected.name));
+    const item={...(itemRecord||{}),...(equipmentRecord||{}),description:equipmentRecord?.description||itemRecord?.description||selected.description||''};
     const before=captureProgressionSections();
     inventoryAddItem(item,1);
     inventoryUpdateWeaponList(item,false);
@@ -3471,6 +3480,29 @@ import ITEMS from './items.json';
       if (features.length) groups.push({ level: n, features });
     }
     return { className, level, groups };
+  }
+  function playerClassTraitLevels(target:RawSheet):number[] {
+    const className=sheetClassName(target);
+    const classFeatures=((CLASS_FEATURES as any).classes?.[className]||[]);
+    const subclassName=getCharacterStat(target,'PERSONAJE','Subclase');
+    const subclassFeatures=subclassName?(getSubclassData(className,subclassName)?.features||[]):[];
+    return [...new Set([...classFeatures,...subclassFeatures].map((feature:any)=>Number(feature.level)).filter((level:number)=>Number.isInteger(level)&&level>=1&&level<=20))].sort((a,b)=>a-b);
+  }
+  function playerClassTraitOptions(target:RawSheet,level:number):any[] {
+    const className=sheetClassName(target);
+    const classFeatures=((CLASS_FEATURES as any).classes?.[className]||[]).filter((feature:any)=>Number(feature.level)===level).map((feature:any)=>({...feature,source:'Clase'}));
+    const subclassName=getCharacterStat(target,'PERSONAJE','Subclase');
+    const subclassFeatures=(subclassName?(getSubclassData(className,subclassName)?.features||[]):[]).filter((feature:any)=>Number(feature.level)===level).map((feature:any)=>({...feature,source:'Subclase'}));
+    return [...classFeatures,...subclassFeatures].sort((a:any,b:any)=>String(a.name).localeCompare(String(b.name),'es'));
+  }
+  function addPlayerClassTrait() {
+    if(!sheet||!traitAddSelectedName) return;
+    const selected=playerClassTraitOptions(sheet,Number(traitAddLevel)).find((feature:any)=>normalizeLevelText(feature.name)===normalizeLevelText(traitAddSelectedName));
+    if(!selected) return;
+    addManualProgressionChoice('RASGOS Y DOTES','Rasgos adicionales',selected.name);
+    traitAddSelectedName=''; traitAddOpen=false;
+    saveSheetMutation();
+    notice='Rasgo añadido: '+selected.name+'.';
   }
   function featureKind(name: string) {
     const n = normalizeLevelText(name);
@@ -4816,6 +4848,15 @@ import ITEMS from './items.json';
         speciesFeatures.push({name:'Rasgos de '+species,description:block,source:'Especie'});
       }
     });
+    const selectedManualTraitNames=manualProgressionList(target,'RASGOS Y DOTES','Rasgos adicionales');
+    const subclassName=getCharacterStat(target,'PERSONAJE','Subclase');
+    const subclassFeatureCatalog=subclassName?(getSubclassData(className,subclassName)?.features||[]):[];
+    const manualClassFeatures=selectedManualTraitNames.map(name=>{
+      const classFeature=((CLASS_FEATURES as any).classes?.[className]||[]).find((feature:any)=>normalizeLevelText(feature.name)===normalizeLevelText(name));
+      const subclassFeature=subclassFeatureCatalog.find((feature:any)=>normalizeLevelText(feature.name)===normalizeLevelText(name));
+      const feature=classFeature||subclassFeature;
+      return feature?{name:feature.name,description:feature.description||'',source:classFeature?'Clase':'Subclase',level:Number(feature.level)||undefined}:null;
+    }).filter(Boolean);
     const rawFeatFields = [
       getCharacterStat(target,'RASGOS Y DOTES','Dote de origen'),
       getCharacterStat(target,'RASGOS Y DOTES','Dotes adicionales'),
@@ -4922,7 +4963,7 @@ import ITEMS from './items.json';
       return [normalizeLevelText(name),{name,description:[featDescription(name),details?'Elecciones registradas: '+details:''].filter(Boolean).join(' '),source:'Dote'}];
     })).values()];
     const unique = (items:any[]) => items.filter((item,index,list)=>list.findIndex(other=>normalizeLevelText(other.name)===normalizeLevelText(item.name))===index);
-    return { traits:unique([...classFeatures,...speciesFeatures]), feats };
+    return { traits:unique([...classFeatures,...speciesFeatures,...manualClassFeatures]), feats };
   }
 
   function playerSheetPairs(tab: string, sections: RawSection[] = sheet?.sections || []) {
@@ -5743,7 +5784,15 @@ import ITEMS from './items.json';
 
             <section class="nautical-actions">
                     <section class="sheet-section player-feature-section">
-                      <div class="sheet-section-title"><h3>Rasgos</h3></div>
+                      <div class="sheet-section-title"><h3>Rasgos</h3>{#if !webReadOnly && !demoPreview}<button type="button" class="spell-learn-button" on:click={()=>{traitAddOpen=!traitAddOpen;traitAddLevel=traitAddLevel||String(sheetLevel(sheet));}}>＋ Agregar rasgo de clase</button>{/if}</div>
+                      {#if traitAddOpen && !webReadOnly && !demoPreview}
+                        <div class="spell-learn-panel trait-learn-panel">
+                          <label>Nivel del rasgo<select bind:value={traitAddLevel}><option value="">Seleccionar nivel</option>{#each playerClassTraitLevels(sheet) as level}<option value={String(level)}>Nivel {level}</option>{/each}</select></label>
+                          <label>Rasgo de clase o subclase<select bind:value={traitAddSelectedName}><option value="">Seleccionar rasgo</option>{#each traitAddOptions as option}<option value={option.name}>{option.name} · {option.source}</option>{/each}</select></label>
+                          {#if traitAddLevel && !traitAddOptions.length}<p class="muted">No hay rasgos de clase o subclase para este nivel.</p>{/if}
+                          <button type="button" disabled={!traitAddSelectedName} on:click={addPlayerClassTrait}>Añadir rasgo</button>
+                        </div>
+                      {/if}
                       {#if playerFeatureGroups(sheet).traits.length}
                         <div class="player-feature-list">
                           {#each playerFeatureGroups(sheet).traits as feature, i}
@@ -5811,12 +5860,12 @@ import ITEMS from './items.json';
                         <label>Objeto
                           <select bind:value={inventorySelectedName} required>
                             <option value="">Selecciona un objeto del compendio</option>
-                            {#each ITEMS.filter((entry)=>!inventoryItemSearch.trim() || normalizeLevelText(entry.name+' '+entry.type+' '+entry.source).includes(normalizeLevelText(inventoryItemSearch))).slice(0,100) as entry}
+                            {#each inventoryCatalogEntries.filter((entry)=>!inventoryItemSearch.trim() || normalizeLevelText(entry.name+' '+entry.type+' '+entry.source).includes(normalizeLevelText(inventoryItemSearch))) as entry}
                               <option value={entry.name}>{entry.name} · {entry.type}</option>
                             {/each}
                           </select>
                         </label>
-                        <small class="muted">Solo se pueden añadir objetos registrados en el compendio D&D 2024.</small>
+                        <small class="muted">Catálogo completo D&D 2024, ordenado alfabéticamente. Las descripciones y propiedades se muestran en la ficha.</small>
                         <button type="submit" disabled={!inventorySelectedName}>Añadir al inventario</button>
                       </form>
                     {/if}
