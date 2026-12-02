@@ -324,3 +324,17 @@
 .sheet-level-table th{color:var(--accent-strong);font-size:10px;text-transform:uppercase}
 .sheet-level-table .is-current{background:#a78bfa18;color:var(--accent-strong);font-weight:700}
 @media(max-width:600px){.sheet-add-row{align-items:stretch;flex-direction:column}.sheet-add-row button{width:100%}.sheet-feature-row summary,.sheet-catalog-entry summary{align-items:flex-start;flex-direction:column}.sheet-origin,.sheet-catalog-entry summary span{text-align:left}}
+
+
+/* Corrección de desplegables de rasgos: las descripciones solo se ocultan mientras están cerrados. */
+.sheet-feature-row{display:block!important}
+.sheet-feature-row>p{display:none!important}
+.sheet-feature-row[open]>p{display:block!important;white-space:pre-wrap;margin:12px 0 2px;line-height:1.7}
+.sheet-feature-row[open]{padding-bottom:12px}
+.sheet-full-editor{margin-top:14px;padding:14px;border:1px solid var(--border,#555);border-radius:8px;background:rgba(0,0,0,.16)}
+.sheet-full-editor>summary{cursor:pointer;color:var(--accent,#c9b0e7);font-weight:800;font-size:13px}
+.sheet-full-editor>p{margin:9px 0;color:var(--muted,#aaa);font-size:11px;line-height:1.5}
+#sheet-full-edit{display:block;width:100%;min-height:420px;box-sizing:border-box;padding:12px;border:1px solid var(--border,#555);border-radius:6px;background:rgba(0,0,0,.28);color:var(--text,#eee);font:11px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;resize:vertical}
+#sheet-full-edit:focus{outline:2px solid var(--accent,#b99add);outline-offset:1px}
+.sheet-full-editor .sheet-actions{align-items:center;margin-top:10px}
+#sheet-full-edit-status{font-size:11px;color:var(--muted,#aaa)}
