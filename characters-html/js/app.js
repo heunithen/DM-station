@@ -261,7 +261,7 @@ function chooseBuilderClass(next){
 function chooseBuilderBackground(value){
  const nextFeat=BACKGROUNDS[value].feat;
  if(builder.species==='Humano'&&builder.speciesExtraFeat===nextFeat){builder.speciesExtraFeat=ORIGIN_FEATS.find(feat=>feat!==nextFeat)||'';builder.speciesFeatChoices=[];builder.speciesMagic={cantrips:[],spell:'',ability:builder.speciesMagic?.ability||'Inteligencia'};}
- builder.background=value;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.backgroundToolChoice=(BACKGROUND_TOOL_OPTIONS[value]?.length===1?BACKGROUND_TOOL_OPTIONS[value][0]:'');builder.backgroundFeatChoices=[];builder.backgroundMagic={cantrips:[],spell:'',ability:builder.backgroundMagic?.ability||'Inteligencia'};builder.feat=nextFeat;builder.increaseA=BACKGROUNDS[value].abilities[0];builder.increaseB=BACKGROUNDS[value].abilities[1];builder.increaseC=BACKGROUNDS[value].abilities[2];
+ builder.background=value;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];const availableBackgroundTools=backgroundToolOptionsForRender(value);builder.backgroundToolChoice=availableBackgroundTools.length===1?availableBackgroundTools[0]:'';builder.backgroundFeatChoices=[];builder.backgroundMagic={cantrips:[],spell:'',ability:builder.backgroundMagic?.ability||'Inteligencia'};builder.feat=nextFeat;builder.increaseA=BACKGROUNDS[value].abilities[0];builder.increaseB=BACKGROUNDS[value].abilities[1];builder.increaseC=BACKGROUNDS[value].abilities[2];
 }
 function builderWizardNext(){
  if(builderStep===1){chooseBuilderClass(CLASSES[classSlideIndex]);}
