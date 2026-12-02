@@ -41,7 +41,6 @@ jobs:
           cp -R characters-html/. dist/characters-html/
           cp characters/src/*.json dist/characters-html/data/
           cp -R characters/public/images/character-creation dist/characters/public/images/
-          cp -R characters/public/images/character-creation dist/characters-html/assets/
           cp characters/index.html dist/characters/index.html
       - name: Verify deployed catalogs and workspace assets
         run: |
