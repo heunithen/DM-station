@@ -51,7 +51,7 @@ test('workspace modules do not call functions owned by another module directly',
   const declarations = {};
   for (const [name, source] of Object.entries(sources)) {
     declarations[name] = new Set(
-      [...source.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:const|let|var)\s+([A-Za-z_$][\w$]*)/gm)]
+      [...source.matchAll(/^\\s*(?:async\\s+)?function\\s+([A-Za-z_$][\\w$]*)|^\\s*(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)/gm)]
         .map(match => match[1] || match[2])
     );
   }
