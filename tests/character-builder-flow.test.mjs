@@ -59,5 +59,5 @@ test('cambiar de especie invalida las elecciones de clase dependientes', () => {
 
 test('los errores de especie regresan al paso de especie y no al trasfondo', () => {
   const mapping = section('function builderStepForError(error)', 'function builderStepSections()');
-  assert.ok(mapping.indexOf('/especie|humano|elfo|linaje|dote adicional/') < mapping.indexOf('/trasfondo|dote del trasfondo/'));
+  assert.ok(mapping.indexOf('if(/especie|humano|elfo|linaje|dote adicional/') < mapping.indexOf('if(/trasfondo|dote del trasfondo|'));
 });
