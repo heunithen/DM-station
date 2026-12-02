@@ -131,3 +131,20 @@ test('las habilidades y bonificadores derivados no se pueden editar de forma ind
   assert.ok(app.includes('data-ability-modifier'));
   assert.ok(app.includes('data-ability-save'));
 });
+
+test('la CA se calcula en tiempo real según armadura equipada, escudo y Destreza', () => {
+  const source = extract('function calculateArmorClass(', 'function sheetArmorControls');
+  const calculateArmorClass = new Function('effectiveAbilityMod', `${source}; return calculateArmorClass;`)((character, ability) => Math.floor((Number(character.abilities[ability] ?? 10) - 10) / 2));
+  const character = { abilities: { Destreza: 16 } };
+  assert.equal(calculateArmorClass(character, null, 99, false), 13);
+  assert.equal(calculateArmorClass(character, 11, 99, false), 14);
+  assert.equal(calculateArmorClass(character, 12, 2, false), 14);
+  assert.equal(calculateArmorClass(character, 18, 0, true), 20);
+  assert.ok(app.includes('data-sheet-edit="equippedArmor"'));
+  assert.ok(app.includes('data-sheet-edit="equippedShield"'));
+  assert.ok(app.includes('data-sheet-derived="Clase de armadura"'));
+  assert.ok(app.includes("if(key==='equippedArmor'){character.sheet.equippedArmor=input.value;return;}"));
+  assert.ok(app.includes("if(key==='equippedShield'){character.sheet.equippedShield=Boolean(input.checked);return;}"));
+  assert.ok(app.includes("character.sheet.armorClass=calculateArmorClass(character,armorBase,armorMaxDex"));
+  assert.ok(app.includes("if(ability==='Destreza')"));
+});
