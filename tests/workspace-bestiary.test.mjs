@@ -5,31 +5,21 @@ import { readFile } from 'node:fs/promises';
 const toolsSource = await readFile(new URL('../src/workspace/workspace-tools.js', import.meta.url), 'utf8');
 const monsters = JSON.parse(await readFile(new URL('../src/tools-data/monsters.json', import.meta.url), 'utf8'));
 const start = toolsSource.indexOf('function parseMonsterCatalogEntry(');
-const end = toolsSource.indexOf('\\nfunction initBestiaryModule()', start);
+const end = toolsSource.indexOf('\nfunction initBestiaryModule()', start);
 assert.notEqual(start, -1, 'Debe existir el parser del catálogo del bestiario');
 assert.notEqual(end, -1, 'El parser debe estar delimitado antes de iniciar el módulo');
 const parserSource = toolsSource.slice(start, end);
-const parseMonsterCatalogEntry = new Function(`
-  ${parserSource}
-  return parseMonsterCatalogEntry;
-`)();
-
-const XP_BY_CR = {
-  '0':10,'1/8':25,'1/4':50,'1/2':100,'1':200,'2':450,'3':700,'4':1100,
-  '5':1800,'6':2300,'7':2900,'8':3900,'9':5000,'10':5900,'11':7200,
-  '12':8400,'13':10000,'14':11500,'15':13000,'16':15000,'17':18000,
-  '18':20000,'19':22000,'20':25000,'21':33000,'22':41000,'23':50000,
-  '24':62000,'25':75000,'26':90000,'27':105000,'28':120000,'29':135000,'30':155000
-};
-const rules = {
-  crValue: monster => String(monster.cr || '').trim().split(/\\s+/)[0] || '',
+const parseMonsterCatalogEntry = new Function('R', parserSource + '\nreturn parseMonsterCatalogEntry;')({
+  crValue: monster => String(monster.cr || '').trim().split(/\s+/)[0] || '',
   numericCr: cr => { const parts=String(cr||'0').split('/').map(Number); return parts.length===2?parts[0]/parts[1]:Number(parts[0]); },
   monsterXp: monster => {
     const raw=String(monster.cr||'');
-    const explicit=raw.match(/XP\\s*([\\d,]+)/i)?.[1]||raw.match(/([\\d,]+)\\s*XP/i)?.[1];
-    return explicit?Number(explicit.replace(/,/g,'')):(XP_BY_CR[String(monster.cr||'').trim().split(/\\s+/)[0]]||0);
+    const explicit=raw.match(/XP\s*([\d,]+)/i)?.[1]||raw.match(/([\d,]+)\s*XP/i)?.[1];
+    const cr=String(monster.cr||'').trim().split(/\s+/)[0];
+    const xp={'0':10,'1/8':25,'1/4':50,'1/2':100,'1':200,'2':450,'3':700,'4':1100,'5':1800,'6':2300,'7':2900,'8':3900,'9':5000,'10':5900,'11':7200,'12':8400,'13':10000,'14':11500,'15':13000,'16':15000,'17':18000,'18':20000,'19':22000,'20':25000,'21':33000,'22':41000,'23':50000,'24':62000,'25':75000,'26':90000,'27':105000,'28':120000,'29':135000,'30':155000};
+    return explicit?Number(explicit.replace(/,/g,'')):(xp[cr]||0);
   }
-};
+});
 
 test('el catálogo completo genera tamaño, tipo y grupo utilizables en los filtros', () => {
   assert.equal(monsters.length, 504);
@@ -60,8 +50,8 @@ test('los tres valores de desafío ausentes en el campo principal se recuperan d
 });
 
 test('los filtros de grupo usan el valor normalizado y los errores de carga se muestran en el panel', () => {
-  assert.match(toolsSource,/fill\\('bestiaryGroup','Todos los grupos',unique\\('group'\\)\\)/);
-  assert.match(toolsSource,/!group\\|\\|x\\.group===group/);
+  assert.match(toolsSource,/fill\('bestiaryGroup','Todos los grupos',unique\('group'\)\)/);
+  assert.match(toolsSource,/!group\|\|x\.group===group/);
   assert.match(toolsSource,/Error al cargar las criaturas:/);
   assert.match(toolsSource,/Escribe un nombre o aplica un filtro/);
 });
