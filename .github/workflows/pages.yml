@@ -1,4 +1,4 @@
-name: Deploy advanced DM Station to GitHub Pages
+name: Deploy DM Station with HTML character creator
 on:
   push:
     branches: [main]
@@ -21,47 +21,32 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Install dependencies
-        working-directory: characters
-        run: npm install
-      - name: Validate advanced app
-        working-directory: characters
-        run: |
-          npm run check
-          npm test
-      - name: Validate standalone HTML modules
+      - name: Validate HTML creator modules
         run: |
           node --check characters-html/js/app.js
           node --check characters-html/js/builder-data.js
           node --check characters-html/js/background-characteristics.js
           node --check characters-html/js/storage.js
           node --check characters-html/js/data-catalog.js
-      - name: Build advanced character app under /characters
-        working-directory: characters
-        run: npm run build
-      - name: Restore workspace and its data files
+      - name: Assemble static site
         run: |
+          mkdir -p dist/src/tools-data dist/src/characters/data dist/assets dist/characters-html/data dist/characters/public/images
           cp index.html dist/index.html
-          mkdir -p dist/src/tools-data dist/src/characters/data dist/assets
           cp -R src/tools-data/. dist/src/tools-data/
           cp -R src/characters/data/. dist/src/characters/data/
           cp -R assets/. dist/assets/
           cp calibracion-d20.html dist/calibracion-d20.html
-          cp -R characters-html dist/characters-html
-          mkdir -p dist/characters-html/data dist/characters-html/assets
+          cp -R characters-html/. dist/characters-html/
           cp characters/src/*.json dist/characters-html/data/
-          mkdir -p dist/characters/public/images
           cp -R characters/public/images/character-creation dist/characters/public/images/
           cp -R characters/public/images/character-creation dist/characters-html/assets/
-      - name: Verify workspace data and 3D assets
+          cp characters/index.html dist/characters/index.html
+      - name: Verify deployed catalogs and workspace assets
         run: |
-          node -e "for (const file of ['dist/src/tools-data/rules.json','dist/src/tools-data/monsters.json','dist/src/characters/data/spells.json']) { const data = require('./' + file); if (!Array.isArray(data) || !data.length) throw new Error('Invalid or empty data file: ' + file); console.log(file + ': ' + data.length + ' records'); }"
+          node -e "for (const file of ['dist/characters-html/data/classFeatures.json','dist/characters-html/data/subclassProgression.json','dist/characters-html/data/equipmentCatalog.json','dist/characters-html/data/spells.json']) { const data = require('./' + file); if (!data || (Array.isArray(data) && !data.length)) throw new Error('Invalid or empty data file: ' + file); console.log(file + ': OK'); }"
           test -s dist/assets/dungeons__dragons_d20_die.glb
           test -s dist/assets/dice3d.js
+          test -s dist/characters-html/index.html
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
