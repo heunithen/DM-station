@@ -5,6 +5,7 @@
   const DB_NAME = 'dmstation-scene-assets-v1';
   const STORE = 'assets';
   let dbPromise;
+  const urlCache = new Map();
 
   function openDB() {
     if (dbPromise) return dbPromise;
@@ -60,9 +61,12 @@
   }
 
   async function getUrl(id) {
+    if (urlCache.has(id)) return urlCache.get(id);
     const record = await get(id);
     if (!record?.blob) throw new Error('No se encontró un archivo guardado en IndexedDB: ' + id);
-    return URL.createObjectURL(record.blob);
+    const url = URL.createObjectURL(record.blob);
+    urlCache.set(id, url);
+    return url;
   }
 
   async function hydrateRecord(record, name) {
@@ -102,7 +106,12 @@
       const store = tx.objectStore(STORE);
       const request = store.getAll();
       request.onsuccess = () => {
-        for (const record of request.result || []) if (!used.has(record.id)) store.delete(record.id);
+        for (const record of request.result || []) if (!used.has(record.id)) {
+          store.delete(record.id);
+          const url = urlCache.get(record.id);
+          if (url) URL.revokeObjectURL(url);
+          urlCache.delete(record.id);
+        }
       };
       request.onerror = () => reject(request.error || new Error('No se pudo revisar el almacenamiento de archivos.'));
       tx.oncomplete = resolve;
