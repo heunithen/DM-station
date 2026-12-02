@@ -3172,7 +3172,7 @@ import ITEMS from './items.json';
   $: if (sheet) inventoryEnsureDefaultArmor(sheet);
 
   $: spellLearnOptions = SPELLS.filter((spell:any) => !spellIsKnown(sheet,spell) && normalizeLevelText(spell.name+' '+spell.school+' '+spell.level).includes(normalizeLevelText(spellLearnSearch))).sort((a:any,b:any)=>String(a.name).localeCompare(String(b.name),'es'));
-  $: inventoryCatalogEntries = [...new Map([...(ITEMS as any[]), ...(EQUIPMENT_CATALOG as any[])].map((entry:any)=>[normalizeLevelText(entry.name),entry])).values()].sort((a:any,b:any)=>String(a.name).localeCompare(String(b.name),'es'));
+  $: inventoryCatalogEntries = [...(ITEMS as any[]),...(EQUIPMENT_CATALOG as any[])].reduce((entries:any[],entry:any)=>{const index=entries.findIndex((current:any)=>normalizeLevelText(current.name)===normalizeLevelText(entry.name));if(index<0) entries.push(entry);else entries[index]={...entries[index],...entry,description:entry.description||entries[index].description||''};return entries;},[]).sort((a:any,b:any)=>String(a.name).localeCompare(String(b.name),'es'));
   $: traitAddOptions = sheet && traitAddLevel ? playerClassTraitOptions(sheet,Number(traitAddLevel)) : [];
 
   function inventoryFields() { return ['Equipo de clase','Equipo de trasfondo','Equipo adicional']; }
@@ -3203,7 +3203,9 @@ import ITEMS from './items.json';
         if (!parsed) continue;
         const canonicalName=canonicalInventoryName(parsed.name,target);
         const key = normalizeLevelText(canonicalName);
-        const item = (EQUIPMENT_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===key) || (ITEMS as any[]).find((entry:any)=>normalizeLevelText(entry.name)===key) || (target as any).customInventoryItems?.[key] || {name:canonicalName,type:'Equipo',rarity:null,priceCopper:null,priceLabel:'Agotado',armorBase:null,armorMaxDex:null};
+        const itemRecord=(ITEMS as any[]).find((entry:any)=>normalizeLevelText(entry.name)===key);
+        const equipmentRecord=(EQUIPMENT_CATALOG as any[]).find((entry:any)=>normalizeLevelText(entry.name)===key);
+        const item = itemRecord||equipmentRecord ? {...(itemRecord||{}),...(equipmentRecord||{}),description:equipmentRecord?.description||itemRecord?.description||''} : (target as any).customInventoryItems?.[key] || {name:canonicalName,type:'Equipo',rarity:null,priceCopper:null,priceLabel:'Agotado',armorBase:null,armorMaxDex:null};
         const current = totals.get(key) || {name:canonicalName,item,quantity:0};
         current.quantity += parsed.quantity;
         totals.set(key,current);
