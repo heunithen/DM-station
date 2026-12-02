@@ -30,6 +30,11 @@ const PRECACHE_URLS = [
   './assets/d20icon.webp',
   './assets/dice%20icon.webp',
   './assets/dice3d.js',
+  './assets/vendor/three/build/three.module.js',
+  './assets/vendor/three/build/three.core.js',
+  './assets/vendor/three/examples/jsm/loaders/GLTFLoader.js',
+  './assets/vendor/three/examples/jsm/utils/BufferGeometryUtils.js',
+  './assets/vendor/three/examples/jsm/environments/RoomEnvironment.js',
   './assets/D20%20dorado.glb',
   './assets/dungeons__dragons_d20_die.glb',
   './assets/ecounter%20icon.png',
@@ -126,9 +131,6 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
-  const threeCdn = url.hostname === 'cdn.jsdelivr.net' &&
-    url.pathname.startsWith('/npm/three@0.180.0/');
-
   if (request.mode === 'navigate' && sameOrigin) {
     const path = url.pathname;
     const isCreator = path.includes('/characters-html') || path.includes('/characters/');
@@ -138,7 +140,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (sameOrigin || threeCdn) {
+  if (sameOrigin) {
     event.respondWith(cacheFirst(request));
   }
 });
