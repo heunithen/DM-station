@@ -778,6 +778,7 @@ async function renderCharacterSheetUnsafe(){
  out+='<section class="sheet-tab-panel" data-sheet-panel="inventory"><div class="sheet-card"><h3>Inventario</h3>'+(inventoryNames.length?inventoryNames.map(n=>{const it=itemByName.get(n.toLocaleLowerCase('es'));const start=starting.find(x=>(x.name||x.item||x)===n);const manual=(c.manualInventory||[]).find(x=>x.name===n);const qty=Number(manual?.quantity||start?.quantity||1);return it?sheetCatalogEntry(it.name,(it.type||'Objeto')+' · '+(it.weight||'Peso no indicado')+' · '+(it.price||'Precio no indicado'),it.description,['Daño: '+(it.damage||'—'),'Propiedades: '+(it.properties||'—'),qty>1?'Cantidad: '+qty:''].filter(x=>!x.endsWith('—')).join(' · ')):sheetCatalogEntry(n,'Objeto','No se encontró en el catálogo de objetos.');}).join(''):'<p class="sheet-muted">El inventario está vacío.</p>')+'<div class="sheet-add-row"><label>Buscar objeto<input id="sheet-item-search" list="sheet-item-options" placeholder="Buscar por nombre"></label><datalist id="sheet-item-options">'+itemOptions.map(x=>'<option value="'+esc(x.name)+'"></option>').join('')+'</datalist><button type="button" class="secondary" data-add-sheet="item">＋ Agregar objeto</button></div><p class="sheet-muted">Los objetos se muestran con su descripción, peso, precio y propiedades disponibles.</p></div></section>';
  const advancement=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];const hitDice={'Bárbaro':12,'Guerrero':10,'Paladín':10,'Explorador':10,'Bardo':8,'Clérigo':8,'Druida':8,'Monje':8,'Pícaro':8,'Brujo':8,'Hechicero':6,'Mago':6};const current=Math.max(1,Math.min(20,Number(c.level)||1));
  out+='<section class="sheet-tab-panel" data-sheet-panel="level"><div class="sheet-card"><h3>Progresión de '+esc(c.characterClass||'clase')+'</h3><div class="sheet-level-table-wrap"><table class="sheet-level-table"><thead><tr><th>Nivel</th><th>PX</th><th>Competencia</th><th>Rasgos de clase</th></tr></thead><tbody>'+Array.from({length:20},(_,i)=>{const l=i+1;const names=featureOptions.filter(f=>Number(f.level)===l).map(f=>f.name);return '<tr class="'+(l===current?'is-current':'')+'"><td>'+l+'</td><td>'+advancement[i].toLocaleString('es-CL')+'</td><td>+'+(2+Math.floor(i/4))+'</td><td>'+esc(names.join(', ')||'—')+'</td></tr>';}).join('')+'</tbody></table></div></div></section>';
+ out+='<details class="sheet-full-editor"><summary>Editar todos los datos de la ficha</summary><p class="sheet-muted">Aquí puedes modificar cualquier dato guardado: características, bonificadores, competencias, rasgos, descripciones, conjuros, equipo, notas y demás campos. Conserva el formato JSON.</p><textarea id="sheet-full-edit" spellcheck="false" aria-label="Datos completos editables de la ficha">'+esc(JSON.stringify(c,null,2))+'</textarea><div class="sheet-actions"><button type="button" class="primary" id="save-sheet-full-edit">Guardar todos los cambios</button><span id="sheet-full-edit-status" role="status"></span></div></details>';
  out+='<div class="sheet-delete-row"><button id="delete-character-sheet" type="button">Eliminar personaje</button></div></div>';root.innerHTML=out;
 }
 
@@ -794,6 +795,19 @@ async function renderCharacterSheet(){
 }
 
 document.querySelector('#character-sheet-content')?.addEventListener('click',async event=>{
+ const saveAll=event.target.closest('#save-sheet-full-edit');
+ if(saveAll){
+  const status=document.querySelector('#sheet-full-edit-status');
+  try{
+   const edited=JSON.parse(document.querySelector('#sheet-full-edit').value);
+   if(!edited||typeof edited!=='object'||Array.isArray(edited)||String(edited.id)!==String(activeCharacterId))throw new Error('No cambies el identificador del personaje y conserva un objeto JSON válido.');
+   await CharacterStorageHTML.save(edited);
+   await renderCharacterSheet();
+   await publishHtmlCharacters();
+   return;
+  }catch(error){if(status)status.textContent='No se guardó: '+error.message;return;}
+ }
+
  const tab=event.target.closest('[data-sheet-tab]');if(tab){const root=document.querySelector('#character-sheet-content');root.querySelectorAll('[data-sheet-tab]').forEach(x=>x.classList.toggle('active',x===tab));root.querySelectorAll('[data-sheet-panel]').forEach(x=>x.classList.toggle('active',x.dataset.sheetPanel===tab.dataset.sheetTab));return;}
  const add=event.target.closest('[data-add-sheet]');if(add){const type=add.dataset.addSheet;const rows=await readCharacters();const c=rows.find(x=>x.id===activeCharacterId);if(!c)return;
   if(type==='trait'){const value=document.querySelector('#sheet-trait-choice')?.value;if(!value)return;const choice=JSON.parse(value);const classes=await loadCatalog('classes');const sub=await loadCatalog('subclasses');let feature=classes.find(f=>f.className===c.characterClass&&Number(f.level)===Number(choice.level)&&f.name===choice.name);if(!feature&&choice.subclassName){feature=sub.find(f=>f.className===c.characterClass&&f.subclassName===choice.subclassName&&Number(f.level)===Number(choice.level)&&f.name===choice.name);}if(feature){c.manualClassTraits=Array.isArray(c.manualClassTraits)?c.manualClassTraits:[];if(!c.manualClassTraits.some(f=>f.name===feature.name&&Number(f.level)===Number(feature.level)&&(f.subclassName||'')===(feature.subclassName||'')))c.manualClassTraits.push({...feature,origin:(feature.subclassName||'Clase')+' · Nivel '+feature.level});}}
