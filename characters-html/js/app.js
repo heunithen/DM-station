@@ -11,7 +11,7 @@ const message = document.querySelector('#form-message');
 let activeCharacterId=null;
 const builderContent = document.querySelector('#builder-content');
 const freshBuilder = () => ({
-  name:'', player:'', portrait:'', age:'', height:'', appearance:'', personality:'', ideals:'', bonds:'', flaws:'', species:'Humano', speciesChoice:'', speciesSize:'', speciesMagicAbility:'', speciesSkill:'', speciesExtraFeat:'Habilidoso',
+  name:'', player:'', portrait:'', age:'', height:'', appearance:'', personality:'', ideals:'', bonds:'', flaws:'', species:'', speciesChoice:'', speciesSize:'', speciesMagicAbility:'', speciesSkill:'', speciesExtraFeat:'Habilidoso',
   className:'Guerrero', background:'Soldado', backgroundToolChoice:'', bardStartingInstrument:'', backgroundEquipmentChoice:'A', languages:[], abilityMethod:'standard',
   abilities:{Fuerza:15,Destreza:14,Constitución:13,Inteligencia:12,Sabiduría:10,Carisma:8},
   increaseMode:'two', increaseA:'Fuerza', increaseB:'Destreza', increaseC:'Constitución',
@@ -25,7 +25,7 @@ let equipmentCatalogStatus='Cargando catálogo de equipo…';
 let builderStep=0;
 let classSlideIndex=0;
 let classChosen=false;
-let speciesSlideIndex=7;
+let speciesSlideIndex=0;
 let speciesSetup=false;
 let speciesChosen=false;
 let backgroundSlideIndex=14;
@@ -36,7 +36,7 @@ let nameGender='Hombre';
 let builder = freshBuilder();
 loadCatalog('items').then(rows=>{equipmentCatalog=rows;equipmentCatalogStatus='Catálogo de equipo disponible.';renderBuilder();}).catch(error=>{equipmentCatalogStatus='No se pudo cargar el catálogo de equipo: '+error.message;});
 let rolled = {};
-const DRAFT_KEY='dm-station-html-builder-draft-v1';
+const DRAFT_KEY='dm-station-html-builder-draft-v2';
 try { const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); if(saved&&saved.version===1&&saved.data&&typeof saved.data==='object'){builder={...builder,...saved.data};rolled=saved.rolled&&typeof saved.rolled==='object'?saved.rolled:{};builderStep=Math.max(0,Math.min(11,Number(saved.step)||0));classSlideIndex=Math.max(0,Math.min(11,Number(saved.classSlide??Math.max(0,CLASSES.indexOf(builder.className)))));classChosen=saved.classChosen===undefined?builderStep>=2:Boolean(saved.classChosen);speciesSlideIndex=Math.max(0,Math.min(9,Number(saved.speciesSlide??Math.max(0,SPECIES.indexOf(builder.species)))));speciesSetup=saved.speciesSetup===undefined?builderStep>=3:Boolean(saved.speciesSetup);speciesChosen=saved.speciesChosen===undefined?builderStep>=3:Boolean(saved.speciesChosen);backgroundSlideIndex=Math.max(0,Math.min(15,Number(saved.backgroundSlide??Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background)))));backgroundSetup=saved.backgroundSetup===undefined?builderStep>=2:Boolean(saved.backgroundSetup);backgroundChosen=saved.backgroundChosen===undefined?builderStep>=2:Boolean(saved.backgroundChosen);} } catch {}
 let draftSaveTimer;
 function persistBuilderDraftNow(){clearTimeout(draftSaveTimer);try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,data:builder,rolled,step:builderStep,classSlide:classSlideIndex,classChosen,speciesSlide:speciesSlideIndex,speciesSetup,speciesChosen,backgroundSlide:backgroundSlideIndex,backgroundSetup,backgroundChosen}));}catch{}}
@@ -626,20 +626,22 @@ function validateBuilder() {
   const validClass=CLASSES.includes(builder.className);
   const validSpecies=SPECIES.includes(builder.species);
   const validBackground=Object.hasOwn(BACKGROUNDS,builder.background);
-  if(!validClass||!validSpecies||!validBackground){
+  if(!validClass||!validBackground||(builderStep>=3&&!validSpecies)){
     errors.push('Selecciona una clase, especie y trasfondo válidos.');
     return {errors,adjusted:{...builder.abilities}};
   }
   const bg=BACKGROUNDS[builder.background],cls=CLASS_SKILLS[builder.className];
   if(!builder.name.trim())errors.push('Escribe el nombre del personaje.');
+  if(validSpecies){
   if((SPECIES_CHOICES[builder.species]||[]).length&&!SPECIES_CHOICES[builder.species].includes(builder.speciesChoice))errors.push('Selecciona el linaje o legado de especie.');
   if(SPECIES_RULES[builder.species]?.size&&!SPECIES_SIZES.includes(builder.speciesSize))errors.push('Selecciona el tamaño de la especie.');
   if(SPECIES_RULES[builder.species]?.magicAbility&&!MAGIC_ABILITIES.includes(builder.speciesMagicAbility))errors.push('Selecciona la aptitud mágica del linaje.');
   if(builder.species==='Elfo'&&(!['Percepción','Perspicacia','Supervivencia'].includes(builder.speciesSkill)||bg.skills.includes(builder.speciesSkill)||[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].includes(builder.speciesSkill)))errors.push('Elige una habilidad permitida por Elfo que no repita una competencia del trasfondo o una dote.');
   if(builder.species==='Humano'&&(!builder.speciesSkill||!STANDARD_SKILLS.includes(builder.speciesSkill)||bg.skills.includes(builder.speciesSkill)||[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].includes(builder.speciesSkill)))errors.push('Elige una habilidad adicional de Humano que no repita una competencia del trasfondo o una dote.');
   if(builder.species==='Humano'&&(!ORIGIN_FEATS.includes(builder.speciesExtraFeat)||builder.speciesExtraFeat===bg.feat))errors.push('La dote adicional de Humano debe ser válida y distinta de la dote del trasfondo.');
+ }
   if(!validFeatChoices(bg.feat,builder.backgroundFeatChoices,'background'))errors.push('Completa las tres elecciones de la dote del trasfondo sin repetir competencias o herramientas.');
-  if(builder.species==='Humano'&&!validFeatChoices(builder.speciesExtraFeat,builder.speciesFeatChoices,'species'))errors.push('Completa las tres elecciones de la dote adicional humana sin duplicados.');
+  if(validSpecies&&builder.species==='Humano'&&!validFeatChoices(builder.speciesExtraFeat,builder.speciesFeatChoices,'species'))errors.push('Completa las tres elecciones de la dote adicional humana sin duplicados.');
   const requiredMasteries=builder.className==='Guerrero'?3:['Bárbaro','Explorador','Paladín','Pícaro'].includes(builder.className)?2:0;
   const allowedMasteries=WEAPON_MASTERY_OPTIONS.filter(w=>builder.className==='Bárbaro'?!['Arco corto','Arco largo','Ballesta de mano','Ballesta pesada','Ballesta ligera','Cerbatana','Honda','Mosquete','Pistola','Dardo'].includes(w):builder.className==='Pícaro'?['Bastón','Daga','Garrote','Garrote grande','Hacha de mano','Hoz','Jabalina','Lanza','Martillo ligero','Maza','Arco corto','Ballesta ligera','Dardo','Honda','Cimitarra','Espada corta','Estoque','Látigo','Ballesta de mano'].includes(w):true);
   if(builder.weaponMasteries.length!==requiredMasteries||new Set(builder.weaponMasteries).size!==requiredMasteries||!builder.weaponMasteries.every(w=>allowedMasteries.includes(w)))errors.push('Selecciona el número requerido de maestrías con armas permitidas para tu clase.');
@@ -660,7 +662,7 @@ function validateBuilder() {
   if(!['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'].includes(builder.alignment))errors.push('Selecciona un alineamiento válido.');
    if(!['A','B'].includes(builder.backgroundEquipmentChoice))errors.push('Selecciona el equipo del trasfondo.');
   if(!['A','B',...(builder.className==='Guerrero'?['C']:[])].includes(builder.classEquipmentChoice))errors.push('Selecciona el equipo inicial de clase.');
-  if(builder.speciesSkill&&(bg.skills.includes(builder.speciesSkill)||[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].some(choice=>STANDARD_SKILLS.includes(choice)&&choice===builder.speciesSkill)))errors.push('La habilidad de especie no puede repetir una competencia del trasfondo o de una dote.');
+  if(validSpecies&&builder.speciesSkill&&(bg.skills.includes(builder.speciesSkill)||[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].some(choice=>STANDARD_SKILLS.includes(choice)&&choice===builder.speciesSkill)))errors.push('La habilidad de especie no puede repetir una competencia del trasfondo o de una dote.');
   const featSkills=[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>STANDARD_SKILLS.includes(x));
   if(builder.classSkills.length!==cls.count||new Set(builder.classSkills).size!==cls.count||!builder.classSkills.every(s=>cls.options.includes(s)&&!bg.skills.includes(s)&&s!==builder.speciesSkill&&!featSkills.includes(s)))errors.push('Elige exactamente '+cls.count+' habilidades de clase permitidas, sin duplicar las del trasfondo, especie o dotes.');
   const toolRule=CLASS_TOOL_RULES[builder.className]||{fixed:[],count:0,options:[]};
