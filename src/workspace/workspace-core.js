@@ -43,7 +43,6 @@ function persist(){
   const status=$('.status');if(status)status.textContent='Error al guardar archivos';
   console.error('DM Station: no se pudo completar el guardado seguro de archivos.',error);
   if(typeof toast==='function')toast('No se pudo guardar un archivo. Los datos antiguos se han conservado.');
-  throw error;
  });
  return persistQueue;
 }
