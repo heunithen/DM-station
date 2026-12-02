@@ -744,66 +744,64 @@ form.addEventListener('submit',async event=>{
   try { const hitDie=Number(record.sheet.hitDice.split('d')[1]||8);record.sheet.hitPoints=Math.max(1,hitDie+Math.floor((adjusted.Constitución-10)/2));record.sheet.maxHitPoints=record.sheet.hitPoints;const saved=await CharacterStorageHTML.save(record);activeCharacterId=saved.id;localStorage.removeItem(DRAFT_KEY);message.classList.remove('error');message.textContent='Personaje creado. Se ha generado su hoja editable.';await renderLibrary();showView('sheet'); }
   catch(error){message.textContent='No se pudo guardar: '+error.message;}
 });
-function sheetLabel(key){return ({name:'Nombre',player:'Jugador',concept:'Concepto',characterClass:'Clase',level:'Nivel',species:'Especie',speciesChoice:'Linaje',background:'Trasfondo',alignment:'Alineamiento',age:'Edad',height:'Altura',appearance:'Apariencia',personality:'Personalidad',ideals:'Ideales',bonds:'Vínculos',flaws:'Defectos',skills:'Habilidades competentes',skillExpertise:'Pericias',savingThrowProficiencies:'Salvaciones competentes',armorProficiencies:'Armaduras',weaponProficiencies:'Armas',toolProficiencies:'Herramientas',weaponMasteries:'Maestrías con armas',languages:'Idiomas',classCantrips:'Trucos de clase',classSpells:'Conjuros de clase',wizardSpellbook:'Libro de conjuros',startingEquipment:'Equipo inicial',startingCurrencyGold:'Oro inicial',speciesTraits:'Rasgos de especie',backgroundFeat:'Dote de trasfondo',speciesExtraFeat:'Dote adicional',speciesSkill:'Habilidad de especie',speciesSize:'Tamaño',speciesMagicAbility:'Aptitud mágica',classSpecialChoice:'Aptitud especial de clase',classEquipment:'Equipo de clase',backgroundEquipment:'Equipo de trasfondo',backgroundTool:'Herramienta de trasfondo',classToolsChoices:'Herramientas de clase',classExpertise:'Pericias de clase',rogueLanguage:'Idioma adicional',speciesCantrips:'Trucos de especie',speciesInnateSpells:'Conjuros innatos',alwaysPreparedSpells:'Conjuros siempre preparados',warlockTomeCantrips:'Trucos del grimorio',warlockTomeRituals:'Rituales del grimorio',notes:'Notas','sheet.hitPoints':'Puntos de golpe actuales','sheet.maxHitPoints':'Puntos de golpe máximos','sheet.temporaryHitPoints':'Puntos de golpe temporales','sheet.armorClass':'Clase de armadura','sheet.initiative':'Iniciativa','sheet.speed':'Velocidad','sheet.proficiencyBonus':'Bonificador de competencia','sheet.hitDice':'Dados de golpe','sheet.inspiration':'Inspiración','sheet.deathSaveSuccesses':'Salvaciones contra muerte exitosas','sheet.deathSaveFailures':'Salvaciones contra muerte fallidas','sheet.attacks':'Ataques','sheet.features':'Rasgos y características','sheet.equipmentNotes':'Equipo adicional','sheet.treasure':'Tesoros','sheet.notes':'Notas de la hoja'}[key]||key.replace(/^sheet\./,'').replace(/([A-Z])/g,' $1'));}
-function sheetValue(value){if(Array.isArray(value))return value.filter(Boolean).join('\n');if(value&&typeof value==='object')return Object.entries(value).map(([k,v])=>k+': '+(Array.isArray(v)?v.join(', '):typeof v==='object'?JSON.stringify(v):String(v??''))).join('\n');return String(value??'');}
-function sheetEdit(key,value,wide=false){const array=Array.isArray(value);const multiline=wide||array||String(value??'').length>90;return '<label class="sheet-edit '+(wide?'sheet-edit-wide':'')+'"><span>'+esc(sheetLabel(key))+'</span>'+(multiline?'<textarea data-sheet-key="'+esc(key)+'" '+(array?'data-sheet-format="list" ':'')+'rows="'+(array?Math.max(2,Math.min(5,value.length||2)):3)+'">'+esc(sheetValue(value))+'</textarea>':'<input data-sheet-key="'+esc(key)+'" type="'+(typeof value==='number'?'number':'text')+'" value="'+esc(value??'')+'">')+'</label>';}
-function signed(n){return (n>=0?'+':'')+n;}
-function abilityMod(n){return Math.floor((Number(n||10)-10)/2);}
-function sheetStat(label,value,sub=''){return '<div class="sheet-stat"><span>'+label+'</span><strong>'+esc(value)+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>';}
-function sheetListCard(title,items,empty='Sin datos registrados'){const list=(Array.isArray(items)?items:String(items||'').split(/\n/)).filter(Boolean);return '<section class="sheet-card"><h3>'+title+'</h3>'+(list.length?'<div class="sheet-chip-list">'+list.map(x=>'<span>'+esc(typeof x==='string'?x:[x.name||x.item||'Objeto',x.quantity&&x.quantity>1?'×'+x.quantity:'',x.source||''].filter(Boolean).join(' · '))+'</span>').join('')+'</div>':'<p class="sheet-empty">'+empty+'</p>')+'</section>';}
-async function openCharacterSheet(id){activeCharacterId=id;showView('sheet');}
+function signed(n){return (Number(n)>=0?'+':'')+Number(n);}
+function abilityMod(n){return Math.floor((Number(n??10)-10)/2);}
+function sheetStat(label,value){return '<div class="sheet-stat"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>';}
+function sheetTraitCard(name,origin,description=''){return '<article class="sheet-feature-row"><div class="sheet-feature-title">'+esc(name)+'</div><span class="sheet-origin">'+esc(origin)+'</span>'+(description?'<p>'+esc(description)+'</p>':'')+'</article>';}
+function sheetWeaponCard(item,character,weaponData=[]){
+ const name=typeof item==='string'?item:(item?.name||item?.item||'');
+ if(!name)return '';
+ const data=weaponData.find(x=>String(x.name||x.title||'').toLowerCase()===name.toLowerCase())||{};
+ const abilities=character.abilities||{},finesse=String(data.properties||'').toLowerCase().includes('sutil')||String(data.properties||'').toLowerCase().includes('finesse');
+ const ranged=String(data.category||data.type||'').toLowerCase().includes('distancia')||String(data.range||'').includes('/');
+ const ability= ranged&&!finesse?'Destreza':finesse?(abilityMod(abilities.Destreza)>=abilityMod(abilities.Fuerza)?'Destreza':'Fuerza'):(abilityMod(abilities.Fuerza)>=abilityMod(abilities.Destreza)?'Fuerza':'Destreza');
+ const attack=abilityMod(abilities[ability])+2;
+ const damage=data.damage||data.dmg||'';
+ const range=data.range||data.reach||'';
+ const damageType=data.damageType||data.damage_type||'';
+ return '<article class="sheet-weapon-card"><h4>'+esc(name)+'</h4><div><span>BONO PARA ATACAR</span><strong>'+signed(attack)+'</strong></div><div><span>DAÑO</span><strong>'+esc(damage||'—')+'</strong></div><div><span>ALCANCE</span><strong>'+esc(range||'—')+'</strong></div><div><span>TIPO DE DAÑO</span><strong>'+esc(damageType||'—')+'</strong></div></article>';
+}
 async function renderCharacterSheet(){
  const root=document.querySelector('#character-sheet-content');if(!root)return;
  const rows=await readCharacters(),c=rows.find(x=>x.id===activeCharacterId);
  if(!c){root.textContent='No se encontró el personaje.';return;}
- c.sheet=c.sheet||{hitPoints:0,maxHitPoints:0,temporaryHitPoints:0,armorClass:10,initiative:0,speed:30,proficiencyBonus:2,hitDice:'1d8',inspiration:false,deathSaveSuccesses:0,deathSaveFailures:0,attacks:'',features:'',equipmentNotes:'',treasure:'',notes:''};
+ c.sheet=c.sheet||{};
  const s=c.sheet,abilities=c.abilities||{},prof=Number(s.proficiencyBonus||({1:2,5:3,9:4,13:5,17:6}[Number(c.level)||1]||2));
  const skillDefs=[['Acrobacias','Destreza'],['Atletismo','Fuerza'],['Conocimiento arcano','Inteligencia'],['Engaño','Carisma'],['Historia','Inteligencia'],['Interpretación','Carisma'],['Intimidación','Carisma'],['Investigación','Inteligencia'],['Juego de manos','Destreza'],['Medicina','Sabiduría'],['Naturaleza','Inteligencia'],['Percepción','Sabiduría'],['Perspicacia','Sabiduría'],['Persuasión','Carisma'],['Religión','Inteligencia'],['Sigilo','Destreza'],['Supervivencia','Sabiduría'],['Trato con animales','Sabiduría']];
- const trained=new Set(c.skills||[]),expert=new Set([...(c.skillExpertise||[]),...(c.classExpertise||[])]),saves=new Set(c.savingThrowProficiencies||[]);
- const abilityNames=['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'];
- const shortNames={Fuerza:'Fue',Destreza:'Des',Constitución:'Con',Inteligencia:'Int',Sabiduría:'Sab',Carisma:'Car'};
- const featureText=[s.features,c.speciesTraits].filter(Boolean).join('\n\n');
- const featItems=[c.backgroundFeat,c.speciesExtraFeat].filter(Boolean);
- const traitItems=[...(String(featureText).split(/\n+/).filter(Boolean)),c.classSpecialChoice?c.classSpecialChoice:null].filter(Boolean);
- const weaponItems=Array.isArray(c.weaponMasteries)?c.weaponMasteries:(c.weaponMasteries?[c.weaponMasteries]:[]);
+ const trained=new Set(c.skills||[]),expert=new Set(c.skillExpertise||[]),saves=new Set(c.savingThrowProficiencies||[]);
+ const features=CLASS_FEATURES_LEVEL_1[c.characterClass]||[];
+ const traits=[];
+ for(const feature of features)traits.push(sheetTraitCard(feature.name,'Clase · Nivel 1',feature.description));
+ if(c.speciesTraits)traits.push(sheetTraitCard('Rasgos de '+(c.species||'Especie'),'Especie',c.speciesTraits));
+ const featNames=[c.backgroundFeat,c.speciesExtraFeat,...(c.backgroundFeatChoices||[]),...(c.speciesFeatChoices||[])].filter((x,i,a)=>x&&a.indexOf(x)===i);
+ let weaponData=[];try{weaponData=await loadCatalog('items');}catch(_){}
+ const inventory=Array.isArray(c.startingEquipment)?c.startingEquipment:[];
+ const weapons=inventory.filter(item=>{const n=String(item?.name||item||'').toLowerCase();return /arco|ballesta|hacha|lanza|espada|daga|maza|martillo|bast[oó]n|cimitarra|tridente|hoz|jabalina|sable|estoque|garrote|látigo|flail|spear|axe|sword|bow|crossbow|staff|dagger/i.test(n);});
+ const weaponMasteries=Array.isArray(c.weaponMasteries)?c.weaponMasteries:[];
+ const actionWeapons=weapons.length?weapons:weaponMasteries.map(name=>({name}));
  const spellItems=[...(c.classCantrips||[]),...(c.classSpells||[]),...(c.wizardSpellbook||[]),...(c.speciesCantrips||[]),...(c.speciesInnateSpells||[]),...(c.alwaysPreparedSpells||[]),...(c.warlockTomeCantrips||[]),...(c.warlockTomeRituals||[])].filter(Boolean);
- const inventory=[...(Array.isArray(c.startingEquipment)?c.startingEquipment:[c.startingEquipment].filter(Boolean)),c.classEquipment,c.backgroundEquipment,c.startingCurrencyGold?c.startingCurrencyGold+' po iniciales':''].filter(Boolean);
  let out='<div class="sheet-page">';
- out+='<header class="sheet-identity">'+(c.portrait?'<img class="sheet-portrait" src="'+esc(c.portrait)+'" alt="Retrato de '+esc(c.name||'personaje')+'">':'<div class="sheet-portrait sheet-no-portrait">D&amp;D</div>')+'<div class="sheet-identity-main"><span class="sheet-kicker">D&amp;D · 2024</span><h2>'+esc(c.name||'Personaje')+'</h2><p>'+esc(c.player||'')+(c.player?' · ':'')+esc(c.characterClass||'')+' · Nivel '+esc(c.level||1)+' · '+esc(c.species||'')+' · '+esc(c.background||'')+'</p><div class="sheet-identity-edit">'+sheetEdit('name',c.name||'')+sheetEdit('player',c.player||'')+sheetEdit('concept',c.concept||'',true)+'</div></div></header>';
- out+='<section class="sheet-abilities">'+abilityNames.map(name=>{const score=Number(abilities[name]??10),mod=abilityMod(score);return '<div class="sheet-ability-card"><span>'+name+'</span><strong>'+score+'</strong><b>'+signed(mod)+'</b><small>Salvación '+signed(mod+(saves.has(name)?prof:0))+'</small><input aria-label="Editar '+name+'" data-sheet-key="abilities.'+name+'" type="number" min="1" max="30" value="'+score+'"></div>';}).join('')+'</section>';
- out+='<section class="sheet-combat">'+sheetStat('Competencia',signed(prof))+sheetStat('Velocidad',(s.speed??30)+' m')+sheetStat('Dados de golpe',s.hitDice||'—')+sheetStat('Percepción pasiva',10+abilityMod(abilities.Sabiduría)+(trained.has('Percepción')?prof:0))+sheetStat('Puntos de golpe',(s.hitPoints??0)+' / '+(s.maxHitPoints??s.hitPoints??0),'Temporales: '+(s.temporaryHitPoints||0))+sheetStat('Clase de armadura',s.armorClass??'—')+sheetStat('Iniciativa',signed(Number(s.initiative??abilityMod(abilities.Destreza))))+'</section>';
- out+='<div class="sheet-main-grid"><section class="sheet-card sheet-skills"><h3>Habilidades</h3><div class="sheet-skill-head"><span>Habilidad</span><span>Valor</span></div>'+skillDefs.map(([name,ability])=>{const base=abilityMod(abilities[ability]),bonus=base+(trained.has(name)?prof:0)+(expert.has(name)?prof:0);return '<div class="sheet-skill-row '+(trained.has(name)?'is-trained':'')+'"><span>'+esc(name)+'</span><strong>'+signed(bonus)+'</strong></div>';}).join('')+'</section><div class="sheet-side-stack">'+
- '<section class="sheet-card"><h3>Rasgos</h3>'+(traitItems.length?traitItems.map(x=>'<div class="sheet-feature-row">'+esc(x)+'</div>').join(''):'<p class="sheet-empty">Sin rasgos registrados</p>')+sheetEdit('sheet.features',s.features||'',true)+sheetEdit('speciesTraits',c.speciesTraits||'',true)+'</section>'+
- '<section class="sheet-card"><h3>Dotes</h3>'+(featItems.length?featItems.map(x=>'<div class="sheet-feature-row">'+esc(x)+'</div>').join(''):'<p class="sheet-empty">Sin dotes registradas</p>')+sheetEdit('backgroundFeat',c.backgroundFeat||'')+sheetEdit('speciesExtraFeat',c.speciesExtraFeat||'')+'</section>'+
- '<section class="sheet-card"><h3>Recursos</h3><div class="sheet-resource-grid">'+sheetEdit('sheet.hitPoints',s.hitPoints??0)+sheetEdit('sheet.maxHitPoints',s.maxHitPoints??s.hitPoints??0)+sheetEdit('sheet.temporaryHitPoints',s.temporaryHitPoints??0)+sheetEdit('sheet.armorClass',s.armorClass??10)+sheetEdit('sheet.initiative',s.initiative??abilityMod(abilities.Destreza))+sheetEdit('sheet.speed',s.speed??30)+sheetEdit('sheet.inspiration',String(!!s.inspiration))+'</div><div class="sheet-death-saves"><span>Salvaciones contra muerte</span>'+sheetEdit('sheet.deathSaveSuccesses',s.deathSaveSuccesses??0)+sheetEdit('sheet.deathSaveFailures',s.deathSaveFailures??0)+'</div></section></div></div>';
+ out+='<header class="sheet-identity">'+(c.portrait?'<img class="sheet-portrait" src="'+esc(c.portrait)+'" alt="">':'<div class="sheet-portrait sheet-no-portrait">D&amp;D</div>')+'<div><span class="sheet-kicker">D&amp;D · 2024</span><h2>'+esc(c.name||'Personaje')+'</h2><p>'+esc(c.characterClass||'')+' · Nivel '+esc(c.level||1)+' · '+esc(c.species||'')+' · '+esc(c.background||'')+'</p></div></header>';
+ out+='<section class="sheet-abilities">'+['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'].map(name=>{const score=Number(abilities[name]??10),mod=abilityMod(score);return '<div class="sheet-ability-card"><span>'+name+'</span><strong>'+score+'</strong><b>'+signed(mod)+'</b><small>Salvación '+signed(mod+(saves.has(name)?prof:0))+'</small></div>';}).join('')+'</section>';
+ const hp=s.maxHitPoints??s.hitPoints??0;
+ out+='<section class="sheet-combat">'+sheetStat('Competencia',signed(prof))+sheetStat('Velocidad',(s.speed??30)+' m')+sheetStat('Dado de golpe',s.hitDice||'—')+sheetStat('Percepción pasiva',10+abilityMod(abilities.Sabiduría)+(trained.has('Percepción')?prof:0))+sheetStat('Puntos de golpe',(s.hitPoints??hp)+' PG / '+hp+' PG')+sheetStat('Clase de armadura',s.armorClass??10)+sheetStat('Iniciativa',signed(s.initiative??abilityMod(abilities.Destreza)))+'</section>';
+ out+='<div class="sheet-main-grid"><section class="sheet-card sheet-skills"><h3>Habilidades</h3><div class="sheet-skill-head"><span>Habilidad</span><span>Valor</span></div>'+skillDefs.map(([name,ability])=>{const bonus=abilityMod(abilities[ability])+(trained.has(name)?prof:0)+(expert.has(name)?prof:0);return '<div class="sheet-skill-row '+(trained.has(name)?'is-trained':'')+'"><span>'+esc(name)+'</span><strong>'+signed(bonus)+'</strong></div>';}).join('')+'</section><div class="sheet-side-stack"><section class="sheet-card"><h3>Rasgos</h3>'+(traits.length?traits.join(''):'')+'</section><section class="sheet-card"><h3>Dotes</h3>'+(featNames.length?featNames.map(name=>sheetTraitCard(name,'Dote')).join(''):'')+'</section></div></div>';
  out+='<nav class="sheet-subtabs" aria-label="Secciones de la hoja"><button type="button" class="active" data-sheet-tab="actions">Acciones</button><button type="button" data-sheet-tab="spells">Conjuros</button><button type="button" data-sheet-tab="inventory">Inventario</button><button type="button" data-sheet-tab="level">Subir nivel</button></nav>';
- out+='<section class="sheet-tab-panel active" data-sheet-panel="actions"><div class="sheet-card"><h3>Maestría con armas</h3>'+sheetEdit('weaponMasteries',weaponItems,true)+'</div><div class="sheet-card"><h3>Ataques</h3>'+sheetEdit('sheet.attacks',s.attacks||'',true)+'</div></section>';
- out+='<section class="sheet-tab-panel" data-sheet-panel="spells">'+sheetListCard('Conjuros conocidos y preparados',spellItems,'Este personaje no tiene conjuros seleccionados')+sheetEdit('classCantrips',c.classCantrips||[],true)+sheetEdit('classSpells',c.classSpells||[],true)+sheetEdit('wizardSpellbook',c.wizardSpellbook||[],true)+sheetEdit('alwaysPreparedSpells',c.alwaysPreparedSpells||[],true)+sheetEdit('speciesInnateSpells',c.speciesInnateSpells||[],true)+'</section>';
- out+='<section class="sheet-tab-panel" data-sheet-panel="inventory">'+sheetListCard('Equipo',inventory,'No hay equipo registrado')+sheetEdit('classEquipment',c.classEquipment||'')+sheetEdit('backgroundEquipment',c.backgroundEquipment||'')+sheetEdit('sheet.equipmentNotes',s.equipmentNotes||'',true)+sheetEdit('sheet.treasure',s.treasure||'',true)+'</section>';
- out+='<section class="sheet-tab-panel" data-sheet-panel="level"><div class="sheet-card sheet-level-card"><h3>Progresión del personaje</h3><p>La hoja conserva el nivel actual. Al implementar la progresión completa se incorporarán aquí las elecciones y los rasgos de cada nivel.</p>'+sheetEdit('level',c.level||1)+sheetEdit('sheet.hitDice',s.hitDice||'1d8')+'</div></section>';
- out+='<details class="sheet-details"><summary>Competencias, idiomas y detalles personales</summary><div class="sheet-details-grid">'+sheetEdit('savingThrowProficiencies',c.savingThrowProficiencies||[],true)+sheetEdit('armorProficiencies',c.armorProficiencies||'',true)+sheetEdit('weaponProficiencies',c.weaponProficiencies||'',true)+sheetEdit('toolProficiencies',c.toolProficiencies||[],true)+sheetEdit('skills',c.skills||[],true)+sheetEdit('skillExpertise',c.skillExpertise||[],true)+sheetEdit('languages',c.languages||[],true)+sheetEdit('speciesChoice',c.speciesChoice||'')+sheetEdit('alignment',c.alignment||'')+sheetEdit('age',c.age||'')+sheetEdit('height',c.height||'')+sheetEdit('appearance',c.appearance||'',true)+sheetEdit('personality',c.personality||'',true)+sheetEdit('ideals',c.ideals||'',true)+sheetEdit('bonds',c.bonds||'',true)+sheetEdit('flaws',c.flaws||'',true)+sheetEdit('notes',c.notes||'',true)+sheetEdit('sheet.notes',s.notes||'',true)+'</div></details></div>';
+ out+='<section class="sheet-tab-panel active" data-sheet-panel="actions"><div class="sheet-card"><h3>Maestría con armas</h3>'+(weaponMasteries.length?'<div class="sheet-mastery-list">'+weaponMasteries.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+(actionWeapons.length?actionWeapons.map(item=>sheetWeaponCard(item,c,weaponData)).join(''):'')+'</div></section>';
+ out+='<section class="sheet-tab-panel" data-sheet-panel="spells"><div class="sheet-card"><h3>Conjuros</h3>'+(spellItems.length?'<div class="sheet-chip-list">'+spellItems.map(x=>'<span>'+esc(typeof x==='string'?x:x.name||'')+'</span>').join('')+'</div>':'')+'</div></section>';
+ out+='<section class="sheet-tab-panel" data-sheet-panel="inventory"><div class="sheet-card"><h3>Inventario</h3>'+(inventory.length?'<div class="sheet-chip-list">'+inventory.map(x=>'<span>'+esc(typeof x==='string'?x:[x.name||'',x.quantity&&x.quantity>1?'×'+x.quantity:''].filter(Boolean).join(' '))+'</span>').join('')+'</div>':'')+(c.startingCurrencyGold?'<p>'+esc(c.startingCurrencyGold)+' po</p>':'')+'</div></section>';
+ out+='<section class="sheet-tab-panel" data-sheet-panel="level"><div class="sheet-card"><h3>Subir nivel</h3></div></section>';
+ out+='<div class="sheet-delete-row"><button id="delete-character-sheet" type="button">Eliminar personaje</button></div></div>';
  root.innerHTML=out;
 }
-document.querySelector('#character-sheet-content')?.addEventListener('click',event=>{const tab=event.target.closest('[data-sheet-tab]');if(!tab)return;const root=document.querySelector('#character-sheet-content');root.querySelectorAll('[data-sheet-tab]').forEach(x=>x.classList.toggle('active',x===tab));root.querySelectorAll('[data-sheet-panel]').forEach(x=>x.classList.toggle('active',x.dataset.sheetPanel===tab.dataset.sheetTab));});
-document.querySelector('#character-sheet-content')?.addEventListener('input',event=>{const status=document.querySelector('#sheet-save-status');if(status)status.textContent='Hay cambios sin guardar.';});
-document.querySelector('#save-character-sheet')?.addEventListener('click',async()=>{
- const status=document.querySelector('#sheet-save-status');
- try{
-  const rows=await readCharacters(),c=rows.find(x=>x.id===activeCharacterId);if(!c)return;
-  const root=document.querySelector('#character-sheet-content');
-  for(const el of root.querySelectorAll('[data-sheet-key]')){
-   const path=el.dataset.sheetKey.split('.');let target=c;
-   for(let i=0;i<path.length-1;i++){target[path[i]]=target[path[i]]&&typeof target[path[i]]==='object'?target[path[i]]:{};target=target[path[i]];}
-   const key=path[path.length-1];let value;
-   if(el.type==='checkbox')value=el.checked;
-   else if(el.type==='number')value=el.value===''?0:Number(el.value);
-   else if(el.dataset.sheetFormat==='list')value=el.value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
-   else if(el.type==='text'&&el.dataset.sheetKey==='sheet.inspiration')value=el.value.toLowerCase()==='true';
-   else value=el.value;
-   target[key]=value;
-  }
-  await CharacterStorageHTML.save(c);if(status)status.textContent='Cambios guardados correctamente.';await renderLibrary();await renderCharacterSheet();
- }catch(error){if(status)status.textContent='No se pudo guardar: '+error.message;}
+document.querySelector('#character-sheet-content')?.addEventListener('click',async event=>{
+ const tab=event.target.closest('[data-sheet-tab]');
+ if(tab){const root=document.querySelector('#character-sheet-content');root.querySelectorAll('[data-sheet-tab]').forEach(x=>x.classList.toggle('active',x===tab));root.querySelectorAll('[data-sheet-panel]').forEach(x=>x.classList.toggle('active',x.dataset.sheetPanel===tab.dataset.sheetTab));return;}
+ if(event.target.closest('#delete-character-sheet')){
+  const c=(await readCharacters()).find(x=>x.id===activeCharacterId);if(!c)return;
+  if(!confirm('¿Eliminar a '+(c.name||'este personaje')+'?'))return;
+  await CharacterStorageHTML.remove(activeCharacterId);activeCharacterId=null;await renderLibrary();showView('library');
+ }
 });
 document.querySelector('#back-to-library')?.addEventListener('click',()=>showView('library'));
 renderLibrary();applyStandard();renderBuilder();
