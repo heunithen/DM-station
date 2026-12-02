@@ -42,6 +42,8 @@ const draftKeyForCampaign=campaignId=>campaignId?DRAFT_KEY_BASE+':'+encodeURICom
 let draftLoadedForCampaignId=null;
 function restoreBuilderDraft(campaignId){
   builder=freshBuilder();rolled={};
+  builderStep=0;classSlideIndex=0;classChosen=false;speciesSlideIndex=0;speciesSetup=false;speciesChosen=false;
+  backgroundSlideIndex=14;backgroundSetup=false;backgroundChosen=false;portraitGalleryOpen=false;nameGender='Hombre';
   try{
     const saved=JSON.parse(localStorage.getItem(draftKeyForCampaign(campaignId))||'null');
     if(saved&&saved.version===1&&saved.data&&typeof saved.data==='object'){
@@ -943,6 +945,7 @@ window.addEventListener('message',async event=>{
    if(draftLoadedForCampaignId===htmlCreatorSceneContext.campaignId)persistBuilderDraftNow();
    htmlCreatorSceneContext=nextContext;
    restoreBuilderDraft(htmlCreatorSceneContext.campaignId);
+   if(document.querySelector('#builder')?.classList.contains('active'))renderBuilder();
    if(activeCharacterId){
     const visible=await readCharacters();
     if(!visible.some(character=>String(character.id)===String(activeCharacterId))){activeCharacterId=null;showView('library');}
