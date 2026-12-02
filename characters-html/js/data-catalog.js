@@ -1,4 +1,4 @@
-const DATA_ROOT = '../characters/src';
+const DATA_ROOT = './data';
 const DATA_FILES = {
   items: DATA_ROOT + '/equipmentCatalog.json',
   spells: DATA_ROOT + '/spells.json',
