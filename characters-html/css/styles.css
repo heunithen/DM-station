@@ -156,3 +156,18 @@
 .sheet-ability small{color:var(--accent,#d2b16c);font-size:11px}
 .sheet-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:650px){.sheet-section{grid-template-columns:1fr}.sheet-ability-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet-heading img{width:72px;height:88px}}
+
+
+/* Hoja editable: controles legibles y listas sin formato técnico */
+.sheet-field{align-content:start}
+.sheet-field>span{display:block;margin-bottom:2px}
+.sheet-field-help{display:block;color:var(--muted,#aaa);font-size:10px;line-height:1.45}
+.sheet-field textarea{min-height:78px;white-space:pre-wrap}
+.sheet-check{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px;border:1px solid var(--border,#555);border-radius:7px}
+.sheet-check>span{font-size:12px;font-weight:700}
+.sheet-check input{width:19px;height:19px;accent-color:var(--accent,#d2b16c)}
+.sheet-ability-grid{align-items:stretch}
+.sheet-ability{min-width:0}
+.sheet-ability input{max-width:none;box-sizing:border-box}
+.sheet-section .sheet-field input:focus,.sheet-section .sheet-field textarea:focus,.sheet-ability input:focus{outline:2px solid color-mix(in srgb,var(--accent,#d2b16c) 65%,transparent);outline-offset:1px;border-color:var(--accent,#d2b16c)}
+@media(max-width:650px){.sheet-ability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
