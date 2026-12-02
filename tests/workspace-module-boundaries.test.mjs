@@ -13,6 +13,12 @@ const moduleFiles = {
 const sources = Object.fromEntries(
   Object.entries(moduleFiles).map(([name, path]) => [name, read(path)])
 );
+const integrations = {
+  dice: read('src/workspace/dice-log.js'),
+  contextMenu: read('src/workspace/scene-context-menu.js'),
+  grid: read('src/workspace/grid-emphasis.js'),
+  encounterRules: read('src/tools-data/encounter-rules.js')
+};
 
 test('workspace scripts keep their implementation details inside local scopes', () => {
   for (const [name, source] of Object.entries(sources)) {
@@ -45,7 +51,7 @@ test('workspace modules do not call functions owned by another module directly',
   const declarations = {};
   for (const [name, source] of Object.entries(sources)) {
     declarations[name] = new Set(
-      [...source.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:const|let|var)\s+([A-Za-z_$][\w$]*)/gm)]
+      [...source.matchAll(/^\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^\s*(?:const|let|var)\s+([A-Za-z_$][\w$]*)/gm)]
         .map(match => match[1] || match[2])
     );
   }
@@ -75,4 +81,19 @@ test('index loads the core before modules that register services', () => {
   ].map(path => html.indexOf(path));
   assert.ok(order.every(index => index >= 0));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
+});
+
+test('auxiliary workspace scripts use explicit APIs instead of removed globals', () => {
+  assert.match(integrations.contextMenu, /contextCore\.call\('panels','openModule'/);
+  assert.match(integrations.contextMenu, /contextCore\.getSelectedLayer\(\)/);
+  assert.doesNotMatch(integrations.contextMenu, /(?<![\\w$.])(?:openModule|closeModule|scene|selectedLayer|render|persist|toast)\s*\(/);
+
+  assert.match(integrations.dice, /diceCore\.notify\(/);
+  assert.match(integrations.dice, /diceCore\.call\('panels','openModule','Dados'\)/);
+  assert.doesNotMatch(integrations.dice, /(?<![\\w$.])(?:toast|openModule)\s*\(/);
+
+  assert.doesNotMatch(integrations.grid, /\bgridMenu\b/);
+  assert.ok(integrations.encounterRules.startsWith('(function(){'));
+  assert.ok(integrations.encounterRules.includes('window.DMEncounterRules='));
+  assert.ok(integrations.encounterRules.trimEnd().endsWith('})();'));
 });
