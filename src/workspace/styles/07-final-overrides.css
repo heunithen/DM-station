@@ -22,3 +22,5 @@
 .rail-edit-tools .workspace-tool:hover{background:#e8e5dc;color:var(--ink)}
 .rail-edit-tools .workspace-tool.active{background:#e7dfd0;color:#775c35;box-shadow:inset 0 0 0 1px #c8b99f}
 .rail-tool-separator{width:30px;height:1px;flex:none;margin:3px 0 5px;background:var(--line)}
+
+.rail-edit-tools .workspace-tool-icon{display:block;width:26px;height:26px;object-fit:contain;pointer-events:none}
