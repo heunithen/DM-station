@@ -67,3 +67,29 @@
 .species-preview strong{font-size:1.1rem}
 .species-preview p{margin:8px 0 0;line-height:1.5}
 @media(max-width:520px){.species-preview{grid-template-columns:1fr}.species-preview img{max-height:190px}}
+
+
+/* Tarjetas editoriales de clase y trasfondo del creador */
+.builder-class-flyer,.builder-background-flyer{margin:14px 0;padding:18px;border:1px solid var(--border-accent,var(--border,#5b5140));border-radius:12px;background:linear-gradient(145deg,rgba(190,155,95,.09),rgba(20,22,28,.22));box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.builder-class-topline,.builder-background-topline{display:flex;justify-content:space-between;gap:12px;color:var(--accent,#d2b16c);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.builder-class-title-row,.builder-background-title-row{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:12px;margin:12px 0}
+.builder-class-title,.builder-background-title{margin:0;text-align:center;font:600 clamp(20px,3vw,27px) Georgia,serif;letter-spacing:.02em}
+.builder-class-arrow{width:38px;height:38px;border:1px solid var(--border-accent,var(--border,#666));border-radius:50%;background:var(--surface,#24252b);color:var(--text);font-size:25px;line-height:1;cursor:pointer}
+.builder-class-tags,.builder-background-ability-chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.builder-class-tags span,.builder-background-ability-chips span{padding:6px 10px;border:1px solid var(--border,#555);border-radius:20px;background:rgba(255,255,255,.035);font-size:11px}
+.builder-class-content,.builder-background-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
+.builder-class-learn,.builder-background-learn{padding:14px;border:1px solid var(--border,#555);border-radius:9px;background:rgba(0,0,0,.12)}
+.builder-class-learn>span,.builder-background-learn>span,.builder-class-info-section>span,.builder-background-info-section>span{color:var(--accent,#d2b16c);font-size:9px;font-weight:700;letter-spacing:.1em}
+.builder-class-learn h5,.builder-background-learn h5,.builder-class-info-section h5,.builder-background-info-section h5{margin:7px 0;font-size:14px}
+.builder-class-flyer-description,.builder-background-description{font-size:12px;line-height:1.65}
+.builder-class-emblem-button{display:block;width:112px;height:112px;margin:0 auto 14px;padding:8px;border:1px solid var(--border-accent,var(--border,#555));border-radius:50%;background:radial-gradient(circle,rgba(190,155,95,.16),rgba(0,0,0,.16));cursor:pointer}
+.builder-class-emblem-frame{display:grid;width:100%;height:100%;place-items:center}
+.builder-class-emblem{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.builder-class-emblem-button.chosen{border-color:var(--accent,#d2b16c);box-shadow:0 0 0 3px rgba(210,177,108,.15)}
+.builder-class-information,.builder-background-information{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.builder-class-info-section,.builder-background-info-section{padding:12px;border:1px solid var(--border,#555);border-radius:8px;background:rgba(0,0,0,.1);min-width:0}
+.builder-class-info-section strong,.builder-background-info-section strong{font-size:12px;line-height:1.5}
+.builder-background-equipment-section{grid-column:1/-1}
+.builder-flyer-select{display:block;width:100%;margin-top:14px;padding:11px 14px;border:1px solid var(--accent,#d2b16c);border-radius:7px;background:rgba(190,155,95,.1);color:var(--text);font-weight:700;cursor:pointer}
+.builder-flyer-select.chosen{background:rgba(190,155,95,.2);border-width:2px}
+@media(max-width:650px){.builder-class-content,.builder-background-content{grid-template-columns:1fr}.builder-class-information,.builder-background-information{grid-template-columns:1fr 1fr}.builder-class-flyer,.builder-background-flyer{padding:13px}.builder-class-tags span{font-size:10px}}
