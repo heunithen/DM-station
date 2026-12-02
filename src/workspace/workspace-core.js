@@ -30,25 +30,11 @@ if(!campaigns.length){try{const legacy=JSON.parse(localStorage.getItem('dmstatio
 let selectedLayer=0,selectedItem=null,zoom=100,grid=true;
 function persist(){if(activeCampaignId){const item=campaigns.find(x=>x.id===activeCampaignId);if(item){item.workspace=state;item.updatedAt=Date.now();localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns))}}localStorage.setItem('dmstation-workspace-v4',JSON.stringify(state));$('.status').innerHTML='<i></i> Guardado local'}
 function syncCharacterSceneContext(){const frame=$('#characterAppOverlay iframe');if(!frame?.contentWindow||!scene()?.id||!activeCampaignId)return;frame.contentWindow.postMessage({type:'dm-station:scene-context',sceneId:scene().id,campaignId:activeCampaignId},window.location.origin)}
-function deleteCharactersForCampaign(campaignId){
- return new Promise((resolve,reject)=>{
-  if(!campaignId||!('indexedDB' in window))return resolve(0);
-  const request=indexedDB.open('dm-station-characters-html-preview');
-  request.onerror=()=>reject(request.error||new Error('No se pudo abrir la biblioteca local de personajes.'));
-  request.onsuccess=()=>{
-   const db=request.result;
-   if(!db.objectStoreNames.contains('characters')){db.close();resolve(0);return;}
-   const tx=db.transaction('characters','readwrite'),store=tx.objectStore('characters'),all=store.getAll();
-   let removed=0;
-   all.onsuccess=()=>{
-    for(const record of all.result||[]){
-     if(record.campaignId===campaignId){store.delete(record.id);removed++;}
-    }
-   };
-   tx.oncomplete=()=>{db.close();resolve(removed);};
-   tx.onerror=tx.onabort=()=>{const error=tx.error||new Error('No se pudieron eliminar los personajes de la campaña.');db.close();reject(error);};
-  };
- });
+async function deleteCharactersForCampaign(campaignId){
+ if(!campaignId)return 0;
+ const storageUrl=new URL('./characters-html/js/storage.js',document.baseURI).href;
+ const {CharacterStorageHTML}=await import(storageUrl);
+ return CharacterStorageHTML.removeByCampaign(campaignId);
 }
 
 function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map((x,i)=>{const themes=[['#66627d','#252a3b','✦','FANTASÍA'],['#6b5a50','#29232a','♜','AVENTURA'],['#4d6670','#202a35','◇','MISTERIO'],['#655477','#282337','⚔','CAMPAÑA']];const t=themes[i%themes.length];const desc=x.description||'Una aventura por descubrir. Continúa donde quedó la última sesión.';return '<article class="campaign-card campaign-card-wrap"><button class="campaign-card-open" data-campaign="'+esc(x.id)+'"><div class="campaign-cover" style="background:linear-gradient(135deg,'+t[0]+','+t[1]+')"><span class="cover-tag">'+t[3]+'</span><span class="cover-symbol">'+t[2]+'</span></div><div class="campaign-card-body"><b>'+esc(x.name)+'</b><span class="campaign-description">'+esc(desc)+'</span><div class="campaign-meta"><span>'+(x.workspace?.scenes?.length||0)+' escenas</span><strong>Última sesión · '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</strong></div></div></button><button class="campaign-delete" data-delete-campaign="'+esc(x.id)+'" title="Eliminar campaña" aria-label="Eliminar campaña">Eliminar</button></article>'}).join(''):'<div class="campaign-empty">Todavía no hay campañas guardadas.<br>Crea una campaña para comenzar a preparar tu partida.</div>';box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign));box.querySelectorAll('[data-delete-campaign]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=b.dataset.deleteCampaign,item=campaigns.find(x=>x.id===id);if(!item)return;if(!confirm('¿Eliminar la campaña «'+item.name+'», sus escenas y todos los personajes vinculados? Esta acción no se puede deshacer.'))return;b.disabled=true;try{await deleteCharactersForCampaign(id,item);campaigns=campaigns.filter(x=>x.id!==id);if(activeCampaignId===id)activeCampaignId=null;localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns));renderCampaigns()}catch(error){b.disabled=false;alert('No se pudo eliminar la campaña y sus personajes. No se eliminó la campaña. '+(error?.message||''))}})}
