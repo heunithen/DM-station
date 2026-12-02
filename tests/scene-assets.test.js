@@ -73,22 +73,22 @@ test('legacy Base64 attachments and scene images migrate to IndexedDB without Ba
     }]
   };
 
-  const assets = core.modules.get('assets');
-  assert.ok(assets, 'scene-assets must register its API with the workspace core');
-  const saved = await assets.prepareWorkspace(workspace);
+  const assetService = core.modules.get('assets');
+  assert.ok(assetService, 'scene-assets must register its API with the workspace core');
+  const saved = await assetService.prepareWorkspace(workspace);
   const scene = saved.scenes[0];
-  const assets = [scene.files[0], ...scene.layers[0].items];
+  const items = [scene.files[0], ...scene.layers[0].items];
 
-  for (const asset of assets) {
+  for (const asset of items) {
     assert.match(asset.assetId, /^scene-asset-/);
     assert.equal('dataUrl' in asset, false);
     assert.equal('sourceDataUrl' in asset, false);
     assert.equal('assetUrl' in asset, false);
-    const stored = await assets.get(asset.assetId);
+    const stored = await assetService.get(asset.assetId);
     assert.equal(stored.blob.size, 5);
   }
 
-  await assets.hydrateWorkspace(saved);
+  await assetService.hydrateWorkspace(saved);
   for (const asset of [saved.scenes[0].files[0], ...saved.scenes[0].layers[0].items]) {
     assert.match(asset.assetUrl, /^blob:/);
   }
