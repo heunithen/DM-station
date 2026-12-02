@@ -1,10 +1,12 @@
-const DATA_ROOT = './data';
+// Resolver los catálogos respecto de este módulo, no de la URL del documento.
+// Así funciona tanto en la página independiente como dentro del iframe de DM Station.
+const DATA_ROOT = new URL('../data/', import.meta.url);
 const DATA_FILES = {
-  items: DATA_ROOT + '/equipmentCatalog.json',
-  spells: DATA_ROOT + '/spells.json',
-  monsters: DATA_ROOT + '/monsters.json',
-  classes: DATA_ROOT + '/classFeatures.json',
-  subclasses: DATA_ROOT + '/subclassProgression.json'
+  items: new URL('equipmentCatalog.json', DATA_ROOT),
+  spells: new URL('spells.json', DATA_ROOT),
+  monsters: new URL('monsters.json', DATA_ROOT),
+  classes: new URL('classFeatures.json', DATA_ROOT),
+  subclasses: new URL('subclassProgression.json', DATA_ROOT)
 };
 const cache = new Map();
 export async function loadCatalog(type) {
