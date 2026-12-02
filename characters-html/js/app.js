@@ -169,15 +169,16 @@ function renderAbilities() {
     (builder.abilityMethod==='pointBuy'?'<p class="validation '+(pointCost()>27?'error':'')+'">Coste: '+pointCost()+' / 27 puntos. Valores permitidos: 8 a 15.</p>':'')+
     (builder.abilityMethod==='roll'?'<p class="muted">Tira 4d6 y descarta el dado más bajo para cada característica. Puedes repetir una tirada antes de guardar.</p>':'')+'</div><div data-wizard-group="ability-increases"><h4>Aumentos de característica del trasfondo</h4>'+increases+'</div></section>';
 }
-const BUILDER_STEPS=['Retrato','Clase','Trasfondo','Especie','Características','Aumentos','Competencias','Equipo inicial','Magia y conjuros','Idiomas','Detalles del personaje','Revisión'];
+const BUILDER_STEPS=['Retrato','Trasfondo','Clase','Especie','Características','Aumentos','Competencias','Equipo inicial','Magia y conjuros','Idiomas','Detalles del personaje','Revisión'];
 function builderStepForError(error){
  const e=error.toLowerCase();
- if(/clase, especie y trasfondo válidos/.test(e))return 1;
- if(/trasfondo|dote del trasfondo|herramienta indicada/.test(e))return 2;
+ if(/clase, especie y trasfondo válidos/.test(e))return 2;
+ if(/trasfondo|dote del trasfondo|herramienta indicada/.test(e))return 1;
  if(/especie|humano|elfo|linaje|dote adicional|nombre del personaje/.test(e))return 3;
  if(/puntuación|compra de puntos|arreglo estándar|dados para las seis|característica/.test(e)&&!/aumentos|aumento/.test(e))return 4;
  if(/aumentos/.test(e))return 5;
- if(/habilidad de clase|habilidades de clase|competencia|herramientas de clase|pericias|maestrías|duplicad|aptitud especial de clase/.test(e))return 6;
+ if(/habilidad de clase|habilidades de clase|herramientas de clase|pericias|maestrías|aptitud especial de clase/.test(e))return 6;
+ if(/competencia|duplicad/.test(e))return 1;
  if(/equipo|instrumento musical inicial/.test(e))return 7;
  if(/conjuro|truco|grimorio|magia/.test(e))return 8;
  if(/idioma/.test(e))return 9;
@@ -194,7 +195,7 @@ function renderBuilderNavigation(){
  const nav=document.createElement('div');nav.className='builder-wizard';
  nav.innerHTML='<div class="builder-wizard-meta"><strong>Paso '+(builderStep+1)+' de 12</strong><span>'+BUILDER_STEPS[builderStep]+'</span></div><div class="builder-wizard-track">'+BUILDER_STEPS.map((name,i)=>'<button type="button" data-step="'+i+'" '+(i>builderStep?'disabled':'')+' class="'+(i===builderStep?'current':i<builderStep?'done':'')+'"><b>'+(i+1)+'</b><small>'+name+'</small></button>').join('')+'</div>';
  builderContent.prepend(nav);
- nav.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{const target=Number(button.dataset.step);if(target<=builderStep){if(target===1)classSlideIndex=Math.max(0,CLASSES.indexOf(builder.className));if(target===2){backgroundSetup=false;backgroundSlideIndex=Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background));}builderStep=target;renderBuilder();saveBuilderDraft();}}));
+ nav.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{const target=Number(button.dataset.step);if(target<=builderStep){if(target===2)classSlideIndex=Math.max(0,CLASSES.indexOf(builder.className));if(target===1){backgroundSetup=false;backgroundSlideIndex=Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background));}builderStep=target;renderBuilder();saveBuilderDraft();}}));
 }
 function setBuilderStepVisibility(){
  const g=builderStepSections();
@@ -208,8 +209,8 @@ function setBuilderStepVisibility(){
  Object.values(g).flat().filter(Boolean).forEach(hide);
  const groups=(section,names,visible)=>{section?.querySelectorAll('[data-wizard-group]').forEach(el=>el.hidden=true);if(visible)(Array.isArray(names)?names:[names]).forEach(name=>show(section?.querySelector('[data-wizard-group="'+name+'"]')));};
  if(builderStep===0){show(g.identity);groups(g.identity,'identity-concept',true);}
- if(builderStep===1){show(g.cl);groups(g.cl,'class-pick',true);}
- if(builderStep===2){show(g.bg);groups(g.bg,['background-pick','background-choices'],true);const pick=g.bg?.querySelector('[data-wizard-group="background-pick"]'),choices=g.bg?.querySelector('[data-wizard-group="background-choices"]');if(pick)pick.hidden=backgroundSetup;if(choices)choices.hidden=!backgroundSetup;}
+ if(builderStep===1){show(g.bg);groups(g.bg,['background-pick','background-choices'],true);const pick=g.bg?.querySelector('[data-wizard-group="background-pick"]'),choices=g.bg?.querySelector('[data-wizard-group="background-choices"]');if(pick)pick.hidden=backgroundSetup;if(choices)choices.hidden=!backgroundSetup;}
+ if(builderStep===2){show(g.cl);groups(g.cl,'class-pick',true);}
  if(builderStep===3){show(g.sp);const pick=g.sp?.querySelector('[data-wizard-group="species-pick"]'),choices=g.sp?.querySelector('[data-wizard-group="species-choices"]');if(pick)pick.hidden=speciesSetup;if(choices)choices.hidden=!speciesSetup;}
  if(builderStep===4||builderStep===5){show(g.ability);groups(g.ability,builderStep===4?'ability-scores':'ability-increases',true);}
  if(builderStep===6){show(g.cl);groups(g.cl,['class-skills','class-mastery'],true);}
@@ -268,9 +269,9 @@ function chooseBuilderBackground(value){
  builder.background=value;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];const availableBackgroundTools=backgroundToolOptionsForRender(value);builder.backgroundToolChoice=availableBackgroundTools.length===1?availableBackgroundTools[0]:'';builder.backgroundFeatChoices=[];builder.backgroundMagic={cantrips:[],spell:'',ability:builder.backgroundMagic?.ability||'Inteligencia'};builder.feat=nextFeat;builder.increaseA=BACKGROUNDS[value].abilities[0];builder.increaseB=BACKGROUNDS[value].abilities[1];builder.increaseC=BACKGROUNDS[value].abilities[2];
 }
 function builderWizardNext(){
- if(builderStep===1){chooseBuilderClass(CLASSES[classSlideIndex]);}
+ if(builderStep===2){chooseBuilderClass(CLASSES[classSlideIndex]);}
  if(builderStep===3&&!speciesSetup){const selected=SPECIES[speciesSlideIndex];if(!speciesChosen||builder.species!==selected)chooseBuilderSpecies(selected);speciesChosen=true;speciesSetup=true;if(!builder.name.trim())generateLocalCharacterName();renderBuilder();saveBuilderDraft();return;}
- if(builderStep===2&&!backgroundSetup){const selected=Object.keys(BACKGROUNDS)[backgroundSlideIndex];if(!backgroundChosen||builder.background!==selected)chooseBuilderBackground(selected);backgroundChosen=true;backgroundSetup=true;renderBuilder();saveBuilderDraft();return;}
+ if(builderStep===1&&!backgroundSetup){const selected=Object.keys(BACKGROUNDS)[backgroundSlideIndex];if(!backgroundChosen||builder.background!==selected)chooseBuilderBackground(selected);backgroundChosen=true;backgroundSetup=true;renderBuilder();saveBuilderDraft();return;}
  if(builderStep<11){
   const stepErrors=validateBuilder().errors.filter(error=>builderStepForError(error)===builderStep);
   if(stepErrors.length){message.textContent=stepErrors.join(' ');message.classList.add('error');return;}
@@ -342,7 +343,7 @@ function renderBuilder() {
   const actions=document.createElement('div');actions.className='builder-wizard-actions';
   actions.innerHTML=(builderStep>0?'<button type="button" class="secondary" data-wizard-back>Anterior</button>':'<span></span>')+'<button type="button" class="primary" data-wizard-next>'+(builderStep===11?'Crear personaje':'Siguiente')+'</button>';
   builderContent.append(actions);
-  actions.querySelector('[data-wizard-back]')?.addEventListener('click',()=>{if(builderStep===2&&backgroundSetup){backgroundSetup=false;renderBuilder();saveBuilderDraft();return;}if(builderStep===3&&speciesSetup){speciesSetup=false;renderBuilder();saveBuilderDraft();return;}if(builderStep===2)classSlideIndex=Math.max(0,CLASSES.indexOf(builder.className));if(builderStep===3)backgroundSlideIndex=Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background));if(builderStep===4)speciesSlideIndex=Math.max(0,SPECIES.indexOf(builder.species));builderStep=Math.max(0,builderStep-1);renderBuilder();saveBuilderDraft();});
+  actions.querySelector('[data-wizard-back]')?.addEventListener('click',()=>{if(builderStep===1&&backgroundSetup){backgroundSetup=false;renderBuilder();saveBuilderDraft();return;}if(builderStep===3&&speciesSetup){speciesSetup=false;renderBuilder();saveBuilderDraft();return;}if(builderStep===1)backgroundSlideIndex=Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background));if(builderStep===2)classSlideIndex=Math.max(0,CLASSES.indexOf(builder.className));if(builderStep===4)speciesSlideIndex=Math.max(0,SPECIES.indexOf(builder.species));builderStep=Math.max(0,builderStep-1);renderBuilder();saveBuilderDraft();});
   actions.querySelector('[data-wizard-next]')?.addEventListener('click',builderWizardNext);
   builderContent.querySelectorAll('select,input:not([type=file]),textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));
   builderContent.querySelector('[data-species-prev]')?.addEventListener('click',()=>{speciesSlideIndex=(speciesSlideIndex+9)%10;renderBuilder();saveBuilderDraft();});
