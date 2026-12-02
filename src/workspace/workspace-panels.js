@@ -75,19 +75,65 @@ function initMusicModule(){const a=$('#folderAudio');$('#connectMusicFolder').on
 
 let activeAudioFolder=null,dmMusicSceneId=null;
 async function selectSceneMusic(sceneId){
- const s=panelsCore.getState().scenes.find(x=>x.id===sceneId);if(!s)return;
- const f=panelsCore.getState().folders.find(x=>x.id===s.folderId),tracks=f?.musicTracks||[];
+ const scene=panelsCore.getState().scenes.find(x=>x.id===sceneId);if(!scene)return;
+ const folder=panelsCore.getState().folders.find(x=>x.id===scene.folderId),tracks=folder?.musicTracks||[];
  if(!tracks.length){toast('Primero añade canciones a la música general de esta carpeta.');openModule('Música');return}
- const current=sceneMusicTracks(s),list=tracks.map((t,i)=>(i+1)+'. '+(t.displayName||t.fileName)).join('\\n');
- const initial=current.map(t=>tracks.findIndex(x=>x.id===t.id)+1).join(', ');
- const choice=prompt('Asigna una o varias canciones a esta escena, separadas por comas y en el orden deseado.\n\n'+list+'\n\nDeja vacío para quitar la lista propia y usar la música general.',initial);
- if(choice===null)return;
- if(!choice.trim()){delete s.musicTrackIds;delete s.musicTrackId;panelsCore.persist();panelsCore.renderFolderTree();toast('La escena usará la música general de la carpeta.');if(panelsCore.getScene().id===s.id)activateFolderMusic();return}
- const indexes=choice.split(',').map(x=>Number(x.trim())-1);
- if(!indexes.length||indexes.some(i=>!Number.isInteger(i)||i<0||i>=tracks.length)){toast('Lista no válida. Escribe números separados por comas, por ejemplo: 1, 3, 2.');return}
- const ids=indexes.map(i=>tracks[i].id);if(new Set(ids).size!==ids.length){toast('No repitas una canción en la misma lista.');return}
- s.musicTrackIds=ids;delete s.musicTrackId;panelsCore.persist();panelsCore.renderFolderTree();toast('Lista de música asignada a '+s.name+'.');
- if(panelsCore.getScene().id===s.id)playSceneMusic(s.id,false);
+ document.getElementById('sceneMusicPicker')?.remove();
+ const selected=sceneMusicTracks(scene).map(t=>t.id).filter(id=>tracks.some(t=>t.id===id));
+ const overlay=document.createElement('div');overlay.id='sceneMusicPicker';overlay.className='scene-music-picker-backdrop';
+ overlay.innerHTML=`<style>
+ #sceneMusicPicker{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,5,12,.78);backdrop-filter:blur(5px)}
+ #sceneMusicPicker .smp-dialog{width:min(620px,96vw);max-height:min(760px,90vh);display:flex;flex-direction:column;background:#211d30;border:1px solid #65577f;border-radius:14px;box-shadow:0 24px 80px #000b;color:#f2eef8;overflow:hidden}
+ #sceneMusicPicker .smp-head{padding:20px 22px 14px;border-bottom:1px solid #40364f}
+ #sceneMusicPicker .smp-head h2{margin:0 0 5px;font-size:19px;color:#fff}
+ #sceneMusicPicker .smp-head p{margin:0;color:#bcb2ca;font-size:13px;line-height:1.45}
+ #sceneMusicPicker .smp-tools{padding:12px 18px 8px;display:flex;gap:10px;align-items:center}
+ #sceneMusicPicker .smp-search{flex:1;min-width:0;background:#171421;color:#fff;border:1px solid #514662;border-radius:8px;padding:10px 12px;font:inherit}
+ #sceneMusicPicker .smp-count{white-space:nowrap;color:#c8bdd8;font-size:12px}
+ #sceneMusicPicker .smp-list{overflow:auto;padding:4px 14px 14px;min-height:100px}
+ #sceneMusicPicker .smp-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid transparent;border-radius:8px;min-height:48px}
+ #sceneMusicPicker .smp-row:hover{background:#302941}
+ #sceneMusicPicker .smp-row.is-selected{background:#382e4b;border-color:#695486}
+ #sceneMusicPicker .smp-check{width:17px;height:17px;accent-color:#b99ae7;flex:0 0 auto}
+ #sceneMusicPicker .smp-track{flex:1;min-width:0}
+ #sceneMusicPicker .smp-track b{display:block;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+ #sceneMusicPicker .smp-track small{display:block;color:#a99db9;font-size:11px;margin-top:2px;overflow-wrap:anywhere}
+ #sceneMusicPicker .smp-order{font-size:11px;color:#c8b4e8;min-width:54px;text-align:center}
+ #sceneMusicPicker .smp-move{width:28px;height:28px;border:1px solid #554967;border-radius:6px;background:#272133;color:#eee;cursor:pointer}
+ #sceneMusicPicker .smp-move:disabled{opacity:.25;cursor:default}
+ #sceneMusicPicker .smp-empty{padding:24px;text-align:center;color:#bcb2ca}
+ #sceneMusicPicker .smp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-top:1px solid #40364f;background:#1c1928}
+ #sceneMusicPicker .smp-actions{display:flex;gap:8px}
+ #sceneMusicPicker .smp-btn{border:1px solid #65577a;border-radius:8px;padding:9px 13px;background:#30283e;color:#eee;font:inherit;font-size:13px;cursor:pointer}
+ #sceneMusicPicker .smp-btn.primary{background:#8062a8;border-color:#9b7dc2;color:#fff;font-weight:700}
+ #sceneMusicPicker .smp-btn:disabled{opacity:.35;cursor:default}
+ @media(max-width:520px){#sceneMusicPicker{padding:8px}#sceneMusicPicker .smp-foot{align-items:stretch;flex-direction:column}#sceneMusicPicker .smp-actions{justify-content:flex-end}}
+ </style><section class="smp-dialog" role="dialog" aria-modal="true" aria-labelledby="smpTitle">
+ <header class="smp-head"><h2 id="smpTitle">Música de la escena</h2><p>Selecciona las canciones y ordénalas. Se reproducirán una tras otra y la lista volverá a empezar al terminar.</p></header>
+ <div class="smp-tools"><input class="smp-search" type="search" placeholder="Buscar canción…" aria-label="Buscar canción"><span class="smp-count"></span></div>
+ <div class="smp-list"></div>
+ <footer class="smp-foot"><button type="button" class="smp-btn smp-general">Usar música general</button><div class="smp-actions"><button type="button" class="smp-btn smp-cancel">Cancelar</button><button type="button" class="smp-btn primary smp-save">Guardar lista</button></div></footer>
+ </section>`;
+ document.body.appendChild(overlay);
+ const list=overlay.querySelector('.smp-list'),search=overlay.querySelector('.smp-search'),count=overlay.querySelector('.smp-count');
+ const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey)};
+ const onKey=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',onKey);
+ const render=()=>{
+  const query=search.value.trim().toLocaleLowerCase('es');
+  count.textContent=selected.length+' seleccionada'+(selected.length===1?'':'s');
+  const visible=tracks.filter(t=>(t.displayName||t.fileName||'').toLocaleLowerCase('es').includes(query)||(t.relativePath||'').toLocaleLowerCase('es').includes(query));
+  if(!visible.length){list.innerHTML='<div class="smp-empty">No se encontraron canciones.</div>';return}
+  list.innerHTML=visible.map(t=>{const pos=selected.indexOf(t.id),name=esc(t.displayName||t.fileName||'Canción'),pathName=esc(t.relativePath||t.fileName||'');return '<div class="smp-row '+(pos>=0?'is-selected':'')+'" data-track="'+esc(t.id)+'"><input class="smp-check" type="checkbox" '+(pos>=0?'checked':'')+' aria-label="Seleccionar '+name+'"><div class="smp-track"><b>'+name+'</b><small>'+pathName+'</small></div><span class="smp-order">'+(pos>=0?'#'+(pos+1):'')+'</span><button class="smp-move" data-move="-1" title="Subir" '+(pos<=0?'disabled':'')+'>↑</button><button class="smp-move" data-move="1" title="Bajar" '+(pos<0||pos===selected.length-1?'disabled':'')+'>↓</button></div>'}).join('');
+ };
+ list.addEventListener('change',e=>{if(!e.target.classList.contains('smp-check'))return;const id=e.target.closest('[data-track]').dataset.track;if(e.target.checked){if(!selected.includes(id))selected.push(id)}else{const i=selected.indexOf(id);if(i>=0)selected.splice(i,1)}render()});
+ list.addEventListener('click',e=>{const button=e.target.closest('[data-move]');if(!button||button.disabled)return;const id=button.closest('[data-track]').dataset.track,i=selected.indexOf(id),j=i+Number(button.dataset.move);if(i<0||j<0||j>=selected.length)return;[selected[i],selected[j]]=[selected[j],selected[i]];render()});
+ search.addEventListener('input',render);
+ overlay.querySelector('.smp-cancel').onclick=close;
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ const apply=()=>{scene.musicTrackIds=[...selected];delete scene.musicTrackId;panelsCore.persist();panelsCore.renderFolderTree();close();if(panelsCore.getScene().id===scene.id){if(selected.length)playSceneMusic(scene.id,false);else activateFolderMusic()}toast(selected.length?'Lista de música guardada para '+scene.name+'.':'La escena usará la música general de la carpeta.')};
+ overlay.querySelector('.smp-save').onclick=apply;
+ overlay.querySelector('.smp-general').onclick=()=>{selected.length=0;apply()};
+ render();search.focus();
 }
 async function playSceneMusic(sceneId,toggle=true){
  const s=panelsCore.getState().scenes.find(x=>x.id===sceneId);if(!s)return;
