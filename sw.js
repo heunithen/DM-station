@@ -5,6 +5,7 @@ const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './src/workspace/scene-assets.js',
   './src/workspace/workspace-core.js',
   './src/workspace/workspace-tools.js',
   './src/workspace/workspace-scene.js',

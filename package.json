@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check:workspace": "node --check src/workspace/workspace-core.js && node --check src/workspace/workspace-tools.js && node --check src/workspace/workspace-scene.js && node --check src/workspace/workspace-panels.js && node --check src/workspace/dice-log.js && node --check src/workspace/grid-emphasis.js && node --check src/workspace/scene-context-menu.js"
+    "check:workspace": "node --check src/workspace/scene-assets.js && node --check src/workspace/workspace-core.js && node --check src/workspace/workspace-tools.js && node --check src/workspace/workspace-scene.js && node --check src/workspace/workspace-panels.js && node --check src/workspace/dice-log.js && node --check src/workspace/grid-emphasis.js && node --check src/workspace/scene-context-menu.js"
   }
 }
