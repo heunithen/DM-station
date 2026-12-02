@@ -1,0 +1,31 @@
+name: Validate DM Station
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test campaign character isolation
+        run: npm test
+      - name: Check workspace scripts
+        run: npm run check:workspace
+      - name: Check character creator modules
+        run: |
+          node --input-type=module --check < characters-html/js/app.js
+          node --input-type=module --check < characters-html/js/storage.js
+          node --input-type=module --check < characters-html/js/builder-data.js
+          node --input-type=module --check < characters-html/js/background-characteristics.js
+          node --input-type=module --check < characters-html/js/class-features.js
+          node --input-type=module --check < characters-html/js/data-catalog.js
+      - name: Validate source and offline resources
+        run: node scripts/validate-source.mjs
