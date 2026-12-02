@@ -51,6 +51,7 @@ const PRECACHE_URLS = [
   './src/characters/data/subclassProgression.json',
   './characters-html/index.html',
   './characters-html/css/styles.css',
+  './characters-html/css/styles.css',
   './characters-html/js/app.js',
   './characters-html/js/storage.js',
   './characters-html/js/data-catalog.js',
