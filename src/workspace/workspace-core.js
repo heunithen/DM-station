@@ -101,34 +101,40 @@ $('#createCampaign').onclick=showCreateCampaignDialog;
 function scene(){return state.scenes[state.activeScene]}
 function ensureToolLayers(target=scene()){
  if(!target)return null;
- target.layers=Array.isArray(target.layers)?target.layers:[];
- target.layers.forEach(layer=>{if(layer.kind==='Mapa'||layer.kind==='Fondo')layer.kind='Maps';if(layer.kind==='General')layer.kind='Tokens'});
- const find=(kind)=>target.layers.find(layer=>layer.kind===kind);
- if(!find("Tokens"))target.layers.push({name:"Tokens y criaturas",visible:true,kind:"Tokens",items:[]});
- if(!find("Fichas"))target.layers.push({name:"Fichas y estadísticas",visible:true,kind:"Fichas",items:[]});
- if(!find("Conjuros"))target.layers.push({name:"Cartas de conjuros",visible:true,kind:"Conjuros",items:[]});
- if(!find("Reglas"))target.layers.push({name:"Reglas",visible:true,kind:"Reglas",items:[]});
- if(!find("Notas"))target.layers.push({name:"Notas y marcadores",visible:true,kind:"Notas",items:[]});
- if(!find("Maps"))target.layers.push({name:"Mapas y fondos",visible:true,kind:"Maps",items:[]});
- const destinations={token:'Tokens','character-card':'Fichas',statblock:'Fichas','spell-card':'Conjuros','rule-card':'Reglas',note:'Notas',map:'Maps',image:'Maps'};
- const layersByKind=new Map(target.layers.map(layer=>[layer.kind,layer]));
- for(const source of target.layers){
-  const keep=[];
-  for(const item of source.items||[]){
-   const kind=destinations[item?.type];
-   const destination=kind&&layersByKind.get(kind);
-   if(destination&&destination!==source)destination.items.push(item);
-   else keep.push(item);
-  }
-  source.items=keep;
+ if(!Array.isArray(target.layers))target.layers=[];
+ const specs=[['Tokens','Tokens y criaturas'],['Fichas','Fichas y estadísticas'],['Conjuros','Cartas de conjuros'],['Reglas','Reglas'],['Notas','Notas y marcadores'],['Maps','Mapas y fondos']];
+ target.layers.forEach(layer=>{
+  if(!layer||typeof layer!=='object')return;
+  if(layer.kind==='Mapa'||layer.kind==='Fondo')layer.kind='Maps';
+  if(!Array.isArray(layer.items))layer.items=[];
+  if(typeof layer.visible!=='boolean')layer.visible=true;
+ });
+ for(const [kind,name] of specs){
+  if(!target.layers.some(layer=>layer?.kind===kind))target.layers.push({name,visible:true,kind,items:[]});
  }
  return target.layers;
 }
 function ensureSceneLayer(kind){
- const target=scene();ensureToolLayers(target);
- const layer=target?.layers?.find(item=>item.kind===kind);
- if(layer)layer.visible=true;
- return layer||null;
+ const target=scene();
+ if(!target)throw new Error('No hay una escena activa para colocar el elemento.');
+ ensureToolLayers(target);
+ const layer=target.layers.find(item=>item?.kind===kind);
+ if(!layer)throw new Error('No se pudo preparar la capa '+kind+'.');
+ layer.visible=true;
+ if(!Array.isArray(layer.items))layer.items=[];
+ return layer;
+}
+function addSceneItem(kind,item){
+ const target=scene();
+ const layer=ensureSceneLayer(kind);
+ if(!item||typeof item!=='object')throw new Error('El elemento que se intenta colocar no es válido.');
+ layer.items.push(item);
+ selectedLayer=target.layers.indexOf(layer);
+ selectedItem={layer:selectedLayer,item:layer.items.length-1};
+ selectedObjects.clear();
+ render();
+ persist();
+ return item;
 }
 
 function renderFolderTree(){
@@ -361,13 +367,13 @@ $('#stage').addEventListener('pointerup',e=>{if(selectionDrag&&selectionDrag.id=
 $('#stage').addEventListener('pointercancel',()=>{cameraDrag=null;if(selectionDrag){selectionDrag.box.remove();selectionDrag=null;}});
 window.addEventListener('resize',applySceneCamera);
 $('#fullscreen').onclick=()=>{$('#stage').requestFullscreen?.()};$('#saveBtn').onclick=()=>{persist();DMWorkspaceCore.notify('Campaña guardada en este dispositivo.')};
-document.querySelectorAll('[data-canvas]').forEach(b=>b.onclick=()=>{let l=scene().layers[selectedLayer];if(b.dataset.canvas==='note'){DMWorkspaceCore.call('panels','addSceneNote')}else if(b.dataset.canvas==='token'){let name=prompt('Nombre del token');if(!name)return;const tokenLayer=DMWorkspaceCore.ensureSceneLayer('Tokens');tokenLayer.items.push({type:'token',name,foe:confirm('¿Es una criatura adversaria?'),x:2000,y:1500});}else{DMWorkspaceCore.notify(({select:'Herramienta de selección activa.',move:'Puedes arrastrar los elementos de la escena.',draw:'Herramienta de dibujo: próxima etapa.',measure:'Herramienta de medición: próxima etapa.'})[b.dataset.canvas]||'');return}l.visible=true;render();persist()});
+document.querySelectorAll('[data-canvas]').forEach(b=>b.onclick=()=>{if(b.dataset.canvas==='note'){DMWorkspaceCore.call('panels','addSceneNote')}else if(b.dataset.canvas==='token'){let name=prompt('Nombre del token');if(!name)return;DMWorkspaceCore.addSceneItem('Tokens',{type:'token',name,foe:confirm('¿Es una criatura adversaria?'),x:2000,y:1500});}else{DMWorkspaceCore.notify(({select:'Herramienta de selección activa.',move:'Puedes arrastrar los elementos de la escena.',draw:'Herramienta de dibujo: próxima etapa.',measure:'Herramienta de medición: próxima etapa.'})[b.dataset.canvas]||'');return}});
 
 
 // Explicit boundary for the next workspace-module extraction steps.
 const DMWorkspaceCore = window.DMWorkspaceCore = Object.freeze({
  registerModule:registerWorkspaceModule, call:callWorkspaceModule, notify:message=>{const fn=workspaceModules.get('panels')?.toast;if(typeof fn==='function')return fn(message);console.warn('DM Station:',message);},
- getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getFolder:folder, ensureSceneLayer, ensureToolLayers,
+ getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getFolder:folder, ensureSceneLayer, ensureToolLayers, addSceneItem,
  getSelectedLayer:()=>selectedLayer, setSelectedLayer:value=>{selectedLayer=Number(value)||0},
  getSelectedItem:()=>selectedItem, setSelectedItem:value=>{selectedItem=value}, getWorkspaceTool,
  render, persist, refreshSceneCanvas, renderFolderTree, renderCampaigns, syncCharacterSceneContext, shiftLayer, buildMapGridSvg, activateObjectScaleMode
