@@ -39,10 +39,10 @@ try { const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); if(saved&
 let draftSaveTimer;
 function persistBuilderDraftNow(){clearTimeout(draftSaveTimer);try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,data:builder,rolled,step:builderStep,classSlide:classSlideIndex,classChosen,speciesSlide:speciesSlideIndex,speciesSetup,speciesChosen,backgroundSlide:backgroundSlideIndex,backgroundSetup,backgroundChosen}));}catch{}}
 function saveBuilderDraft(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(persistBuilderDraftNow,250);}
-function normalizeEquipmentName(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();}
+function normalizeEquipmentName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
 function resolveStartingItem(rawName,selectedTools=[]){
  const raw=String(rawName||'').trim();
- const clean=raw.replace(/^(un|una|el|la|los|las|unos|unas)\\s+/i,'').trim();
+ const clean=raw.replace(/^(un|una|el|la|los|las|unos|unas)\s+/i,'').trim();
  const normalized=normalizeEquipmentName(clean);
  const aliases={
   'dagas':'Daga','hachas de mano':'Hacha de mano','jabalinas':'Jabalina','bolsas':'Bolsa','disfraces':'Disfraz',
@@ -76,11 +76,11 @@ function resolveStartingItem(rawName,selectedTools=[]){
 }
 function parseStartingEquipment(packageText,selectedTools=[]){
  const text=String(packageText||'');
- const currency=[...text.matchAll(/(\\d+)\\s*po\\b/gi)].reduce((sum,m)=>sum+Number(m[1]||0),0);
+ const currency=[...text.matchAll(/(\d+)\s*po\b/gi)].reduce((sum,m)=>sum+Number(m[1]||0),0);
  const entries=[];
  for(let part of text.split(',')){
-  part=part.trim();if(!part||/\\d+\\s*po\\b/i.test(part))continue;
-  const qm=part.match(/^(\\d+)\\s+(.+)$/);const quantity=qm?Math.max(1,Number(qm[1])):1;
+  part=part.trim();if(!part||/\d+\s*po\b/i.test(part))continue;
+  const qm=part.match(/^(\d+)\s+(.+)$/);const quantity=qm?Math.max(1,Number(qm[1])):1;
   let rawName=qm?qm[2]:part;
   const item=resolveStartingItem(rawName,selectedTools);
   const existing=entries.find(x=>x.name===item.name&&x.resolved===item.resolved&&x.variant===item.variant&&x.selection===item.selection);
