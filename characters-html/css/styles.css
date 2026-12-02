@@ -93,3 +93,25 @@
 .builder-flyer-select{display:block;width:100%;margin-top:14px;padding:11px 14px;border:1px solid var(--accent,#d2b16c);border-radius:7px;background:rgba(190,155,95,.1);color:var(--text);font-weight:700;cursor:pointer}
 .builder-flyer-select.chosen{background:rgba(190,155,95,.2);border-width:2px}
 @media(max-width:650px){.builder-class-content,.builder-background-content{grid-template-columns:1fr}.builder-class-information,.builder-background-information{grid-template-columns:1fr 1fr}.builder-class-flyer,.builder-background-flyer{padding:13px}.builder-class-tags span{font-size:10px}}
+
+
+/* Ficha editorial de especie y explicación de linajes */
+.builder-species-flyer{margin:14px 0;padding:18px;border:1px solid var(--border-accent,var(--border,#5b5140));border-radius:12px;background:linear-gradient(145deg,rgba(190,155,95,.09),rgba(20,22,28,.22));box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.builder-species-topline{display:flex;justify-content:space-between;gap:12px;color:var(--accent,#d2b16c);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.builder-species-title-row{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:12px;margin:12px 0}
+.builder-species-title-row h4{margin:0;text-align:center;font:600 clamp(20px,3vw,27px) Georgia,serif}
+.builder-species-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
+.builder-species-learn,.builder-species-information{min-width:0;padding:14px;border:1px solid var(--border,#555);border-radius:9px;background:rgba(0,0,0,.12)}
+.builder-species-learn>span,.builder-species-info-section>span{color:var(--accent,#d2b16c);font-size:9px;font-weight:700;letter-spacing:.1em}
+.builder-species-learn h5,.builder-species-info-section h5{margin:7px 0;font-size:14px}
+.builder-species-description,.builder-species-lore p{font-size:12px;line-height:1.65}
+.builder-species-lore{margin-top:14px;padding-top:10px;border-top:1px solid var(--border,#555)}
+.builder-species-information{display:grid;grid-template-columns:1fr;gap:9px;align-content:start}
+.builder-species-info-section{padding:11px;border:1px solid var(--border,#555);border-radius:8px;background:rgba(0,0,0,.1)}
+.builder-species-info-section strong{font-size:12px;line-height:1.5}
+.builder-species-art{display:block;width:100%;max-height:290px;object-fit:contain;border-radius:8px}
+.builder-lineage-explanation{margin:12px 0;padding:12px;border:1px solid var(--border-accent,var(--border,#555));border-radius:8px;background:rgba(190,155,95,.06)}
+.builder-lineage-explanation>span{color:var(--accent,#d2b16c);font-size:9px;font-weight:700;letter-spacing:.1em}
+.builder-lineage-explanation h4{margin:6px 0;font-size:14px}
+.builder-lineage-explanation p{margin:0;font-size:12px;line-height:1.6}
+@media(max-width:650px){.builder-species-content{grid-template-columns:1fr}.builder-species-flyer{padding:13px}.builder-species-art{max-height:220px}}
