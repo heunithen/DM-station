@@ -13,7 +13,7 @@ function section(start, end) {
 }
 
 test('el asistente sigue el orden del Manual del Jugador 2024', () => {
-  assert.ok(app.includes("const BUILDER_STEPS=['Retrato','Clase y competencias','Trasfondo','Especie','Idiomas','Características','Aumentos y alineamiento'"));
+  assert.ok(app.includes("const BUILDER_STEPS=['Retrato','Trasfondo','Especie','Clase y competencias','Idiomas','Características','Aumentos y alineamiento'"));
   assert.ok(app.includes("selectField('Alineamiento','alignment'"));
 });
 
@@ -58,9 +58,9 @@ test('al elegir especie o trasfondo aparecen inmediatamente sus opciones dependi
 
 test('Siguiente solo valida el paso actual y avanza', () => {
   const next = section('function builderWizardNext()', 'function renderBuilder()');
-  assert.ok(next.includes('if(builderStep===1)chooseBuilderClass(CLASSES[classSlideIndex])'));
-  assert.ok(next.includes('if(builderStep===2)chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex])'));
-  assert.ok(next.includes('if(builderStep===3)chooseBuilderSpecies(SPECIES[speciesSlideIndex])'));
+  assert.ok(next.includes('if(builderStep===1)chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex])'));
+  assert.ok(next.includes('if(builderStep===2)chooseBuilderSpecies(SPECIES[speciesSlideIndex])'));
+  assert.ok(next.includes('if(builderStep===3)chooseBuilderClass(CLASSES[classSlideIndex])'));
   assert.ok(next.includes('validateBuilder().errors.filter'));
   assert.ok(!next.includes('Pending'));
   assert.ok(!next.includes('confirmar'));
