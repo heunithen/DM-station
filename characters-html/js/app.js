@@ -183,7 +183,7 @@ function builderStepForError(error){
  if(/conjuro|truco|grimorio|magia/.test(e))return 8;
  if(/idioma/.test(e))return 9;
  if(/alineamiento|personalidad|ideal|vínculo|defecto|apariencia|jugador/.test(e))return 10;
- if(/clase/.test(e))return 1;
+ if(/clase/.test(e))return 2;
  return 11;
 }
 function builderStepSections(){
@@ -257,7 +257,7 @@ function setBuilderStepVisibility(){
 }
 function generateLocalCharacterName(){const names=['Aldren','Brina','Caelan','Darian','Elira','Faelan','Galen','Ilyra','Kael','Liora','Maeron','Neris','Orin','Sylva','Thalen','Vaela'];const surnames=['Valdoria','Piedra Gris','Viento Norte','de la Aurora','Hojaplata','Umbría','del Roble','Río Claro'];builder.name=names[Math.floor(Math.random()*names.length)]+' '+surnames[Math.floor(Math.random()*surnames.length)];}
 function chooseBuilderSpecies(value){
- builder.species=value;speciesChosen=true;builder.speciesChoice=(SPECIES_CHOICES[value]?.length===1?SPECIES_CHOICES[value][0]:'');builder.speciesSkill='';builder.speciesMagicAbility='';builder.speciesSize=(['Aasimar','Humano','Tiefling'].includes(value)?'Mediano':'');builder.speciesBreathShape='Cono';builder.speciesFeatChoices=[];builder.speciesMagic={cantrips:[],spell:'',ability:builder.speciesMagic?.ability||'Inteligencia'};builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];
+ builder.species=value;speciesChosen=true;builder.speciesChoice=(SPECIES_CHOICES[value]?.length===1?SPECIES_CHOICES[value][0]:'');builder.speciesSkill='';builder.speciesMagicAbility='';builder.speciesSize=(['Aasimar','Humano','Tiefling'].includes(value)?'Mediano':'');builder.speciesBreathShape='Cono';builder.speciesFeatChoices=[];builder.speciesMagic={cantrips:[],spell:'',ability:builder.speciesMagic?.ability||'Inteligencia'};
 }
 function chooseBuilderClass(next){
  if(builder.className!==next){builder.className=next;builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];builder.classSpellSelectionMode='manual';builder.classCantrips=[];builder.classSpells=[];builder.wizardSpellbook=[];builder.warlockTomeCantrips=[];builder.warlockTomeRituals=[];builder.rogueLanguage='';builder.weaponMasteries=[];builder.classSpecialChoice=(CLASS_SPECIALS[next]?.options||[]).length===1?CLASS_SPECIALS[next].options[0]:'';builder.classEquipmentChoice='A';if(builder.abilityMethod==='standard')applyStandard();}
