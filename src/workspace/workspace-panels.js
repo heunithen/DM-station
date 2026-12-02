@@ -118,9 +118,10 @@ $('#rightMusicPrev').onclick=()=>musicStep(-1);$('#rightMusicNext').onclick=()=>
 $('#closeModule').onclick=closeModule;$('#settingsBtn').onclick=()=>openModule('Ajustes');$('#campaignName').onclick=()=>{panelsCore.persist();$('.app').classList.add('hidden');$('#campaignScreen').classList.remove('hidden');panelsCore.renderCampaigns()};
 function renderSceneCharacterList(characters){
  const box=$('#sceneCharacterList');if(!box)return;
- box.innerHTML=characters.length?characters.map(ch=>'<div class="module-row character-choice"><span><b>'+esc(ch.name)+'</b><small>'+esc(ch.className||'Aventurero')+' · Nivel '+esc(ch.level||1)+' · PG '+esc(ch.hp)+'/'+esc(ch.maxHp)+' · CA '+esc(ch.ac)+'</small></span><span class="character-choice-actions"><button class="module-btn" data-character-token="'+esc(ch.id)+'">Token</button><button class="module-btn" data-character-card="'+esc(ch.id)+'">Mini ficha</button></span></div>').join(''):'<p>No hay personajes guardados. Crea uno para poder añadirlo a la escena.</p>';
+ box.innerHTML=characters.length?characters.map(ch=>'<div class="module-row character-choice"><span><b>'+esc(ch.name)+'</b><small>'+esc(ch.className||'Aventurero')+' · Nivel '+esc(ch.level||1)+' · PG '+esc(ch.hp)+'/'+esc(ch.maxHp)+' · CA '+esc(ch.ac)+'</small></span><span class="character-choice-actions"><button class="module-btn" data-character-token="'+esc(ch.id)+'">Crear token</button><button class="module-btn" data-character-card="'+esc(ch.id)+'">Mini ficha</button><button class="module-btn character-statblock-action" data-character-statblock="'+esc(ch.id)+'">Crear statblock</button></span></div>').join(''):'<p>No hay personajes guardados. Crea uno para poder añadirlo a la escena.</p>';
  box.querySelectorAll('[data-character-token]').forEach(b=>b.onclick=()=>placeCharacterInScene(b.dataset.characterToken,'token'));
  box.querySelectorAll('[data-character-card]').forEach(b=>b.onclick=()=>placeCharacterInScene(b.dataset.characterCard,'card'));
+ box.querySelectorAll('[data-character-statblock]').forEach(b=>b.onclick=()=>placeCharacterStatblock(b.dataset.characterStatblock));
 }
 function placeCharacterInScene(id,mode){
  const ch=sceneCharacters.find(x=>String(x.id)===String(id));if(!ch)return;
@@ -129,6 +130,38 @@ function placeCharacterInScene(id,mode){
  layer.visible=true;panelsCore.render();panelsCore.persist();toast((mode==='token'?'Token':'Mini ficha')+' de '+ch.name+' añadido a la escena.');
 }
 function addTokenFromModule(name){let l=panelsCore.getScene().layers.find(x=>x.kind==='Tokens')||panelsCore.getScene().layers[0];l.items.push({type:'token',name,foe:true,x:2000,y:1500});panelsCore.render();panelsCore.persist();toast(name+' añadido a la escena.')}
+ function placeCharacterStatblock(id){
+  const ch=sceneCharacters.find(x=>String(x.id)===String(id));if(!ch)return;
+  const scoreObject=ch.abilityScores||ch.abilities||ch.stats||{};
+  const abilityKeys=[['STR','strength'],['DEX','dexterity'],['CON','constitution'],['INT','intelligence'],['WIS','wisdom'],['CHA','charisma']];
+  const lines=[];
+  const species=ch.speciesName||ch.species||ch.raceName||ch.race||'';
+  const className=ch.className||ch.class||'';
+  if(species||className)lines.push([species,className, ch.level?'nivel '+ch.level:null].filter(Boolean).join(' · '));
+  if(ch.ac!==undefined&&ch.ac!==null&&ch.ac!=='')lines.push('AC '+ch.ac);
+  if(ch.hp!==undefined||ch.maxHp!==undefined)lines.push('HP '+(ch.hp??0)+' / '+(ch.maxHp??ch.hp??0));
+  if(ch.speed)lines.push('Speed '+ch.speed);
+  if(ch.initiative!==undefined&&ch.initiative!==null&&ch.initiative!=='')lines.push('Initiative '+ch.initiative);
+  if(ch.proficiencyBonus!==undefined&&ch.proficiencyBonus!==null)lines.push('Proficiency Bonus +'+ch.proficiencyBonus);
+  const abilityLines=abilityKeys.map(([abbr,key])=>{
+   const raw=scoreObject[key]??scoreObject[abbr]??ch[key]??ch[abbr.toLowerCase()];
+   const value=typeof raw==='object'&&raw!==null?(raw.score??raw.value??raw.total):raw;
+   if(value===undefined||value===null||value==='')return null;
+   const n=Number(value),mod=Number.isFinite(n)?Math.floor((n-10)/2):null;
+   return abbr+' '+value+(mod===null?'':' ('+(mod>=0?'+':'')+mod+')');
+  }).filter(Boolean);
+  if(abilityLines.length)lines.push(...abilityLines);
+  const traits=Array.isArray(ch.traits)?ch.traits:[];
+  if(traits.length){lines.push('TRAITS');traits.forEach(t=>{const name=t.name||t.title||'Rasgo';const description=t.value||t.description||'';lines.push(name+'.'+(description?' '+description:''))})}
+  const attacks=Array.isArray(ch.attacks)?ch.attacks:[];
+  if(attacks.length){lines.push('ACTIONS');attacks.forEach(a=>lines.push((a.name||a.label||'Ataque')+'. '+(a.description||a.damage||'')))}
+  if(!lines.length)lines.push('Character');
+  const layer=panelsCore.getScene().layers.find(x=>x.kind==='Tokens')||panelsCore.getScene().layers[panelsCore.getSelectedLayer()]||panelsCore.getScene().layers[0];
+  const v=panelsCore.getScene().viewport||{x:2000,y:1500};
+  layer.items.push({type:'statblock',name:ch.name||'Personaje',cr:className||'Personaje',statBlock:lines.join('\\n'),characterId:ch.id,x:Math.round((v.x+80)/50)*50,y:Math.round(v.y/50)*50});
+  layer.visible=true;panelsCore.render();panelsCore.persist();toast('Statblock de '+(ch.name||'personaje')+' añadido a la escena.');
+ }
+
 function filterModule(q){document.querySelectorAll('#moduleResults .module-row').forEach(r=>r.classList.toggle('hidden',!r.textContent.toLowerCase().includes(q.toLowerCase())))}
 function roll(d){let max=Number(d.slice(1));let n=Math.floor(Math.random()*max)+1;$('#rollResult').textContent=n+' ('+d+')'}
 function toast(msg){let e=document.createElement('div');e.className='toast';e.textContent=msg;document.body.append(e);setTimeout(()=>e.remove(),2200)}
