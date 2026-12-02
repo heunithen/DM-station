@@ -4,7 +4,16 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const toolsCore = window.DMWorkspaceCore;
 if (!toolsCore) throw new Error('DM Station: falta la API del núcleo del workspace.');
 const DM_TOOL_DATA={spells:null,monsters:null,rules:null};
-async function loadToolJson(path){const r=await fetch(path);if(!r.ok)throw new Error('No se pudo cargar '+path);return r.json()}
+async function loadToolJson(path){
+ const scriptUrl=[...document.scripts].find(script=>script.src.includes('/src/workspace/workspace-tools.js'))?.src;
+ const appRoot=scriptUrl?new URL('../../',scriptUrl):new URL('./',document.baseURI);
+ const assetUrl=new URL(String(path).replace(/^\.\//,''),appRoot);
+ const response=await fetch(assetUrl.href,{cache:'no-store'});
+ if(!response.ok)throw new Error('No se pudo cargar el catálogo ('+response.status+'): '+assetUrl.pathname);
+ const data=await response.json();
+ if(!Array.isArray(data)&&(!data||typeof data!=='object'))throw new Error('El archivo '+assetUrl.pathname+' no contiene datos JSON válidos.');
+ return data;
+}
 async function initSpellModule(){
  const box=$('#moduleBody');
  box.innerHTML='<div class="spell-filters"><input id="spellSearch" class="module-input" type="search" placeholder="Nombre o texto del conjuro…"><div class="spell-filter-grid"><label>Nivel<select id="spellLevel" class="module-input"><option value="">Todos los niveles</option>'+Array.from({length:10},(_,i)=>'<option value="'+i+'">'+(i===0?'Truco':'Nivel '+i)+'</option>').join('')+'</select></label><label>Escuela<select id="spellSchool" class="module-input"><option value="">Todas las escuelas</option>'+['Abjuración','Adivinación','Conjuración','Encantamiento','Evocación','Ilusión','Nigromancia','Transmutación'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>Clase<select id="spellClass" class="module-input"><option value="">Todas las clases</option>'+['artífice','bárbaro','bardo','brujo','clérigo','druida','explorador','hechicero','mago','paladín'].map(x=>'<option value="'+x+'">'+x[0].toUpperCase()+x.slice(1)+'</option>').join('')+'</select></label><label>Concentración<select id="spellConcentration" class="module-input"><option value="">Cualquiera</option><option value="yes">Requiere concentración</option><option value="no">Sin concentración</option></select></label><label>Ritual<select id="spellRitual" class="module-input"><option value="">Cualquiera</option><option value="yes">Es ritual</option><option value="no">No es ritual</option></select></label><label>Componente<select id="spellComponent" class="module-input"><option value="">Cualquiera</option><option value="V">Verbal</option><option value="S">Somático</option><option value="M">Material</option></select></label><label>Tiempo de lanzamiento<select id="spellCasting" class="module-input"><option value="">Cualquiera</option><option value="Acción">Acción</option><option value="Reacción">Reacción</option><option value="minuto">1 minuto o más</option></select></label><label>Alcance<input id="spellRange" class="module-input" type="search" placeholder="Ej. toque, 9 m…"></label><label>Duración<input id="spellDuration" class="module-input" type="search" placeholder="Ej. instantáneo, 1 hora…"></label></div></div><div id="spellCount" class="tool-count">Aplica al menos un filtro para consultar los conjuros.</div><div id="spellResults" class="spell-results"></div>';
@@ -178,7 +187,7 @@ function formatMonsterStatBlock(raw,monsterName=''){
   group:String(monster.group||'').trim()||type
  };
 }function initBestiaryModule(){
- (async()=>{
+ return (async()=>{
   try{
    DM_TOOL_DATA.monsters ||= await loadToolJson('./src/tools-data/monsters.json');
    if(!Array.isArray(DM_TOOL_DATA.monsters)||!DM_TOOL_DATA.monsters.length)throw new Error('El archivo del bestiario está vacío o tiene un formato inválido.');
