@@ -221,5 +221,5 @@ function createEncounterFromTemplate(available, budget, template, random = Math.
   return result;
 }
 
-window.DMEncounterRules={ENCOUNTER_BUDGETS,ENCOUNTER_TEMPLATES,crValue,numericCr,monsterXp,canPurchase,withinBudget,encounterSignature,createEncounterFromTemplate};
+window.DMWorkspaceCore.registerModule('encounterRules',{getApi:()=>Object.freeze({ENCOUNTER_BUDGETS,ENCOUNTER_TEMPLATES,crValue,numericCr,monsterXp,canPurchase,withinBudget,encounterSignature,createEncounterFromTemplate})});
 })();
