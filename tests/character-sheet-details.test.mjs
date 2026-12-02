@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { SPECIES_RULES } from '../characters-html/js/builder-data.js';
+
+const app = await readFile(new URL('../characters-html/js/app.js', import.meta.url), 'utf8');
+const css = await readFile(new URL('../characters-html/css/styles.css', import.meta.url), 'utf8');
+
+function extract(start, end) {
+  const from = app.indexOf(start);
+  assert.notEqual(from, -1, `No se encontró ${start}`);
+  const to = app.indexOf(end, from);
+  assert.notEqual(to, -1, `No se encontró el final de ${start}`);
+  return app.slice(from, to);
+}
+
+test('el equipo inicial conserva el último objeto antes de la cantidad de monedas', () => {
+  const parserSource = extract('function parseStartingEquipment(', 'function getSelectedStartingEquipment');
+  const parseStartingEquipment = new Function('resolveStartingItem', `${parserSource}; return parseStartingEquipment;`)(
+    name => ({ name, resolved: true })
+  );
+  const result = parseStartingEquipment('2 dagas, espada corta, arco corto, 20 flechas, aljaba, paquete de ladrón y 8 po.');
+  assert.equal(result.currencyGold, 8);
+  assert.deepEqual(result.items.map(item => item.name), [
+    'dagas', 'espada corta', 'arco corto', 'flechas', 'aljaba', 'paquete de ladrón'
+  ]);
+  assert.equal(result.items[0].quantity, 2);
+});
+
+test('cada especie tiene un tamaño fijo o una elección explícita permitida', () => {
+  assert.deepEqual(SPECIES_RULES.Aasimar.sizes, ['Mediano', 'Pequeño']);
+  assert.deepEqual(SPECIES_RULES.Humano.sizes, ['Mediano', 'Pequeño']);
+  assert.deepEqual(SPECIES_RULES.Tiefling.sizes, ['Mediano', 'Pequeño']);
+  assert.deepEqual(SPECIES_RULES.Gnomo.sizes, ['Pequeño']);
+  assert.deepEqual(SPECIES_RULES.Mediano.sizes, ['Pequeño']);
+  for (const [species, rules] of Object.entries(SPECIES_RULES)) {
+    assert.ok(Array.isArray(rules.sizes) && rules.sizes.length, `Falta tamaño para ${species}`);
+  }
+  assert.ok(app.includes("speciesRule.sizes||[]).length>1?selectField('Tamaño'"));
+  assert.ok(app.includes("speciesSize:builder.speciesSize"));
+});
+
+test('la hoja muestra los datos de combate completos de todas las armas del manual', () => {
+  const weaponSource = extract('const WEAPON_RULES={', 'function sheetWeaponCard');
+  const weapons = new Function(`${weaponSource}; return WEAPON_RULES;`)();
+  assert.equal(Object.keys(weapons).length, 38);
+  for (const name of ['Daga', 'Espadón', 'Arco largo', 'Ballesta pesada', 'Cerbatana', 'Pistola']) {
+    assert.ok(weapons[name], `Falta el arma ${name}`);
+    assert.equal(weapons[name].length, 6);
+  }
+  assert.ok(app.includes("itemByName.get(n.toLocaleLowerCase('es'))?.type==='Arma'||Object.hasOwn(WEAPON_RULES,n)"));
+  assert.ok(app.includes('MAESTRÍA'));
+  assert.ok(app.includes('BONO PARA ATACAR'));
+});
+
+test('los espacios de conjuro siguen la progresión de las clases y se pueden marcar', () => {
+  const slotSource = extract('function spellSlotCounts(', 'function spellSlotMarkup');
+  const spellSlotCounts = new Function(`${slotSource}; return spellSlotCounts;`)();
+  assert.deepEqual(spellSlotCounts({ characterClass: 'Mago', level: 1 }), [{ level: 1, count: 2, pact: false }]);
+  assert.deepEqual(spellSlotCounts({ characterClass: 'Paladín', level: 2 }), [{ level: 1, count: 2, pact: false }]);
+  assert.deepEqual(spellSlotCounts({ characterClass: 'Explorador', level: 1 }), []);
+  assert.deepEqual(spellSlotCounts({ characterClass: 'Brujo', level: 5 }), [{ level: 3, count: 2, pact: true }]);
+  assert.ok(app.includes('data-spell-slot='));
+  assert.ok(app.includes('spellSlotsUsed'));
+  assert.ok(app.includes('orderedSpellEntries'));
+});
+
+test('los modificadores de características y habilidades se ajustan con flechas y recalculan sus derivados', () => {
+  assert.ok(app.includes("sheetStepper('abilityMod:'+n,mod,'Bonificador de '+n)"));
+  assert.ok(app.includes("sheetStepper('skillBonus:'+n,bonus,'Bonificador de '+n)"));
+  assert.ok(app.includes('10+perceptionBonus'));
+  assert.ok(app.includes('character.sheet.maxHitPoints=Math.max(1,oldMax+(nextValue-oldValue)*level)'));
+  assert.ok(app.includes("if(key==='Destreza')character.sheet.initiative=nextValue"));
+  assert.ok(app.includes('function effectiveAbilityMod'));
+});
+
+test('los cambios de valores conservan abierta la pestaña actual de la hoja', () => {
+  assert.ok(app.includes("const preferredTab=root.querySelector('[data-sheet-tab].active')?.dataset.sheetTab||'actions'"));
+  assert.ok(app.includes('renderCharacterSheetUnsafe(preferredTab)'));
+});
+
+test('el emblema de clase ya no tiene el círculo ni el anillo de selección', () => {
+  const emblem = css.slice(css.indexOf('.builder-class-emblem-button{'), css.indexOf('.builder-class-information'));
+  assert.ok(emblem.includes('border:0'));
+  assert.ok(emblem.includes('border-radius:0'));
+  assert.ok(emblem.includes('background:transparent'));
+  assert.ok(!emblem.includes('border-radius:50%'));
+  assert.ok(!emblem.includes('radial-gradient'));
+});
