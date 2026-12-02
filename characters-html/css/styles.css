@@ -236,3 +236,53 @@
 #sheet-save-status{margin:5px 0}
 @media(max-width:760px){.sheet-combat{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet-main-grid{grid-template-columns:1fr}.sheet-identity-edit{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.sheet-page{padding:8px;gap:8px}.sheet-abilities{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet-identity{align-items:flex-start;padding:8px}.sheet-portrait{width:48px;height:48px;flex-basis:48px}.sheet-identity-edit{grid-template-columns:1fr}.sheet-combat{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet-details-grid{grid-template-columns:1fr}.sheet-subtabs button{font-size:9px}}
+
+
+/* Ajuste estricto a la ficha de referencia */
+#sheet>.section-head,#sheet-save-status{display:none!important}
+#sheet{padding-top:0}
+.character-sheet{display:block!important;max-width:1180px;margin:0 auto}
+.sheet-page{display:grid;gap:10px;padding:clamp(10px,2vw,18px);border:1px solid var(--border,#555);border-radius:12px;background:linear-gradient(145deg,rgba(34,32,48,.98),rgba(26,26,38,.98))}
+.sheet-identity{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--border,#555);border-radius:8px;background:rgba(8,8,16,.38)}
+.sheet-identity>div:last-child{min-width:0}
+.sheet-identity h2{margin:2px 0;font:600 23px Georgia,serif}
+.sheet-identity p{margin:3px 0 0;color:var(--muted,#aaa);font-size:10px}
+.sheet-portrait{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border:2px solid var(--accent,#b99add);border-radius:50%}
+.sheet-abilities{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.sheet-ability-card{gap:2px;padding:6px 3px 5px}
+.sheet-ability-card>span{font-size:9px}
+.sheet-ability-card>strong{font-size:18px}
+.sheet-ability-card>b{min-width:23px;padding:1px 4px}
+.sheet-ability-card>small{font-size:8px}
+.sheet-combat{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.sheet-stat{min-height:42px;padding:5px 2px}
+.sheet-stat span{font-size:8px}
+.sheet-stat strong{font-size:11px}
+.sheet-main-grid{grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:9px}
+.sheet-card{padding:10px}
+.sheet-card h3{margin:0 0 8px;font-size:10px;letter-spacing:.1em}
+.sheet-skill-row{min-height:26px;font-size:10px}
+.sheet-side-stack{gap:9px}
+.sheet-feature-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0;padding:7px 8px;border:1px solid rgba(190,170,220,.65);border-radius:5px;background:rgba(255,255,255,.018);font-size:10px;line-height:1.3}
+.sheet-feature-title{font-size:10px;font-weight:600}
+.sheet-origin{flex:0 0 auto;color:var(--muted,#aaa);font-size:8px}
+.sheet-feature-row p{display:none}
+.sheet-subtabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:2px}
+.sheet-subtabs button{padding:7px 5px;font-size:9px}
+.sheet-tab-panel{display:none}
+.sheet-tab-panel.active{display:grid}
+.sheet-tab-panel>.sheet-card{gap:7px}
+.sheet-mastery-list{display:flex;gap:5px;flex-wrap:wrap;padding:4px 7px;border:1px solid var(--border,#555);border-radius:4px;background:rgba(255,255,255,.025)}
+.sheet-mastery-list span{font-size:9px;color:var(--muted,#bbb)}
+.sheet-weapon-card{display:grid;grid-template-columns:1.2fr repeat(4,minmax(0,1fr));gap:8px;align-items:center;padding:8px;border:1px solid rgba(190,170,220,.7);border-radius:6px}
+.sheet-weapon-card h4{margin:0;font-size:11px}
+.sheet-weapon-card>div{display:grid;gap:3px;min-width:0}
+.sheet-weapon-card>div span{font-size:7px;color:var(--muted,#aaa);letter-spacing:.04em}
+.sheet-weapon-card>div strong{font-size:9px;font-weight:600;overflow-wrap:anywhere}
+.sheet-chip-list{display:flex;flex-wrap:wrap;gap:6px}
+.sheet-chip-list span{padding:5px 8px;border:1px solid var(--border,#555);border-radius:5px;font-size:10px}
+.sheet-delete-row{display:flex;justify-content:center;padding:12px;border:1px solid var(--border,#555);border-radius:9px}
+.sheet-delete-row button{padding:6px 12px;border:1px solid var(--border,#777);border-radius:4px;background:transparent;color:var(--muted,#aaa);font-size:9px;cursor:pointer}
+.sheet-delete-row button:hover{border-color:#b66;color:#e99}
+@media(max-width:760px){.sheet-combat{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet-main-grid{grid-template-columns:1fr}.sheet-weapon-card{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet-weapon-card h4{grid-column:1/-1}}
+@media(max-width:480px){.sheet-abilities{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet-combat{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet-identity h2{font-size:19px}}
