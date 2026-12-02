@@ -68,3 +68,23 @@
  border:1px solid #9a83c2;border-radius:4px;background:#211a30;color:#eee5ff;
  font:800 8px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;
 }
+
+
+/* Etiquetas de PG, Temp. y CA fuera de los indicadores y con jerarquía tipográfica uniforme. */
+#sceneElements .token .token-bubble label{display:none}
+#sceneElements .token .token-stat-label{
+ position:absolute;z-index:6;color:#e5d5ae;font:800 8px/1 system-ui,sans-serif;
+ letter-spacing:.02em;white-space:nowrap;text-align:center;pointer-events:none;
+}
+#sceneElements .token .token-label-hp{top:-30px;left:50%;transform:translateX(-50%)}
+#sceneElements .token .token-label-temp{top:47px;left:-30px;width:34px}
+#sceneElements .token .token-label-ac{top:47px;right:-30px;width:34px}
+#sceneElements .token .token-bubble input{font-size:9px}
+#sceneElements .scene-lock-badge{
+ width:15px;height:15px;display:grid;place-items:center;padding:1px;
+ border-radius:50%;background:#211a30;border:1px solid #a58bcf;
+}
+#sceneElements .scene-lock-badge svg{display:block;width:10px;height:10px;fill:none;stroke:#eee5ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sceneElements .scene-lock-feedback{background:#31503c;border-color:#8dc59c}
+#sceneElements .scene-lock-feedback svg{stroke:#d8ffe1}
+.rail-edit-tools .workspace-lock-tool svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
