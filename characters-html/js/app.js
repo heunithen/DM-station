@@ -301,11 +301,13 @@ function renderBuilder() {
   const blockedTools=[backgroundTool,...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>FEAT_GEAR_CHOICES.includes(x));
   const spellCounts=CLASS_SPELL_COUNTS[builder.className]||null;
   const spellList=CLASS_SPELL_LISTS[builder.className]||null;
-  const bonusCantrip=(builder.className==='Clérigo'&&builder.classSpecialChoice==='Taumaturgo')||(builder.className==='Druida'&&builder.classSpecialChoice==='Naturalista');\n  const requiredCantrips=(spellCounts?.cantrips||0)+(bonusCantrip?1:0);\n  const classCantripsMarkup=spellCounts&&spellCounts.cantrips?checkboxGroup('classCantrips','Trucos de clase',spellList.cantrips,builder.classCantrips,requiredCantrips):'';
+  const bonusCantrip=(builder.className==='Clérigo'&&builder.classSpecialChoice==='Taumaturgo')||(builder.className==='Druida'&&builder.classSpecialChoice==='Naturalista');
+  const requiredCantrips=(spellCounts?.cantrips||0)+(bonusCantrip?1:0);\n  const classCantripsMarkup=spellCounts&&spellCounts.cantrips?checkboxGroup('classCantrips','Trucos de clase',spellList.cantrips,builder.classCantrips,requiredCantrips):'';
   const wizardBookMarkup=builder.className==='Mago'?checkboxGroup('wizardSpellbook','Libro de conjuros: elige 6',spellList.level1,builder.wizardSpellbook,spellCounts.spellbook):'';
   const classSpellOptions=builder.className==='Mago'?builder.wizardSpellbook:spellList?.level1||[];
   const classSpellsMarkup=spellCounts&&spellCounts.spells?checkboxGroup('classSpells',builder.className==='Mago'?'Conjuros preparados (elige 4 del libro)':'Conjuros de nivel 1',classSpellOptions,builder.classSpells,spellCounts.spells):'';
-  const classSpellModeMarkup=spellCounts?'<div class="builder-subsection"><h4>Selección de magia</h4><p class="muted">Puedes elegir cada conjuro manualmente o cargar una propuesta inicial editable.</p><label class="check-option"><input type="radio" name="classSpellSelectionMode" value="manual" '+(builder.classSpellSelectionMode==='manual'?'checked':'')+'> Elegir manualmente</label><label class="check-option"><input type="radio" name="classSpellSelectionMode" value="suggested" '+(builder.classSpellSelectionMode==='suggested'?'checked':'')+'> Usar selección sugerida</label></div>':'';\n  const classSpellMarkup=spellCounts?'<div class="builder-subsection"><h4>Magia inicial</h4>'+classSpellModeMarkup+classCantripsMarkup+wizardBookMarkup+classSpellsMarkup+'</div>':'';
+  const classSpellModeMarkup=spellCounts?'<div class="builder-subsection"><h4>Selección de magia</h4><p class="muted">Puedes elegir cada conjuro manualmente o cargar una propuesta inicial editable.</p><label class="check-option"><input type="radio" name="classSpellSelectionMode" value="manual" '+(builder.classSpellSelectionMode==='manual'?'checked':'')+'> Elegir manualmente</label><label class="check-option"><input type="radio" name="classSpellSelectionMode" value="suggested" '+(builder.classSpellSelectionMode==='suggested'?'checked':'')+'> Usar selección sugerida</label></div>':'';
+  const classSpellMarkup=spellCounts?'<div class="builder-subsection"><h4>Magia inicial</h4>'+classSpellModeMarkup+classCantripsMarkup+wizardBookMarkup+classSpellsMarkup+'</div>':'';
   const allClassCantrips=[...new Set(Object.values(CLASS_SPELL_LISTS).flatMap(x=>x.cantrips))].sort();
   const warlockTomeMarkup=builder.className==='Brujo'&&builder.classSpecialChoice==='Pacto del grimorio'?'<div class="builder-subsection"><p class="muted">Libro de las sombras: elige tres trucos y dos conjuros de nivel 1 con la etiqueta Ritual.</p>'+checkboxGroup('warlockTomeCantrips','Trucos del grimorio',allClassCantrips,builder.warlockTomeCantrips,3)+checkboxGroup('warlockTomeRituals','Conjuros rituales',WARLOCK_TOME_RITUALS,builder.warlockTomeRituals,2)+'</div>':'';
   const rogueLanguageMarkup='';
@@ -550,7 +552,10 @@ function featBlocked(source){const bg=BACKGROUNDS[builder.background],fixedTools
 function handleBuilderChange(event) {
   const el=event.target;
   if(el.name==='nameGender') {nameGender=el.value;}
-  else if(el.name==='classSpellSelectionMode') {\n    builder.classSpellSelectionMode=el.value;\n    if(el.value==='suggested') applySuggestedClassSpells();\n  } else if(['classCantrips','classSpells','wizardSpellbook','warlockTomeCantrips','warlockTomeRituals','languages'].includes(el.name)) {
+  else if(el.name==='classSpellSelectionMode') {
+    builder.classSpellSelectionMode=el.value;
+    if(el.value==='suggested') applySuggestedClassSpells();
+  } else if(['classCantrips','classSpells','wizardSpellbook','warlockTomeCantrips','warlockTomeRituals','languages'].includes(el.name)) {
     builder[el.name]=[...builderContent.querySelectorAll('input[name="'+el.name+'"]:checked')].map(x=>x.value);
     const bonus=(builder.className==='Clérigo'&&builder.classSpecialChoice==='Taumaturgo')||(builder.className==='Druida'&&builder.classSpecialChoice==='Naturalista');const count=el.name==='classCantrips'?(CLASS_SPELL_COUNTS[builder.className]?.cantrips||0)+(bonus?1:0):el.name==='classSpells'?(CLASS_SPELL_COUNTS[builder.className]?.spells||0):el.name==='wizardSpellbook'?(CLASS_SPELL_COUNTS[builder.className]?.spellbook||0):el.name==='warlockTomeCantrips'?3:el.name==='languages'?2:2;
     builder[el.name]=builder[el.name].slice(0,count);
