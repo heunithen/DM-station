@@ -79,6 +79,12 @@ test('las seis puntuaciones de característica son la única fuente de sus bonif
   assert.ok(app.includes('function calculatedSkillBonus(character,skill,ability,prof,trained,expert){return effectiveAbilityMod(character,ability)'));
   assert.ok(app.includes('10+perceptionBonus'));
   assert.ok(app.includes('data-ability-save'));
+  assert.ok(app.includes("data-save-proficient="));
+  assert.ok(app.includes("data-skill-ability="));
+  assert.ok(app.includes("addEventListener('input',event=>"));
+  assert.ok(app.includes("input.dataset.sheetEdit.slice(8)"));
+  assert.ok(app.includes("data-ability-modifier"));
+  assert.ok(app.includes("row.dataset.skillProficient==='1'"));
   assert.ok(app.includes("sheetStat('Iniciativa',signed(dexterityModifier))"));
 });
 
