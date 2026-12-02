@@ -11,30 +11,34 @@ DM Station es una aplicación web estática para apoyar la dirección de partida
 ## Organización del código
 
 ```text
-assets/                         Recursos visuales, iconos y modelos 3D
+assets/                              Recursos visuales, iconos y modelos 3D
 characters-html/
-  css/                          Estilos del creador
-  data/                         Catálogos preparados para publicación
+  css/styles.css                     Estilos del creador
+  data/                              Catálogos preparados para publicación
   js/
-    app.js                      Flujo de creación, biblioteca y hoja
-    storage.js                  Persistencia IndexedDB y aislamiento por campaña
+    app.js                           Flujo de creación, biblioteca, borradores y hoja
+    storage.js                       Persistencia IndexedDB por campaña
 src/
-  tools-data/                   Datos y reglas de herramientas
-  characters/data/              Catálogos del creador y reglas de personajes
+  tools-data/                        Datos y reglas de herramientas
+  characters/data/                   Catálogos y reglas de personajes
   workspace/
-    workspace.js                Inicialización y lógica principal del workspace
-    dice-log.js                 Registro y visualización de tiradas
-    grid-emphasis.js             Ajustes de presentación de la grilla
-    scene-context-menu.js       Menú contextual de escena
-    styles/                     Estilos del workspace, separados por área
+    workspace-core.js                Estado, campañas, escenas y render principal
+    workspace-tools.js               Bestiario, conjuros, reglas, encuentros e iniciativa
+    workspace-scene.js               Cámara, capas, objetos y menús contextuales
+    workspace-panels.js              Paneles, notas, música y personajes en escena
+    dice-log.js                       Registro de tiradas
+    grid-emphasis.js                  Presentación de la grilla
+    scene-context-menu.js             Acciones contextuales de escena
+    styles/                           Estilos del workspace por área
 tests/
-  character-campaign-scope.test.js
-index.html                      Estructura principal del workspace
-pwa.js, sw.js, manifest.webmanifest
-                                Instalación, actualización y modo sin conexión
+  character-campaign-scope.test.js   Regresión de aislamiento entre campañas
+scripts/
+  validate-source.mjs                Integridad de referencias y recursos offline
+index.html                           Estructura principal del workspace
+pwa.js, sw.js, manifest.webmanifest Instalación, actualización y modo sin conexión
 ```
 
-Los scripts clásicos del workspace todavía comparten el ámbito global de la aplicación. La extracción de HTML, CSS y JavaScript a archivos separados es la primera etapa de ordenamiento; la separación posterior de responsabilidades debe conservar las interfaces existentes y validarse por etapas, sin reescrituras masivas que pongan en riesgo los datos o las funciones.
+Los cuatro scripts principales del workspace se cargan en orden y comparten temporalmente el ámbito clásico que utilizaba el archivo original. La extracción reduce el HTML a estructura y separa las áreas funcionales sin cambiar de golpe el modelo de ejecución. La siguiente etapa será sustituir gradualmente ese ámbito compartido por módulos con dependencias explícitas.
 
 ## Datos y almacenamiento
 
@@ -42,7 +46,7 @@ Los scripts clásicos del workspace todavía comparten el ámbito global de la a
 - **Cada campaña tiene su propia biblioteca de personajes.** Los personajes creados dentro de una campaña se guardan con su `campaignId`.
 - Cambiar de campaña cambia la biblioteca visible y también el borrador de creación.
 - Eliminar una escena o carpeta no elimina personajes. Eliminar una campaña sí elimina los personajes que pertenecen a esa campaña.
-- Los personajes anteriores que todavía no tienen campaña se conservan en una sección separada llamada **Personajes sin campaña**. Desde una campaña se pueden asignar explícitamente; no se copian automáticamente a todas las campañas.
+- Los personajes anteriores sin `campaignId` se conservan en **Personajes sin campaña**. Pueden asignarse explícitamente a una campaña y no se muestran como personajes de otras campañas.
 - Los personajes se guardan en IndexedDB. Los borradores y el workspace usan almacenamiento local del navegador.
 - Los archivos de usuario no forman parte de la caché de la PWA. Actualizar el programa no debe borrar campañas, escenas, personajes ni borradores.
 
@@ -61,7 +65,9 @@ Cuando hay una versión nueva, DM Station muestra un botón para actualizar. La 
 ## Validación
 
 - `npm test`: pruebas de aislamiento de bibliotecas por campaña.
-- GitHub Actions valida la sintaxis de los módulos, comprueba los catálogos y verifica que todos los recursos de precarga de la PWA estén incluidos en el sitio publicado.
+- `npm run check:workspace`: comprobación sintáctica de los scripts del workspace.
+- `node scripts/validate-source.mjs`: verifica referencias locales, precarga offline e iconos PWA.
+- GitHub Actions ejecuta estas comprobaciones en las solicitudes de integración y al publicar en `main`.
 
 ## Publicación
 
