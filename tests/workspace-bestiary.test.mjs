@@ -46,7 +46,7 @@ test('los tres valores de desafío ausentes en el campo principal se recuperan d
   const missing=monsters.filter(item=>!String(item.cr||'').trim());
   assert.deepEqual(missing.map(item=>item.name).sort(),['Arch-hag','Centaur Warden','Violet Fungus Necrohulk'].sort());
   const parsed=missing.map(item=>parseMonsterCatalogEntry(item,rules));
-  assert.deepEqual(parsed.map(item=>item.cr).sort(),['7','7','21']);
+  assert.deepEqual(parsed.map(item=>item.cr).sort(),['21','7','7']);
   assert.ok(parsed.every(item=>item.xp>0));
 });
 
