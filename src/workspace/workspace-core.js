@@ -28,7 +28,25 @@ function ensureFolders(data){
 try{campaigns=JSON.parse(localStorage.getItem('dmstation-campaigns-v1'))||[]}catch(e){campaigns=[]}
 if(!campaigns.length){try{const legacy=JSON.parse(localStorage.getItem('dmstation-workspace-v4'));if(legacy?.scenes?.length)campaigns=[{id:'legacy-'+Date.now(),name:'Confines de Valdoria',workspace:legacy,updatedAt:Date.now()}]}catch(e){}}
 let selectedLayer=0,selectedItem=null,zoom=100,grid=true;
-function persist(){if(activeCampaignId){const item=campaigns.find(x=>x.id===activeCampaignId);if(item){item.workspace=state;item.updatedAt=Date.now();localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns))}}localStorage.setItem('dmstation-workspace-v4',JSON.stringify(state));$('.status').innerHTML='<i></i> Guardado local'}
+let persistQueue=Promise.resolve();
+function persist(){
+ persistQueue=persistQueue.then(async()=>{
+  const savedWorkspace=await window.DMSceneAssets.prepareWorkspace(state);
+  if(activeCampaignId){
+   const item=campaigns.find(x=>x.id===activeCampaignId);
+   if(item){item.workspace=savedWorkspace;item.updatedAt=Date.now();localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns))}
+  }
+  // Keep the legacy recovery key, but never duplicate binary data into localStorage.
+  localStorage.setItem('dmstation-workspace-v4',JSON.stringify(savedWorkspace));
+  const status=$('.status');if(status)status.innerHTML='<i></i> Guardado local';
+ }).catch(error=>{
+  const status=$('.status');if(status)status.textContent='Error al guardar archivos';
+  console.error('DM Station: no se pudo completar el guardado seguro de archivos.',error);
+  if(typeof toast==='function')toast('No se pudo guardar un archivo. Los datos antiguos se han conservado.');
+  throw error;
+ });
+ return persistQueue;
+}
 function syncCharacterSceneContext(){const frame=$('#characterAppOverlay iframe');if(!frame?.contentWindow||!scene()?.id||!activeCampaignId)return;frame.contentWindow.postMessage({type:'dm-station:scene-context',sceneId:scene().id,campaignId:activeCampaignId},window.location.origin)}
 async function deleteCharactersForCampaign(campaignId){
  if(!campaignId)return 0;
@@ -38,7 +56,16 @@ async function deleteCharactersForCampaign(campaignId){
 }
 
 function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map((x,i)=>{const themes=[['#66627d','#252a3b','✦','FANTASÍA'],['#6b5a50','#29232a','♜','AVENTURA'],['#4d6670','#202a35','◇','MISTERIO'],['#655477','#282337','⚔','CAMPAÑA']];const t=themes[i%themes.length];const desc=x.description||'Una aventura por descubrir. Continúa donde quedó la última sesión.';return '<article class="campaign-card campaign-card-wrap"><button class="campaign-card-open" data-campaign="'+esc(x.id)+'"><div class="campaign-cover" style="background:linear-gradient(135deg,'+t[0]+','+t[1]+')"><span class="cover-tag">'+t[3]+'</span><span class="cover-symbol">'+t[2]+'</span></div><div class="campaign-card-body"><b>'+esc(x.name)+'</b><span class="campaign-description">'+esc(desc)+'</span><div class="campaign-meta"><span>'+(x.workspace?.scenes?.length||0)+' escenas</span><strong>Última sesión · '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</strong></div></div></button><button class="campaign-delete" data-delete-campaign="'+esc(x.id)+'" title="Eliminar campaña" aria-label="Eliminar campaña">Eliminar</button></article>'}).join(''):'<div class="campaign-empty">Todavía no hay campañas guardadas.<br>Crea una campaña para comenzar a preparar tu partida.</div>';box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign));box.querySelectorAll('[data-delete-campaign]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=b.dataset.deleteCampaign,item=campaigns.find(x=>x.id===id);if(!item)return;if(!confirm('¿Eliminar la campaña «'+item.name+'», sus escenas y todos los personajes vinculados? Esta acción no se puede deshacer.'))return;b.disabled=true;try{await deleteCharactersForCampaign(id,item);campaigns=campaigns.filter(x=>x.id!==id);if(activeCampaignId===id)activeCampaignId=null;localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns));renderCampaigns()}catch(error){b.disabled=false;alert('No se pudo eliminar la campaña y sus personajes. No se eliminó la campaña. '+(error?.message||''))}})}
-function openCampaign(id){const item=campaigns.find(x=>x.id===id);if(!item)return;activeCampaignId=id;state=item.workspace||JSON.parse(JSON.stringify(starter));if(!state.scenes?.length)state=JSON.parse(JSON.stringify(starter));ensureFolders(state);$('#campaignScreen').classList.add('hidden');$('.app').classList.remove('hidden');$('#campaignName').textContent='⌂  '+item.name+' ▾';render();persist();activateFolderMusic()}
+async function openCampaign(id){
+ const item=campaigns.find(x=>x.id===id);if(!item)return;
+ const nextState=item.workspace||JSON.parse(JSON.stringify(starter));
+ try{await window.DMSceneAssets.hydrateWorkspace(nextState)}
+ catch(error){alert('No se pudieron recuperar los mapas o archivos de esta campaña. No se han eliminado los datos antiguos. '+(error?.message||''));return}
+ activeCampaignId=id;state=nextState;
+ if(!state.scenes?.length)state=JSON.parse(JSON.stringify(starter));
+ ensureFolders(state);$('#campaignScreen').classList.add('hidden');$('.app').classList.remove('hidden');
+ $('#campaignName').textContent='⌂  '+item.name+' ▾';render();persist();activateFolderMusic();
+}
 function showCreateCampaignDialog(){
  const overlay=document.createElement('div');
  overlay.id='createCampaignDialog';
@@ -127,7 +154,7 @@ function render(){
  s.viewport=s.viewport||{x:2000,y:1500,zoom:1};
  let html='';
  // Los mapas se insertan primero para que queden siempre detrás de todos los elementos.
- s.layers.forEach((l,li)=>{if(l.visible)(l.items||[]).forEach((it,ii)=>{if(it.type==='map'&&(it.sourceDataUrl||it.dataUrl))html+='<div class="canvas-image canvas-map" data-object="'+li+':'+ii+'" style="left:'+Number(it.x||2000)+'px;top:'+Number(it.y||1500)+'px;width:'+(Number(it.width)||1000)+'px;z-index:20;"><img alt="'+esc(it.name)+'" src="'+(it.sourceDataUrl||it.dataUrl)+'"></div>';})});
+ s.layers.forEach((l,li)=>{if(l.visible)(l.items||[]).forEach((it,ii)=>{if(it.type==='map'&&(it.assetUrl||it.sourceDataUrl||it.dataUrl))html+='<div class="canvas-image canvas-map" data-object="'+li+':'+ii+'" style="left:'+Number(it.x||2000)+'px;top:'+Number(it.y||1500)+'px;width:'+(Number(it.width)||1000)+'px;z-index:20;"><img alt="'+esc(it.name)+'" src="'+(it.assetUrl||it.sourceDataUrl||it.dataUrl)+'"></div>';})});
  s.layers.forEach(l=>{if(!l.visible)return;l.items.forEach((it)=>{const x=Number(it.x)||2000,y=Number(it.y)||1500,pos='left:'+x+'px;top:'+y+'px;z-index:20;';if(it.type==='note')html+='<article class="canvas-note" data-object="'+s.layers.indexOf(l)+':'+l.items.indexOf(it)+'" style="'+pos+'"><b>'+esc(it.name||'Nota')+'</b><small>'+esc(it.text||'')+'</small></article>';else if(it.type==='token')html+='<div class="token '+(it.foe?'foe':'')+'" data-object="'+s.layers.indexOf(l)+':'+l.items.indexOf(it)+'" style="'+pos+'"><b>'+esc(String(it.name||'??').trim().slice(0,2).toUpperCase())+'</b><span>'+esc(it.name||'Token')+'</span><div class="token-hp-track"><i style="width:'+Math.max(0,Math.min(100,Number(it.maxHp)>0?Number(it.hp||0)/Number(it.maxHp)*100:100))+'%"></i></div>'+(Number(it.maxHp)>0?'<small class="token-stat-bubble">♥ '+Number(it.hp||0)+'/'+Number(it.maxHp)+'</small>':'')+(Number(it.tempHp)>0?'<small class="token-temp-bubble">+'+Number(it.tempHp)+' PG temp.</small>':'')+(Number(it.ac)>0?'<small class="token-ac-bubble">CA '+Number(it.ac)+'</small>':'')+'</div>';else if(it.type==='spell-card')html+='<article class="scene-spell-card" data-object="'+s.layers.indexOf(l)+':'+l.items.indexOf(it)+'" style="'+pos+'"><header><b>'+esc(it.name)+'</b><span>'+(Number(it.level)===0?'TRUCO':'NIVEL '+Number(it.level))+' · '+esc(it.school||'')+'</span></header><div class="spell-card-tags">'+((it.special||[]).some(x=>String(x).includes('R'))?'<i>Ritual</i>':'')+((it.special||[]).some(x=>String(x).includes('C'))?'<i>Concentración</i>':'')+'</div><div class="spell-card-meta"><span><b>Lanzamiento</b>'+esc(it.castingTime||'—')+'</span><span><b>Alcance</b>'+esc(it.range||'—')+'</span><span><b>Componentes</b>'+esc(it.components||'—')+'</span><span><b>Duración</b>'+esc(it.duration||'—')+'</span></div><p>'+esc(it.description||'')+'</p><footer>'+esc((it.classes||[]).join(' · '))+'</footer></article>';else if(it.type==='rule-card')html+='<article class="scene-rule-card" data-object="'+s.layers.indexOf(l)+':'+l.items.indexOf(it)+'" style="'+pos+'"><header><b>'+esc(it.name)+'</b><small>'+esc(it.category||'Regla')+'</small></header><div>'+esc(it.description||'').replace(/\n/g,'<br>')+'</div><footer>'+esc(it.source||'')+'</footer></article>';else if(it.type==='statblock')html+='<article class="scene-statblock" data-object="'+s.layers.indexOf(l)+':'+l.items.indexOf(it)+'" style="'+pos+'"><header><b>'+esc(it.name)+'</b><small>'+esc(it.cr||'Creature')+'</small></header>'+formatMonsterStatBlock(it.statBlock||'',it.name)+'</article>';else if(it.type==='character-card')html+=renderCharacterMiniCard(it,s.layers.indexOf(l)+':'+l.items.indexOf(it),pos);})});
  // Las imágenes normales también quedan por encima de los mapas.
  s.layers.forEach((l,li)=>{if(l.visible)(l.items||[]).forEach((it,ii)=>{if(it.type==='image'&&(it.sourceDataUrl||it.dataUrl))html+='<div class="canvas-image" data-object="'+li+':'+ii+'" style="left:'+Number(it.x||2000)+'px;top:'+Number(it.y||1500)+'px;width:'+(Number(it.width)||1000)+'px;z-index:20;"><img alt="'+esc(it.name)+'" src="'+(it.sourceDataUrl||it.dataUrl)+'"></div>';})});
@@ -263,3 +290,11 @@ window.addEventListener('resize',applySceneCamera);
 $('#fullscreen').onclick=()=>{$('#stage').requestFullscreen?.()};$('#saveBtn').onclick=()=>{persist();toast('Campaña guardada en este dispositivo.')};
 document.querySelectorAll('[data-canvas]').forEach(b=>b.onclick=()=>{let l=scene().layers[selectedLayer];if(b.dataset.canvas==='note'){addSceneNote()}else if(b.dataset.canvas==='token'){let name=prompt('Nombre del token');if(!name)return;l.items.push({type:'token',name,foe:confirm('¿Es una criatura adversaria?'),x:2000,y:1500})}else{toast(({select:'Herramienta de selección activa.',move:'Puedes arrastrar los elementos de la escena.',draw:'Herramienta de dibujo: próxima etapa.',measure:'Herramienta de medición: próxima etapa.'})[b.dataset.canvas]||'');return}l.visible=true;render();persist()});
 
+
+// Explicit boundary for the next workspace-module extraction steps.
+window.DMWorkspaceCore = Object.freeze({
+ getState:()=>state, getScene:scene, getCampaignId:()=>activeCampaignId,
+ getSelectedLayer:()=>selectedLayer, setSelectedLayer:value=>{selectedLayer=Number(value)||0},
+ getSelectedItem:()=>selectedItem, setSelectedItem:value=>{selectedItem=value},
+ render, persist, refreshSceneCanvas
+});
