@@ -35,7 +35,6 @@ function openDatabase() {
       if (!store.indexNames.contains('updatedAt')) store.createIndex('updatedAt', 'updatedAt');
       if (!store.indexNames.contains('name')) store.createIndex('name', 'name');
       if (!store.indexNames.contains('campaignId')) store.createIndex('campaignId', 'campaignId');
-      if (!store.indexNames.contains('sceneId')) store.createIndex('sceneId', 'sceneId');
     };
     request.onsuccess = () => {
       const db = request.result;
@@ -119,11 +118,11 @@ export const CharacterStorageHTML = Object.freeze({
     }
   },
 
-  async assignToCampaign(id, campaignId, sceneId = null) {
+  async assignToCampaign(id, campaignId) {
     if (!campaignId) throw new TypeError('Selecciona una campaña válida.');
     const character = await this.get(id);
     if (!character) throw new Error('No se encontró el personaje que quieres asignar.');
-    return this.save({ ...character, campaignId, sceneId: sceneId || null });
+    return this.save({ ...character, campaignId });
   },
 
   async remove(id) {
