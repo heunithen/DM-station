@@ -70,13 +70,16 @@ test('los espacios de conjuro siguen la progresión de las clases y se pueden ma
   assert.ok(app.includes('orderedSpellEntries'));
 });
 
-test('los modificadores de características y habilidades se ajustan con flechas y recalculan sus derivados', () => {
-  assert.ok(app.includes("sheetStepper('abilityMod:'+n,mod,'Bonificador de '+n)"));
-  assert.ok(app.includes("sheetStepper('skillBonus:'+n,bonus,'Bonificador de '+n)"));
+test('las seis puntuaciones de característica son la única fuente de sus bonificadores y habilidades derivadas', () => {
+  assert.ok(app.includes("sheetInput('ability:'+n,score,'Puntuación de '+n)"));
+  assert.ok(app.includes('data-ability-modifier'));
+  assert.ok(!app.includes("sheetStepper('abilityMod:'+n"));
+  assert.ok(!app.includes("sheetStepper('skillBonus:'+n"));
+  assert.ok(app.includes('function effectiveAbilityMod(character,ability){return abilityMod(character?.abilities?.[ability]);}'));
+  assert.ok(app.includes('function calculatedSkillBonus(character,skill,ability,prof,trained,expert){return effectiveAbilityMod(character,ability)'));
   assert.ok(app.includes('10+perceptionBonus'));
-  assert.ok(app.includes('character.sheet.maxHitPoints=Math.max(1,oldMax+(nextValue-oldValue)*level)'));
-  assert.ok(app.includes("if(key==='Destreza')character.sheet.initiative=nextValue"));
-  assert.ok(app.includes('function effectiveAbilityMod'));
+  assert.ok(app.includes('data-ability-save'));
+  assert.ok(app.includes("sheetStat('Iniciativa',signed(dexterityModifier))"));
 });
 
 test('los cambios de valores conservan abierta la pestaña actual de la hoja', () => {
@@ -94,18 +97,13 @@ test('el emblema de clase ya no tiene el círculo ni el anillo de selección', (
 });
 
 
-test('las flechas actualizan la hoja en el sitio sin reconstruirla ni cambiar el scroll', () => {
-  const start = app.indexOf("const stepper=event.target.closest('[data-sheet-step]')");
-  const end = app.indexOf("const spellSlot=event.target.closest('[data-spell-slot]')", start);
-  assert.notEqual(start, -1);
-  assert.notEqual(end, -1);
-  const handler = app.slice(start, end);
-  assert.ok(handler.includes('CharacterStorageHTML.save(character)'));
-  assert.ok(handler.includes('data-step-value'));
-  assert.ok(handler.includes('data-sheet-derived'));
-  assert.ok(handler.includes('await publishHtmlCharacters()'));
-  assert.ok(!handler.includes('renderCharacterSheet()'));
+test('las habilidades y bonificadores derivados no se pueden editar de forma independiente', () => {
+  assert.ok(app.includes("sheetStepper('abilityMod:'+n")===false);
+  assert.ok(app.includes("sheetStepper('skillBonus:'+n")===false);
+  assert.ok(app.includes("if(key.startsWith('ability:')){const ability=key.slice(8);character.abilities[ability]=value"));
+  assert.ok(app.includes("character.sheet.initiative=effectiveAbilityMod(character,'Destreza')"));
+  assert.ok(app.includes('character.sheet.maxHitPoints=Math.max(1,previousMax+(nextConstitution-previousConstitution)*level)'));
+  assert.ok(app.includes('function calculatedSkillBonus(character,skill,ability,prof,trained,expert){return effectiveAbilityMod(character,ability)'));
+  assert.ok(app.includes('data-ability-modifier'));
   assert.ok(app.includes('data-ability-save'));
-  assert.ok(app.includes('data-sheet-derived="PG máximos"'));
-  assert.ok(app.includes('data-sheet-step="1" data-step-key='));
 });
