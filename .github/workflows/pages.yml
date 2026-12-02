@@ -34,6 +34,7 @@ jobs:
           node --check src/workspace/dice-log.js
           node --check src/workspace/grid-emphasis.js
           node --check src/workspace/scene-context-menu.js
+          npm test
       - name: Assemble static site
         run: |
           mkdir -p dist/src/tools-data dist/src/characters/data dist/src/workspace dist/assets dist/characters-html/data dist/characters/public/images
