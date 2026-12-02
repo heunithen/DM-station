@@ -17,45 +17,65 @@ test('el asistente sigue el orden del Manual del Jugador 2024', () => {
   assert.ok(app.includes("selectField('Alineamiento','alignment'"));
 });
 
-test('la validación humana requiere una especie confirmada', () => {
-  assert.match(app, /const validSpecies=speciesChosen&&SPECIES\.includes\(builder\.species\)/);
-  assert.match(app, /if\(validSpecies\)\{/);
-  assert.doesNotMatch(section('function validateBuilder()', 'function validFeatChoices'), /if\(!validClass\|\|!validBackground\|\|\(builderStep>=1&&!validSpecies\)\)/);
+test('la validación humana requiere una especie válida ya seleccionada', () => {
+  const validation = section('function validateBuilder()', 'function validFeatChoices');
+  assert.match(validation, /const validSpecies=speciesChosen&&SPECIES\\.includes\\(builder\\.species\\)/);
+  assert.match(validation, /if\\(validSpecies\\)\\{/);
+  assert.doesNotMatch(validation, /if\\(!validSpecies\\)\\s*return/);
 });
 
 test('la falta de especie no interrumpe la validación del trasfondo', () => {
   const validation = section('function validateBuilder()', 'function validFeatChoices');
-  assert.match(validation, /if\(!validSpecies\)errors\.push\('Confirma una especie válida/);
-  assert.match(validation, /if\(!Object\.hasOwn\(BACKGROUNDS,builder\.background\)\|\|!CLASSES\.includes\(builder\.className\)\)return/);
-  assert.doesNotMatch(validation, /if\(!validSpecies\)\s*return/);
+  assert.match(validation, /if\\(!validSpecies\\)errors\\.push/);
+  assert.match(validation, /if\\(!Object\\.hasOwn\\(BACKGROUNDS,builder\\.background\\)\\|\\|!CLASSES\\.includes\\(builder\\.className\\)\\)return/);
+  assert.doesNotMatch(validation, /if\\(!validSpecies\\)\\s*return/);
 });
 
-test('trasfondo, especie y clase solo se confirman al avanzar', () => {
-  assert.match(app, /data-choose-background[^\n]*backgroundPending=true/);
-  assert.match(app, /data-choose-species[^\n]*speciesPending=true/);
-  assert.match(app, /data-choose-class[^\n]*classPending=true/);
-  const next = section('function builderWizardNext()', 'function renderBuilder()');
-  assert.match(next, /if\(builderStep===1&&\(!classChosen/);
-  assert.match(next, /if\(builderStep===2&&!backgroundSetup\)/);
-  assert.match(next, /if\(builderStep===3&&!speciesSetup\)/);
+test('clase, especie y trasfondo se aplican al hacer clic, sin estado pendiente', () => {
+  assert.doesNotMatch(app, /classPending|speciesPending|backgroundPending|Pendiente: confirma con Siguiente/);
+  assert.match(app, /data-choose-class[^;]*chooseBuilderClass\\(CLASSES\\[classSlideIndex\\]\\)/);
+  assert.match(app, /data-choose-species[^;]*chooseBuilderSpecies\\(SPECIES\\[speciesSlideIndex\\]\\)/);
+  assert.match(app, /data-choose-background[^;]*chooseBuilderBackground\\(Object\\.keys\\(BACKGROUNDS\\)\\[backgroundSlideIndex\\]\\)/);
 });
 
-test('cambiar de trasfondo limpia las elecciones que dependen de él, pero volver al mismo no las borra', () => {
-  const background = section('function chooseBuilderBackground(value)', 'function builderWizardNext()');
-  assert.match(background, /const changed=builder\.background!==value;\s*if\(changed\)/);
-  assert.match(background, /builder\.backgroundToolChoice=/);
-  assert.match(background, /builder\.backgroundFeatChoices=\[\]/);
-  assert.match(background, /builder\.speciesSkill=''/);
-  assert.match(background, /builder\.classSkills=\[\]/);
-});
-
-test('cambiar de especie invalida las elecciones de clase dependientes', () => {
+test('al elegir especie o trasfondo aparecen inmediatamente sus opciones dependientes', () => {
   const species = section('function chooseBuilderSpecies(value)', 'function chooseBuilderClass(next)');
-  assert.match(species, /const changed=builder\.species!==value;\s*if\(changed\)/);
-  assert.match(species, /builder\.speciesSkill=''/);
-  assert.match(species, /builder\.speciesFeatChoices=\[\]/);
-  assert.match(species, /builder\.classSkills=\[\]/);
-  assert.match(species, /builder\.classToolsChoices=\[\]/);
+  assert.match(species, /builder\\.species=value;speciesChosen=true;speciesSetup=true/);
+  const background = section('function chooseBuilderBackground(value)', 'function builderWizardNext()');
+  assert.match(background, /builder\\.background=value;backgroundChosen=true;backgroundSetup=true/);
+  assert.match(app, /if\\(pick\\)pick\\.hidden=false;if\\(choices\\)choices\\.hidden=!backgroundSetup/);
+  assert.match(app, /if\\(pick\\)pick\\.hidden=false;if\\(choices\\)choices\\.hidden=!speciesSetup/);
+});
+
+test('Siguiente solo valida el paso actual y avanza', () => {
+  const next = section('function builderWizardNext()', 'function renderBuilder()');
+  assert.match(next, /validateBuilder\\(\\)\\.errors\\.filter/);
+  assert.doesNotMatch(next, /Pending|confirmar|preparada|classChosen=false|speciesChosen=false|backgroundChosen=false/);
+  assert.match(next, /builderStep=Math\\.min\\(11,builderStep\\+1\\)/);
+});
+
+test('cambiar de trasfondo limpia elecciones dependientes y conserva las de una selección idéntica', () => {
+  const background = section('function chooseBuilderBackground(value)', 'function builderWizardNext()');
+  assert.match(background, /const changed=builder\\.background!==value;\\s*if\\(changed\\)/);
+  assert.match(background, /builder\\.backgroundToolChoice=/);
+  assert.match(background, /builder\\.backgroundFeatChoices=\\[\\]/);
+  assert.match(background, /builder\\.classSkills=\\[\\]/);
+});
+
+test('cambiar de especie invalida las elecciones dependientes', () => {
+  const species = section('function chooseBuilderSpecies(value)', 'function chooseBuilderClass(next)');
+  assert.match(species, /const changed=builder\\.species!==value;\\s*if\\(changed\\)/);
+  assert.match(species, /builder\\.speciesFeatChoices=\\[\\]/);
+  assert.match(species, /builder\\.classSkills=\\[\\]/);
+  assert.match(species, /builder\\.classToolsChoices=\\[\\]/);
+});
+
+test('cambiar de clase actualiza la clase y limpia sus elecciones anteriores', () => {
+  const cls = section('function chooseBuilderClass(next)', 'function chooseBuilderBackground(value)');
+  assert.match(cls, /builder\\.className=next/);
+  assert.match(cls, /builder\\.classSkills=\\[\\]/);
+  assert.match(cls, /builder\\.classCantrips=\\[\\]/);
+  assert.match(cls, /classChosen=true/);
 });
 
 test('los errores de especie regresan al paso de especie y no al trasfondo', () => {
