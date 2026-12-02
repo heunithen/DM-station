@@ -25,11 +25,8 @@
     return 'scene-asset-' + (globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2));
   }
 
-  async function putDataUrl(dataUrl, name = 'Archivo') {
-    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) throw new Error('El archivo heredado no contiene una imagen Base64 válida.');
-    const response = await fetch(dataUrl);
-    if (!response.ok) throw new Error('No se pudo convertir el archivo heredado.');
-    const blob = await response.blob();
+  async function putBlob(blob, name = 'Archivo') {
+    if (!(blob instanceof Blob)) throw new Error('El archivo seleccionado no es válido.');
     const id = makeId();
     const db = await openDB();
     await new Promise((resolve, reject) => {
@@ -40,6 +37,13 @@
       tx.onabort = () => reject(tx.error || new Error('Se canceló el guardado del archivo.'));
     });
     return id;
+  }
+
+  async function putDataUrl(dataUrl, name = 'Archivo') {
+    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) throw new Error('El archivo heredado no contiene una imagen Base64 válida.');
+    const response = await fetch(dataUrl);
+    if (!response.ok) throw new Error('No se pudo convertir el archivo heredado.');
+    return putBlob(await response.blob(), name);
   }
 
   async function get(id) {
@@ -94,5 +98,5 @@
     return saved;
   }
 
-  window.DMSceneAssets = Object.freeze({ hydrateWorkspace, prepareWorkspace, get, getUrl, putDataUrl });
+  window.DMSceneAssets = Object.freeze({ hydrateWorkspace, prepareWorkspace, get, getUrl, putBlob, putDataUrl });
 })();
