@@ -4,6 +4,14 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { Blob } from 'node:buffer';
 
+function fakeWorkspaceCore() {
+  const modules = new Map();
+  return {
+    modules,
+    window: { DMWorkspaceCore: { registerModule(name, api) { modules.set(name, api); } } }
+  };
+}
+
 function fakeIndexedDB() {
   const records = new Map();
   const storeNames = new Set();
@@ -48,9 +56,9 @@ function fakeIndexedDB() {
 test('legacy Base64 attachments and scene images migrate to IndexedDB without Base64 in saved workspace', async () => {
   const source = await readFile(new URL('../src/workspace/scene-assets.js', import.meta.url), 'utf8');
   const indexedDB = fakeIndexedDB();
-  const window = {};
+  const core = fakeWorkspaceCore();
   const context = {
-    window, indexedDB, Blob, fetch, URL, Date, Math, Promise, Error,
+    window: core.window, indexedDB, Blob, fetch, URL, Date, Math, Promise, Error,
     globalThis: { crypto: null, navigator: {} }
   };
   vm.runInNewContext(source, context);
@@ -65,7 +73,9 @@ test('legacy Base64 attachments and scene images migrate to IndexedDB without Ba
     }]
   };
 
-  const saved = await window.DMSceneAssets.prepareWorkspace(workspace);
+  const assets = core.modules.get('assets');
+  assert.ok(assets, 'scene-assets must register its API with the workspace core');
+  const saved = await assets.prepareWorkspace(workspace);
   const scene = saved.scenes[0];
   const assets = [scene.files[0], ...scene.layers[0].items];
 
@@ -74,11 +84,11 @@ test('legacy Base64 attachments and scene images migrate to IndexedDB without Ba
     assert.equal('dataUrl' in asset, false);
     assert.equal('sourceDataUrl' in asset, false);
     assert.equal('assetUrl' in asset, false);
-    const stored = await window.DMSceneAssets.get(asset.assetId);
+    const stored = await assets.get(asset.assetId);
     assert.equal(stored.blob.size, 5);
   }
 
-  await window.DMSceneAssets.hydrateWorkspace(saved);
+  await assets.hydrateWorkspace(saved);
   for (const asset of [saved.scenes[0].files[0], ...saved.scenes[0].layers[0].items]) {
     assert.match(asset.assetUrl, /^blob:/);
   }
@@ -87,14 +97,16 @@ test('legacy Base64 attachments and scene images migrate to IndexedDB without Ba
 test('direct Blob imports are persisted without converting files to Base64', async () => {
   const source = await readFile(new URL('../src/workspace/scene-assets.js', import.meta.url), 'utf8');
   const indexedDB = fakeIndexedDB();
-  const window = {};
+  const core = fakeWorkspaceCore();
   vm.runInNewContext(source, {
-    window, indexedDB, Blob, fetch, URL, Date, Math, Promise, Error,
+    window: core.window, indexedDB, Blob, fetch, URL, Date, Math, Promise, Error,
     globalThis: { crypto: null, navigator: {} }
   });
   const blob = new Blob(['binary file'], { type: 'application/pdf' });
-  const id = await window.DMSceneAssets.putBlob(blob, 'manual.pdf');
-  const stored = await window.DMSceneAssets.get(id);
+  const assets = core.modules.get('assets');
+  assert.ok(assets, 'scene-assets must register its API with the workspace core');
+  const id = await assets.putBlob(blob, 'manual.pdf');
+  const stored = await assets.get(id);
   assert.equal(stored.name, 'manual.pdf');
   assert.equal(stored.type, 'application/pdf');
   assert.equal(stored.blob.size, blob.size);
