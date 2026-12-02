@@ -633,9 +633,29 @@ function normalizeBuilderSkillChoices() {
   if(!bg||!cls)return;
   const featSkills=[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(skill=>STANDARD_SKILLS.includes(skill));
   const speciesAllowed=builder.species==='Humano'?STANDARD_SKILLS:builder.species==='Elfo'?['Percepción','Perspicacia','Supervivencia']:[];
-  if(!speciesAllowed.includes(builder.speciesSkill)||bg.skills.includes(builder.speciesSkill)||featSkills.includes(builder.speciesSkill))builder.speciesSkill='';
+  const speciesBlocked=new Set([...bg.skills,...featSkills].filter(Boolean));
+  if(!speciesAllowed.includes(builder.speciesSkill)||speciesBlocked.has(builder.speciesSkill)){
+    builder.speciesSkill=speciesAllowed.find(skill=>!speciesBlocked.has(skill))||'';
+  }
   const blocked=new Set([...bg.skills,builder.speciesSkill,...featSkills].filter(Boolean));
-  builder.classSkills=[...new Set(builder.classSkills)].filter(skill=>cls.options.includes(skill)&&!blocked.has(skill)).slice(0,cls.count);
+  const kept=[...new Set(builder.classSkills)].filter(skill=>cls.options.includes(skill)&&!blocked.has(skill)).slice(0,cls.count);
+  // Si una dote o la especie concede una habilidad que ya estaba elegida para la clase,
+  // se sustituye por otra competencia de clase válida en vez de reducir el número elegido.
+  for(const skill of cls.options){
+    if(kept.length>=cls.count)break;
+    if(!blocked.has(skill)&&!kept.includes(skill))kept.push(skill);
+  }
+  builder.classSkills=kept;
+
+  const toolRule=CLASS_TOOL_RULES[builder.className]||{fixed:[],count:0,options:[]};
+  const backgroundTool=backgroundNeedsTool(builder.background)?builder.backgroundToolChoice:bg.tool;
+  const blockedTools=new Set([...(toolRule.fixed||[]),backgroundTool,...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>FEAT_GEAR_CHOICES.includes(x)));
+  const keptTools=[...new Set(builder.classToolsChoices)].filter(tool=>toolRule.options.includes(tool)&&!blockedTools.has(tool)).slice(0,toolRule.count);
+  for(const tool of toolRule.options){
+    if(keptTools.length>=toolRule.count)break;
+    if(!blockedTools.has(tool)&&!keptTools.includes(tool))keptTools.push(tool);
+  }
+  builder.classToolsChoices=keptTools;
 }
 function validateBuilder() {
   normalizeBuilderSkillChoices();
