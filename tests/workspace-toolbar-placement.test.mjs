@@ -26,3 +26,13 @@ test('workspace core binds edit modes to the main rail and does not create a flo
 
 
 test('workspace selection supports Ctrl multi-select and marquee with purple active state',()=>{const core=read('src/workspace/workspace-core.js');const styles=read('src/workspace/styles/07-final-overrides.css');assert.match(core,/e\.ctrlKey\|\|e\.metaKey/);assert.match(core,/workspace-selection-marquee/);assert.match(core,/selectedObjects\.add\(n\.dataset\.object\)/);assert.match(styles,/background:#493765!important/);assert.match(styles,/\.workspace-selection-marquee/);});
+
+test('Delete key removes selected scene objects without hijacking text editing',()=>{
+  const core=read('src/workspace/workspace-core.js');
+  assert.match(core,/e\.key!=='Delete'/);
+  assert.match(core,/deleteSelectedSceneObjects\(\)/);
+  assert.match(core,/selectedObjects\.size\?\[\.\.\.selectedObjects\]/);
+  assert.match(core,/selectedItem\?\[selectedItem\.layer\+'\:'\+selectedItem\.item\]/);
+  assert.match(core,/input,textarea,select,\[contenteditable="true"\]/);
+  assert.match(core,/selectedObjects\.clear\(\);selectedItem=null/);
+});
