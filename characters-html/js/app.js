@@ -37,7 +37,8 @@ let rolled = {};
 const DRAFT_KEY='dm-station-html-builder-draft-v1';
 try { const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); if(saved&&saved.version===1&&saved.data&&typeof saved.data==='object'){builder={...builder,...saved.data};rolled=saved.rolled&&typeof saved.rolled==='object'?saved.rolled:{};builderStep=Math.max(0,Math.min(11,Number(saved.step)||0));classSlideIndex=Math.max(0,Math.min(11,Number(saved.classSlide??Math.max(0,CLASSES.indexOf(builder.className)))));classChosen=saved.classChosen===undefined?builderStep>=2:Boolean(saved.classChosen);speciesSlideIndex=Math.max(0,Math.min(9,Number(saved.speciesSlide??Math.max(0,SPECIES.indexOf(builder.species)))));speciesSetup=saved.speciesSetup===undefined?builderStep>=3:Boolean(saved.speciesSetup);speciesChosen=saved.speciesChosen===undefined?builderStep>=3:Boolean(saved.speciesChosen);backgroundSlideIndex=Math.max(0,Math.min(15,Number(saved.backgroundSlide??Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background)))));backgroundSetup=saved.backgroundSetup===undefined?builderStep>=2:Boolean(saved.backgroundSetup);backgroundChosen=saved.backgroundChosen===undefined?builderStep>=2:Boolean(saved.backgroundChosen);} } catch {}
 let draftSaveTimer;
-function saveBuilderDraft(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,data:builder,rolled,step:builderStep,classSlide:classSlideIndex,classChosen,speciesSlide:speciesSlideIndex,speciesSetup,speciesChosen,backgroundSlide:backgroundSlideIndex,backgroundSetup,backgroundChosen}));}catch{}},250);}
+function persistBuilderDraftNow(){clearTimeout(draftSaveTimer);try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,data:builder,rolled,step:builderStep,classSlide:classSlideIndex,classChosen,speciesSlide:speciesSlideIndex,speciesSetup,speciesChosen,backgroundSlide:backgroundSlideIndex,backgroundSetup,backgroundChosen}));}catch{}}
+function saveBuilderDraft(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(persistBuilderDraftNow,250);}
 function normalizeEquipmentName(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();}
 function resolveStartingItem(rawName,selectedTools=[]){
  const raw=String(rawName||'').trim();
@@ -131,7 +132,7 @@ function startBuilder(){
  showView('builder');saveBuilderDraft();
 }
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>button.dataset.view==='builder'?startBuilder():showView(button.dataset.view)));
-document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>button.dataset.go==='builder'?startBuilder():showView(button.dataset.go)));
+document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.go==='builder'){startBuilder();return;}if(button.dataset.go==='library'&&document.querySelector('#builder')?.classList.contains('active'))persistBuilderDraftNow();showView(button.dataset.go);}));
 
 function options(values,selected) { return values.map(v=>'<option value="'+esc(v)+'" '+(v===selected?'selected':'')+'>'+esc(v)+'</option>').join(''); }
 function selectField(label,name,values,selected,empty='') {
