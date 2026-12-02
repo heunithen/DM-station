@@ -140,6 +140,7 @@ test('la CA se calcula en tiempo real según armadura equipada, escudo y Destrez
   assert.equal(calculateArmorClass(character, 11, 99, false), 14);
   assert.equal(calculateArmorClass(character, 12, 2, false), 14);
   assert.equal(calculateArmorClass(character, 18, 0, true), 20);
+  assert.equal(calculateArmorClass({ abilities: { Destreza: 8 } }, 18, 0, false), 18);
   assert.ok(app.includes('data-sheet-edit="equippedArmor"'));
   assert.ok(app.includes('data-sheet-edit="equippedShield"'));
   assert.ok(app.includes('data-sheet-derived="Clase de armadura"'));
