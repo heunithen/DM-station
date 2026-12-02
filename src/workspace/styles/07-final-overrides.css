@@ -53,15 +53,14 @@
 #sceneElements .token .token-ac-bubble{
  top:10px;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;
 }
-#sceneElements .token .token-temp-bubble{left:-11px;background:#203e59}
-#sceneElements .token .token-ac-bubble{right:-11px;background:#40345b}
+#sceneElements .token .token-temp-bubble{left:-30px;background:#203e59}
+#sceneElements .token .token-ac-bubble{right:-30px;background:#40345b}
 #sceneElements .token .token-name-input{
  position:absolute;z-index:4;top:82px;left:50%;transform:translateX(-50%);
  box-sizing:border-box;width:112px;height:22px;padding:2px 5px;border:1px solid #74618f;
  border-radius:5px;background:#191722ed;color:#fff;text-align:center;
  font:600 10px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:auto;
 }
-#sceneElements .token .token-hp-track{bottom:-7px;z-index:2}
 #sceneElements .token.token-used{filter:grayscale(1);opacity:.72}
 #sceneElements .object-locked{cursor:not-allowed!important}
 #sceneElements .scene-lock-badge{
