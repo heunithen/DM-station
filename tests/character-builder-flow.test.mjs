@@ -31,7 +31,7 @@ test('la falta de especie no interrumpe la validación del trasfondo', () => {
   assert.ok(!validation.includes('if(!validSpecies)return'));
 });
 
-test('clase, especie y trasfondo se aplican al hacer clic, sin estado pendiente', () => {
+test('la opción visible en cada carrusel se aplica al cambiar de opción y no requiere botón de confirmación', () => {
   assert.ok(!app.includes('classPending'));
   assert.ok(!app.includes('speciesPending'));
   assert.ok(!app.includes('backgroundPending'));
@@ -39,6 +39,12 @@ test('clase, especie y trasfondo se aplican al hacer clic, sin estado pendiente'
   assert.ok(app.includes("chooseBuilderClass(CLASSES[classSlideIndex])"));
   assert.ok(app.includes("chooseBuilderSpecies(SPECIES[speciesSlideIndex])"));
   assert.ok(app.includes("chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex])"));
+  assert.ok(!app.includes('data-choose-class'));
+  assert.ok(!app.includes('data-choose-species'));
+  assert.ok(!app.includes('data-choose-background'));
+  assert.ok(app.includes("classSlideIndex=(classSlideIndex+1)%CLASSES.length;chooseBuilderClass(CLASSES[classSlideIndex])"));
+  assert.ok(app.includes("speciesSlideIndex=(speciesSlideIndex+1)%SPECIES.length;chooseBuilderSpecies(SPECIES[speciesSlideIndex])"));
+  assert.ok(app.includes("backgroundSlideIndex=(backgroundSlideIndex+1)%Object.keys(BACKGROUNDS).length;chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex])"));
 });
 
 test('al elegir especie o trasfondo aparecen inmediatamente sus opciones dependientes', () => {
@@ -52,6 +58,9 @@ test('al elegir especie o trasfondo aparecen inmediatamente sus opciones dependi
 
 test('Siguiente solo valida el paso actual y avanza', () => {
   const next = section('function builderWizardNext()', 'function renderBuilder()');
+  assert.ok(next.includes('if(builderStep===1)chooseBuilderClass(CLASSES[classSlideIndex])'));
+  assert.ok(next.includes('if(builderStep===2)chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex])'));
+  assert.ok(next.includes('if(builderStep===3)chooseBuilderSpecies(SPECIES[speciesSlideIndex])'));
   assert.ok(next.includes('validateBuilder().errors.filter'));
   assert.ok(!next.includes('Pending'));
   assert.ok(!next.includes('confirmar'));
