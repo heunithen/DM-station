@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="./src/workspace/styles/06-dice-character.css">
 <link rel="stylesheet" href="./src/workspace/styles/07-final-overrides.css">
 <link rel="stylesheet" href="./src/workspace/styles/08-character-color-system.css">
-<link rel="stylesheet" href="./src/workspace/styles/09-journal.css">
+<link rel="stylesheet" href="./src/workspace/styles/09-journal.css">\n<link rel="stylesheet" href="./src/workspace/styles/10-scene-navigation.css">
 <script src="./src/workspace/character-color-system.js" defer></script>
 
 
@@ -38,7 +38,7 @@
   <div class="spacer"></div><button data-module="Ayuda" title="Ayuda">?</button>
  </nav>
  <section class="center">
-  <div class="workspacebar"><div class="scene-title"><span id="sceneIcon">◇</span><span id="sceneName">Escena inicial</span><small id="sceneType">· Exploración</small></div><div class="workspace-actions"><button id="zoomOut">−</button><button id="zoomLabel">100%</button><button id="zoomIn">＋</button><button id="fullscreen">⛶</button></div></div>
+  <div class="workspacebar"><div class="scene-navigation" role="group" aria-label="Navegación de escenas"><button type="button" id="previousScene" class="scene-nav-arrow" title="Escena anterior" aria-label="Escena anterior">‹</button><div class="scene-title"><span id="sceneName">Escena inicial</span><small id="sceneType">· Exploración</small></div><button type="button" id="nextScene" class="scene-nav-arrow" title="Escena siguiente" aria-label="Escena siguiente">›</button></div><div class="workspace-actions"><button id="zoomOut">−</button><button id="zoomLabel">100%</button><button id="zoomIn">＋</button><button id="fullscreen">⛶</button></div></div>
   <div class="stage-wrap"><div class="stage" id="stage" data-scene="Escena inicial">
    <div class="stage-world" id="stageWorld"><div class="stage-art" id="stageBackground" data-background="true"></div>
    </div><div id="sceneElements"></div>
@@ -54,7 +54,7 @@
  <iframe src="./characters/" title="Creador y fichas de personaje D&D 2024"></iframe>
 </section>
 <audio id="folderAudio" preload="none" loop></audio><div class="module hidden" id="module"><div class="module-head"><b id="moduleTitle">Herramienta</b><button class="iconbtn" id="closeModule">✕</button></div><div class="module-body" id="moduleBody"></div></div>
-<script src="./src/workspace/workspace-core.js"></script>
+<script src="./src/workspace/workspace-core.js"></script>\n<script src="./src/workspace/scene-navigation.js"></script>
 <script src="./src/workspace/workspace-properties.js?v=20261202-2"></script>
 <script src="./src/workspace/scene-assets.js"></script>
 <script src="./src/tools-data/encounter-rules.js"></script>
