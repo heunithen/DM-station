@@ -16,7 +16,8 @@ const sources = Object.fromEntries(
 const integrations = {
   dice: read('src/workspace/dice-log.js'),
   contextMenu: read('src/workspace/scene-context-menu.js'),
-  grid: read('src/workspace/grid-emphasis.js')
+  grid: read('src/workspace/grid-emphasis.js'),
+  encounterRules: read('src/tools-data/encounter-rules.js')
 };
 
 test('workspace scripts keep their implementation details inside local scopes', () => {
