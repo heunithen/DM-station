@@ -46,6 +46,10 @@ test('mover el selector aplica inmediatamente clase, especie y trasfondo sin bot
   assert.ok(app.includes("chooseBuilderClass(CLASSES[classSlideIndex]);message.textContent"));
   assert.ok(!app.includes('Seleccionar esta clase'));
   assert.ok(!app.includes('builder-class-select-action'));
+  assert.ok(!app.includes('Seleccionar esta especie'));
+  assert.ok(!app.includes('Seleccionar este trasfondo'));
+  assert.ok(!app.includes('builder-species-select-action'));
+  assert.ok(!app.includes('builder-background-select-action'));
   assert.ok(app.includes("querySelector('[data-species-next]')?.addEventListener('click',()=>{speciesSlideIndex="));
   assert.ok(app.includes("chooseBuilderSpecies(SPECIES[speciesSlideIndex]);message.textContent"));
   assert.ok(app.includes("querySelector('[data-background-next]')?.addEventListener('click',()=>{backgroundSlideIndex="));
