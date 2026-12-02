@@ -168,7 +168,7 @@ async function renderLibrary() {
         assign.addEventListener('click',async()=>{
           assign.disabled=true;
           try{
-            await CharacterStorageHTML.assignToCampaign(character.id,htmlCreatorSceneContext.campaignId,htmlCreatorSceneContext.sceneId);
+            await CharacterStorageHTML.assignToCampaign(character.id,htmlCreatorSceneContext.campaignId);
             await renderLibrary();
             await publishHtmlCharacters();
           }catch(error){assign.disabled=false;message.textContent='No se pudo asignar el personaje: '+error.message;}
@@ -839,7 +839,6 @@ form.addEventListener('submit',async event=>{
     skills:[...new Set([...bg.skills,...builder.classSkills,builder.speciesSkill,...featSkills].filter(Boolean))],
     skillExpertise:builder.classExpertise,
     campaignId:htmlCreatorSceneContext.campaignId,
-    sceneId:htmlCreatorSceneContext.sceneId,
     createdWith:'characters-html-builder-v1'
   };
   try { const hitDie=Number(record.sheet.hitDice.split('d')[1]||8);record.sheet.hitPoints=Math.max(1,hitDie+Math.floor((adjusted.Constitución-10)/2));record.sheet.maxHitPoints=record.sheet.hitPoints;const saved=await CharacterStorageHTML.save(record);activeCharacterId=saved.id;localStorage.removeItem(draftKeyForCampaign(htmlCreatorSceneContext.campaignId));await publishHtmlCharacters();message.classList.remove('error');message.textContent='Personaje creado. Se ha generado su hoja editable.';await renderLibrary();showView('sheet'); }
