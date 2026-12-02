@@ -100,9 +100,8 @@ function getSelectedStartingEquipment(){
 }
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function readCharacters() { return CharacterStorageHTML.list(); }
-async function openCharacterSheet(id) {
+function openCharacterSheet(id) {
   activeCharacterId=id;
-  await renderCharacterSheet();
   showView('sheet');
 }
 async function renderLibrary() {
