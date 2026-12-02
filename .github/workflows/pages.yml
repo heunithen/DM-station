@@ -54,6 +54,8 @@ jobs:
           cp -R characters-html dist/characters-html
           mkdir -p dist/characters-html/data dist/characters-html/assets
           cp characters/src/*.json dist/characters-html/data/
+          mkdir -p dist/characters/public/images
+          cp -R characters/public/images/character-creation dist/characters/public/images/
           cp -R characters/public/images/character-creation dist/characters-html/assets/
       - name: Verify workspace data and 3D assets
         run: |
