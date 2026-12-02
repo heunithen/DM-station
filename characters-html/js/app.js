@@ -509,18 +509,7 @@ const SPECIES_TRAITS = {
     'Orco':'Los orcos son humanoides poderosos y resistentes, capaces de seguir en pie cuando otros caerían. Una vez por descanso largo, cuando sus puntos de golpe llegan a cero sin que eso los mate inmediatamente, pueden recuperar un punto de golpe y continuar luchando. También pueden realizar la acción de Correr como acción adicional; al hacerlo, obtienen puntos de golpe temporales. Pueden recurrir a esta descarga de adrenalina un número de veces igual a su bonificador por competencia y poseen visión en la oscuridad de hasta 36 metros.',
     'Tiefling':'Los tieflings son humanoides marcados por un legado infernal que les concede poderes sobrenaturales. Elige un legado abisal, ctónico o infernal: cada uno proporciona resistencia a un tipo de daño y un truco distinto. Al alcanzar los niveles 3 y 5 aprenden conjuros adicionales relacionados con ese legado, que siempre tienen preparados y pueden lanzar gratuitamente una vez por descanso largo. También conocen Taumaturgia y pueden lanzarla usando la misma aptitud mágica elegida para su legado. Poseen visión en la oscuridad.'
   };
-  const BUILDER_SPECIES_FEATURE_SUMMARY = {
-    'Aasimar':'Resistencia al daño necrótico y radiante, visión en la oscuridad, curación mediante el contacto y una transformación celestial que puede otorgar vuelo o liberar energía luminosa o necrótica.',
-    'Dracónido':'Tu ancestro dracónico determina tu resistencia elemental y tu arma de aliento. A partir del nivel 5 puedes manifestar alas espectrales para volar temporalmente.',
-    'Enano':'Tu resistencia aumenta tus puntos de golpe máximos con cada nivel. Además, resistes el veneno, tienes visión en la oscuridad y puedes percibir vibraciones a través de la piedra.',
-    'Elfo':'Tus sentidos agudos y tu herencia feérica te ayudan a percibir peligros y resistir el encantamiento. No necesitas dormir y tu linaje —alto elfo, drow o elfo del bosque— determina tus dones mágicos.',
-    'Gnomo':'Tu astucia te protege frente a efectos que ponen a prueba la mente y la voluntad. Tu linaje —gnomo de las rocas o de los bosques— define tus trucos, magia e ingenios especiales.',
-    'Goliat':'Tu herencia gigante te concede una capacidad sobrenatural vinculada a un linaje elemental, además de una constitución poderosa. Puedes crecer temporalmente y aprovechar la fuerza de los gigantes.',
-    'Mediano':'La fortuna te permite repetir los resultados de 1 en pruebas con d20. Tu agilidad te ayuda a moverte entre criaturas más grandes, esconderte tras ellas y resistir el miedo.',
-    'Humano':'Tu versatilidad se expresa en una competencia adicional a tu elección y una dote de origen extra. También recuperas Inspiración heroica al terminar un descanso largo.',
-    'Orco':'Tu resistencia te permite aferrarte a la vida cuando un golpe debería derribarte. También puedes acelerar el paso como acción adicional, ganar puntos de golpe temporales y ver en la oscuridad.',
-    'Tiefling':'Tu legado infernal determina una resistencia y parte de tu magia. Aprendes conjuros adicionales a medida que avanzas de nivel, además de conocer Taumaturgia y ver en la oscuridad.'
-  };
+
 
 const SPECIES_FEATURE_SUMMARY = {
     'Aasimar':'Resistencia al daño necrótico y radiante, visión en la oscuridad, curación mediante el contacto y una transformación celestial que puede otorgar vuelo o liberar energía luminosa o necrótica.',
