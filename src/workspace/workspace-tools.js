@@ -209,9 +209,37 @@ function formatMonsterStatBlock(raw,monsterName=''){
     const list=monsters.filter(x=>(!q||normalize([x.monster.name,x.group,x.monster.description,x.type].join(' ')).includes(q))&&(!cr||x.cr===cr)&&(!group||x.group===group)&&(!size||x.size===size)&&(!type||x.type===type));
     filteredMonsters=list;$('#bestiaryCount').textContent=list.length+' de '+monsters.length+' criaturas';
     $('#bestiaryResults').innerHTML=list.slice(0,160).map((x,i)=>'<details class="bestiary-entry"><summary><span><b>'+esc(x.monster.name)+'</b><small>'+esc(x.size+' '+x.type)+' · VD '+esc(x.cr||'—')+' · '+x.xp.toLocaleString('es-CL')+' PX · CA '+(x.ac||'—')+' · PG '+(x.hp||'—')+'</small></span><span class="bestiary-actions"><button class="module-btn bestiary-token" data-bestiary-token="'+i+'" type="button">Crear token</button><button class="module-btn bestiary-statblock" data-bestiary-statblock="'+i+'" type="button">Crear statblock</button></span></summary><div class="bestiary-description">'+(x.monster.description?'<p>'+esc(x.monster.description)+'</p>':'')+formatMonsterStatBlock(x.monster.statBlock||'No stat block available.',x.monster.name)+'</div></details>').join('')||'<p>No hay criaturas que coincidan con esos filtros.</p>';
-    $('#bestiaryResults').querySelectorAll('[data-bestiary-token]').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const item=filteredMonsters[+b.dataset.bestiaryToken];if(!item)return;const v=toolsCore.getScene().viewport||{x:2000,y:1500};toolsCore.addSceneItem('Tokens',{type:'token',name:item.monster.name,hp:item.hp,maxHp:item.hp,ac:item.ac,foe:true,x:Math.round((v.x+(Math.random()-.5)*300)/50)*50,y:Math.round((v.y+(Math.random()-.5)*250)/50)*50});toolsCore.notify(item.monster.name+' añadido a la escena.')});
    };
-   $('#bestiaryResults').addEventListener('click',ev=>{const b=ev.target.closest('[data-bestiary-statblock]');if(!b)return;ev.preventDefault();ev.stopPropagation();const x=filteredMonsters[+b.dataset.bestiaryStatblock];if(!x)return;const v=toolsCore.getScene().viewport||{x:2000,y:1500};toolsCore.addSceneItem('Fichas',{type:'statblock',name:x.monster.name,cr:x.cr,x:Math.round(v.x/50)*50,y:Math.round(v.y/50)*50,statBlock:x.monster.statBlock||x.monster.description||''});toolsCore.notify('Statblock de '+x.monster.name+' añadido a la escena.')});
+   // Delegación única: los resultados se reconstruyen al cambiar filtros y los
+   // manejadores directos de los botones desaparecían al reemplazar innerHTML.
+   $('#bestiaryResults').addEventListener('click',ev=>{
+    const tokenButton=ev.target.closest('[data-bestiary-token]');
+    const statblockButton=ev.target.closest('[data-bestiary-statblock]');
+    const button=tokenButton||statblockButton;
+    if(!button)return;
+    ev.preventDefault();ev.stopPropagation();
+    const index=Number(button.dataset.bestiaryToken??button.dataset.bestiaryStatblock);
+    const entry=filteredMonsters[index];
+    if(!entry)return;
+    try{
+     const view=toolsCore.getScene()?.viewport||{x:2000,y:1500};
+     const isToken=!!tokenButton;
+     const layerKind=isToken?'Tokens':'Fichas';
+     const item=isToken
+      ?{type:'token',name:entry.monster.name,hp:entry.hp,maxHp:entry.hp,ac:entry.ac,foe:true,x:Math.round((view.x+(Math.random()-.5)*300)/50)*50,y:Math.round((view.y+(Math.random()-.5)*250)/50)*50}
+      :{type:'statblock',name:entry.monster.name,cr:entry.cr,x:Math.round(view.x/50)*50,y:Math.round(view.y/50)*50,statBlock:entry.monster.statBlock||entry.monster.description||''};
+     toolsCore.addSceneItem(layerKind,item);
+     const target=toolsCore.getScene();
+     const layerIndex=target.layers.findIndex(layer=>layer.kind===layerKind);
+     const itemIndex=target.layers[layerIndex]?.items.indexOf(item)??-1;
+     const rendered=document.querySelector('#sceneElements [data-object="'+layerIndex+':'+itemIndex+'"]');
+     if(!rendered)throw new Error('El elemento se guardó, pero no se dibujó en el lienzo. Revisa la consola para ver el error de renderizado.');
+     toolsCore.notify((isToken?'Token':'Statblock')+' de '+entry.monster.name+' añadido a la escena.');
+    }catch(error){
+     console.error('DM Station: no se pudo colocar el elemento del bestiario',error);
+     toolsCore.notify('No se pudo colocar el elemento: '+(error?.message||'error desconocido'));
+    }
+   });
    ids.forEach(id=>$('#'+id).addEventListener(id==='bestiarySearch'?'input':'change',renderBestiary));
    renderBestiary();
   }catch(error){
