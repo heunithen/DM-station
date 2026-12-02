@@ -92,3 +92,20 @@ test('el emblema de clase ya no tiene el círculo ni el anillo de selección', (
   assert.ok(!emblem.includes('border-radius:50%'));
   assert.ok(!emblem.includes('radial-gradient'));
 });
+
+
+test('las flechas actualizan la hoja en el sitio sin reconstruirla ni cambiar el scroll', () => {
+  const start = app.indexOf("const stepper=event.target.closest('[data-sheet-step]')");
+  const end = app.indexOf("const spellSlot=event.target.closest('[data-spell-slot]')", start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const handler = app.slice(start, end);
+  assert.ok(handler.includes('CharacterStorageHTML.save(character)'));
+  assert.ok(handler.includes('data-step-value'));
+  assert.ok(handler.includes('data-sheet-derived'));
+  assert.ok(handler.includes('await publishHtmlCharacters()'));
+  assert.ok(!handler.includes('renderCharacterSheet()'));
+  assert.ok(app.includes('data-ability-save'));
+  assert.ok(app.includes('data-sheet-derived="PG máximos"'));
+  assert.ok(app.includes('data-sheet-step="1" data-step-key='));
+});
