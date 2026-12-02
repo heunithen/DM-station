@@ -993,12 +993,13 @@ async function persistCharacterSheetEdits(){
   const rows=await readCharacters();const character=rows.find(x=>String(x.id)===String(activeCharacterId));if(!character)throw new Error('No se encontró el personaje.');
   character.sheet=character.sheet||{};character.abilities=character.abilities||{};const previousConstitution=effectiveAbilityMod(character,'Constitución');
   root.querySelectorAll('[data-sheet-edit]').forEach(input=>{
-   const key=input.dataset.sheetEdit,value=Number(input.value);if(!Number.isFinite(value))return;
+   const key=input.dataset.sheetEdit;
+   if(key==='equippedArmor'){character.sheet.equippedArmor=input.value;return;}
+   if(key==='equippedShield'){character.sheet.equippedShield=Boolean(input.checked);return;}
+   const value=Number(input.value);if(!Number.isFinite(value))return;
    if(key.startsWith('ability:')){const ability=key.slice(8);character.abilities[ability]=value;if(character.sheet.manualAbilityModifiers)delete character.sheet.manualAbilityModifiers[ability];}
    else if(key==='hitDiceCount'){const die=Number(String(character.sheet.hitDice||'1d8').split('d')[1]||8);character.sheet.hitDice=Math.max(1,Math.min(20,Math.floor(value)))+'d'+die;}
    else if(['proficiencyBonus','speed','hitPoints','maxHitPoints'].includes(key))character.sheet[key]=value;
-   else if(key==='equippedArmor')character.sheet.equippedArmor=input.value;
-   else if(key==='equippedShield')character.sheet.equippedShield=Boolean(input.checked);
   });
   const nextConstitution=effectiveAbilityMod(character,'Constitución');
   if(nextConstitution!==previousConstitution){const level=Math.max(1,Number(character.level)||1);const previousMax=Number(character.sheet.maxHitPoints)>0?Number(character.sheet.maxHitPoints):calculateMaxHitPoints(character,previousConstitution);character.sheet.maxHitPoints=Math.max(1,previousMax+(nextConstitution-previousConstitution)*level);const hpInput=root.querySelector('[data-sheet-edit="maxHitPoints"]');if(hpInput)hpInput.value=character.sheet.maxHitPoints;}
