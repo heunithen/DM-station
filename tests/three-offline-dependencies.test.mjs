@@ -18,6 +18,9 @@ test('Three.js import map resolves to local vendor modules', () => {
   assert.match(html, /"three":"\.\/assets\/vendor\/three\/build\/three\.module\.js"/);
   assert.match(html, /"three\/addons\/":"\.\/assets\/vendor\/three\/examples\/jsm\//);
   assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/three/);
+  assert.match(calibration, /"three":"\.\/assets\/vendor\/three\/build\/three\.module\.js"/);
+  assert.match(calibration, /"three\/addons\/":"\.\/assets\/vendor\/three\/examples\/jsm\//);
+  assert.doesNotMatch(calibration, /cdn\.jsdelivr\.net\/npm\/three/);
 });
 
 test('all Three.js runtime modules are stored in the repository', () => {
