@@ -53,6 +53,23 @@ jobs:
           test -s dist/sw.js
           test -s dist/pwa.js
           ! grep -q '__BUILD_VERSION__' dist/sw.js
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from 'node:fs';
+          import { resolve } from 'node:path';
+          const root = resolve('dist');
+          const worker = readFileSync('dist/sw.js', 'utf8');
+          const urls = [...worker.matchAll(/'(./[^']+)'/g)].map(match => decodeURIComponent(match[1]));
+          for (const url of urls) {
+            const target = resolve(root, url.slice(2));
+            if (target !== root && !target.startsWith(root + '/')) throw new Error('Invalid PWA cache path: ' + url);
+            if (!existsSync(target)) throw new Error('PWA precache resource missing from deployment: ' + url);
+          }
+          const manifest = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'));
+          for (const icon of manifest.icons || []) {
+            if (!existsSync(resolve(root, icon.src.replace(/^\.\//, '')))) throw new Error('PWA icon missing: ' + icon.src);
+          }
+          console.log('PWA precache: ' + urls.length + ' resources verified');
+          NODE
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
