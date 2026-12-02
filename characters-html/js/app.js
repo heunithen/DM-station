@@ -275,7 +275,7 @@ function renderBuilderNavigation(){
  const nav=document.createElement('div');nav.className='builder-wizard';
  nav.innerHTML='<div class="builder-wizard-meta"><strong>Paso '+(builderStep+1)+' de 12</strong><span>'+BUILDER_STEPS[builderStep]+'</span></div><div class="builder-wizard-track">'+BUILDER_STEPS.map((name,i)=>'<button type="button" data-step="'+i+'" '+(i>builderStep?'disabled':'')+' class="'+(i===builderStep?'current':i<builderStep?'done':'')+'"><b>'+(i+1)+'</b><small>'+name+'</small></button>').join('')+'</div>';
  builderContent.prepend(nav);
- nav.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{const target=Number(button.dataset.step);if(target<=builderStep){if(target===1){classSlideIndex=Math.max(0,CLASSES.indexOf(builder.className));}if(target===2){backgroundSetup=false;backgroundSlideIndex=Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background));}if(target===3){speciesSetup=false;speciesSlideIndex=Math.max(0,SPECIES.indexOf(builder.species));}builderStep=target;renderBuilder();saveBuilderDraft();}}));
+ nav.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{const target=Number(button.dataset.step);if(target<=builderStep){if(target===1)classSlideIndex=Math.max(0,CLASSES.indexOf(builder.className));if(target===2)backgroundSlideIndex=Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background));if(target===3)speciesSlideIndex=Math.max(0,SPECIES.indexOf(builder.species));builderStep=target;renderBuilder();saveBuilderDraft();}}));
 }
 function setBuilderStepVisibility(){
  const g=builderStepSections();
