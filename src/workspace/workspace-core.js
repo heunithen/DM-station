@@ -99,6 +99,37 @@ function showCreateCampaignDialog(){
 $('#createCampaign').onclick=showCreateCampaignDialog;
 
 function scene(){return state.scenes[state.activeScene]}
+function ensureToolLayers(target=scene()){
+ if(!target)return null;
+ target.layers=Array.isArray(target.layers)?target.layers:[];
+ target.layers.forEach(layer=>{if(layer.kind==='Mapa'||layer.kind==='Fondo')layer.kind='Maps';if(layer.kind==='General')layer.kind='Tokens'});
+ const find=(kind)=>target.layers.find(layer=>layer.kind===kind);
+ if(!find("Tokens"))target.layers.push({name:"Tokens y criaturas",visible:true,kind:"Tokens",items:[]});
+ if(!find("Fichas"))target.layers.push({name:"Fichas y estadísticas",visible:true,kind:"Fichas",items:[]});
+ if(!find("Conjuros"))target.layers.push({name:"Cartas de conjuros",visible:true,kind:"Conjuros",items:[]});
+ if(!find("Reglas"))target.layers.push({name:"Reglas",visible:true,kind:"Reglas",items:[]});
+ if(!find("Notas"))target.layers.push({name:"Notas y marcadores",visible:true,kind:"Notas",items:[]});
+ if(!find("Maps"))target.layers.push({name:"Mapas y fondos",visible:true,kind:"Maps",items:[]});
+ const destinations={token:'Tokens','character-card':'Fichas',statblock:'Fichas','spell-card':'Conjuros','rule-card':'Reglas',note:'Notas',map:'Maps',image:'Maps'};
+ const layersByKind=new Map(target.layers.map(layer=>[layer.kind,layer]));
+ for(const source of target.layers){
+  const keep=[];
+  for(const item of source.items||[]){
+   const kind=destinations[item?.type];
+   const destination=kind&&layersByKind.get(kind);
+   if(destination&&destination!==source)destination.items.push(item);
+   else keep.push(item);
+  }
+  source.items=keep;
+ }
+ return target.layers;
+}
+function ensureSceneLayer(kind){
+ const target=scene();ensureToolLayers(target);
+ const layer=target?.layers?.find(item=>item.kind===kind);
+ if(layer)layer.visible=true;
+ return layer||null;
+}
 
 function renderFolderTree(){
  const q=($('#elementSearch')?.value||'').toLowerCase();
@@ -143,6 +174,7 @@ function render(){
  ensureFolders(state);
  syncCharacterSceneContext();
  const s=scene();
+ ensureToolLayers(s);
  s?.layers?.forEach(l=>{if(String(l.name||'').trim().toLowerCase()==='fondo'){l.name='Maps';l.kind='Maps'}});
  if(!state.activeFolderId||!state.folders.some(f=>f.id===state.activeFolderId))state.activeFolderId=s?.folderId||state.folders[0]?.id;
  $('#sceneCount').textContent=state.scenes.length+' escenas';
@@ -189,7 +221,7 @@ function buildMapGridSvg(width,height,cfg={}){const w=Math.max(1,Number(width)||
 function renderSceneGridOverlays(){const s=scene();document.querySelectorAll('#sceneElements [data-object]').forEach(el=>{const [li,ii]=el.dataset.object.split(':').map(Number),item=s.layers[li]?.items[ii];let layer=el.querySelector(':scope > .object-grid-overlay');if(item?.type!=='map'){layer?.remove();return}if(!layer){layer=document.createElement('div');layer.className='object-grid-overlay';el.appendChild(layer)}layer.innerHTML=item.gridSvg||buildMapGridSvg(item.imageWidth||1000,item.imageHeight||1000,item.gridSettings||{});});}
 function refreshSceneCanvas(){render();requestAnimationFrame(()=>render())}
 function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function createScene(){let name=prompt('Nombre de la nueva escena');if(!name?.trim())return;const f=folder();const id='scene-'+Date.now();const layers=[{name:'Tokens y criaturas',visible:true,kind:'Tokens',items:[]},{name:'Notas y marcadores',visible:true,kind:'Notas',items:[]},{name:'Maps',visible:true,kind:'Maps',items:[]}];state.scenes.push({id,folderId:f?.id,name:name.trim(),type:'Narrativa',icon:'◇',kicker:'NUEVA ESCENA',subtitle:'',layers});if(f){f.sceneIds=f.sceneIds||[];f.sceneIds.push(id)}state.activeScene=state.scenes.length-1;state.activeFolderId=f?.id;selectedLayer=0;selectedItem=null;selectedObjects.clear();render();persist()}
+function createScene(){let name=prompt('Nombre de la nueva escena');if(!name?.trim())return;const f=folder();const id='scene-'+Date.now();const layers=JSON.parse(JSON.stringify([{"name":"Tokens y criaturas","kind":"Tokens"},{"name":"Fichas y estadísticas","kind":"Fichas"},{"name":"Cartas de conjuros","kind":"Conjuros"},{"name":"Reglas","kind":"Reglas"},{"name":"Notas y marcadores","kind":"Notas"},{"name":"Mapas y fondos","kind":"Maps"}])).map(layer=>({...layer,visible:true,items:[]}));state.scenes.push({id,folderId:f?.id,name:name.trim(),type:'Narrativa',icon:'◇',kicker:'NUEVA ESCENA',subtitle:'',layers});if(f){f.sceneIds=f.sceneIds||[];f.sceneIds.push(id)}state.activeScene=state.scenes.length-1;state.activeFolderId=f?.id;selectedLayer=0;selectedItem=null;selectedObjects.clear();render();persist()}
 function createFolder(){let name=prompt('Nombre de la carpeta');if(!name?.trim())return;const id='folder-'+Date.now();state.folders.push({id,name:name.trim(),sceneIds:[],musicUrl:''});state.activeFolderId=id;render();persist()}
 $('#addScene').onclick=createScene;$('#addFolder').onclick=createFolder;$('#elementSearch').oninput=renderFolderTree;$('#openFiles').onclick=()=>DMWorkspaceCore.call('panels','openModule','Archivos');
 function shiftLayer(d){let a=scene().layers,b=selectedLayer+d;if(b<0||b>=a.length)return;[a[selectedLayer],a[b]]=[a[b],a[selectedLayer]];selectedLayer=b;render();persist()}
@@ -335,7 +367,7 @@ document.querySelectorAll('[data-canvas]').forEach(b=>b.onclick=()=>{let l=scene
 // Explicit boundary for the next workspace-module extraction steps.
 const DMWorkspaceCore = window.DMWorkspaceCore = Object.freeze({
  registerModule:registerWorkspaceModule, call:callWorkspaceModule, notify:message=>{const fn=workspaceModules.get('panels')?.toast;if(typeof fn==='function')return fn(message);console.warn('DM Station:',message);},
- getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getFolder:folder,
+ getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getFolder:folder, ensureSceneLayer, ensureToolLayers,
  getSelectedLayer:()=>selectedLayer, setSelectedLayer:value=>{selectedLayer=Number(value)||0},
  getSelectedItem:()=>selectedItem, setSelectedItem:value=>{selectedItem=value}, getWorkspaceTool,
  render, persist, refreshSceneCanvas, renderFolderTree, renderCampaigns, syncCharacterSceneContext, shiftLayer, buildMapGridSvg, activateObjectScaleMode
