@@ -9,6 +9,7 @@ const list = document.querySelector('#character-list');
 const form = document.querySelector('#character-form');
 const message = document.querySelector('#form-message');
 let activeCharacterId=null;
+let htmlCreatorSceneContext={campaignId:null,sceneId:null};
 const builderContent = document.querySelector('#builder-content');
 const freshBuilder = () => ({
   name:'', player:'', portrait:'', age:'', height:'', appearance:'', personality:'', ideals:'', bonds:'', flaws:'', species:'', speciesChoice:'', speciesSize:'', speciesMagicAbility:'', speciesSkill:'', speciesExtraFeat:'Habilidoso',
@@ -36,10 +37,39 @@ let nameGender='Hombre';
 let builder = freshBuilder();
 loadCatalog('items').then(rows=>{equipmentCatalog=rows;equipmentCatalogStatus='Catálogo de equipo disponible.';renderBuilder();}).catch(error=>{equipmentCatalogStatus='No se pudo cargar el catálogo de equipo: '+error.message;});
 let rolled = {};
-const DRAFT_KEY='dm-station-html-builder-draft-v2';
-try { const saved=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); if(saved&&saved.version===1&&saved.data&&typeof saved.data==='object'){builder={...builder,...saved.data};rolled=saved.rolled&&typeof saved.rolled==='object'?saved.rolled:{};builderStep=(()=>{const oldStep=Math.max(0,Math.min(11,Number(saved.step)||0));return oldStep===1?1:oldStep===2?3:oldStep===3?2:oldStep;})();classSlideIndex=Math.max(0,Math.min(11,Number(saved.classSlide??Math.max(0,CLASSES.indexOf(builder.className)))));classChosen=saved.classChosen===undefined?builderStep>=3:Boolean(saved.classChosen);speciesSlideIndex=Math.max(0,Math.min(9,Number(saved.speciesSlide??Math.max(0,SPECIES.indexOf(builder.species)))));speciesSetup=saved.speciesSetup===undefined?builderStep>=2:Boolean(saved.speciesSetup);speciesChosen=saved.speciesChosen===undefined?builderStep>=2:Boolean(saved.speciesChosen);backgroundSlideIndex=Math.max(0,Math.min(15,Number(saved.backgroundSlide??Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background)))));backgroundSetup=saved.backgroundSetup===undefined?builderStep>=1:Boolean(saved.backgroundSetup);backgroundChosen=saved.backgroundChosen===undefined?builderStep>=1:Boolean(saved.backgroundChosen);} } catch {}
+const DRAFT_KEY_BASE='dm-station-html-builder-draft-v2';
+const draftKeyForCampaign=campaignId=>campaignId?DRAFT_KEY_BASE+':'+encodeURIComponent(campaignId):DRAFT_KEY_BASE;
+let draftLoadedForCampaignId=null;
+function restoreBuilderDraft(campaignId){
+  builder=freshBuilder();rolled={};
+  builderStep=0;classSlideIndex=0;classChosen=false;speciesSlideIndex=0;speciesSetup=false;speciesChosen=false;
+  backgroundSlideIndex=14;backgroundSetup=false;backgroundChosen=false;portraitGalleryOpen=false;nameGender='Hombre';
+  try{
+    const saved=JSON.parse(localStorage.getItem(draftKeyForCampaign(campaignId))||'null');
+    if(saved&&saved.version===1&&saved.data&&typeof saved.data==='object'){
+      builder={...builder,...saved.data};
+      rolled=saved.rolled&&typeof saved.rolled==='object'?saved.rolled:{};
+      builderStep=(()=>{const oldStep=Math.max(0,Math.min(11,Number(saved.step)||0));return oldStep===1?1:oldStep===2?3:oldStep===3?2:oldStep;})();
+      classSlideIndex=Math.max(0,Math.min(11,Number(saved.classSlide??Math.max(0,CLASSES.indexOf(builder.className)))));
+      classChosen=saved.classChosen===undefined?builderStep>=3:Boolean(saved.classChosen);
+      speciesSlideIndex=Math.max(0,Math.min(9,Number(saved.speciesSlide??Math.max(0,SPECIES.indexOf(builder.species)))));
+      speciesSetup=saved.speciesSetup===undefined?builderStep>=2:Boolean(saved.speciesSetup);
+      speciesChosen=saved.speciesChosen===undefined?builderStep>=2:Boolean(saved.speciesChosen);
+      backgroundSlideIndex=Math.max(0,Math.min(15,Number(saved.backgroundSlide??Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background)))));
+      backgroundSetup=saved.backgroundSetup===undefined?builderStep>=1:Boolean(saved.backgroundSetup);
+      backgroundChosen=saved.backgroundChosen===undefined?builderStep>=1:Boolean(saved.backgroundChosen);
+    }
+  }catch{}
+  draftLoadedForCampaignId=campaignId??null;
+}
+restoreBuilderDraft(htmlCreatorSceneContext.campaignId);
 let draftSaveTimer;
-function persistBuilderDraftNow(){clearTimeout(draftSaveTimer);try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,data:builder,rolled,step:builderStep,classSlide:classSlideIndex,classChosen,speciesSlide:speciesSlideIndex,speciesSetup,speciesChosen,backgroundSlide:backgroundSlideIndex,backgroundSetup,backgroundChosen}));}catch{}}
+function persistBuilderDraftNow(){
+  clearTimeout(draftSaveTimer);
+  try{
+    localStorage.setItem(draftKeyForCampaign(htmlCreatorSceneContext.campaignId),JSON.stringify({version:1,data:builder,rolled,step:builderStep,classSlide:classSlideIndex,classChosen,speciesSlide:speciesSlideIndex,speciesSetup,speciesChosen,backgroundSlide:backgroundSlideIndex,backgroundSetup,backgroundChosen}));
+  }catch{}
+}
 function saveBuilderDraft(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(persistBuilderDraftNow,250);}
 function normalizeEquipmentName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
 function resolveStartingItem(rawName,selectedTools=[]){
@@ -99,7 +129,9 @@ function getSelectedStartingEquipment(){
  return {items:[...bg.items.map(x=>({...x,source:'Trasfondo'})),...cl.items.map(x=>({...x,source:'Clase'}))],currencyGold:bg.currencyGold+cl.currencyGold,unresolved:[...bg.items,...cl.items].filter(x=>!x.resolved)};
 }
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-async function readCharacters() { return CharacterStorageHTML.list(); }
+async function readCharacters(options={}) {
+  return CharacterStorageHTML.list({campaignId:htmlCreatorSceneContext.campaignId,...options});
+}
 function openCharacterSheet(id) {
   activeCharacterId=id;
   showView('sheet');
@@ -107,23 +139,67 @@ function openCharacterSheet(id) {
 async function renderLibrary() {
   list.replaceChildren();
   try {
-    const characters = await readCharacters();
-    if (!characters.length) {
-      const empty=document.createElement('div');empty.className='empty-state';empty.textContent='Todavía no hay personajes de prueba. Crea uno para comprobar el guardado local.';list.append(empty);return;
+    const characters = await readCharacters({includeUnassigned:Boolean(htmlCreatorSceneContext.campaignId)});
+    const campaignCharacters = htmlCreatorSceneContext.campaignId
+      ? characters.filter(character => character.campaignId === htmlCreatorSceneContext.campaignId)
+      : characters.filter(character => character.campaignId == null);
+    const unassignedCharacters = htmlCreatorSceneContext.campaignId
+      ? characters.filter(character => character.campaignId == null)
+      : [];
+
+    if (!campaignCharacters.length && !unassignedCharacters.length) {
+      const empty=document.createElement('div');
+      empty.className='empty-state';
+      empty.textContent=htmlCreatorSceneContext.campaignId?'Esta campaña todavía no tiene personajes. Crea uno para añadirlo a su biblioteca.':'Abre el creador desde una campaña de DM Station para acceder a su biblioteca. Los personajes antiguos sin campaña se muestran aquí.';
+      list.append(empty);
+      return;
     }
-    for (const character of characters) {
+
+    const appendCard = (character, unassigned = false) => {
       const card=document.createElement('article');card.className='character-card';
       const title=document.createElement('h3');title.textContent=character.name;
       if(character.portrait){const portrait=document.createElement('img');portrait.className='library-portrait';portrait.src=character.portrait;portrait.alt='Retrato de '+character.name;card.append(portrait);}
       const details=document.createElement('p');details.textContent=[character.species||'Especie pendiente',character.characterClass||'Clase pendiente','Nivel '+character.level].join(' · ');
       const concept=document.createElement('p');concept.textContent=character.concept||'Sin concepto registrado.';
       const actions=document.createElement('div');actions.className='card-actions';
-      const open=document.createElement('button');open.type='button';open.className='primary';open.textContent='Abrir hoja';open.addEventListener('click',()=>openCharacterSheet(character.id));
+
+      if(unassigned){
+        const assign=document.createElement('button');assign.type='button';assign.className='primary';assign.textContent='Asignar a esta campaña';
+        assign.addEventListener('click',async()=>{
+          assign.disabled=true;
+          try{
+            await CharacterStorageHTML.assignToCampaign(character.id,htmlCreatorSceneContext.campaignId);
+            await renderLibrary();
+            await publishHtmlCharacters();
+          }catch(error){assign.disabled=false;message.textContent='No se pudo asignar el personaje: '+error.message;}
+        });
+        actions.append(assign);
+      }else{
+        const open=document.createElement('button');open.type='button';open.className='primary';open.textContent='Abrir hoja';open.addEventListener('click',()=>openCharacterSheet(character.id));
+        actions.append(open);
+      }
+
       const remove=document.createElement('button');remove.type='button';remove.className='delete-button';remove.textContent='Eliminar personaje';
-      remove.addEventListener('click',async()=>{if(!confirm('¿Eliminar este personaje experimental?'))return;await CharacterStorageHTML.remove(character.id);await renderLibrary();await publishHtmlCharacters();});
-      actions.append(open,remove);card.append(title,details,concept,actions);list.append(card);
+      remove.addEventListener('click',async()=>{
+        if(!confirm('¿Eliminar a '+(character.name||'este personaje')+'?'))return;
+        await CharacterStorageHTML.remove(character.id);
+        await renderLibrary();
+        await publishHtmlCharacters();
+      });
+      actions.append(remove);
+      card.append(title,details,concept,actions);list.append(card);
+    };
+
+    campaignCharacters.forEach(character=>appendCard(character,false));
+    if(unassignedCharacters.length){
+      const heading=document.createElement('h2');heading.className='library-section-heading';heading.textContent='Personajes sin campaña';
+      const note=document.createElement('p');note.className='library-section-note';note.textContent='Son personajes guardados antes de separar las bibliotecas. Asígnalos aquí si pertenecen a esta campaña; seguirán sin asignar hasta que elijas una.';
+      list.append(heading,note);
+      unassignedCharacters.forEach(character=>appendCard(character,true));
     }
-  } catch(error) { const box=document.createElement('div');box.className='empty-state';box.textContent='Error al abrir la biblioteca: '+error.message;list.replaceChildren(box); }
+  } catch(error) {
+    const box=document.createElement('div');box.className='empty-state';box.textContent='Error al abrir la biblioteca: '+error.message;list.replaceChildren(box);
+  }
 }
 function showView(name) {
   for(const view of views) document.querySelector('#'+view).classList.toggle('active',view===name);
@@ -133,9 +209,9 @@ function showView(name) {
 }
 function startBuilder(){
  if(document.querySelector('#builder')?.classList.contains('active')){renderBuilder();return;}
- let hasDraft=false;try{hasDraft=Boolean(localStorage.getItem(DRAFT_KEY));}catch{}
+ let hasDraft=false;try{hasDraft=Boolean(localStorage.getItem(draftKeyForCampaign(htmlCreatorSceneContext.campaignId)));}catch{}
  if(hasDraft&&confirm('Hay un borrador de creación guardado en este dispositivo. ¿Quieres continuar donde lo dejaste?')){showView('builder');return;}
- if(hasDraft)try{localStorage.removeItem(DRAFT_KEY);}catch{}
+ if(hasDraft)try{localStorage.removeItem(draftKeyForCampaign(htmlCreatorSceneContext.campaignId));}catch{}
  builder=freshBuilder();builderStep=0;classSlideIndex=0;classChosen=false;speciesSlideIndex=7;speciesSetup=false;speciesChosen=false;backgroundSlideIndex=14;backgroundSetup=false;backgroundChosen=false;portraitGalleryOpen=false;nameGender='Hombre';rolled={};
  showView('builder');saveBuilderDraft();
 }
@@ -762,9 +838,10 @@ form.addEventListener('submit',async event=>{
     abilities:adjusted,baseAbilities:{...builder.abilities},abilityIncreases:{mode:builder.increaseMode,choices:builder.increaseMode==='two'?[builder.increaseA,builder.increaseB]:[builder.increaseA,builder.increaseB,builder.increaseC]},
     skills:[...new Set([...bg.skills,...builder.classSkills,builder.speciesSkill,...featSkills].filter(Boolean))],
     skillExpertise:builder.classExpertise,
+    campaignId:htmlCreatorSceneContext.campaignId,
     createdWith:'characters-html-builder-v1'
   };
-  try { const hitDie=Number(record.sheet.hitDice.split('d')[1]||8);record.sheet.hitPoints=Math.max(1,hitDie+Math.floor((adjusted.Constitución-10)/2));record.sheet.maxHitPoints=record.sheet.hitPoints;const saved=await CharacterStorageHTML.save(record);activeCharacterId=saved.id;localStorage.removeItem(DRAFT_KEY);await publishHtmlCharacters();message.classList.remove('error');message.textContent='Personaje creado. Se ha generado su hoja editable.';await renderLibrary();showView('sheet'); }
+  try { const hitDie=Number(record.sheet.hitDice.split('d')[1]||8);record.sheet.hitPoints=Math.max(1,hitDie+Math.floor((adjusted.Constitución-10)/2));record.sheet.maxHitPoints=record.sheet.hitPoints;const saved=await CharacterStorageHTML.save(record);activeCharacterId=saved.id;localStorage.removeItem(draftKeyForCampaign(htmlCreatorSceneContext.campaignId));await publishHtmlCharacters();message.classList.remove('error');message.textContent='Personaje creado. Se ha generado su hoja editable.';await renderLibrary();showView('sheet'); }
   catch(error){message.textContent='No se pudo guardar: '+error.message;}
 });
 function signed(n){return (Number(n)>=0?'+':'')+Number(n);}
@@ -842,7 +919,6 @@ document.querySelector('#character-sheet-content')?.addEventListener('click',asy
 });
 document.querySelector('#back-to-library')?.addEventListener('click',()=>showView('library'));
 
-let htmlCreatorSceneContext={campaignId:null,sceneId:null};
 async function publishHtmlCharacters(){
  try{
   const rows=await readCharacters();
@@ -861,9 +937,25 @@ window.addEventListener('message',async event=>{
  if(event.origin!==window.location.origin||event.source!==window.parent)return;
  const data=event.data||{};
  if(data.type==='dm-station:request-characters')await publishHtmlCharacters();
- if(data.type==='dm-station:scene-context')htmlCreatorSceneContext={campaignId:data.campaignId||null,sceneId:data.sceneId||null};
+ if(data.type==='dm-station:scene-context'){
+  const nextContext={campaignId:data.campaignId||null,sceneId:data.sceneId||null};
+  const changed=nextContext.campaignId!==htmlCreatorSceneContext.campaignId;
+  if(changed){
+   if(draftLoadedForCampaignId===htmlCreatorSceneContext.campaignId)persistBuilderDraftNow();
+   htmlCreatorSceneContext=nextContext;
+   restoreBuilderDraft(htmlCreatorSceneContext.campaignId);
+   if(document.querySelector('#builder')?.classList.contains('active'))renderBuilder();
+   if(activeCharacterId){
+    const visible=await readCharacters();
+    if(!visible.some(character=>String(character.id)===String(activeCharacterId))){activeCharacterId=null;showView('library');}
+   }
+  }else htmlCreatorSceneContext=nextContext;
+  await renderLibrary();
+  await publishHtmlCharacters();
+ }
  if(data.type==='dm-station:open-character'&&data.id){
-  const rows=await readCharacters();if(rows.some(x=>String(x.id)===String(data.id))){activeCharacterId=data.id;showView('sheet');}
+  const rows=await readCharacters();
+  if(rows.some(x=>String(x.id)===String(data.id))){activeCharacterId=data.id;showView('sheet');}
  }
 });
 
