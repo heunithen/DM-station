@@ -1,6 +1,6 @@
 const CACHE_VERSION = 'dm-station-shell-v1';
 const SHELL_CACHE = CACHE_VERSION;
-const RUNTIME_CACHE = 'dm-station-runtime-v1';
+const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
 const PRECACHE_URLS = [
   './',
