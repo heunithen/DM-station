@@ -20,7 +20,7 @@ function openModule(name){
 function renderSceneFiles(){
  const box=$('#sceneFileList');if(!box)return;const files=panelsCore.getScene().files||[];
  box.innerHTML=files.length?files.map((f,i)=>'<div class="module-row"><span>▧ '+esc(f.name)+'<small>'+(f.type||'Archivo')+' · '+Math.max(1,Math.round((f.size||0)/1024))+' KB</small></span><span class="file-actions">'+(f.type&&f.type.startsWith('image/')?'<button class="module-btn" data-place-file="'+i+'">Colocar</button>':'')+'<button class="module-btn" data-download-file="'+i+'">Abrir</button><button class="module-btn" data-rename-file="'+i+'">Renombrar</button><button class="module-btn" data-delete-file="'+i+'">⌫</button></span></div>').join(''):'<p>No hay archivos asociados a esta escena.</p>';
- box.querySelectorAll('[data-place-file]').forEach(b=>b.onclick=()=>{const f=files[+b.dataset.placeFile],l=panelsCore.getScene().layers[panelsCore.getSelectedLayer()]||panelsCore.getScene().layers[0];l.items.push({type:'image',name:f.name,assetId:f.assetId,assetUrl:f.assetUrl,dataUrl:f.dataUrl,x:2000,y:1500,width:1000});l.visible=true;panelsCore.render();panelsCore.persist();toast('Imagen añadida a la escena.')});
+ box.querySelectorAll('[data-place-file]').forEach(b=>b.onclick=()=>{const f=files[+b.dataset.placeFile],l=panelsCore.ensureSceneLayer('Maps');l.items.push({type:'image',name:f.name,assetId:f.assetId,assetUrl:f.assetUrl,dataUrl:f.dataUrl,x:2000,y:1500,width:1000});l.visible=true;panelsCore.render();panelsCore.persist();toast('Imagen añadida a la escena.')});
  box.querySelectorAll('[data-download-file]').forEach(b=>b.onclick=()=>{const f=files[+b.dataset.downloadFile],a=document.createElement('a');a.href=f.assetUrl||f.dataUrl;a.download=f.name;a.target='_blank';a.click()});
  box.querySelectorAll('[data-rename-file]').forEach(b=>b.onclick=()=>{const f=files[+b.dataset.renameFile],n=prompt('Nuevo nombre',f.name);if(n&&n.trim()){f.name=n.trim();renderSceneFiles();panelsCore.persist()}});
  box.querySelectorAll('[data-delete-file]').forEach(b=>b.onclick=()=>{if(confirm('¿Eliminar este archivo de la escena?')){files.splice(+b.dataset.deleteFile,1);renderSceneFiles();panelsCore.persist()}});
@@ -170,11 +170,11 @@ function renderSceneCharacterList(characters){
 }
 function placeCharacterInScene(id,mode){
  const ch=sceneCharacters.find(x=>String(x.id)===String(id));if(!ch)return;
- const layer=panelsCore.getScene().layers.find(x=>x.kind==='Tokens')||panelsCore.getScene().layers[panelsCore.getSelectedLayer()]||panelsCore.getScene().layers[0];
+ const layer=panelsCore.ensureSceneLayer(mode==='token'?'Tokens':'Fichas');
  const v=panelsCore.getScene().viewport||{x:2000,y:1500};layer.items.push({...(mode==='card'?JSON.parse(JSON.stringify(ch)):{}),type:mode==='token'?'token':'character-card',characterId:ch.id,name:ch.name,portrait:ch.portrait||'',className:ch.className||'',level:ch.level||1,hp:Number(ch.hp)||0,maxHp:Number(ch.maxHp)||0,tempHp:Number(ch.tempHp)||0,ac:Number(ch.ac)||0,foe:false,x:Math.round((v.x+(Math.random()-.5)*400)/50)*50,y:Math.round((v.y+(Math.random()-.5)*300)/50)*50});
  layer.visible=true;panelsCore.render();panelsCore.persist();toast((mode==='token'?'Token':'Mini ficha')+' de '+ch.name+' añadido a la escena.');
 }
-function addTokenFromModule(name){let l=panelsCore.getScene().layers.find(x=>x.kind==='Tokens')||panelsCore.getScene().layers[0];l.items.push({type:'token',name,foe:true,x:2000,y:1500});panelsCore.render();panelsCore.persist();toast(name+' añadido a la escena.')}
+function addTokenFromModule(name){let l=panelsCore.ensureSceneLayer('Tokens');l.items.push({type:'token',name,foe:true,x:2000,y:1500});panelsCore.render();panelsCore.persist();toast(name+' añadido a la escena.')}
 function filterModule(q){document.querySelectorAll('#moduleResults .module-row').forEach(r=>r.classList.toggle('hidden',!r.textContent.toLowerCase().includes(q.toLowerCase())))}
 function roll(d){let max=Number(d.slice(1));let n=Math.floor(Math.random()*max)+1;$('#rollResult').textContent=n+' ('+d+')'}
 function toast(msg){let e=document.createElement('div');e.className='toast';e.textContent=msg;document.body.append(e);setTimeout(()=>e.remove(),2200)}
