@@ -27,21 +27,35 @@ function check(label,key,value){
  return '<label class="properties-check"><input data-property="'+key+'" type="checkbox" '+(value?'checked':'')+'> '+label+'</label>';
 }
 function section(title,body){return '<section class="properties-section"><h4>'+title+'</h4>'+body+'</section>';}
-function renderToolOptions(){
+function renderToolOptions(selected,item){
  const tool=core.getWorkspaceTool?.()||'select';
  const data={
-  select:['Selección','Selecciona elementos en la escena y arrástralos para moverlos. Usa Ctrl o ⌘ para seleccionar varios.'],
-  scale:['Escalar','Selecciona un elemento y arrastra hacia arriba para aumentar su tamaño o hacia abajo para reducirlo.'],
-  delete:['Eliminar','Selecciona un elemento para eliminarlo. Los elementos bloqueados no se pueden borrar.'],
-  lock:['Bloquear','Haz clic en un elemento para bloquearlo o desbloquearlo y evitar movimientos accidentales.']
+  select:['Selección','Selecciona un elemento en la escena o desde la lista Elementos para editar sus propiedades.'],
+  scale:['Escalar','Ajusta el tamaño del elemento seleccionado. También puedes usar la herramienta Escalar y arrastrar sobre el objeto.'],
+  delete:['Eliminar','Elimina el elemento seleccionado de la escena. Esta acción no se puede deshacer.'],
+  lock:['Bloquear','Bloquea el elemento seleccionado para evitar que se mueva o desbloquéalo para volver a editarlo.']
  }[tool]||['Herramienta','No hay opciones adicionales para esta herramienta.'];
- return '<div class="properties-heading"><span class="properties-type-icon">⚙</span><div><strong>'+data[0]+'</strong><small>Opciones de herramienta</small></div></div><div class="properties-empty">'+data[1]+'</div>';
+ let controls='';
+ if(tool==='scale'&&item){
+  controls=section('Tamaño',field('Escala (%)','toolScale',Math.round(number(item.scale,1)*100),'number','min="10" max="1000" step="5"')+'<p class="properties-hint">100 % corresponde al tamaño original.</p><div class="properties-actions"><button type="button" data-property-action="apply-scale">Aplicar tamaño</button></div>');
+ }else if(tool==='delete'&&item){
+  controls=section('Elemento seleccionado','<p class="properties-hint">'+esc(item.name||'Elemento')+'</p><div class="properties-actions"><button type="button" class="danger" data-property-action="delete">Eliminar elemento</button></div>');
+ }else if(tool==='lock'&&item){
+  controls=section('Elemento seleccionado','<p class="properties-hint">'+esc(item.name||'Elemento')+'</p><div class="properties-actions"><button type="button" data-property-action="toggle-lock">'+(item.locked?'Desbloquear elemento':'Bloquear elemento')+'</button></div>');
+ }else if(tool==='select'&&item){
+  controls=section('Selección','<p class="properties-hint">'+esc(item.name||'Elemento')+' está seleccionado. Cambia a la herramienta Mover para editar sus propiedades.</p>');
+ }else if(tool!=='select'&&!item){
+  controls='<div class="properties-empty">Selecciona un elemento de la escena para utilizar esta herramienta.</div>';
+ }
+ return '<div class="properties-heading"><span class="properties-type-icon">⚙</span><div><strong>'+data[0]+'</strong><small>Opciones de herramienta</small></div></div><div class="properties-empty">'+data[1]+'</div>'+controls;
 }
 function render(){
  const box=$('#propertiesContent');if(!box||activeTab!=='properties')return;
  const selected=core.getSelectedItem?.(),scene=core.getScene?.();
  const item=selected&&scene?.layers?.[selected.layer]?.items?.[selected.item];
- if(!item){box.innerHTML=renderToolOptions();return;}
+ const tool=core.getWorkspaceTool?.()||'select';
+ if(tool!=='select'){box.innerHTML=renderToolOptions(selected,item);return;}
+ if(!item){box.innerHTML=renderToolOptions(selected,item);return;}
  const type=item.type||'elemento';
  const labels={token:'Token',note:'Nota',map:'Mapa',image:'Imagen', 'character-card':'Mini ficha','spell-card':'Tarjeta de conjuro','rule-card':'Tarjeta de regla',statblock:'Bloque de estadísticas'};
  const icons={token:'♙',note:'▤',map:'▦',image:'▧','character-card':'▣','spell-card':'✧','rule-card':'▤',statblock:'♜'};
@@ -102,10 +116,16 @@ $('#propertiesContent')?.addEventListener('click',e=>{
  }else if(button.dataset.propertyAction==='delete'){
   if(item.locked){core.notify('Desbloquea el elemento antes de eliminarlo.');return;}
   scene.layers[selected.layer].items.splice(selected.item,1);core.setSelectedItem(null);
- }
+ }else if(button.dataset.propertyAction==='toggle-lock'){
+  item.locked=!item.locked;
+ }else if(button.dataset.propertyAction==='apply-scale'){
+  const input=$('[data-property="toolScale"]'),scale=Math.max(.1,Math.min(10,number(input?.value,100)/100));
+  item.scale=scale;
+ }else return;
  core.render();core.persist();
 });
 document.addEventListener('pointerup',()=>{if(activeTab==='properties')render();});
+window.addEventListener('dm-workspace-tool-change',()=>{if(activeTab==='properties')render();});
 core.registerModule('properties',{render});
 setTab('elements');
 })();
