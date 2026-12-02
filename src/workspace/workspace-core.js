@@ -274,7 +274,7 @@ const stageBackground=$('#stageBackground');stageBackground.addEventListener('po
 $('.right').addEventListener('contextmenu',e=>{const folderRow=e.target.closest('[data-folder-open]'),sceneRow=e.target.closest('[data-scene-index]'),itemRow=e.target.closest('[data-tree-item]');if(!folderRow&&!sceneRow&&!itemRow)return;e.preventDefault();const m=$('#sceneContextMenu');if(!m)return;contextMenuObject=null;if(folderRow){contextMenuPanelTarget={type:'folder',id:folderRow.dataset.folderOpen};const f=state.folders.find(x=>x.id===contextMenuPanelTarget.id);m.innerHTML='<div class="menu-caption">Carpeta: '+esc(f?.name||'')+'</div><button data-scene-action="delete">Eliminar carpeta y sus escenas</button>';}else if(sceneRow){contextMenuPanelTarget={type:'scene',index:Number(sceneRow.dataset.sceneIndex)};const sc=state.scenes[contextMenuPanelTarget.index];m.innerHTML='<div class="menu-caption">Escena: '+esc(sc?.name||'')+'</div><button data-scene-action="delete">Eliminar escena</button>';}else{contextMenuPanelTarget=null;contextMenuObject=itemRow.dataset.treeItem;contextMenuWorld=scene().viewport||{x:2000,y:1500};const [li,ii]=contextMenuObject.split(':').map(Number),item=scene().layers[li]?.items[ii];if(!item)return;m.innerHTML='<div class="menu-caption">'+esc(item.name||'Elemento')+'</div><button data-scene-action="delete">Eliminar</button><button data-scene-action="copy">Copiar este objeto</button>'+(item.type==='map'?'<button data-scene-action="edit-map">Editar mapa y cuadrícula</button>':'')+(item.characterId?'<button data-scene-action="open-character">Abrir ficha completa</button><button data-scene-action="toggle-view">Cambiar presentación</button><button data-scene-action="character-trait-note">Colocar rasgo en la escena</button>':'');}m.style.display='block';m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,e.clientX))+'px';m.style.top=Math.max(6,Math.min(innerHeight-m.offsetHeight-6,e.clientY))+'px'});
 sceneMenu.addEventListener('click',e=>{const b=e.target.closest('[data-scene-action]');if(b&&!b.disabled)DMWorkspaceCore.call('scene','handleSceneContextAction',b.dataset.sceneAction)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sceneContextMenu'))DMWorkspaceCore.call('scene','closeSceneContextMenu')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneContextMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')DMWorkspaceCore.call('scene','closeSceneContextMenu')});
 let cameraDrag=null;
 $('#stage').addEventListener('pointerdown',e=>{
  if(e.button===1){
@@ -303,6 +303,6 @@ const DMWorkspaceCore = window.DMWorkspaceCore = Object.freeze({
  getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getFolder:folder, getCampaignId:()=>activeCampaignId,
  getSelectedLayer:()=>selectedLayer, setSelectedLayer:value=>{selectedLayer=Number(value)||0},
  getSelectedItem:()=>selectedItem, setSelectedItem:value=>{selectedItem=value},
- render, persist, refreshSceneCanvas, renderFolderTree, renderCampaigns, syncCharacterSceneContext, shiftLayer, escapeHTML:esc
+ render, persist, refreshSceneCanvas, renderFolderTree, renderCampaigns, syncCharacterSceneContext, shiftLayer, buildMapGridSvg, escapeHTML:esc
 });
 })();
