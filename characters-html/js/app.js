@@ -291,7 +291,7 @@ function builderWizardNext(){
   if(builderStep===1&&!speciesSetup){const selected=SPECIES[speciesSlideIndex];if(!speciesChosen||builder.species!==selected)chooseBuilderSpecies(selected);speciesChosen=true;speciesSetup=true;if(!builder.name.trim())generateLocalCharacterName();renderBuilder();saveBuilderDraft();return;}
   if(builderStep===2&&!backgroundSetup){const selected=Object.keys(BACKGROUNDS)[backgroundSlideIndex];if(!backgroundChosen||builder.background!==selected)chooseBuilderBackground(selected);backgroundChosen=true;backgroundSetup=true;renderBuilder();saveBuilderDraft();return;}
  if(builderStep<11){
-  const stepErrors=validateBuilder().errors.filter(error=>builderStepForError(error)===builderStep);
+  const stepErrors=validateBuilder().errors.filter(error=>builderStepForError(error)<=builderStep);
   if(stepErrors.length){message.textContent=stepErrors.join(' ');message.classList.add('error');return;}
  }
  if(builderStep===11){
