@@ -6,3 +6,7 @@
 .dm-color-system-enabled .scene-statblock .monster-statblock-section.dm-color-traits{color:var(--dm-color-traits)!important}
 .dm-color-system-enabled .scene-statblock .monster-statblock-line .dm-stat-label{font-weight:800}
 .dm-color-system-enabled .module-body .spell-entry summary b{color:var(--dm-color-spells)!important}
+
+.dm-color-system-enabled .rule-card:has(.category-rasgos-de-clase) .rule-name,.dm-color-system-enabled .rule-card:has(.category-rasgos-de-subclase) .rule-name{color:var(--dm-color-traits)!important}
+.dm-color-system-enabled .monster-statblock-line .dm-color-weapons{font-weight:800}
+.dm-color-system-enabled .character-summary-card .summary-attacks h4{color:var(--dm-color-weapons)!important}
