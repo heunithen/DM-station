@@ -295,7 +295,7 @@ document.querySelectorAll('[data-canvas]').forEach(b=>b.onclick=()=>{let l=scene
 
 // Explicit boundary for the next workspace-module extraction steps.
 window.DMWorkspaceCore = Object.freeze({
- getState:()=>state, getScene:scene, getCampaignId:()=>activeCampaignId,
+ getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getCampaignId:()=>activeCampaignId,
  getSelectedLayer:()=>selectedLayer, setSelectedLayer:value=>{selectedLayer=Number(value)||0},
  getSelectedItem:()=>selectedItem, setSelectedItem:value=>{selectedItem=value},
  render, persist, refreshSceneCanvas
