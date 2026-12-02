@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const root = new URL('../', import.meta.url);
+const read = path => readFileSync(new URL(path, root), 'utf8');
+const moduleFiles = {
+  core: 'src/workspace/workspace-core.js',
+  tools: 'src/workspace/workspace-tools.js',
+  scene: 'src/workspace/workspace-scene.js',
+  panels: 'src/workspace/workspace-panels.js'
+};
+const sources = Object.fromEntries(
+  Object.entries(moduleFiles).map(([name, path]) => [name, read(path)])
+);
+
+test('workspace scripts keep their implementation details inside local scopes', () => {
+  for (const [name, source] of Object.entries(sources)) {
+    assert.match(source, /^\(function\(\)\s*\{/);
+    assert.match(source.trimEnd(), /\}\)\(\);$/);
+    assert.ok(source.includes('const $=s=>document.querySelector(s)'), name + ' must own its DOM query helper');
+  }
+});
+
+test('cross-module service calls resolve to registered methods', () => {
+  const registered = {};
+  for (const source of Object.values(sources)) {
+    for (const match of source.matchAll(/registerModule\('([^']+)',\{([\s\S]*?)\}\);/g)) {
+      const methods = [...match[2].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*(?=:|,|$)/g)].map(item => item[1]);
+      registered[match[1]] = new Set(methods);
+    }
+  }
+
+  for (const [file, source] of Object.entries(sources)) {
+    for (const match of source.matchAll(/(?:DMWorkspaceCore|sceneCore|panelsCore|toolsCore)\.call\('([^']+)','([^']+)'/g)) {
+      assert.ok(
+        registered[match[1]]?.has(match[2]),
+        file + ' calls missing service ' + match[1] + '.' + match[2]
+      );
+    }
+  }
+});
+
+test('workspace modules do not call functions owned by another module directly', () => {
+  const declarations = {};
+  for (const [name, source] of Object.entries(sources)) {
+    declarations[name] = new Set(
+      [...source.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:const|let|var)\s+([A-Za-z_$][\w$]*)/gm)]
+        .map(match => match[1] || match[2])
+    );
+  }
+
+  for (const [owner, names] of Object.entries(declarations)) {
+    for (const functionName of names) {
+      for (const [consumer, source] of Object.entries(sources)) {
+        if (consumer === owner || declarations[consumer].has(functionName)) continue;
+        const directCall = new RegExp('(?<![\\w$.])' + functionName + '\\s*\\(');
+        assert.doesNotMatch(
+          source,
+          directCall,
+          consumer + ' must not call ' + owner + '.' + functionName + ' directly'
+        );
+      }
+    }
+  }
+});
+
+test('index loads the core before modules that register services', () => {
+  const html = read('index.html');
+  const order = [
+    'src/workspace/workspace-core.js',
+    'src/workspace/workspace-tools.js',
+    'src/workspace/workspace-scene.js',
+    'src/workspace/workspace-panels.js'
+  ].map(path => html.indexOf(path));
+  assert.ok(order.every(index => index >= 0));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+});
