@@ -23,3 +23,6 @@ test('workspace core binds edit modes to the main rail and does not create a flo
   assert.match(core, /querySelector\('\.rail-edit-tools'\)/);
   assert.doesNotMatch(core, /appendChild\(workspaceToolbar\)/);
 });
+
+
+test('workspace selection supports Ctrl multi-select and marquee with purple active state',()=>{const core=read('src/workspace/workspace-core.js');const styles=read('src/workspace/styles/07-final-overrides.css');assert.match(core,/e\.ctrlKey\|\|e\.metaKey/);assert.match(core,/workspace-selection-marquee/);assert.match(core,/selectedObjects\.add\(n\.dataset\.object\)/);assert.match(styles,/background:#493765!important/);assert.match(styles,/\.workspace-selection-marquee/);});
