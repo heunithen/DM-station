@@ -122,8 +122,16 @@ function showView(name) {
   document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
   if(name==='builder') renderBuilder();
 }
-document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
-document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.go)));
+function startBuilder(){
+ if(document.querySelector('#builder')?.classList.contains('active')){renderBuilder();return;}
+ const hasDraft=Boolean(localStorage.getItem(DRAFT_KEY));
+ if(hasDraft&&confirm('Hay un borrador de creación guardado en este dispositivo. ¿Quieres continuar donde lo dejaste?')){showView('builder');return;}
+ if(hasDraft)localStorage.removeItem(DRAFT_KEY);
+ builder=freshBuilder();builderStep=0;classSlideIndex=0;classChosen=false;speciesSlideIndex=7;speciesSetup=false;speciesChosen=false;backgroundSlideIndex=14;backgroundSetup=false;backgroundChosen=false;portraitGalleryOpen=false;nameGender='Hombre';rolled={};
+ showView('builder');saveBuilderDraft();
+}
+document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>button.dataset.view==='builder'?startBuilder():showView(button.dataset.view)));
+document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>button.dataset.go==='builder'?startBuilder():showView(button.dataset.go)));
 
 function options(values,selected) { return values.map(v=>'<option value="'+esc(v)+'" '+(v===selected?'selected':'')+'>'+esc(v)+'</option>').join(''); }
 function selectField(label,name,values,selected,empty='') {
