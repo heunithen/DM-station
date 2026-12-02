@@ -75,3 +75,5 @@ const modules={
 'Ayuda':()=>'<p>DM Station es un espacio de trabajo local para el DM.</p><div class="module-row">Campaña → Carpetas → Escenas</div><div class="module-row">Las carpetas agrupan escenas relacionadas y pueden tener una música asociada.</div><div class="module-row">Los cambios de esta maqueta se guardan en el almacenamiento local del navegador.</div>',
 'Ajustes':()=>'<p>Preferencias generales de la aplicación.</p><div class="module-row">Almacenamiento<small>Local en este navegador</small></div><div class="module-row">Modo de trabajo<small>DM individual · D&D</small></div>'
 };
+
+window.DMWorkspaceScene = Object.freeze({ getClipboard:()=>sceneClipboard });
