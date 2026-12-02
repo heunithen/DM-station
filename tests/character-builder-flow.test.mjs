@@ -41,6 +41,15 @@ test('clase, especie y trasfondo se aplican al hacer clic, sin estado pendiente'
   assert.ok(app.includes("chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex])"));
 });
 
+test('mover el selector aplica inmediatamente clase, especie y trasfondo sin botón de confirmación', () => {
+  assert.ok(app.includes("data-class-prev')?.addEventListener('click',()=>{classSlideIndex="));
+  assert.ok(app.includes("chooseBuilderClass(CLASSES[classSlideIndex]);message.textContent"));
+  assert.ok(app.includes("data-species-next')?.addEventListener('click',()=>{speciesSlideIndex="));
+  assert.ok(app.includes("chooseBuilderSpecies(SPECIES[speciesSlideIndex]);message.textContent"));
+  assert.ok(app.includes("data-background-next')?.addEventListener('click',()=>{backgroundSlideIndex="));
+  assert.ok(app.includes("chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);message.textContent"));
+});
+ 
 test('al elegir especie o trasfondo aparecen inmediatamente sus opciones dependientes', () => {
   const species = section('function chooseBuilderSpecies(value)', 'function chooseBuilderClass(next)');
   assert.ok(species.includes('builder.species=value;speciesChosen=true;speciesSetup=true'));
