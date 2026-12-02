@@ -148,10 +148,10 @@ function renderAbilities() {
     (builder.abilityMethod==='pointBuy'?'<p class="validation '+(pointCost()>27?'error':'')+'">Coste: '+pointCost()+' / 27 puntos. Valores permitidos: 8 a 15.</p>':'')+
     (builder.abilityMethod==='roll'?'<p class="muted">Tira 4d6 y descarta el dado más bajo para cada característica. Puedes repetir una tirada antes de guardar.</p>':'')+'</div><div data-wizard-group="ability-increases"><h4>Aumentos de característica del trasfondo</h4>'+increases+'</div></section>';
 }
-const BUILDER_STEPS=['Clase','Trasfondo','Elecciones del trasfondo','Especie','Características','Aumentos','Competencias','Equipo inicial','Magia y conjuros','Idiomas','Detalles del personaje','Revisión'];
+const BUILDER_STEPS=['Retrato','Clase','Trasfondo','Especie','Características','Aumentos','Competencias','Equipo inicial','Magia y conjuros','Idiomas','Detalles del personaje','Revisión'];
 function builderStepForError(error){
  const e=error.toLowerCase();
- if(/clase, especie y trasfondo válidos/.test(e))return 0;
+ if(/clase, especie y trasfondo válidos/.test(e))return 1;
  if(/trasfondo|dote del trasfondo|herramienta indicada/.test(e))return 2;
  if(/especie|humano|elfo|linaje|dote adicional|nombre del personaje/.test(e))return 3;
  if(/puntuación|compra de puntos|arreglo estándar|dados para las seis|característica/.test(e)&&!/aumentos|aumento/.test(e))return 4;
@@ -161,7 +161,7 @@ function builderStepForError(error){
  if(/conjuro|truco|grimorio|magia/.test(e))return 8;
  if(/idioma/.test(e))return 9;
  if(/alineamiento|personalidad|ideal|vínculo|defecto|apariencia|jugador/.test(e))return 10;
- if(/clase/.test(e))return 0;
+ if(/clase/.test(e))return 1;
  return 11;
 }
 function builderStepSections(){
