@@ -745,7 +745,7 @@ form.addEventListener('submit',async event=>{
     skillExpertise:builder.classExpertise,
     createdWith:'characters-html-builder-v1'
   };
-  try { const hitDie=Number(record.sheet.hitDice.split('d')[1]||8);record.sheet.hitPoints=Math.max(1,hitDie+Math.floor((adjusted.Constitución-10)/2));record.sheet.maxHitPoints=record.sheet.hitPoints;const saved=await CharacterStorageHTML.save(record);activeCharacterId=saved.id;localStorage.removeItem(DRAFT_KEY);message.classList.remove('error');message.textContent='Personaje creado. Se ha generado su hoja editable.';await renderLibrary();showView('sheet'); }
+  try { const hitDie=Number(record.sheet.hitDice.split('d')[1]||8);record.sheet.hitPoints=Math.max(1,hitDie+Math.floor((adjusted.Constitución-10)/2));record.sheet.maxHitPoints=record.sheet.hitPoints;const saved=await CharacterStorageHTML.save(record);activeCharacterId=saved.id;localStorage.removeItem(DRAFT_KEY);await publishHtmlCharacters();message.classList.remove('error');message.textContent='Personaje creado. Se ha generado su hoja editable.';await renderLibrary();showView('sheet'); }
   catch(error){message.textContent='No se pudo guardar: '+error.message;}
 });
 function signed(n){return (Number(n)>=0?'+':'')+Number(n);}
@@ -786,8 +786,34 @@ document.querySelector('#character-sheet-content')?.addEventListener('click',asy
   if(type==='trait'){const value=document.querySelector('#sheet-trait-choice')?.value;if(!value)return;const choice=JSON.parse(value);const classes=await loadCatalog('classes');const sub=await loadCatalog('subclasses');let feature=classes.find(f=>f.className===c.characterClass&&Number(f.level)===Number(choice.level)&&f.name===choice.name);if(!feature&&choice.subclassName){feature=sub.find(f=>f.className===c.characterClass&&f.subclassName===choice.subclassName&&Number(f.level)===Number(choice.level)&&f.name===choice.name);}if(feature){c.manualClassTraits=Array.isArray(c.manualClassTraits)?c.manualClassTraits:[];if(!c.manualClassTraits.some(f=>f.name===feature.name&&Number(f.level)===Number(feature.level)&&(f.subclassName||'')===(feature.subclassName||'')))c.manualClassTraits.push({...feature,origin:(feature.subclassName||'Clase')+' · Nivel '+feature.level});}}
   if(type==='spell'){const name=document.querySelector('#sheet-spell-search')?.value?.trim();if(!name)return;const catalog=await loadCatalog('spells');const item=catalog.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));if(!item){alert('Elige un conjuro existente en el catálogo.');return;}c.manualSpells=Array.isArray(c.manualSpells)?c.manualSpells:[];const current=[...(c.classCantrips||[]),...(c.classSpells||[]),...(c.wizardSpellbook||[]),...(c.manualSpells||[])];if(!current.some(x=>String(x).toLocaleLowerCase('es')===item.name.toLocaleLowerCase('es')))c.manualSpells.push(item.name);}
   if(type==='item'){const name=document.querySelector('#sheet-item-search')?.value?.trim();if(!name)return;const catalog=await loadCatalog('items');const item=catalog.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));if(!item){alert('Elige un objeto existente en el catálogo.');return;}c.manualInventory=Array.isArray(c.manualInventory)?c.manualInventory:[];const existing=c.manualInventory.find(x=>x.name===item.name);if(existing)existing.quantity=Number(existing.quantity||1)+1;else c.manualInventory.push({name:item.name,quantity:1});}
-  await CharacterStorageHTML.save(c);await renderCharacterSheet();return;}
+  await CharacterStorageHTML.save(c);await renderCharacterSheet();await publishHtmlCharacters();return;}
  if(event.target.closest('#delete-character-sheet')){const c=(await readCharacters()).find(x=>x.id===activeCharacterId);if(!c)return;if(!confirm('¿Eliminar a '+(c.name||'este personaje')+'?'))return;await CharacterStorageHTML.remove(activeCharacterId);activeCharacterId=null;await renderLibrary();showView('library');}
 });
 document.querySelector('#back-to-library')?.addEventListener('click',()=>showView('library'));
+
+let htmlCreatorSceneContext={campaignId:null,sceneId:null};
+async function publishHtmlCharacters(){
+ try{
+  const rows=await readCharacters();
+  const classes=await loadCatalog('classes');
+  const subclasses=await loadCatalog('subclasses');
+  const simplified=rows.map(c=>{
+   const cls=classes.filter(x=>x.className===c.characterClass&&Number(x.level)<=Number(c.level||1));
+   const sub=(c.manualClassTraits||[]).map(x=>({...x,origin:x.origin||'Clase'}));
+   const features=[...cls,...sub].map(x=>({name:x.name,section:x.subclassName||'Clase',value:x.description||''}));
+   return {id:c.id,name:c.name,className:c.characterClass,level:c.level||1,portrait:c.portrait||'',hp:Number(c.sheet?.hitPoints||0),maxHp:Number(c.sheet?.maxHitPoints||c.sheet?.hitPoints||0),tempHp:0,ac:Number(c.sheet?.armorClass||10),initiative:Number(c.sheet?.initiative||abilityMod(c.abilities?.Destreza)),speed:c.sheet?.speed||30,traits:features,equipment:(c.startingEquipment||[]).map(x=>x.name||x.item||x)};
+  });
+  window.parent.postMessage({type:'dm-station:characters',characters:simplified},window.location.origin);
+ }catch(error){console.error('No se pudieron enviar personajes a DM Station:',error);}
+}
+window.addEventListener('message',async event=>{
+ if(event.origin!==window.location.origin||event.source!==window.parent)return;
+ const data=event.data||{};
+ if(data.type==='dm-station:request-characters')await publishHtmlCharacters();
+ if(data.type==='dm-station:scene-context')htmlCreatorSceneContext={campaignId:data.campaignId||null,sceneId:data.sceneId||null};
+ if(data.type==='dm-station:open-character'&&data.id){
+  const rows=await readCharacters();if(rows.some(x=>String(x.id)===String(data.id))){activeCharacterId=data.id;showView('sheet');}
+ }
+});
+
 renderLibrary();applyStandard();renderBuilder();
