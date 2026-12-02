@@ -125,8 +125,8 @@ $('#propertiesContent')?.addEventListener('click',e=>{
  core.render();core.persist();
 });
 document.addEventListener('pointerup',()=>{if(activeTab==='properties')render();});
-window.addEventListener('dm-workspace-tool-change',()=>{if(activeTab==='properties')render();});
-window.addEventListener('dm-workspace-selection-change',()=>{if(activeTab==='properties')render();});
+document.addEventListener('dm-workspace-tool-change',()=>{if(activeTab==='properties')render();});
+document.addEventListener('dm-workspace-selection-change',()=>{if(activeTab==='properties')render();});
 core.registerModule('properties',{render});
 setTab('elements');
 })();
