@@ -755,7 +755,7 @@ function sheetTraitCard(name,origin,description=''){return '<details class="shee
 function sheetCatalogEntry(name,meta,description,extra=''){return '<details class="sheet-catalog-entry"><summary><strong>'+esc(name)+'</strong><span>'+esc(meta||'')+'</span></summary><div class="sheet-entry-description"><p>'+esc(description||'No hay descripción registrada en el catálogo.')+'</p>'+(extra?'<small>'+esc(extra)+'</small>':'')+'</div></details>';}
 function sheetWeaponCard(item,character,weaponData=[]){const name=typeof item==='string'?item:(item?.name||item?.item||'');if(!name)return '';const data=weaponData.find(x=>String(x.name||'').toLowerCase()===name.toLowerCase())||{};const a=character.abilities||{};const finesse=/sutil|finesse/i.test(data.properties||'');const ranged=/arco|ballesta|bow|crossbow/i.test(name);const ability=ranged?'Destreza':finesse?(abilityMod(a.Destreza)>=abilityMod(a.Fuerza)?'Destreza':'Fuerza'):(abilityMod(a.Fuerza)>=abilityMod(a.Destreza)?'Fuerza':'Destreza');const attack=abilityMod(a[ability])+2;return '<article class="sheet-weapon-card"><h4>'+esc(name)+'</h4><div><span>BONO PARA ATACAR</span><strong>'+signed(attack)+'</strong></div><div><span>DAÑO</span><strong>'+esc(data.damage||'—')+'</strong></div><div><span>ALCANCE</span><strong>'+esc(data.range||'—')+'</strong></div><div><span>PROPIEDADES</span><strong>'+esc(data.properties||'—')+'</strong></div></article>';}
 function uniqueNames(values){return [...new Set((values||[]).map(x=>typeof x==='string'?x:(x?.name||x?.item||'')).filter(Boolean))];}
-async function renderCharacterSheet(){
+async function renderCharacterSheetUnsafe(){
  const root=document.querySelector('#character-sheet-content');if(!root)return;const rows=await readCharacters(),c=rows.find(x=>x.id===activeCharacterId);if(!c){root.textContent='No se encontró el personaje.';return;}c.sheet=c.sheet||{};const s=c.sheet,a=c.abilities||{},prof=Number(s.proficiencyBonus||({1:2,5:3,9:4,13:5,17:6}[Number(c.level)||1]||2));
  const [classRows,subclassRaw,spells,items]=await Promise.all([loadCatalog('classes'),loadCatalog('subclasses'),loadCatalog('spells'),loadCatalog('items')]);
  const classFeatureCatalog=classRows.filter(x=>x.className===c.characterClass);const classFeatures=classFeatureCatalog.filter(x=>Number(x.level)<=Number(c.level||1));
@@ -780,6 +780,19 @@ async function renderCharacterSheet(){
  out+='<section class="sheet-tab-panel" data-sheet-panel="level"><div class="sheet-card"><h3>Progresión de '+esc(c.characterClass||'clase')+'</h3><div class="sheet-level-table-wrap"><table class="sheet-level-table"><thead><tr><th>Nivel</th><th>PX</th><th>Competencia</th><th>Rasgos de clase</th></tr></thead><tbody>'+Array.from({length:20},(_,i)=>{const l=i+1;const names=featureOptions.filter(f=>Number(f.level)===l).map(f=>f.name);return '<tr class="'+(l===current?'is-current':'')+'"><td>'+l+'</td><td>'+advancement[i].toLocaleString('es-CL')+'</td><td>+'+(2+Math.floor(i/4))+'</td><td>'+esc(names.join(', ')||'—')+'</td></tr>';}).join('')+'</tbody></table></div></div></section>';
  out+='<div class="sheet-delete-row"><button id="delete-character-sheet" type="button">Eliminar personaje</button></div></div>';root.innerHTML=out;
 }
+
+async function renderCharacterSheet(){
+ const root=document.querySelector('#character-sheet-content');
+ if(!root)return;
+ root.innerHTML='<div class="empty-state">Cargando hoja del personaje…</div>';
+ try{
+  await renderCharacterSheetUnsafe();
+ }catch(error){
+  console.error('Error al construir la hoja del personaje:',error);
+  root.innerHTML='<div class="empty-state sheet-load-error"><strong>No se pudo cargar la hoja.</strong><p>'+esc(error?.message||'Error desconocido')+'</p><button type="button" class="secondary" data-go="library">Volver a la biblioteca</button></div>';
+ }
+}
+
 document.querySelector('#character-sheet-content')?.addEventListener('click',async event=>{
  const tab=event.target.closest('[data-sheet-tab]');if(tab){const root=document.querySelector('#character-sheet-content');root.querySelectorAll('[data-sheet-tab]').forEach(x=>x.classList.toggle('active',x===tab));root.querySelectorAll('[data-sheet-panel]').forEach(x=>x.classList.toggle('active',x.dataset.sheetPanel===tab.dataset.sheetTab));return;}
  const add=event.target.closest('[data-add-sheet]');if(add){const type=add.dataset.addSheet;const rows=await readCharacters();const c=rows.find(x=>x.id===activeCharacterId);if(!c)return;
