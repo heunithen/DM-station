@@ -54,6 +54,17 @@ function sortCharacters(rows) {
   return rows.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 }
 
+export function filterCharactersForCampaign(rows, { campaignId, includeUnassigned = false } = {}) {
+  const source = Array.isArray(rows) ? rows : [];
+  if (campaignId === undefined) return sortCharacters([...source]);
+  const belongsToCampaign = row => campaignId == null
+    ? row.campaignId == null
+    : row.campaignId === campaignId;
+  return sortCharacters(source.filter(row =>
+    belongsToCampaign(row) || (includeUnassigned && row.campaignId == null)
+  ));
+}
+
 export const CharacterStorageHTML = Object.freeze({
   async list({ campaignId, includeUnassigned = false } = {}) {
     const db = await openDatabase();
@@ -62,13 +73,7 @@ export const CharacterStorageHTML = Object.freeze({
       const done = transactionDone(tx);
       const rows = await requestResult(tx.objectStore(STORE).getAll());
       await done;
-      if (campaignId === undefined) return sortCharacters(rows);
-      const belongsToCampaign = row => campaignId == null
-        ? row.campaignId == null
-        : row.campaignId === campaignId;
-      return sortCharacters(rows.filter(row =>
-        belongsToCampaign(row) || (includeUnassigned && row.campaignId == null)
-      ));
+      return filterCharactersForCampaign(rows, { campaignId, includeUnassigned });
     } finally {
       db.close();
     }
