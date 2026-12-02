@@ -5,6 +5,7 @@ const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './calibracion-d20.html',
   './manifest.webmanifest',
   './pwa.js',
   './assets/pwa-icon.svg',
@@ -115,7 +116,8 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate' && sameOrigin) {
     const path = url.pathname;
     const isCreator = path.includes('/characters-html') || path.includes('/characters/');
-    const fallback = isCreator ? './characters-html/index.html' : './index.html';
+    const isCalibration = path.endsWith('/calibracion-d20.html');
+    const fallback = isCreator ? './characters-html/index.html' : isCalibration ? './calibracion-d20.html' : './index.html';
     event.respondWith(networkFirst(request, fallback));
     return;
   }
