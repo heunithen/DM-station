@@ -349,3 +349,19 @@
 .sheet-value-input:focus{outline:2px solid var(--accent,#c9b0e7);outline-offset:1px}
 .sheet-value-save{justify-content:flex-start;align-items:center;gap:12px;margin:14px 0;padding:12px;border:1px solid var(--border,#665b78);border-radius:8px;background:rgba(157,122,197,.08)}
 #sheet-value-save-status{font-size:11px;color:var(--muted,#aaa)}
+
+
+/* Cabecera del creador: jerarquía más compacta */
+.main{padding-top:30px}
+.main>.intro{margin-bottom:4px}
+.main>.intro>.eyebrow{font-size:9px;letter-spacing:.13em;margin-bottom:8px}
+.main>.intro>h1{font-size:clamp(27px,3.8vw,40px);line-height:1.18;margin:8px 0 9px}
+.main>.intro>.lead{font-size:13px;line-height:1.5;max-width:640px;margin-bottom:12px}
+.main>.intro>.status-line{font-size:10px;gap:7px;margin:12px 0 22px}
+.main>.intro .status-dot{width:6px;height:6px}
+@media(max-width:600px){
+ .main{padding-top:22px}
+ .main>.intro>h1{font-size:29px}
+ .main>.intro>.lead{font-size:12px}
+ .main>.intro>.status-line{flex-wrap:wrap;font-size:9px}
+}
