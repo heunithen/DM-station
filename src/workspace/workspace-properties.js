@@ -126,6 +126,7 @@ $('#propertiesContent')?.addEventListener('click',e=>{
 });
 document.addEventListener('pointerup',()=>{if(activeTab==='properties')render();});
 window.addEventListener('dm-workspace-tool-change',()=>{if(activeTab==='properties')render();});
+window.addEventListener('dm-workspace-selection-change',()=>{if(activeTab==='properties')render();});
 core.registerModule('properties',{render});
 setTab('elements');
 })();
