@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 const toolsSource = await readFile(new URL('../src/workspace/workspace-tools.js', import.meta.url), 'utf8');
 const monsters = JSON.parse(await readFile(new URL('../src/tools-data/monsters.json', import.meta.url), 'utf8'));
 const start = toolsSource.indexOf('function parseMonsterCatalogEntry(');
-const end = toolsSource.indexOf('\nfunction initBestiaryModule()', start);
+const end = toolsSource.indexOf('function initBestiaryModule()', start);
 assert.notEqual(start, -1, 'Debe existir el parser del catálogo del bestiario');
 assert.notEqual(end, -1, 'El parser debe estar delimitado antes de iniciar el módulo');
 const parserSource = toolsSource.slice(start, end);
