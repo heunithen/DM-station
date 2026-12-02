@@ -47,9 +47,9 @@
 }
 #sceneElements .token .token-bubble input::-webkit-inner-spin-button,
 #sceneElements .token .token-bubble input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#sceneElements .token .token-hp-bubble{top:-20px;left:-38px}
-#sceneElements .token .token-temp-bubble{top:-20px;right:-39px;background:#203e59}
-#sceneElements .token .token-ac-bubble{top:58px;left:50%;transform:translateX(-50%);background:#40345b}
+#sceneElements .token .token-hp-bubble{top:-24px;left:50%;transform:translateX(-50%)}
+#sceneElements .token .token-temp-bubble{top:18px;left:-64px;background:#203e59}
+#sceneElements .token .token-ac-bubble{top:18px;right:-56px;background:#40345b}
 #sceneElements .token .token-name-input{
  position:absolute;z-index:4;top:82px;left:50%;transform:translateX(-50%);
  box-sizing:border-box;width:112px;height:22px;padding:2px 5px;border:1px solid #74618f;
