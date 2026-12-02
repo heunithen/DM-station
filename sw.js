@@ -79,6 +79,9 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
     await cache.addAll(PRECACHE_URLS);
+    // Activate the new shell immediately so clients do not keep running
+    // stale cached JavaScript after a GitHub Pages deployment.
+    await self.skipWaiting();
   })());
 });
 
