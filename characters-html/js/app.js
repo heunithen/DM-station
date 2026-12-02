@@ -227,7 +227,8 @@ function setBuilderStepVisibility(){
  const groups=(section,names,visible)=>{section?.querySelectorAll('[data-wizard-group]').forEach(el=>el.hidden=true);if(visible)(Array.isArray(names)?names:[names]).forEach(name=>show(section?.querySelector('[data-wizard-group="'+name+'"]')));};
  if(builderStep===0){show(g.identity);groups(g.identity,'identity-concept',true);}
  if(builderStep===1){show(g.sp);const pick=g.sp?.querySelector('[data-wizard-group="species-pick"]'),choices=g.sp?.querySelector('[data-wizard-group="species-choices"]');if(pick)pick.hidden=speciesSetup;if(choices)choices.hidden=!speciesSetup;}
- if(builderStep===2){show(g.bg);groups(g.bg,['background-pick','background-choices'],true);const pick=g.bg?.querySelector('[data-wizard-group="background-pick"]'),choices=g.bg?.querySelector('[data-wizard-group="background-choices"]');if(pick)pick.hidden=backgroundSetup;if(choices)choices.hidden=!backgroundSetup;}\n  if(builderStep===3){show(g.cl);groups(g.cl,'class-pick',true);show(classSkillSection);if(classSkillGroup)show(classSkillGroup);}
+ if(builderStep===2){show(g.bg);groups(g.bg,['background-pick','background-choices'],true);const pick=g.bg?.querySelector('[data-wizard-group="background-pick"]'),choices=g.bg?.querySelector('[data-wizard-group="background-choices"]');if(pick)pick.hidden=backgroundSetup;if(choices)choices.hidden=!backgroundSetup;}
+  if(builderStep===3){show(g.cl);groups(g.cl,'class-pick',true);show(classSkillSection);if(classSkillGroup)show(classSkillGroup);}
  
  if(builderStep===4||builderStep===5){show(g.ability);groups(g.ability,builderStep===4?'ability-scores':'ability-increases',true);}
  if(builderStep===6){show(g.cl);groups(g.cl,'class-mastery',true);}
