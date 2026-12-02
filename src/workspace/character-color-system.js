@@ -1,0 +1,1 @@
+(()=>{const KEY='dmstation-character-colors';const sync=()=>document.documentElement.classList.toggle('dm-color-system-enabled',localStorage.getItem(KEY)!=='off');sync();window.addEventListener('storage',e=>{if(e.key===KEY)sync()});document.addEventListener('dmstation:color-system-change',sync);})();
