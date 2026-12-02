@@ -286,3 +286,15 @@
 .sheet-delete-row button:hover{border-color:#b66;color:#e99}
 @media(max-width:760px){.sheet-combat{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet-main-grid{grid-template-columns:1fr}.sheet-weapon-card{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet-weapon-card h4{grid-column:1/-1}}
 @media(max-width:480px){.sheet-abilities{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet-combat{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet-identity h2{font-size:19px}}
+
+.sheet-level-card{min-width:0}
+.sheet-level-card>p{margin:0;color:var(--muted,#aaa);font-size:10px;line-height:1.5}
+.sheet-level-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--border,#555);border-radius:6px}
+.sheet-level-table{width:100%;border-collapse:collapse;min-width:520px;font-size:10px}
+.sheet-level-table th{padding:8px 7px;background:rgba(157,122,197,.16);color:#e8dcf5;text-align:left;font-size:8px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.sheet-level-table td{padding:7px;border-top:1px solid rgba(190,170,220,.16);white-space:nowrap}
+.sheet-level-table tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+.sheet-level-table tr.is-current{background:rgba(185,154,221,.2);color:#fff;font-weight:700;outline:1px solid rgba(201,176,231,.55);outline-offset:-1px}
+.sheet-level-table tr.is-next{background:rgba(201,176,231,.07);color:#d9c5ef}
+.sheet-level-table tr.is-next td:first-child::after{content:' · SIGUIENTE';font-size:7px;color:var(--accent,#c9b0e7)}
+.sheet-level-note{padding-top:7px;border-top:1px solid var(--border,#555)}
