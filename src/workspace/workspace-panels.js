@@ -158,7 +158,7 @@ function addTokenFromModule(name){let l=panelsCore.getScene().layers.find(x=>x.k
   if(!lines.length)lines.push('Character');
   const layer=panelsCore.getScene().layers.find(x=>x.kind==='Tokens')||panelsCore.getScene().layers[panelsCore.getSelectedLayer()]||panelsCore.getScene().layers[0];
   const v=panelsCore.getScene().viewport||{x:2000,y:1500};
-  layer.items.push({type:'statblock',name:ch.name||'Personaje',cr:className||'Personaje',statBlock:lines.join('\\n'),characterId:ch.id,x:Math.round((v.x+80)/50)*50,y:Math.round(v.y/50)*50});
+  layer.items.push({type:'statblock',name:ch.name||'Personaje',cr:className||'Personaje',statBlock:lines.join('\n'),characterId:ch.id,x:Math.round((v.x+80)/50)*50,y:Math.round(v.y/50)*50});
   layer.visible=true;panelsCore.render();panelsCore.persist();toast('Statblock de '+(ch.name||'personaje')+' añadido a la escena.');
  }
 
