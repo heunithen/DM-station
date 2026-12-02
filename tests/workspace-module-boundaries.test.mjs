@@ -17,7 +17,8 @@ const integrations = {
   dice: read('src/workspace/dice-log.js'),
   contextMenu: read('src/workspace/scene-context-menu.js'),
   grid: read('src/workspace/grid-emphasis.js'),
-  encounterRules: read('src/tools-data/encounter-rules.js')
+  encounterRules: read('src/tools-data/encounter-rules.js'),
+  assets: read('src/workspace/scene-assets.js')
 };
 
 test('workspace scripts keep their implementation details inside local scopes', () => {
@@ -30,7 +31,7 @@ test('workspace scripts keep their implementation details inside local scopes', 
 
 test('cross-module service calls resolve to registered methods', () => {
   const registered = {};
-  for (const source of [...Object.values(sources), integrations.dice]) {
+  for (const source of [...Object.values(sources), integrations.dice, integrations.assets, integrations.encounterRules]) {
     for (const match of source.matchAll(/registerModule\('([^']+)',\{([\s\S]*?)\}\);/g)) {
       const methods = [...match[2].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*(?=:|,|$)/g)].map(item => item[1]);
       registered[match[1]] = new Set(methods);
@@ -75,6 +76,8 @@ test('index loads the core before modules that register services', () => {
   const html = read('index.html');
   const order = [
     'src/workspace/workspace-core.js',
+    'src/workspace/scene-assets.js',
+    'src/tools-data/encounter-rules.js',
     'src/workspace/workspace-tools.js',
     'src/workspace/workspace-scene.js',
     'src/workspace/dice-log.js',
@@ -97,7 +100,8 @@ test('auxiliary workspace scripts use explicit APIs instead of removed globals',
 
   assert.doesNotMatch(integrations.grid, /\bgridMenu\b/);
   assert.ok(integrations.encounterRules.startsWith('(function(){'));
-  assert.ok(integrations.encounterRules.includes('window.DMEncounterRules='));
+  assert.ok(integrations.encounterRules.includes("registerModule('encounterRules'"));
+  assert.ok(integrations.assets.includes("registerModule('assets'"));
   assert.ok(integrations.encounterRules.trimEnd().endsWith('})();'));
 });
 
@@ -106,6 +110,8 @@ test('shared character, music, dice and scene state stays inside registered modu
   assert.match(sources.tools, /toolsCore\.call\('panels','getCharacters'\)/);
   assert.match(sources.scene, /sceneCore\.call\('panels','getCharacters'\)/);
   assert.match(sources.core, /callWorkspaceModule\('scene','getClipboard'\)/);
+  assert.match(sources.core, /callWorkspaceModule\('assets','prepareWorkspace'/);
+  assert.match(sources.tools, /toolsCore\.call\('encounterRules','getApi'\)/);
   assert.match(sources.core, /activateObjectScaleMode,/);
   assert.match(integrations.dice, /registerModule\('dice',\{rollFromExternal:rollDiceFromExternal,initDiceTool\}\)/);
 
@@ -115,6 +121,8 @@ test('shared character, music, dice and scene state stays inside registered modu
     'window.dmMusicSceneId',
     'window.dmMusicCurrentFolder',
     'window.DMWorkspaceScene',
+    'window.DMSceneAssets',
+    'window.DMEncounterRules',
     'window.startObjectScaling',
     'window.activateObjectScaleMode',
     'window.exitObjectScaleMode',
