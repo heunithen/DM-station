@@ -28,3 +28,10 @@
 .journal-scene-note small{display:block;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
 .journal-rail-icon{display:grid;place-items:center;width:26px;height:26px;color:#c9b4e7;font-size:24px;line-height:1}
 @media(max-width:760px){.journal-layout{grid-template-columns:1fr}.journal-pages{max-height:180px}.journal-content-input{min-height:260px}.journal-toolbar{flex-direction:column}.journal-session-bar{align-items:stretch;flex-direction:column}.journal-editor-footer{align-items:stretch;flex-direction:column}.journal-editor-footer button{width:100%}}
+.journal-session-list{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #403849}
+#journalSessionList{display:flex;flex-direction:column;gap:5px;max-height:180px;overflow:auto}
+.journal-session-link{display:flex;flex-direction:column;gap:4px;width:100%;padding:8px;border:1px solid #42394e;border-radius:5px;background:#292532;color:#ddd5e8;text-align:left;cursor:pointer}
+.journal-session-link.active{border-color:#9674bd;background:#3a3049}
+.journal-session-link b{font-size:11px;overflow-wrap:anywhere}
+.journal-session-link small{color:#aaa1b8;font-size:9px}
+.journal-page-list-section{min-width:0}
