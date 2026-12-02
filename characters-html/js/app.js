@@ -122,7 +122,7 @@ function parseStartingEquipment(packageText,selectedTools=[]){
  return {items:entries,currencyGold:currency};
 }
 function getSelectedStartingEquipment(){
- const bgText=builder.backgroundEquipmentChoice==='B'?'':(BACKGROUND_EQUIPMENT[builder.background]||'');
+ const bgText=builder.backgroundEquipmentChoice==='B'?'50 po':(BACKGROUND_EQUIPMENT[builder.background]||'');
  const classText=builder.className==='Guerrero'&&builder.classEquipmentChoice==='C'?'155 po':(CLASS_EQUIPMENT[builder.className]||[])[builder.classEquipmentChoice==='B'?1:0]||'';
  const bgTools=[builder.backgroundToolChoice].filter(Boolean);
  const classTools=['Monje','Bardo'].includes(builder.className)?builder.classToolsChoices:[];
