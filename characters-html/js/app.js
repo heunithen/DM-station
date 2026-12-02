@@ -685,7 +685,11 @@ form.addEventListener('submit',async event=>{
   if(errors.length){builderStep=builderStepForError(errors[0]);message.textContent=errors.join(' ');message.classList.add('error');renderBuilder();return;}
   const bg=BACKGROUNDS[builder.background];
   const featSkills=[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>STANDARD_SKILLS.includes(x));
-  const speciesCantrips=builder.species==='Aasimar'?['Luz']:builder.species==='Elfo'?(builder.speciesChoice==='Alto elfo'?['Prestidigitación']:builder.speciesChoice==='Drow'?['Luces danzantes']:['Saber druídico']):builder.species==='Gnomo'?(builder.speciesChoice==='Gnomo de las rocas'?['Prestidigitación','Reparar']:['Ilusión menor']):builder.species==='Tiefling'?['Taumaturgia',builder.speciesChoice==='Abisal'?'Rociada venenosa':builder.speciesChoice==='Ctónico'?'Toque helado':'Descarga de fuego']:[ ];
+  let speciesCantrips=[];
+  if(builder.species==='Aasimar')speciesCantrips=['Luz'];
+  else if(builder.species==='Elfo')speciesCantrips=builder.speciesChoice==='Alto elfo'?['Prestidigitación']:builder.speciesChoice==='Drow'?['Luces danzantes']:['Saber druídico'];
+  else if(builder.species==='Gnomo')speciesCantrips=builder.speciesChoice==='Gnomo de las rocas'?['Prestidigitación','Reparar']:['Ilusión menor'];
+  else if(builder.species==='Tiefling')speciesCantrips=['Taumaturgia',builder.speciesChoice==='Abisal'?'Rociada venenosa':builder.speciesChoice==='Ctónico'?'Toque helado':'Descarga de fuego'];
   const speciesInnateSpells=builder.species==='Gnomo'&&builder.speciesChoice==='Gnomo de los bosques'?['Hablar con los animales']:[];
   const alwaysPreparedSpells=[...(builder.className==='Explorador'?['Marca del cazador']:[]),...(builder.className==='Druida'?['Hablar con los animales']:[]),...(builder.className==='Brujo'&&builder.classSpecialChoice==='Pacto de la cadena'?['Encontrar familiar']:[])];
   const spellChoices=[...builder.classCantrips,...speciesCantrips,...speciesInnateSpells,...builder.backgroundMagic.cantrips,...(builder.species==='Humano'?builder.speciesMagic.cantrips:[]),...builder.warlockTomeCantrips,...builder.classSpells,...builder.wizardSpellbook,builder.backgroundMagic.spell,...(builder.species==='Humano'?[builder.speciesMagic.spell]:[]),...alwaysPreparedSpells,...(builder.className==='Brujo'&&builder.classSpecialChoice==='Pacto del grimorio'?builder.warlockTomeRituals:[])].filter(Boolean);
