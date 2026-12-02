@@ -390,6 +390,7 @@ function builderWizardNext(){
  builderStep=Math.min(11,builderStep+1);message.textContent='';message.classList.remove('error');renderBuilder();saveBuilderDraft();
 }
 function renderBuilder() {
+  if(builder.species&&!(SPECIES_RULES[builder.species]?.sizes||[]).includes(builder.speciesSize))builder.speciesSize=(SPECIES_RULES[builder.species]?.sizes||[])[0]||'';
   if(builderStep===1)chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);
   if(builderStep===2)chooseBuilderSpecies(SPECIES[speciesSlideIndex]);
   if(builderStep===3)chooseBuilderClass(CLASSES[classSlideIndex]);
@@ -907,7 +908,7 @@ const WEAPON_RULES={
  'Mosquete':['1d12 perforante','A distancia · 12/36 m','A dos manos, munición (balas), recarga','Ralentizar','5 kg','Marcial a distancia'],
  'Pistola':['1d10 perforante','A distancia · 9/27 m','Munición (balas), recarga','Molestar','1,5 kg','Marcial a distancia']
 };
-function sheetWeaponCard(item,character,weaponData=[]){const name=typeof item==='string'?item:(item?.name||item?.item||'');if(!name)return '';const data=weaponData.find(x=>String(x.name||'').toLocaleLowerCase('es')===name.toLocaleLowerCase('es'))||{};const rule=WEAPON_RULES[name]||[];const properties=rule[2]||data.properties||'—';const finesse=/sutil/i.test(properties);const ranged=String(rule[5]||'').includes('distancia');const ability=ranged?'Destreza':finesse?(effectiveAbilityMod(character,'Destreza')>=effectiveAbilityMod(character,'Fuerza')?'Destreza':'Fuerza'):(effectiveAbilityMod(character,'Fuerza')>=effectiveAbilityMod(character,'Destreza')?'Fuerza':'Destreza');const attack=effectiveAbilityMod(character,ability)+Number(character.sheet?.proficiencyBonus??2);return '<article class="sheet-weapon-card"><h4>'+esc(name)+'</h4><div><span>BONO PARA ATACAR · '+ability+'</span><strong>'+signed(attack)+'</strong></div><div><span>DAÑO</span><strong>'+esc(rule[0]||data.damage||'—')+'</strong></div><div><span>ALCANCE</span><strong>'+esc(rule[1]||data.range||'—')+'</strong></div><div><span>PROPIEDADES</span><strong>'+esc(properties)+'</strong></div><div><span>MAESTRÍA</span><strong>'+esc(rule[3]||data.mastery||'—')+'</strong></div><div><span>PESO</span><strong>'+esc(rule[4]||data.weight||'—')+'</strong></div><small>'+esc(rule[5]||data.type||'Arma')+'</small></article>';}
+function sheetWeaponCard(item,character,weaponData=[]){const name=typeof item==='string'?item:(item?.name||item?.item||'');if(!name)return '';const data=weaponData.find(x=>String(x.name||'').toLocaleLowerCase('es')===name.toLocaleLowerCase('es'))||{};const rule=WEAPON_RULES[name]||[];const properties=rule[2]||data.properties||'—';const finesse=/sutil/i.test(properties);const ranged=String(rule[1]||'').startsWith('A distancia');const ability=ranged?'Destreza':finesse?(effectiveAbilityMod(character,'Destreza')>=effectiveAbilityMod(character,'Fuerza')?'Destreza':'Fuerza'):(effectiveAbilityMod(character,'Fuerza')>=effectiveAbilityMod(character,'Destreza')?'Fuerza':'Destreza');const attack=effectiveAbilityMod(character,ability)+Number(character.sheet?.proficiencyBonus??2);const damageBonus=effectiveAbilityMod(character,ability);return '<article class="sheet-weapon-card"><h4>'+esc(name)+'</h4><div><span>BONO PARA ATACAR · '+ability+'</span><strong>'+signed(attack)+'</strong></div><div><span>DAÑO</span><strong>'+esc(rule[0]||data.damage||'—')+(damageBonus?' '+signed(damageBonus):'')+'</strong></div><div><span>ALCANCE</span><strong>'+esc(rule[1]||data.range||'—')+'</strong></div><div><span>PROPIEDADES</span><strong>'+esc(properties)+'</strong></div><div><span>MAESTRÍA</span><strong>'+esc(rule[3]||data.mastery||'—')+'</strong></div><div><span>PESO</span><strong>'+esc(rule[4]||data.weight||'—')+'</strong></div><small>'+esc(rule[5]||data.type||'Arma')+'</small><p>'+esc(data.description||'')+'</p></article>';}
 function uniqueNames(values){return [...new Set((values||[]).map(x=>typeof x==='string'?x:(x?.name||x?.item||'')).filter(Boolean))];}
 function spellSlotCounts(character){
  const level=Math.max(1,Math.min(20,Number(character.level)||1));
@@ -922,7 +923,7 @@ function spellSlotMarkup(character){
  if(!slots.length)return '<p class="sheet-muted">Esta clase no tiene espacios de conjuro en este nivel.</p>';
  return '<section class="sheet-spell-slots"><h4>Espacios de conjuro</h4>'+slots.map(slot=>{const key=slot.pact?'pact':String(slot.level);const spent=Array.isArray(used[key])?used[key]:[];return '<div class="sheet-spell-slot-row"><span>'+(slot.pact?'Espacios de pacto · nivel '+slot.level:'Nivel '+slot.level)+'</span><div class="sheet-spell-slot-boxes">'+Array.from({length:slot.count},(_,i)=>'<button type="button" class="sheet-spell-slot '+(spent[i]?'is-used':'')+'" data-spell-slot="'+key+'" data-spell-slot-index="'+i+'" aria-pressed="'+Boolean(spent[i])+'" aria-label="Espacio '+(i+1)+' de nivel '+slot.level+'">'+(spent[i]?'✓':'')+'</button>').join('')+'</div><small>'+Math.max(0,slot.count-spent.filter(Boolean).length)+' / '+slot.count+' disponibles</small></div>';}).join('')+'</section>';
 }
-async function renderCharacterSheetUnsafe(){
+async function renderCharacterSheetUnsafe(preferredTab='actions'){
  const root=document.querySelector('#character-sheet-content');if(!root)return;const rows=await readCharacters(),c=rows.find(x=>x.id===activeCharacterId);if(!c){root.textContent='No se encontró el personaje.';return;}c.sheet=c.sheet||{};const s=c.sheet,a=c.abilities||{},prof=Number(s.proficiencyBonus||({1:2,5:3,9:4,13:5,17:6}[Number(c.level)||1]||2));
  const [classRows,subclassRaw,spells,items]=await Promise.all([loadCatalog('classes'),loadCatalog('subclasses'),loadCatalog('spells'),loadCatalog('items')]);
  const classFeatureCatalog=classRows.filter(x=>x.className===c.characterClass);const classFeatures=classFeatureCatalog.filter(x=>Number(x.level)<=Number(c.level||1));
@@ -946,15 +947,16 @@ async function renderCharacterSheetUnsafe(){
  const advancement=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];const hitDice={'Bárbaro':12,'Guerrero':10,'Paladín':10,'Explorador':10,'Bardo':8,'Clérigo':8,'Druida':8,'Monje':8,'Pícaro':8,'Brujo':8,'Hechicero':6,'Mago':6};const current=Math.max(1,Math.min(20,Number(c.level)||1));
  out+='<section class="sheet-tab-panel" data-sheet-panel="level"><div class="sheet-card"><h3>Progresión de '+esc(c.characterClass||'clase')+'</h3><div class="sheet-level-table-wrap"><table class="sheet-level-table"><thead><tr><th>Nivel</th><th>PX</th><th>Competencia</th><th>Rasgos de clase</th></tr></thead><tbody>'+Array.from({length:20},(_,i)=>{const l=i+1;const names=featureOptions.filter(f=>Number(f.level)===l).map(f=>f.name);return '<tr class="'+(l===current?'is-current':'')+'"><td>'+l+'</td><td>'+advancement[i].toLocaleString('es-CL')+'</td><td>+'+(2+Math.floor(i/4))+'</td><td>'+esc(names.join(', ')||'—')+'</td></tr>';}).join('')+'</tbody></table></div></div></section>';
  out+='<div class="sheet-actions sheet-value-save"><button type="button" class="primary" id="save-sheet-values">Guardar cambios de la ficha</button><span id="sheet-value-save-status" role="status">Puedes modificar directamente los valores numéricos.</span></div>';
- out+='<div class="sheet-delete-row"><button id="delete-character-sheet" type="button">Eliminar personaje</button></div></div>';root.innerHTML=out;
+ out+='<div class="sheet-delete-row"><button id="delete-character-sheet" type="button">Eliminar personaje</button></div></div>';root.innerHTML=out;root.querySelectorAll('[data-sheet-tab]').forEach(tab=>tab.classList.toggle('active',tab.dataset.sheetTab===preferredTab));root.querySelectorAll('[data-sheet-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.sheetPanel===preferredTab));
 }
 
 async function renderCharacterSheet(){
  const root=document.querySelector('#character-sheet-content');
  if(!root)return;
+ const preferredTab=root.querySelector('[data-sheet-tab].active')?.dataset.sheetTab||'actions';
  root.innerHTML='<div class="empty-state">Cargando hoja del personaje…</div>';
  try{
-  await renderCharacterSheetUnsafe();
+  await renderCharacterSheetUnsafe(preferredTab);
  }catch(error){
   console.error('Error al construir la hoja del personaje:',error);
   root.innerHTML='<div class="empty-state sheet-load-error"><strong>No se pudo cargar la hoja.</strong><p>'+esc(error?.message||'Error desconocido')+'</p><button type="button" class="secondary" data-go="library">Volver a la biblioteca</button></div>';
