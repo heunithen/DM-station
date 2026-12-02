@@ -193,7 +193,7 @@ function initInitiativeModule(){
  const data=toolsCore.getScene();data.initiativeParticipants ||= [];data.initiativeRound ||= 1;data.initiativeTurn ||= 0;const activeInitiativeId=data.initiativeParticipants[data.initiativeTurn]?.id;data.initiativeParticipants.sort((a,b)=>(Number(b.initiative)||0)-(Number(a.initiative)||0));data.initiativeTurn=Math.max(0,data.initiativeParticipants.findIndex(p=>p.id===activeInitiativeId));
  const source=$('#initiativeSource'),list=$('#initiativeList');
  const candidates=[];
- (window.dmStationCharacters||[]).forEach(ch=>candidates.push({key:'character:'+ch.id,label:'Personaje · '+ch.name,participant:{id:'character:'+ch.id,name:ch.name,initiative:readInitiativeNumber(ch.initiative),kind:'character',characterId:ch.id}}));
+ (toolsCore.call('panels','getCharacters')||[]).forEach(ch=>candidates.push({key:'character:'+ch.id,label:'Personaje · '+ch.name,participant:{id:'character:'+ch.id,name:ch.name,initiative:readInitiativeNumber(ch.initiative),kind:'character',characterId:ch.id}}));
  data.layers.forEach((layer,li)=>(layer.items||[]).forEach((item,ii)=>{
   if(item.type!=='token'&&item.type!=='character-card')return;
   const id=item._initiativeId||(item._initiativeId='scene:'+li+':'+ii+':'+Date.now());

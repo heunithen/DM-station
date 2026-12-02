@@ -1,7 +1,6 @@
 (function(){
  const $=s=>document.querySelector(s);
  // El escalado se controla directamente desde el puntero; no requiere tiradores flotantes.
-  window.exitObjectScaleMode=()=>{};
   // Realce semántico para modificadores y valores mecánicos en texto de herramientas.
  const important=/\b(Fuerza|Destreza|Constitución|Inteligencia|Sabiduría|Carisma|CA|CD|PG|Puntos de golpe|Velocidad|Competencia|Iniciativa)\s*:\s*[+−-]?\d+(?:\s*\/\s*\d+)?/gi;
  function emphasize(root){
