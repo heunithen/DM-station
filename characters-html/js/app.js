@@ -248,6 +248,7 @@ function setBuilderStepVisibility(){
   builderContent.append(summary);
  }
 }
+function generateLocalCharacterName(){const names=['Aldren','Brina','Caelan','Darian','Elira','Faelan','Galen','Ilyra','Kael','Liora','Maeron','Neris','Orin','Sylva','Thalen','Vaela'];const surnames=['Valdoria','Piedra Gris','Viento Norte','de la Aurora','Hojaplata','Umbría','del Roble','Río Claro'];builder.name=names[Math.floor(Math.random()*names.length)]+' '+surnames[Math.floor(Math.random()*surnames.length)];}
 function chooseBuilderSpecies(value){
  builder.species=value;speciesChosen=true;builder.speciesChoice=(SPECIES_CHOICES[value]?.length===1?SPECIES_CHOICES[value][0]:'');builder.speciesSkill='';builder.speciesMagicAbility='';builder.speciesSize=(['Aasimar','Humano','Tiefling'].includes(value)?'Mediano':'');builder.speciesBreathShape='Cono';builder.speciesFeatChoices=[];builder.speciesMagic={cantrips:[],spell:'',ability:builder.speciesMagic?.ability||'Inteligencia'};builder.classSkills=[];builder.classToolsChoices=[];builder.classExpertise=[];
 }
@@ -262,8 +263,8 @@ function chooseBuilderBackground(value){
 }
 function builderWizardNext(){
  if(builderStep===1){chooseBuilderClass(CLASSES[classSlideIndex]);}
- if(builderStep===3&&!speciesSetup){chooseBuilderSpecies(SPECIES[speciesSlideIndex]);speciesChosen=true;speciesSetup=true;renderBuilder();saveBuilderDraft();return;}
- if(builderStep===2&&!backgroundSetup){chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);backgroundChosen=true;backgroundSetup=true;renderBuilder();saveBuilderDraft();return;}
+ if(builderStep===3&&!speciesSetup){const selected=SPECIES[speciesSlideIndex];if(!speciesChosen||builder.species!==selected)chooseBuilderSpecies(selected);speciesChosen=true;speciesSetup=true;if(!builder.name.trim())generateLocalCharacterName();renderBuilder();saveBuilderDraft();return;}
+ if(builderStep===2&&!backgroundSetup){const selected=Object.keys(BACKGROUNDS)[backgroundSlideIndex];if(!backgroundChosen||builder.background!==selected)chooseBuilderBackground(selected);backgroundChosen=true;backgroundSetup=true;renderBuilder();saveBuilderDraft();return;}
  if(builderStep<11){
   const stepErrors=validateBuilder().errors.filter(error=>builderStepForError(error)===builderStep);
   if(stepErrors.length){message.textContent=stepErrors.join(' ');message.classList.add('error');return;}
@@ -336,15 +337,15 @@ function renderBuilder() {
   builderContent.querySelectorAll('select,input:not([type=file]),textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));
   builderContent.querySelector('[data-species-prev]')?.addEventListener('click',()=>{speciesSlideIndex=(speciesSlideIndex+9)%10;renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-species-next]')?.addEventListener('click',()=>{speciesSlideIndex=(speciesSlideIndex+1)%10;renderBuilder();saveBuilderDraft();});
-  builderContent.querySelector('[data-choose-species]')?.addEventListener('click',()=>{chooseBuilderSpecies(SPECIES[speciesSlideIndex]);speciesSetup=true;renderBuilder();saveBuilderDraft();});
+  builderContent.querySelector('[data-choose-species]')?.addEventListener('click',()=>{chooseBuilderSpecies(SPECIES[speciesSlideIndex]);renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-class-prev]')?.addEventListener('click',()=>{classSlideIndex=(classSlideIndex+11)%12;renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-class-next]')?.addEventListener('click',()=>{classSlideIndex=(classSlideIndex+1)%12;renderBuilder();saveBuilderDraft();});
   builderContent.querySelectorAll('[data-choose-class]').forEach(el=>el.addEventListener('click',()=>{chooseBuilderClass(CLASSES[classSlideIndex]);renderBuilder();saveBuilderDraft();}));
   builderContent.querySelector('[data-background-prev]')?.addEventListener('click',()=>{backgroundSlideIndex=(backgroundSlideIndex+15)%16;renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-background-next]')?.addEventListener('click',()=>{backgroundSlideIndex=(backgroundSlideIndex+1)%16;renderBuilder();saveBuilderDraft();});
-  builderContent.querySelector('[data-choose-background]')?.addEventListener('click',()=>{chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);backgroundChosen=true;backgroundSetup=true;renderBuilder();saveBuilderDraft();});
+  builderContent.querySelector('[data-choose-background]')?.addEventListener('click',()=>{chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);backgroundChosen=true;renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-generate-background]')?.addEventListener('click',()=>{const generated=getBackgroundCharacteristics(builder.background,builder.alignment);if(generated)Object.assign(builder,generated);renderBuilder();saveBuilderDraft();});
-  builderContent.querySelector('[data-generate-name]')?.addEventListener('click',()=>{const names=['Aldren','Brina','Caelan','Darian','Elira','Faelan','Galen','Ilyra','Kael','Liora','Maeron','Neris','Orin','Sylva','Thalen','Vaela'];const surnames=['Valdoria','Piedra Gris','Viento Norte','de la Aurora','Hojaplata','Umbría','del Roble','Río Claro'];builder.name=names[Math.floor(Math.random()*names.length)]+' '+surnames[Math.floor(Math.random()*surnames.length)];renderBuilder();saveBuilderDraft();});
+  builderContent.querySelector('[data-generate-name]')?.addEventListener('click',()=>{generateLocalCharacterName();renderBuilder();saveBuilderDraft();});
   builderContent.querySelector('[data-open-portrait-gallery]')?.addEventListener('click',()=>{portraitGalleryOpen=true;renderBuilder();});
   builderContent.querySelector('[data-clear-portrait]')?.addEventListener('click',()=>{builder.portrait='';portraitGalleryOpen=false;renderBuilder();saveBuilderDraft();});
   builderContent.querySelectorAll('[data-portrait]').forEach(el=>el.addEventListener('click',()=>{builder.portrait=el.dataset.portrait;portraitGalleryOpen=false;renderBuilder();saveBuilderDraft();}));
