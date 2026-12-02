@@ -105,8 +105,8 @@
  border:0;
 }
 #sceneElements .token .token-hp-bubble input{color:#fff}
-#sceneElements .token .token-temp-bubble input{color:#259b61}
-#sceneElements .token .token-ac-bubble input{color:#42bfe8}
+#sceneElements .token .token-temp-bubble input{color:#fff}
+#sceneElements .token .token-ac-bubble input{color:#fff}
 #sceneElements .token .token-label-hp{color:#e33443}
 #sceneElements .token .token-label-temp{color:#36c77d}
 #sceneElements .token .token-label-ac{color:#58d2f5}
