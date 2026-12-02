@@ -1,0 +1,110 @@
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const core=window.DMWorkspaceCore;
+if(!core)return;
+let activeTab='elements';
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const number=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
+function setTab(name){
+ activeTab=name;
+ const elements=name==='elements';
+ $('#elementsTab')?.classList.toggle('active',elements);
+ $('#propertiesTab')?.classList.toggle('active',!elements);
+ $('#elementsTab')?.setAttribute('aria-selected',String(elements));
+ $('#propertiesTab')?.setAttribute('aria-selected',String(!elements));
+ $('#elementsPane')?.classList.toggle('hidden',!elements);
+ $('#propertiesPane')?.classList.toggle('hidden',elements);
+ if(!elements)render();
+}
+$('#elementsTab')?.addEventListener('click',()=>setTab('elements'));
+$('#propertiesTab')?.addEventListener('click',()=>setTab('properties'));
+document.querySelector('.rail-edit-tools')?.addEventListener('click',()=>{if(activeTab==='properties')render()});
+function field(label,key,value,type='text',attrs=''){
+ return '<label class="properties-field">'+label+'<input data-property="'+key+'" type="'+type+'" value="'+esc(value??'')+'" '+attrs+'></label>';
+}
+function check(label,key,value){
+ return '<label class="properties-check"><input data-property="'+key+'" type="checkbox" '+(value?'checked':'')+'> '+label+'</label>';
+}
+function section(title,body){return '<section class="properties-section"><h4>'+title+'</h4>'+body+'</section>';}
+function renderToolOptions(){
+ const tool=core.getWorkspaceTool?.()||'select';
+ const data={
+  select:['Selección','Selecciona elementos en la escena y arrástralos para moverlos. Usa Ctrl o ⌘ para seleccionar varios.'],
+  scale:['Escalar','Selecciona un elemento y arrastra hacia arriba para aumentar su tamaño o hacia abajo para reducirlo.'],
+  delete:['Eliminar','Selecciona un elemento para eliminarlo. Los elementos bloqueados no se pueden borrar.'],
+  lock:['Bloquear','Haz clic en un elemento para bloquearlo o desbloquearlo y evitar movimientos accidentales.']
+ }[tool]||['Herramienta','No hay opciones adicionales para esta herramienta.'];
+ return '<div class="properties-heading"><span class="properties-type-icon">⚙</span><div><strong>'+data[0]+'</strong><small>Opciones de herramienta</small></div></div><div class="properties-empty">'+data[1]+'</div>';
+}
+function render(){
+ const box=$('#propertiesContent');if(!box||activeTab!=='properties')return;
+ const selected=core.getSelectedItem?.(),scene=core.getScene?.();
+ const item=selected&&scene?.layers?.[selected.layer]?.items?.[selected.item];
+ if(!item){box.innerHTML=renderToolOptions();return;}
+ const type=item.type||'elemento';
+ const labels={token:'Token',note:'Nota',map:'Mapa',image:'Imagen', 'character-card':'Mini ficha','spell-card':'Tarjeta de conjuro','rule-card':'Tarjeta de regla',statblock:'Bloque de estadísticas'};
+ const icons={token:'♙',note:'▤',map:'▦',image:'▧','character-card':'▣','spell-card':'✧','rule-card':'▤',statblock:'♜'};
+ let body='';
+ body+=section('Identificación',field('Nombre','name',item.name||''));
+ body+=section('Transformación','<div class="properties-grid">'+field('Posición X','x',number(item.x),'number','step="1"')+field('Posición Y','y',number(item.y),'number','step="1"')+field('Escala','scale',number(item.scale,1),'number','min="0.1" max="10" step="0.05"')+'</div>');
+ if(type==='token'){
+  body+=section('Estadísticas','<div class="properties-grid">'+field('PG actuales','hp',number(item.hp),'number','min="0" step="1"')+field('PG máximos','maxHp',number(item.maxHp),'number','min="0" step="1"')+field('PG temporales','tempHp',number(item.tempHp),'number','min="0" step="1"')+field('Clase de armadura','ac',number(item.ac),'number','min="0" step="1"')+'</div>'+check('Criatura adversaria','foe',item.foe));
+ }else if(type==='note'){
+  body+=section('Contenido','<label class="properties-field">Texto<textarea data-property="text">'+esc(item.text||'')+'</textarea></label><label class="properties-field">Color<select data-property="color"><option value="yellow" '+((item.color||'yellow')==='yellow'?'selected':'')+'>Amarillo</option><option value="blue" '+(item.color==='blue'?'selected':'')+'>Azul</option><option value="green" '+(item.color==='green'?'selected':'')+'>Verde</option><option value="pink" '+(item.color==='pink'?'selected':'')+'>Rosa</option><option value="purple" '+(item.color==='purple'?'selected':'')+'>Violeta</option></select></label>');
+ }else if(type==='map'||type==='image'){
+  body+=section('Imagen',field('Ancho (px)','width',number(item.width,1000),'number','min="50" step="10"')+(type==='map'?'<p class="properties-hint">La cuadrícula se configura sobre este mapa y no modifica la cuadrícula global de la escena.</p>':''));
+  if(type==='map'){
+   const g=item.gridSettings||{};
+   body+=section('Cuadrícula del mapa',check('Mostrar cuadrícula','gridEnabled',g.enabled!==false)+'<div class="properties-grid">'+field('Tamaño de celda','gridSize',number(g.size,50),'number','min="1" step="1"')+field('Grosor','gridThickness',number(g.thickness,1),'number','min="0.1" step="0.1"')+field('Desplazamiento X','gridOffsetX',number(g.offsetX),'number','step="1"')+field('Desplazamiento Y','gridOffsetY',number(g.offsetY),'number','step="1"')+'</div><label class="properties-field">Color de cuadrícula<input data-property="gridColor" type="color" value="'+esc(g.color||'#ffffff')+'"></label>'+field('Opacidad (%)','gridOpacity',number(g.opacity,55),'number','min="0" max="100" step="1"'));
+  }
+ }else if(type==='character-card'){
+  body+=section('Personaje','<p class="properties-hint">Mini ficha vinculada a '+esc(item.name||'un personaje')+'. Los datos de juego se administran desde la ficha completa.</p>'+field('Puntos de golpe actuales','hp',number(item.hp),'number','min="0" step="1"')+field('Puntos de golpe máximos','maxHp',number(item.maxHp),'number','min="0" step="1"')+field('Clase de armadura','ac',number(item.ac),'number','min="0" step="1"'));
+ }else if(type==='spell-card'||type==='rule-card'||type==='statblock'){
+  body+=section('Presentación','<p class="properties-hint">El contenido de esta tarjeta procede de la biblioteca de reglas. Aquí puedes cambiar su nombre, posición y tamaño en la escena.</p>');
+ }
+ body+=section('Comportamiento',check('Bloquear posición','locked',item.locked));
+ body+='<div class="properties-actions"><button type="button" data-property-action="duplicate">Duplicar</button><button type="button" class="danger" data-property-action="delete">Eliminar</button></div>';
+ box.innerHTML='<div class="properties-heading"><span class="properties-type-icon">'+(icons[type]||'◇')+'</span><div><strong>'+esc(item.name||labels[type]||'Elemento')+'</strong><small>'+esc(labels[type]||'Elemento')+' · '+esc(scene.layers[selected.layer]?.name||'Capa')+'</small></div></div>'+body;
+}
+function updateItem(key,value){
+ const selected=core.getSelectedItem?.(),scene=core.getScene?.(),item=selected&&scene?.layers?.[selected.layer]?.items?.[selected.item];
+ if(!item)return;
+ if(['x','y','scale','width','hp','maxHp','tempHp','ac','gridSize','gridThickness','gridOffsetX','gridOffsetY','gridOpacity'].includes(key)){
+  const n=Number(value);if(!Number.isFinite(n))return;
+  if(key==='scale')item.scale=Math.max(.1,Math.min(10,n));
+  else if(key==='width')item.width=Math.max(50,n);
+  else if(key==='gridSize'){item.gridSettings||={};item.gridSettings.size=Math.max(1,n)}
+  else if(key==='gridThickness'){item.gridSettings||={};item.gridSettings.thickness=Math.max(.1,n)}
+  else if(key==='gridOffsetX'||key==='gridOffsetY'){item.gridSettings||={};item.gridSettings[key==='gridOffsetX'?'offsetX':'offsetY']=n}
+  else if(key==='gridOpacity'){item.gridSettings||={};item.gridSettings.opacity=Math.max(0,Math.min(100,n))}
+  else item[key]=Math.max(0,n);
+ }else if(key==='gridEnabled'||key==='locked'||key==='foe'){
+  if(key==='gridEnabled'){item.gridSettings||={};item.gridSettings.enabled=!!value}
+  else item[key]=!!value;
+ }else if(key==='gridColor'){item.gridSettings||={};item.gridSettings.color=value}
+ else item[key]=value;
+ if(item.type==='map'&&item.gridSettings){item.gridSvg=core.buildMapGridSvg(item.imageWidth||1000,item.imageHeight||1000,item.gridSettings)}
+ core.render();core.persist();
+}
+$('#propertiesContent')?.addEventListener('change',e=>{
+ const input=e.target.closest('[data-property]');if(!input)return;
+ updateItem(input.dataset.property,input.type==='checkbox'?input.checked:input.value);
+});
+$('#propertiesContent')?.addEventListener('click',e=>{
+ const button=e.target.closest('[data-property-action]');if(!button)return;
+ const selected=core.getSelectedItem?.(),scene=core.getScene?.(),item=selected&&scene?.layers?.[selected.layer]?.items?.[selected.item];
+ if(!item)return;
+ if(button.dataset.propertyAction==='duplicate'){
+  const copy=JSON.parse(JSON.stringify(item));copy.x=number(copy.x)+50;copy.y=number(copy.y)+50;delete copy.locked;
+  scene.layers[selected.layer].items.push(copy);
+  core.setSelectedItem({layer:selected.layer,item:scene.layers[selected.layer].items.length-1});
+ }else if(button.dataset.propertyAction==='delete'){
+  if(item.locked){core.notify('Desbloquea el elemento antes de eliminarlo.');return;}
+  scene.layers[selected.layer].items.splice(selected.item,1);core.setSelectedItem(null);
+ }
+ core.render();core.persist();
+});
+core.registerModule('properties',{render});
+setTab('elements');
+})();
