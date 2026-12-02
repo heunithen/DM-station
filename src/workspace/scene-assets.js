@@ -17,7 +17,7 @@
       request.onsuccess = () => {
         resolve(request.result);
         // Ask the browser to protect this origin's local campaign data from routine eviction.
-        if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+        if (globalThis.navigator?.storage?.persist) globalThis.navigator.storage.persist().catch(() => {});
       }
       request.onerror = () => { dbPromise = null; reject(request.error || new Error('No se pudo abrir IndexedDB.')); };
       request.onblocked = () => reject(new Error('IndexedDB está bloqueado por otra pestaña de DM Station.'));
