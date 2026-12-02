@@ -212,7 +212,7 @@ const sceneMenu=document.createElement('div');sceneMenu.id='sceneContextMenu';sc
 let workspaceTool='select';
 const getWorkspaceTool=()=>workspaceTool;
 const workspaceToolbar=document.querySelector('.rail-edit-tools');
-workspaceToolbar?.addEventListener('click',e=>{const b=e.target.closest('[data-workspace-tool]');if(!b)return;workspaceTool=b.dataset.workspaceTool;workspaceToolbar.querySelectorAll('.workspace-tool').forEach(x=>x.classList.toggle('active',x===b));});
+workspaceToolbar?.addEventListener('click',e=>{const b=e.target.closest('[data-workspace-tool]');if(!b)return;workspaceTool=b.dataset.workspaceTool;workspaceToolbar.querySelectorAll('.workspace-tool').forEach(x=>x.classList.toggle('active',x===b));window.dispatchEvent(new CustomEvent('dm-workspace-tool-change',{detail:{tool:workspaceTool}}));});
 function activateObjectScaleMode(ref){workspaceTool='scale';workspaceToolbar.querySelectorAll('.workspace-tool').forEach(x=>x.classList.toggle('active',x.dataset.workspaceTool==='scale'));const [li,ii]=String(ref||'').split(':').map(Number);if(scene().layers[li]?.items[ii]){selectedLayer=li;selectedItem={layer:li,item:ii};render()}DMWorkspaceCore.notify('Modo de escalado activo. Arrastra el elemento para ajustar su tamaño.');}
 function startObjectScaling(el,ref,event){
  const [li,ii]=ref.split(':').map(Number),item=scene().layers[li]?.items[ii];
