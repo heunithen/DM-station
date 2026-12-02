@@ -19,6 +19,13 @@ export async function loadCatalog(type) {
         (Array.isArray(features) ? features : []).map(feature => ({...feature, className}))
       );
     }
+    if (type === 'subclasses') {
+      rows = Object.entries(raw.classes || {}).flatMap(([className, subclasses]) =>
+        Object.entries(subclasses || {}).flatMap(([subclassName, data]) =>
+          (Array.isArray(data.features) ? data.features : []).map(feature => ({...feature, className, subclassName}))
+        )
+      );
+    }
     if (!Array.isArray(rows)) throw new Error('El formato del catálogo ' + type + ' no es válido.');
     cache.set(type, rows);
   }
