@@ -8,7 +8,8 @@ const moduleFiles = {
   core: 'src/workspace/workspace-core.js',
   tools: 'src/workspace/workspace-tools.js',
   scene: 'src/workspace/workspace-scene.js',
-  panels: 'src/workspace/workspace-panels.js'
+  panels: 'src/workspace/workspace-panels.js',
+  journal: 'src/workspace/workspace-journal.js'
 };
 const sources = Object.fromEntries(
   Object.entries(moduleFiles).map(([name, path]) => [name, read(path)])
@@ -81,6 +82,7 @@ test('index loads the core before modules that register services', () => {
     'src/workspace/workspace-tools.js',
     'src/workspace/workspace-scene.js',
     'src/workspace/dice-log.js',
+    'src/workspace/workspace-journal.js',
     'src/workspace/workspace-panels.js',
     'src/workspace/grid-emphasis.js',
     'src/workspace/scene-context-menu.js'
