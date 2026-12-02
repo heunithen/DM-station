@@ -134,3 +134,25 @@
 .builder-review-details>div>span{font-size:10px;font-weight:700;color:var(--accent,#d2b16c)}
 .builder-review-details>div>p{margin:0;font-size:12px;line-height:1.5}
 @media(max-width:600px){.builder-review-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.builder-review-details>div{grid-template-columns:1fr;gap:4px}}
+
+/* Hoja de personaje editable */
+.character-sheet{display:grid;gap:14px}
+.sheet-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px;border:1px solid var(--border-accent,var(--border,#66583f));border-radius:12px;background:linear-gradient(130deg,rgba(190,155,95,.13),rgba(20,22,28,.3))}
+.sheet-heading h2{margin:4px 0;font:600 clamp(24px,4vw,34px) Georgia,serif}
+.sheet-heading p{margin:4px 0;color:var(--muted,#aaa)}
+.sheet-heading img{width:100px;height:120px;object-fit:cover;border-radius:8px}
+.sheet-hint{margin:0;padding:11px 14px;border-left:3px solid var(--accent,#d2b16c);background:rgba(190,155,95,.07);font-size:12px;line-height:1.5}
+.sheet-section{padding:16px;border:1px solid var(--border,#555);border-radius:10px;background:rgba(255,255,255,.02);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sheet-section h3{grid-column:1/-1;margin:0 0 4px;font:600 18px Georgia,serif;color:var(--accent,#d2b16c)}
+.sheet-field{display:grid;gap:5px;min-width:0}
+.sheet-field>span{font-size:11px;font-weight:700;color:var(--muted,#bbb)}
+.sheet-field input,.sheet-field textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border,#555);border-radius:6px;background:rgba(0,0,0,.22);color:var(--text,#eee);font:inherit}
+.sheet-field textarea{resize:vertical;min-height:66px;font-size:12px;line-height:1.5}
+.sheet-wide{grid-column:1/-1}
+.sheet-ability-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.sheet-ability{display:grid;gap:6px;justify-items:center;padding:10px 5px;border:1px solid var(--border,#555);border-radius:8px}
+.sheet-ability span{font-size:11px;font-weight:700}
+.sheet-ability input{width:100%;max-width:62px;text-align:center;padding:7px;border:1px solid var(--border,#555);border-radius:5px;background:rgba(0,0,0,.22);color:var(--text,#eee);font-size:18px;font-weight:700}
+.sheet-ability small{color:var(--accent,#d2b16c);font-size:11px}
+.sheet-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:650px){.sheet-section{grid-template-columns:1fr}.sheet-ability-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet-heading img{width:72px;height:88px}}
