@@ -301,7 +301,7 @@ document.querySelectorAll('[data-canvas]').forEach(b=>b.onclick=()=>{let l=scene
 // Explicit boundary for the next workspace-module extraction steps.
 const DMWorkspaceCore = window.DMWorkspaceCore = Object.freeze({
  registerModule:registerWorkspaceModule, call:callWorkspaceModule, notify:message=>{const fn=workspaceModules.get('panels')?.toast;if(typeof fn==='function')return fn(message);console.warn('DM Station:',message);},
- getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getFolder:folder, getCampaignId:()=>activeCampaignId,
+ getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getFolder:folder,
  getSelectedLayer:()=>selectedLayer, setSelectedLayer:value=>{selectedLayer=Number(value)||0},
  getSelectedItem:()=>selectedItem, setSelectedItem:value=>{selectedItem=value},
  render, persist, refreshSceneCanvas, renderFolderTree, renderCampaigns, syncCharacterSceneContext, shiftLayer, buildMapGridSvg, activateObjectScaleMode
