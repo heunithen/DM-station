@@ -39,7 +39,7 @@
  background:#24212df2;color:#fff;box-shadow:0 2px 7px #000a;
  font:700 9px/1.1 system-ui,sans-serif;white-space:nowrap;pointer-events:auto;
 }
-#sceneElements .token .token-bubble label{font-size:8px;color:#e5d5ae;font-weight:800}
+#sceneElements .token .token-bubble label{font-size:8px;color:#e5d5ae;font-weight:800}\n#sceneElements .token .token-bubble span{position:static;top:auto;left:auto;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:9px;line-height:1}
 #sceneElements .token .token-bubble input{
  box-sizing:border-box;width:23px;min-width:0;height:16px;padding:0 1px;border:0;border-radius:3px;
  background:#11121b;color:#fff;text-align:center;font:700 10px/1 system-ui,sans-serif;
