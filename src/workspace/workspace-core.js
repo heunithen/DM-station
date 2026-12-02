@@ -180,9 +180,9 @@ function createFolder(){let name=prompt('Nombre de la carpeta');if(!name?.trim()
 $('#addScene').onclick=createScene;$('#addFolder').onclick=createFolder;$('#elementSearch').oninput=renderFolderTree;$('#openFiles').onclick=()=>DMWorkspaceCore.call('panels','openModule','Archivos');
 function shiftLayer(d){let a=scene().layers,b=selectedLayer+d;if(b<0||b>=a.length)return;[a[selectedLayer],a[b]]=[a[b],a[selectedLayer]];selectedLayer=b;render();persist()}
 
-function applySceneCamera(){const st=$('#stage'),world=$('#stageWorld'),v=scene()?.viewport;if(!st||!world||!v)return;const z=Math.max(.1,Math.min(2.3,Number(v.zoom)||1));v.zoom=z;const tx=st.clientWidth/2-(Number(v.x)||0)*z,ty=st.clientHeight/2-(Number(v.y)||0)*z,transform='translate('+tx+'px,'+ty+'px) scale('+z+')';world.style.transformOrigin='0 0';world.style.transform=transform;const elements=$('#sceneElements');if(elements){elements.style.transformOrigin='0 0';elements.style.transform=transform;elements.querySelectorAll('[data-object]').forEach(el=>{const ref=(el.dataset.object||'').split(':').map(Number),item=scene().layers[ref[0]]?.items[ref[1]];if(!item)return;el.style.transformOrigin='center center';el.style.transform='scale('+String(Number(item.scale)||1)+')';});}$('#zoomLabel').textContent=(z*100<1?(z*100).toFixed(3):(z*100).toFixed(z*100<10?1:0))+'%';}
+function applySceneCamera(){const st=$('#stage'),world=$('#stageWorld'),v=scene()?.viewport;if(!st||!world||!v)return;const z=Math.max(.1,Math.min(10,Number(v.zoom)||1));v.zoom=z;const tx=st.clientWidth/2-(Number(v.x)||0)*z,ty=st.clientHeight/2-(Number(v.y)||0)*z,transform='translate('+tx+'px,'+ty+'px) scale('+z+')';world.style.transformOrigin='0 0';world.style.transform=transform;const elements=$('#sceneElements');if(elements){elements.style.transformOrigin='0 0';elements.style.transform=transform;elements.querySelectorAll('[data-object]').forEach(el=>{const ref=(el.dataset.object||'').split(':').map(Number),item=scene().layers[ref[0]]?.items[ref[1]];if(!item)return;el.style.transformOrigin='center center';el.style.transform='scale('+String(Number(item.scale)||1)+')';});}$('#zoomLabel').textContent=(z*100<1?(z*100).toFixed(3):(z*100).toFixed(z*100<10?1:0))+'%';}
 function saveCamera(){if(scene()){scene().viewport=scene().viewport||{x:2000,y:1500,zoom:1};persist()}}
-function zoomAt(next,cx,cy){const st=$('#stage'),v=scene().viewport,rect=st.getBoundingClientRect(),px=cx==null?rect.width/2:cx-rect.left,py=cy==null?rect.height/2:cy-rect.top,old=v.zoom||1,n=Math.max(.1,Math.min(2.3,Number(next)||1)),wx=v.x+(px-rect.width/2)/old,wy=v.y+(py-rect.height/2)/old;v.zoom=n;v.x=wx-(px-rect.width/2)/n;v.y=wy-(py-rect.height/2)/n;applySceneCamera();saveCamera()}
+function zoomAt(next,cx,cy){const st=$('#stage'),v=scene().viewport,rect=st.getBoundingClientRect(),px=cx==null?rect.width/2:cx-rect.left,py=cy==null?rect.height/2:cy-rect.top,old=v.zoom||1,n=Math.max(.1,Math.min(10,Number(next)||1)),wx=v.x+(px-rect.width/2)/old,wy=v.y+(py-rect.height/2)/old;v.zoom=n;v.x=wx-(px-rect.width/2)/n;v.y=wy-(py-rect.height/2)/n;applySceneCamera();saveCamera()}
 $('#zoomIn').onclick=()=>zoomAt((scene().viewport?.zoom||1)*1.2);
 $('#zoomOut').onclick=()=>zoomAt((scene().viewport?.zoom||1)/1.2);
 $('#zoomLabel').onclick=()=>{scene().viewport={x:2000,y:1500,zoom:1};applySceneCamera();saveCamera()};
@@ -199,7 +199,7 @@ function activateObjectScaleMode(ref){workspaceTool='scale';workspaceToolbar.que
 function startObjectScaling(el,ref,event){
  const [li,ii]=ref.split(':').map(Number),item=scene().layers[li]?.items[ii];
  if(!item||event.button!==0)return;
- const initial=Number(item.scale)>0?Number(item.scale):1,rect=el.getBoundingClientRect();
+ const initial=Math.max(.1,Math.min(10,Number(item.scale)>0?Number(item.scale):1)),rect=el.getBoundingClientRect();
  const axisX=event.clientX,axisY=event.clientY;
  // Sensibilidad independiente del tamaño del objeto: un recorrido corto
  // debe producir un cambio visible incluso en fichas e imágenes grandes.
@@ -215,7 +215,7 @@ function startObjectScaling(el,ref,event){
   const verticalDelta=axisY-virtualY;
   // Arrastrar hacia arriba aumenta y hacia abajo reduce de forma progresiva.
   const exponent=Math.max(-700,Math.min(700,verticalDelta/sensitivity));
-  const factor=initial*Math.exp(exponent);
+  const factor=Math.max(.1,Math.min(10,initial*Math.exp(exponent)));
   el.style.transformOrigin='center center';
   el.style.setProperty('transform','scale('+factor+')');
   item.scale=factor;
