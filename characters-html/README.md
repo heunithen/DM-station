@@ -31,6 +31,6 @@ Eliminar una escena no elimina personajes de la biblioteca. Eliminar una campañ
 
 ## Almacenamiento y compatibilidad
 
-Los personajes se guardan en IndexedDB (`dm-station-characters-html-preview`). La actualización del esquema añade índices de campaña y escena sin borrar los registros existentes. Los datos no se sincronizan con servidores ni requieren cuentas.
+Los personajes se guardan en IndexedDB (`dm-station-characters-html-preview`). La actualización del esquema añade el índice de campaña sin borrar los registros existentes. Los datos no se sincronizan con servidores ni requieren cuentas.
 
 El módulo continúa sujeto a auditorías de reglas, cálculos, presentación y pruebas de regresión.
