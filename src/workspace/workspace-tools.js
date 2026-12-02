@@ -102,7 +102,7 @@ async function initRulesModule(){
 }
 
 
-function encounterBudget(level,size,diff){return window.DMEncounterRules.ENCOUNTER_BUDGETS[level][diff]*size}
+function encounterBudget(level,size,diff){return toolsCore.call('encounterRules','getApi').ENCOUNTER_BUDGETS[level][diff]*size}
 function formatMonsterStatBlock(raw,monsterName=''){
  const lines=String(raw||'').replace(/\r/g,'').split('\n').map(line=>line.trim()).filter(Boolean);
  const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -162,7 +162,7 @@ function formatMonsterStatBlock(raw,monsterName=''){
  const box=$('#moduleBody');
  (async()=>{
   try{DM_TOOL_DATA.monsters ||= await loadToolJson('./src/tools-data/monsters.json')}catch(e){$('#bestiaryCount').textContent='No se pudo cargar el bestiario.';return}
-  const R=window.DMEncounterRules;
+  const R=toolsCore.call('encounterRules','getApi');
   const monsters=DM_TOOL_DATA.monsters.map(monster=>{
    const first=String(monster.statBlock||'').split(/\r?\n/)[0],m=first.match(/^(Tiny|Small|Medium|Large|Huge|Gargantuan)\s+([^,]+)/i);
    return {monster,cr:R.crValue(monster),xp:R.monsterXp(monster),ac:Number((monster.statBlock||'').match(/\bAC\s+(\d+)/i)?.[1]||0),hp:Number((monster.statBlock||'').match(/\bHP\s+(\d+)/i)?.[1]||0),size:m?m[1]:'',type:m?m[2]:''};
@@ -229,7 +229,7 @@ function initEncounterModule(){
  box.innerHTML='<div class="encounter-tool"><p>Compra monstruos con un presupuesto estricto de PX. El generador utiliza las plantillas del creador original.</p><div class="encounter-config-grid"><label>Nivel del grupo<select id="encLevel" class="module-input">'+Array.from({length:20},(_,i)=>'<option value="'+(i+1)+'" '+(i===2?'selected':'')+'>Nivel '+(i+1)+'</option>').join('')+'</select></label><label>Personajes<input id="encParty" class="module-input" type="number" min="1" max="12" value="4"></label><label>Dificultad<select id="encDifficulty" class="module-input"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select></label></div><div id="encBudget" class="encounter-budget"></div><section class="encounter-random"><label>Plantilla<select id="encTemplate" class="module-input"><option value="any">Combinar plantillas</option><option value="solo">Jefe individual</option><option value="boss_minions">Jefe con secuaces</option><option value="duo">Dúo</option><option value="trio">Trío</option><option value="horde">Horda</option></select></label><button class="module-btn primary" id="encGenerate">Generar 3 alternativas</button><div id="encGenerated"></div></section><div class="encounter-catalog-head"><b>Catálogo de monstruos</b><input id="encSearch" class="module-input" placeholder="Buscar monstruo…"><select id="encCr" class="module-input"><option value="">Todos los VD</option></select></div><div id="encMonsterList" class="enc-monster-list"></div><section class="encounter-selection"><div class="encounter-selection-head"><b>Encuentro construido</b><button class="module-btn" id="encClear">Vaciar</button></div><div id="encSelected"></div><div class="encounter-selection-actions"><button class="module-btn primary" id="encSave">Guardar encuentro</button><button class="module-btn" id="encPlace">Colocar tokens en escena</button></div><div id="encSaved"></div></section></div>';
  (async()=>{
   try{DM_TOOL_DATA.monsters ||= await loadToolJson('./src/tools-data/monsters.json')}catch(e){$('#encMonsterList').textContent='No se pudo cargar el bestiario.';return}
-  const R=window.DMEncounterRules, monsters=DM_TOOL_DATA.monsters.map(monster=>({monster,cr:R.crValue(monster),xp:R.monsterXp(monster)})).filter(x=>x.xp>0).sort((a,b)=>R.numericCr(a.cr)-R.numericCr(b.cr)||a.monster.name.localeCompare(b.monster.name,'es'));
+  const R=toolsCore.call('encounterRules','getApi'), monsters=DM_TOOL_DATA.monsters.map(monster=>({monster,cr:R.crValue(monster),xp:R.monsterXp(monster)})).filter(x=>x.xp>0).sort((a,b)=>R.numericCr(a.cr)-R.numericCr(b.cr)||a.monster.name.localeCompare(b.monster.name,'es'));
   let selected=[],generated=[],saved=toolsCore.getScene().encounters||[];
   const budget=()=>encounterBudget(+$('#encLevel').value,Math.max(1,+$('#encParty').value||1),$('#encDifficulty').value);
   const spent=()=>selected.reduce((n,x)=>n+R.monsterXp(x.monster)*x.quantity,0);

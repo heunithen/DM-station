@@ -135,5 +135,5 @@
     return saved;
   }
 
-  window.DMSceneAssets = Object.freeze({ hydrateWorkspace, prepareWorkspace, pruneUnused, get, getUrl, putBlob, putDataUrl });
+  window.DMWorkspaceCore.registerModule('assets',{hydrateWorkspace,prepareWorkspace,pruneUnused,get,getUrl,putBlob,putDataUrl});
 })();
