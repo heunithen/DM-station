@@ -26,7 +26,7 @@ test('cross-module service calls resolve to registered methods', () => {
   const registered = {};
   for (const source of Object.values(sources)) {
     for (const match of source.matchAll(/registerModule\('([^']+)',\{([\s\S]*?)\}\);/g)) {
-      const methods = [...match[2].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*(?=:|,|\})/g)].map(item => item[1]);
+      const methods = [...match[2].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*(?=:|,|$)/g)].map(item => item[1]);
       registered[match[1]] = new Set(methods);
     }
   }
