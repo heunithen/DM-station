@@ -285,7 +285,7 @@ function builderWizardNext(){
 
 function renderBuilder() {
   const bg=BACKGROUNDS[builder.background], speciesOptions=SPECIES_CHOICES[builder.species]||[], cls=CLASS_SKILLS[builder.className];
-  const speciesSkillOptions=builder.species==='Elfo'?['Percepción','Perspicacia','Supervivencia']:builder.species==='Humano'?STANDARD_SKILLS:[];
+  const speciesSkillOptions=(builder.species==='Elfo'?['Percepción','Perspicacia','Supervivencia']:builder.species==='Humano'?STANDARD_SKILLS:[]).filter(skill=>!bg.skills.includes(skill)&&!featSkills.includes(skill));
   const lineageLabel=builder.species==='Dracónido'?'Linaje dracónico':builder.species==='Elfo'?'Linaje élfico':builder.species==='Gnomo'?'Linaje gnomo':builder.species==='Goliat'?'Linaje gigante':'Legado infernal';
   const lineage=speciesOptions.length?selectField(lineageLabel,'speciesChoice',speciesOptions,builder.speciesChoice,'Elige una opción'):'';
   const speciesRule=SPECIES_RULES[builder.species]||{};
@@ -566,9 +566,9 @@ function handleBuilderChange(event) {
   } else if(el.name==='classExpertise') {
     builder.classExpertise=[...builderContent.querySelectorAll('input[name="classExpertise"]:checked')].map(x=>x.value).slice(0,2);
   } else if(/^backgroundFeatChoice[0-2]$/.test(el.name)) {
-    const index=Number(el.name.slice(-1));builder.backgroundFeatChoices[index]=el.value;builder.backgroundFeatChoices=builder.backgroundFeatChoices.filter(Boolean);
+    const index=Number(el.name.slice(-1));builder.backgroundFeatChoices[index]=el.value;builder.backgroundFeatChoices=builder.backgroundFeatChoices.filter(Boolean);const gained=builder.backgroundFeatChoices.filter(x=>STANDARD_SKILLS.includes(x));builder.classSkills=builder.classSkills.filter(skill=>!gained.includes(skill)&&skill!==builder.speciesSkill);
   } else if(/^speciesFeatChoice[0-2]$/.test(el.name)) {
-    const index=Number(el.name.slice(-1));builder.speciesFeatChoices[index]=el.value;builder.speciesFeatChoices=builder.speciesFeatChoices.filter(Boolean);
+    const index=Number(el.name.slice(-1));builder.speciesFeatChoices[index]=el.value;builder.speciesFeatChoices=builder.speciesFeatChoices.filter(Boolean);const gained=[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>STANDARD_SKILLS.includes(x));builder.classSkills=builder.classSkills.filter(skill=>!gained.includes(skill)&&skill!==builder.speciesSkill);
   } else if(el.dataset.ability) {
     const ability=el.dataset.ability,value=Number(el.value);
     if(builder.abilityMethod==='free')builder.abilities[ability]=Math.max(1,Math.min(20,Number.isFinite(value)?value:1));
