@@ -304,6 +304,6 @@ const DMWorkspaceCore = window.DMWorkspaceCore = Object.freeze({
  getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getFolder:folder, getCampaignId:()=>activeCampaignId,
  getSelectedLayer:()=>selectedLayer, setSelectedLayer:value=>{selectedLayer=Number(value)||0},
  getSelectedItem:()=>selectedItem, setSelectedItem:value=>{selectedItem=value},
- render, persist, refreshSceneCanvas, renderFolderTree, renderCampaigns, syncCharacterSceneContext, shiftLayer, buildMapGridSvg, activateObjectScaleMode, escapeHTML:esc
+ render, persist, refreshSceneCanvas, renderFolderTree, renderCampaigns, syncCharacterSceneContext, shiftLayer, buildMapGridSvg, activateObjectScaleMode
 });
 })();

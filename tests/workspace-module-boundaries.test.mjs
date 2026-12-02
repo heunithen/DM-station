@@ -116,7 +116,7 @@ test('shared character, music, dice and scene state stays inside registered modu
   assert.match(sources.scene, /sceneCore\.call\('assets','putBlob'/);
   assert.match(sources.panels, /panelsCore\.call\('assets','putBlob'/);
   assert.match(sources.tools, /toolsCore\.call\('encounterRules','getApi'\)/);
-  assert.match(sources.core, /activateObjectScaleMode,/);
+  assert.match(sources.core, /\bactivateObjectScaleMode\b/);
   assert.match(integrations.dice, /registerModule\('dice',\{rollFromExternal:rollDiceFromExternal,initDiceTool\}\)/);
 
   const all = [...Object.values(sources), ...Object.values(integrations)].join('\n');
