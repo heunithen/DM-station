@@ -193,3 +193,69 @@
 #moduleBody .spell-card-footer [data-spell-card]:hover{background:linear-gradient(135deg,#a17a45,#705239);border-color:#f0d18a;transform:translateY(-1px)}
 @media(max-width:520px){#moduleBody .character-choice{align-items:flex-start;flex-direction:column}#moduleBody .character-choice-actions{justify-content:flex-start}}
 
+
+
+/* Contraste tipográfico global del área de trabajo: títulos, etiquetas y metadatos. */
+#moduleTitle{
+  color:#f4efff!important;
+  font-size:19px!important;
+  font-weight:800!important;
+  line-height:1.25!important;
+  letter-spacing:.01em!important;
+  text-shadow:0 1px 2px #0006;
+}
+#moduleBody h1,#moduleBody h2,#moduleBody h3{
+  color:#f0eaff!important;
+  font-weight:750!important;
+}
+#moduleBody h4,#moduleBody h5{
+  color:#e1d5f2!important;
+  font-weight:750!important;
+}
+#moduleBody label,
+#moduleBody .module-row,
+#moduleBody .module-row>span,
+#moduleBody .module-description,
+#moduleBody .tool-description,
+#moduleBody .tool-hint,
+#moduleBody .tool-empty,
+#moduleBody .rules-empty,
+#moduleBody .spell-summary-meta,
+#moduleBody .rule-page,
+#moduleBody .rule-source,
+#moduleBody .module-count,
+#moduleBody .tool-count{
+  color:#c9c3d5!important;
+}
+#moduleBody small,
+#moduleBody .module-row small,
+#moduleBody .module-subtitle,
+#moduleBody .module-meta,
+#moduleBody .muted,
+#moduleBody .hint,
+#moduleBody .empty-description{
+  color:#b9b1c9!important;
+  opacity:1!important;
+}
+#moduleBody .module-btn,
+#moduleBody button{
+  opacity:1;
+}
+#moduleBody input::placeholder,
+#moduleBody textarea::placeholder{
+  color:#aaa2b8!important;
+  opacity:1!important;
+}
+#moduleBody .character-tool h2,
+#moduleBody .characters-tool h2,
+#moduleBody .character-library h2,
+#moduleBody .character-choice strong,
+#moduleBody .character-choice-name{
+  color:#f4efff!important;
+  font-weight:800!important;
+}
+#moduleBody .character-choice small,
+#moduleBody .character-choice p{
+  color:#c5bdd2!important;
+  opacity:1!important;
+}
