@@ -109,6 +109,7 @@ function formatMonsterStatBlock(raw,monsterName=''){
  // El nombre ya está en el encabezado de la ficha: no repetirlo dentro del stat block.
  if(lines.length&&monsterName&&lines[0].toLocaleLowerCase('en')===String(monsterName).trim().toLocaleLowerCase('en'))lines.shift();
  const sections=new Set(['TRAITS','ACTIONS','BONUS ACTIONS','REACTIONS','LEGENDARY ACTIONS','MYTHIC ACTIONS']);
+ const colorizeStatLine=value=>{const match=String(value).match(/^(AC|Armor Class|HP|Hit Points|STR|Strength|DEX|Dexterity|CON|Constitution|INT|Intelligence|WIS|Wisdom|CHA|Charisma)(\\s*[:：]?\\s*)(.*)$/i);if(!match)return escapeHtml(value);const key=({ac:'ac','armor class':'ac',hp:'hp','hit points':'hp',str:'strength',strength:'strength',dex:'dexterity',dexterity:'dexterity',con:'constitution',constitution:'constitution',int:'intelligence',intelligence:'intelligence',wis:'wisdom',wisdom:'wisdom',cha:'charisma',charisma:'charisma'})[match[1].toLowerCase()];return '<span class="dm-stat-label dm-color-'+key+'">'+escapeHtml(match[1])+'</span>'+escapeHtml(match[2]||' ')+escapeHtml(match[3]);};
  const statLabels=/^(AC|Initiative|HP|Speed|STR|DEX|CON|INT|WIS|CHA|Saving Throws|Skills|Resistances|Immunities|Condition Immunities|Gear|Senses|Passive Perception|Languages|CR|Environment|Treasure)\b/;
  const actionHeading=value=>{
   const match=String(value||'').match(/^([A-Z][^.!?]{1,55}\.)\s+(.+)$/);
@@ -138,15 +139,15 @@ function formatMonsterStatBlock(raw,monsterName=''){
  for(let index=0;index<lines.length;index++){
   const line=lines[index];
   if(sections.has(line.toUpperCase())){
-   flush();inSection=true;output.push('<h4 class="monster-statblock-section">'+escapeHtml(line)+'</h4>');continue;
+   flush();inSection=true;output.push('<h4 class="monster-statblock-section '+(line.toUpperCase()==='TRAITS'?'dm-color-traits':'')+'">'+escapeHtml(line)+'</h4>');continue;
   }
   if(!inSection){
    flush();
    if(index===0)output.push('<div class="monster-statblock-profile">'+escapeHtml(line)+'</div>');
-   else output.push('<div class="monster-statblock-line">'+escapeHtml(line)+'</div>');
+   else output.push('<div class="monster-statblock-line">'+colorizeStatLine(line)+'</div>');
    continue;
   }
-  if(statLabels.test(line)){flush();output.push('<div class="monster-statblock-line">'+escapeHtml(line)+'</div>');continue;}
+  if(statLabels.test(line)){flush();output.push('<div class="monster-statblock-line">'+colorizeStatLine(line)+'</div>');continue;}
   const next=lines[index+1]||'';
   if(/^[A-Z][^.!?]{1,55}\.$/.test(line)&&next){
    const combined=line+' '+next;
