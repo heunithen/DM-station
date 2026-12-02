@@ -946,7 +946,7 @@ async function renderCharacterSheetUnsafe(preferredTab='actions'){
  out+='<section class="sheet-tab-panel" data-sheet-panel="inventory"><div class="sheet-card"><h3>Inventario</h3><p class="sheet-inventory-currency">Dinero inicial: <strong>'+esc(c.startingCurrencyGold||0)+' po</strong></p>'+(inventoryRows.length?inventoryRows.map(row=>{const n=row.name,it=itemByName.get(n.toLocaleLowerCase('es')),fallback=row.fallback;const extra=['Cantidad: '+row.quantity,'Origen: '+row.sources.join(' / '),it?.damage?'Daño: '+it.damage:'',it?.properties?'Propiedades: '+it.properties:'',fallback?.resolved===false?'Pendiente de identificar en el catálogo':''].filter(Boolean).join(' · ');return it?sheetCatalogEntry(it.name,(it.type||'Objeto')+' · '+(it.weight||'Peso no indicado')+' · '+(it.price||'Precio no indicado'),it.description,extra):sheetCatalogEntry(n,'Equipo pendiente de catálogo',fallback?.description||'No se encontró una descripción en el catálogo.',extra);}).join(''):'<p class="sheet-muted">El inventario está vacío.</p>')+'<div class="sheet-add-row"><label>Buscar objeto<input id="sheet-item-search" list="sheet-item-options" placeholder="Buscar por nombre"></label><datalist id="sheet-item-options">'+itemOptions.map(x=>'<option value="'+esc(x.name)+'"></option>').join('')+'</datalist><button type="button" class="secondary" data-add-sheet="item">＋ Agregar objeto</button></div><p class="sheet-muted">Los objetos se muestran con su descripción, peso, precio y propiedades disponibles.</p></div></section>';
  const advancement=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];const hitDice={'Bárbaro':12,'Guerrero':10,'Paladín':10,'Explorador':10,'Bardo':8,'Clérigo':8,'Druida':8,'Monje':8,'Pícaro':8,'Brujo':8,'Hechicero':6,'Mago':6};const current=Math.max(1,Math.min(20,Number(c.level)||1));
  out+='<section class="sheet-tab-panel" data-sheet-panel="level"><div class="sheet-card"><h3>Progresión de '+esc(c.characterClass||'clase')+'</h3><div class="sheet-level-table-wrap"><table class="sheet-level-table"><thead><tr><th>Nivel</th><th>PX</th><th>Competencia</th><th>Rasgos de clase</th></tr></thead><tbody>'+Array.from({length:20},(_,i)=>{const l=i+1;const names=featureOptions.filter(f=>Number(f.level)===l).map(f=>f.name);return '<tr class="'+(l===current?'is-current':'')+'"><td>'+l+'</td><td>'+advancement[i].toLocaleString('es-CL')+'</td><td>+'+(2+Math.floor(i/4))+'</td><td>'+esc(names.join(', ')||'—')+'</td></tr>';}).join('')+'</tbody></table></div></div></section>';
- out+='<div class="sheet-actions sheet-value-save"><button type="button" class="primary" id="save-sheet-values">Guardar cambios de la ficha</button><span id="sheet-value-save-status" role="status">Puedes modificar directamente los valores numéricos.</span></div>';
+ out+='<div class="sheet-autosave-status" id="sheet-value-save-status" role="status" aria-live="polite">Los cambios se guardan automáticamente.</div>';
  out+='<div class="sheet-delete-row"><button id="delete-character-sheet" type="button">Eliminar personaje</button></div></div>';root.innerHTML=out;root.querySelectorAll('[data-sheet-tab]').forEach(tab=>tab.classList.toggle('active',tab.dataset.sheetTab===preferredTab));root.querySelectorAll('[data-sheet-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.sheetPanel===preferredTab));
 }
 
@@ -981,24 +981,41 @@ document.querySelector('#character-sheet-content')?.addEventListener('input',eve
   const initiative=document.querySelector('#character-sheet-content [data-sheet-derived="Iniciativa"]');if(initiative)initiative.textContent=signedValue(modifier);
  }
 });
+let sheetAutosaveTimer=null;
+let sheetAutosaveQueue=Promise.resolve();
+async function persistCharacterSheetEdits(){
+ const root=document.querySelector('#character-sheet-content');if(!root||!activeCharacterId)return;
+ const status=root.querySelector('#sheet-value-save-status');
+ sheetAutosaveQueue=sheetAutosaveQueue.then(async()=>{
+  const rows=await readCharacters();const character=rows.find(x=>String(x.id)===String(activeCharacterId));if(!character)throw new Error('No se encontró el personaje.');
+  character.sheet=character.sheet||{};character.abilities=character.abilities||{};const previousConstitution=effectiveAbilityMod(character,'Constitución');
+  root.querySelectorAll('[data-sheet-edit]').forEach(input=>{
+   const key=input.dataset.sheetEdit,value=Number(input.value);if(!Number.isFinite(value))return;
+   if(key.startsWith('ability:')){const ability=key.slice(8);character.abilities[ability]=value;if(character.sheet.manualAbilityModifiers)delete character.sheet.manualAbilityModifiers[ability];}
+   else if(key==='hitDiceCount'){const die=Number(String(character.sheet.hitDice||'1d8').split('d')[1]||8);character.sheet.hitDice=Math.max(1,Math.min(20,Math.floor(value)))+'d'+die;}
+   else if(['proficiencyBonus','speed','hitPoints','maxHitPoints','armorClass'].includes(key))character.sheet[key]=value;
+  });
+  const nextConstitution=effectiveAbilityMod(character,'Constitución');
+  if(nextConstitution!==previousConstitution){const level=Math.max(1,Number(character.level)||1);const previousMax=Number(character.sheet.maxHitPoints)>0?Number(character.sheet.maxHitPoints):calculateMaxHitPoints(character,previousConstitution);character.sheet.maxHitPoints=Math.max(1,previousMax+(nextConstitution-previousConstitution)*level);const hpInput=root.querySelector('[data-sheet-edit="maxHitPoints"]');if(hpInput)hpInput.value=character.sheet.maxHitPoints;}
+  character.sheet.initiative=effectiveAbilityMod(character,'Destreza');
+  await CharacterStorageHTML.save(character);await publishHtmlCharacters();
+  if(status)status.textContent='Guardado automáticamente.';
+ }).catch(error=>{if(status)status.textContent='Error al guardar: '+error.message;console.error('Error al guardar la hoja automáticamente:',error);});
+ return sheetAutosaveQueue;
+}
+function scheduleSheetAutosave(immediate=false){
+ clearTimeout(sheetAutosaveTimer);
+ if(immediate){persistCharacterSheetEdits();return;}
+ const status=document.querySelector('#sheet-value-save-status');if(status)status.textContent='Guardando…';
+ sheetAutosaveTimer=setTimeout(()=>persistCharacterSheetEdits(),450);
+}
+document.querySelector('#character-sheet-content')?.addEventListener('input',event=>{
+ if(event.target.closest('[data-sheet-edit]'))scheduleSheetAutosave(false);
+});
+document.querySelector('#character-sheet-content')?.addEventListener('change',event=>{
+ if(event.target.closest('[data-sheet-edit]'))scheduleSheetAutosave(true);
+});
 document.querySelector('#character-sheet-content')?.addEventListener('click',async event=>{
- const saveValues=event.target.closest('#save-sheet-values');
- if(saveValues){
-  const status=document.querySelector('#sheet-value-save-status');
-  try{
-   const rows=await readCharacters();const character=rows.find(x=>String(x.id)===String(activeCharacterId));if(!character)throw new Error('No se encontró el personaje.');
-   character.sheet=character.sheet||{};character.abilities=character.abilities||{};const previousConstitution=effectiveAbilityMod(character,'Constitución');
-   document.querySelectorAll('#character-sheet-content [data-sheet-edit]').forEach(input=>{
-    const key=input.dataset.sheetEdit,value=Number(input.value);if(!Number.isFinite(value))throw new Error('Todos los valores deben ser números válidos.');
-    if(key.startsWith('ability:')){const ability=key.slice(8);character.abilities[ability]=value;if(character.sheet.manualAbilityModifiers)delete character.sheet.manualAbilityModifiers[ability];}
-    else if(key==='hitDiceCount'){const die=Number(String(character.sheet.hitDice||'1d8').split('d')[1]||8);character.sheet.hitDice=Math.max(1,Math.min(20,Math.floor(value)))+'d'+die;}
-    else if(['proficiencyBonus','speed','hitPoints','maxHitPoints','armorClass'].includes(key))character.sheet[key]=value;
-   });
-   const nextConstitution=effectiveAbilityMod(character,'Constitución');if(nextConstitution!==previousConstitution){const level=Math.max(1,Number(character.level)||1);const previousMax=Number(character.sheet.maxHitPoints)>0?Number(character.sheet.maxHitPoints):calculateMaxHitPoints(character,previousConstitution);character.sheet.maxHitPoints=Math.max(1,previousMax+(nextConstitution-previousConstitution)*level);}
-   character.sheet.initiative=effectiveAbilityMod(character,'Destreza');
-   await CharacterStorageHTML.save(character);await renderCharacterSheet();await publishHtmlCharacters();return;
-  }catch(error){if(status)status.textContent='No se guardaron los cambios: '+error.message;return;}
- }
 
  const stepper=event.target.closest('[data-sheet-step]');if(stepper)return;
  const spellSlot=event.target.closest('[data-spell-slot]');if(spellSlot){const rows=await readCharacters();const character=rows.find(x=>String(x.id)===String(activeCharacterId));if(!character)return;character.sheet=character.sheet||{};character.sheet.spellSlotsUsed=character.sheet.spellSlotsUsed||{};const key=spellSlot.dataset.spellSlot,index=Number(spellSlot.dataset.spellSlotIndex);const slots=character.sheet.spellSlotsUsed[key]||[];slots[index]=!slots[index];character.sheet.spellSlotsUsed[key]=slots;await CharacterStorageHTML.save(character);await renderCharacterSheet();return;}
