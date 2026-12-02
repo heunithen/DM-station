@@ -282,6 +282,23 @@ $('.right').addEventListener('contextmenu',e=>{const folderRow=e.target.closest(
 sceneMenu.addEventListener('click',e=>{const b=e.target.closest('[data-scene-action]');if(b&&!b.disabled)DMWorkspaceCore.call('scene','handleSceneContextAction',b.dataset.sceneAction)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sceneContextMenu'))DMWorkspaceCore.call('scene','closeSceneContextMenu')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')DMWorkspaceCore.call('scene','closeSceneContextMenu')});
+function deleteSelectedSceneObjects(){
+ const refs=selectedObjects.size?[...selectedObjects]:(selectedItem?[selectedItem.layer+':'+selectedItem.item]:[]);
+ const valid=refs.filter(ref=>{const [li,ii]=ref.split(':').map(Number);return !!scene()?.layers?.[li]?.items?.[ii]});
+ if(!valid.length)return false;
+ valid.forEach(ref=>{const [li,ii]=ref.split(':').map(Number);scene().layers[li].items[ii]=null;});
+ scene().layers.forEach(layer=>layer.items=(layer.items||[]).filter(Boolean));
+ selectedObjects.clear();selectedItem=null;
+ render();persist();
+ return true;
+}
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Delete'||e.repeat)return;
+ const target=e.target;
+ if(target?.isContentEditable||target?.closest?.('input,textarea,select,[contenteditable="true"],[role="dialog"]'))return;
+ if($('.app')?.classList.contains('hidden'))return;
+ if(deleteSelectedSceneObjects())e.preventDefault();
+});
 let cameraDrag=null;
 let selectionDrag=null;
 $('#stage').addEventListener('pointerdown',e=>{if(e.button===1){if(e.target.closest('.stage-tools'))return;e.preventDefault();cameraDrag={x:e.clientX,y:e.clientY,cx:scene().viewport.x,cy:scene().viewport.y,id:e.pointerId};$('#stage').setPointerCapture(e.pointerId);return;}if(e.button!==0||e.target.closest('.stage-tools,.canvas-note,.token,.character-mini-card,.canvas-image,.scene-statblock,.scene-spell-card,.scene-rule-card,button'))return;if(workspaceTool==='select'){e.preventDefault();if(!e.ctrlKey&&!e.metaKey)selectedObjects.clear();selectedItem=null;const box=document.createElement('div');box.className='workspace-selection-marquee';document.body.appendChild(box);selectionDrag={id:e.pointerId,x:e.clientX,y:e.clientY,box};$('#stage').setPointerCapture(e.pointerId);return;}cameraDrag={x:e.clientX,y:e.clientY,cx:scene().viewport.x,cy:scene().viewport.y,id:e.pointerId};$('#stage').setPointerCapture(e.pointerId);},true);
