@@ -173,8 +173,8 @@ const BUILDER_STEPS=['Retrato','Trasfondo','Clase y competencias','Especie','Car
 function builderStepForError(error){
  const e=error.toLowerCase();
  if(/clase, especie y trasfondo válidos/.test(e))return 2;
- if(/trasfondo|dote del trasfondo|herramienta indicada/.test(e))return 1;
  if(/habilidad de clase|habilidades de clase|herramientas de clase|pericias|aptitud especial de clase/.test(e))return 2;
+ if(/trasfondo|dote del trasfondo|herramienta indicada/.test(e))return 1;
  if(/especie|humano|elfo|linaje|dote adicional/.test(e))return 3;
  if(/nombre del personaje/.test(e))return 10;
  if(/puntuación|compra de puntos|arreglo estándar|dados para las seis|característica/.test(e)&&!/aumentos|aumento/.test(e))return 4;
