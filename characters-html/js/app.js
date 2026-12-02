@@ -100,6 +100,11 @@ function getSelectedStartingEquipment(){
 }
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function readCharacters() { return CharacterStorageHTML.list(); }
+async function openCharacterSheet(id) {
+  activeCharacterId=id;
+  await renderCharacterSheet();
+  showView('sheet');
+}
 async function renderLibrary() {
   list.replaceChildren();
   try {
@@ -791,7 +796,16 @@ async function renderCharacterSheet(){
  out+='<section class="sheet-tab-panel active" data-sheet-panel="actions"><div class="sheet-card"><h3>Maestría con armas</h3>'+(weaponMasteries.length?'<div class="sheet-mastery-list">'+weaponMasteries.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+(actionWeapons.length?actionWeapons.map(item=>sheetWeaponCard(item,c,weaponData)).join(''):'')+'</div></section>';
  out+='<section class="sheet-tab-panel" data-sheet-panel="spells"><div class="sheet-card"><h3>Conjuros</h3>'+(spellItems.length?'<div class="sheet-chip-list">'+spellItems.map(x=>'<span>'+esc(typeof x==='string'?x:x.name||'')+'</span>').join('')+'</div>':'')+'</div></section>';
  out+='<section class="sheet-tab-panel" data-sheet-panel="inventory"><div class="sheet-card"><h3>Inventario</h3>'+(inventory.length?'<div class="sheet-chip-list">'+inventory.map(x=>'<span>'+esc(typeof x==='string'?x:[x.name||'',x.quantity&&x.quantity>1?'×'+x.quantity:''].filter(Boolean).join(' '))+'</span>').join('')+'</div>':'')+(c.startingCurrencyGold?'<p>'+esc(c.startingCurrencyGold)+' po</p>':'')+'</div></section>';
- out+='<section class="sheet-tab-panel" data-sheet-panel="level"><div class="sheet-card"><h3>Subir nivel</h3></div></section>';
+ const advancement=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
+ const hitDiceByClass={'Bárbaro':12,'Guerrero':10,'Paladín':10,'Explorador':10,'Bardo':8,'Clérigo':8,'Druida':8,'Monje':8,'Pícaro':8,'Brujo':8,'Hechicero':6,'Mago':6};
+ const fixedHpByClass={'Bárbaro':7,'Guerrero':6,'Paladín':6,'Explorador':6,'Bardo':5,'Clérigo':5,'Druida':5,'Monje':5,'Pícaro':5,'Brujo':5,'Hechicero':4,'Mago':4};
+ const className=c.characterClass||'';
+ const classDie=hitDiceByClass[className]||8;
+ const fixedHp=fixedHpByClass[className]||5;
+ const conMod=abilityMod(abilities.Constitución);
+ const currentLevel=Math.max(1,Math.min(20,Number(c.level)||1));
+ const levelRows=advancement.map((xp,index)=>{const level=index+1,bonus=2+Math.floor((level-1)/4);return '<tr class="'+(level===currentLevel?'is-current':level===currentLevel+1?'is-next':'')+'"><td>'+level+'</td><td>'+xp.toLocaleString('es-CL')+' PX</td><td>+'+bonus+'</td><td>1d'+classDie+'</td><td>'+(level===1?classDie+conMod:fixedHp+' '+(conMod>=0?'+':'')+conMod)+'</td></tr>';}).join('');
+ out+='<section class="sheet-tab-panel" data-sheet-panel="level"><div class="sheet-card sheet-level-card"><h3>Subida de nivel · '+esc(className)+'</h3><p>Progresión de nivel para esta clase. La experiencia y el bonificador por competencia siguen la tabla general de D&amp;D 2024; los dados de golpe y los puntos de golpe fijos corresponden a '+esc(className)+'.</p><div class="sheet-level-table-wrap"><table class="sheet-level-table"><thead><tr><th>Nivel</th><th>Experiencia</th><th>Competencia</th><th>Dado de golpe</th><th>PG fijos por nivel</th></tr></thead><tbody>'+levelRows+'</tbody></table></div><p class="sheet-level-note">Fila resaltada: nivel actual. La siguiente fila indica el próximo nivel. Al subir, aplica también los rasgos y elecciones de clase correspondientes a ese nivel.</p></div></section>';
  out+='<div class="sheet-delete-row"><button id="delete-character-sheet" type="button">Eliminar personaje</button></div></div>';
  root.innerHTML=out;
 }
