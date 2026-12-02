@@ -13,8 +13,8 @@ function section(start, end) {
 }
 
 test('el asistente sigue el orden del Manual del Jugador 2024', () => {
-  assert.match(app, /const BUILDER_STEPS=\['Retrato','Clase y competencias','Trasfondo','Especie','Idiomas','Características','Aumentos y alineamiento'/);
-  assert.match(app, /selectField\('Alineamiento','alignment'/);
+  assert.ok(app.includes("const BUILDER_STEPS=['Retrato','Clase y competencias','Trasfondo','Especie','Idiomas','Características','Aumentos y alineamiento'"));
+  assert.ok(app.includes("selectField('Alineamiento','alignment'"));
 });
 
 test('la validación humana requiere una especie confirmada', () => {
