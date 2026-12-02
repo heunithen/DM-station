@@ -169,7 +169,7 @@ function renderAbilities() {
     (builder.abilityMethod==='pointBuy'?'<p class="validation '+(pointCost()>27?'error':'')+'">Coste: '+pointCost()+' / 27 puntos. Valores permitidos: 8 a 15.</p>':'')+
     (builder.abilityMethod==='roll'?'<p class="muted">Tira 4d6 y descarta el dado más bajo para cada característica. Puedes repetir una tirada antes de guardar.</p>':'')+'</div><div data-wizard-group="ability-increases"><h4>Aumentos de característica del trasfondo</h4>'+increases+'</div></section>';
 }
-const BUILDER_STEPS=['Retrato','Trasfondo','Clase','Especie','Características','Aumentos','Competencias','Equipo inicial','Magia y conjuros','Idiomas','Detalles del personaje','Revisión'];
+const BUILDER_STEPS=['Retrato','Trasfondo','Clase y competencias','Especie','Características','Aumentos','Maestrías con armas','Equipo inicial','Magia y conjuros','Idiomas','Detalles del personaje','Revisión'];
 function builderStepForError(error){
  const e=error.toLowerCase();
  if(/clase, especie y trasfondo válidos/.test(e))return 2;
@@ -177,7 +177,8 @@ function builderStepForError(error){
  if(/especie|humano|elfo|linaje|dote adicional|nombre del personaje/.test(e))return 3;
  if(/puntuación|compra de puntos|arreglo estándar|dados para las seis|característica/.test(e)&&!/aumentos|aumento/.test(e))return 4;
  if(/aumentos/.test(e))return 5;
- if(/habilidad de clase|habilidades de clase|herramientas de clase|pericias|maestrías|aptitud especial de clase/.test(e))return 6;
+ if(/habilidad de clase|habilidades de clase|herramientas de clase|pericias|aptitud especial de clase/.test(e))return 2;
+ if(/maestrías/.test(e))return 6;
  if(/competencia|duplicad/.test(e))return 1;
  if(/equipo|instrumento musical inicial/.test(e))return 7;
  if(/conjuro|truco|grimorio|magia/.test(e))return 8;
@@ -210,10 +211,10 @@ function setBuilderStepVisibility(){
  const groups=(section,names,visible)=>{section?.querySelectorAll('[data-wizard-group]').forEach(el=>el.hidden=true);if(visible)(Array.isArray(names)?names:[names]).forEach(name=>show(section?.querySelector('[data-wizard-group="'+name+'"]')));};
  if(builderStep===0){show(g.identity);groups(g.identity,'identity-concept',true);}
  if(builderStep===1){show(g.bg);groups(g.bg,['background-pick','background-choices'],true);const pick=g.bg?.querySelector('[data-wizard-group="background-pick"]'),choices=g.bg?.querySelector('[data-wizard-group="background-choices"]');if(pick)pick.hidden=backgroundSetup;if(choices)choices.hidden=!backgroundSetup;}
- if(builderStep===2){show(g.cl);groups(g.cl,'class-pick',true);}
+ if(builderStep===2){show(g.cl);groups(g.cl,['class-pick','class-skills'],true);}
  if(builderStep===3){show(g.sp);const pick=g.sp?.querySelector('[data-wizard-group="species-pick"]'),choices=g.sp?.querySelector('[data-wizard-group="species-choices"]');if(pick)pick.hidden=speciesSetup;if(choices)choices.hidden=!speciesSetup;}
  if(builderStep===4||builderStep===5){show(g.ability);groups(g.ability,builderStep===4?'ability-scores':'ability-increases',true);}
- if(builderStep===6){show(g.cl);groups(g.cl,['class-skills','class-mastery'],true);}
+ if(builderStep===6){show(g.cl);groups(g.cl,'class-mastery',true);}
  if(builderStep===7){show(g.cl);groups(g.cl,'class-equipment',true);g.equipment.forEach(show);g.backgroundEquipment.forEach(show);}
  if(builderStep===8){show(g.cl);groups(g.cl,'class-magic',true);}
  if(builderStep===9){show(g.language);show(g.cl);groups(g.cl,'class-language',true);}
