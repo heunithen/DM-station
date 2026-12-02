@@ -124,9 +124,9 @@ function showView(name) {
 }
 function startBuilder(){
  if(document.querySelector('#builder')?.classList.contains('active')){renderBuilder();return;}
- const hasDraft=Boolean(localStorage.getItem(DRAFT_KEY));
+ let hasDraft=false;try{hasDraft=Boolean(localStorage.getItem(DRAFT_KEY));}catch{}
  if(hasDraft&&confirm('Hay un borrador de creación guardado en este dispositivo. ¿Quieres continuar donde lo dejaste?')){showView('builder');return;}
- if(hasDraft)localStorage.removeItem(DRAFT_KEY);
+ if(hasDraft)try{localStorage.removeItem(DRAFT_KEY);}catch{}
  builder=freshBuilder();builderStep=0;classSlideIndex=0;classChosen=false;speciesSlideIndex=7;speciesSetup=false;speciesChosen=false;backgroundSlideIndex=14;backgroundSetup=false;backgroundChosen=false;portraitGalleryOpen=false;nameGender='Hombre';rolled={};
  showView('builder');saveBuilderDraft();
 }
