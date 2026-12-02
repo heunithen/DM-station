@@ -16,16 +16,16 @@
       </a>
       <div class="topbar-actions">
         <span class="version-tag">VERSIÓN HTML</span>
-        <a class="back-link" href="../characters/">Abrir versión Svelte</a>
+        <a class="back-link" href="../">Volver a DM Station</a>
       </div>
     </header>
 
     <main class="main">
       <section class="intro">
-        <p class="eyebrow">PROYECTO PARALELO <span>FASE 2 · CONSTRUCTOR</span></p>
-        <h1>Personajes <em>HTML</em></h1>
-        <p class="lead">Versión experimental independiente del creador de personajes de DM Station. Esta aplicación no modifica ni comparte datos con la versión Svelte.</p>
-        <div class="status-line"><span class="status-dot"></span><span>Prototipo local activo</span><span class="status-note">Los personajes de esta prueba se guardan por separado en este navegador.</span></div>
+        <p class="eyebrow">CREADOR DE PERSONAJES <span>D&amp;D 2024</span></p>
+        <h1>Personajes <em>DM Station</em></h1>
+        <p class="lead">Creador de personajes y hoja editable de D&amp;D 2024. Los personajes se guardan localmente en este navegador.</p>
+        <div class="status-line"><span class="status-dot"></span><span>Creador HTML activo</span><span class="status-note">Los datos se conservan en la biblioteca local.</span></div>
       </section>
 
       <nav class="tabs" aria-label="Secciones del creador">
@@ -34,9 +34,9 @@
       </nav>
 
       <section id="library" class="view active">
-        <div class="section-head"><div><p class="eyebrow">TUS AVENTUREROS</p><h2>Biblioteca de prueba</h2></div><button class="primary" data-go="builder" type="button">＋ Nuevo personaje</button></div>
+        <div class="section-head"><div><p class="eyebrow">TUS AVENTUREROS</p><h2>Biblioteca de personajes</h2></div><button class="primary" data-go="builder" type="button">＋ Nuevo personaje</button></div>
         <div id="character-list" class="character-grid"></div>
-        <p class="footnote">Esta biblioteca utiliza una clave de almacenamiento exclusiva de la versión HTML. No puede borrar ni alterar personajes de Svelte.</p>
+        <p class="footnote">Los personajes se almacenan localmente en este navegador.</p>
       </section>
 
       <section id="sheet" class="view"><div id="character-sheet-content" class="character-sheet"></div></section>
@@ -49,9 +49,9 @@
         </form>
       </section>
 
-      <aside class="notice"><strong>Alcance:</strong> esta versión reproduce únicamente el proceso de creación de personajes. Al finalizar la creación se genera una hoja de personaje editable. Todos sus campos pueden modificarse y guardarse localmente.</aside>
+      <aside class="notice"><strong>Hoja de personaje:</strong> rasgos, conjuros y objetos pueden desplegarse para consultar sus descripciones y ampliarse desde los catálogos de D&amp;D 2024.</aside>
     </main>
-    <footer><span>DM STATION · EXPERIMENTO HTML</span><span>Independiente de la aplicación principal</span></footer>
+    <footer><span>DM STATION · CREADOR DE PERSONAJES</span><span>Creador HTML</span></footer>
   </div>
   <script type="module" src="./js/app.js"></script>
 </body>
