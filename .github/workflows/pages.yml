@@ -33,6 +33,7 @@ jobs:
           mkdir -p dist/src/tools-data dist/src/characters/data dist/assets dist/characters-html/data dist/characters/public/images
           cp index.html dist/index.html
           cp manifest.webmanifest sw.js pwa.js dist/
+          sed -i "s/__BUILD_VERSION__/${GITHUB_SHA}/g" dist/sw.js
           cp -R src/tools-data/. dist/src/tools-data/
           cp -R src/characters/data/. dist/src/characters/data/
           cp -R assets/. dist/assets/
@@ -51,6 +52,7 @@ jobs:
           test -s dist/manifest.webmanifest
           test -s dist/sw.js
           test -s dist/pwa.js
+          ! grep -q '__BUILD_VERSION__' dist/sw.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
