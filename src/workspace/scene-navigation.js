@@ -29,8 +29,7 @@
  }
  previous?.addEventListener('click',()=>move(-1));
  next?.addEventListener('click',()=>move(1));
- document.addEventListener('DOMContentLoaded',refresh);
- const render=core.render;
- core.render=function(){const result=render.apply(this,arguments);refresh();return result};
+ const title=document.getElementById('sceneName');
+ if(title&&typeof MutationObserver!=='undefined')new MutationObserver(refresh).observe(title,{childList:true,characterData:true,subtree:true});
  refresh();
 })();
