@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p dist/src/tools-data dist/src/characters/data dist/assets dist/characters-html/data dist/characters/public/images
           cp index.html dist/index.html
+          cp manifest.webmanifest sw.js pwa.js dist/
           cp -R src/tools-data/. dist/src/tools-data/
           cp -R src/characters/data/. dist/src/characters/data/
           cp -R assets/. dist/assets/
@@ -47,6 +48,9 @@ jobs:
           test -s dist/assets/dungeons__dragons_d20_die.glb
           test -s dist/assets/dice3d.js
           test -s dist/characters-html/index.html
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+          test -s dist/pwa.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
