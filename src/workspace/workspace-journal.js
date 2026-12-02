@@ -40,7 +40,7 @@ function updateLinkedNotes(page){
  const state=core.getState();
  (state.scenes||[]).forEach(scene=>(scene.layers||[]).forEach(layer=>(layer.items||[]).forEach(item=>{
   if(item.type==='note'&&item.journalPageId===page.id){item.name=page.title||'Página de bitácora';item.text=page.content||''}
- }))));
+ })));
  document.querySelectorAll('[data-journal-page="'+page.id+'"]').forEach(node=>{
   const title=node.querySelector('b'),body=node.querySelector('small');
   if(title)title.textContent=page.title||'Página de bitácora';
