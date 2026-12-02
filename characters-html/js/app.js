@@ -120,7 +120,7 @@ async function renderLibrary() {
       const actions=document.createElement('div');actions.className='card-actions';
       const open=document.createElement('button');open.type='button';open.className='primary';open.textContent='Abrir hoja';open.addEventListener('click',()=>openCharacterSheet(character.id));
       const remove=document.createElement('button');remove.type='button';remove.className='delete-button';remove.textContent='Eliminar personaje';
-      remove.addEventListener('click',async()=>{if(!confirm('¿Eliminar este personaje experimental?'))return;await CharacterStorageHTML.remove(character.id);await renderLibrary();});
+      remove.addEventListener('click',async()=>{if(!confirm('¿Eliminar este personaje experimental?'))return;await CharacterStorageHTML.remove(character.id);await renderLibrary();await publishHtmlCharacters();});
       actions.append(open,remove);card.append(title,details,concept,actions);list.append(card);
     }
   } catch(error) { const box=document.createElement('div');box.className='empty-state';box.textContent='Error al abrir la biblioteca: '+error.message;list.replaceChildren(box); }
@@ -787,7 +787,7 @@ document.querySelector('#character-sheet-content')?.addEventListener('click',asy
   if(type==='spell'){const name=document.querySelector('#sheet-spell-search')?.value?.trim();if(!name)return;const catalog=await loadCatalog('spells');const item=catalog.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));if(!item){alert('Elige un conjuro existente en el catálogo.');return;}c.manualSpells=Array.isArray(c.manualSpells)?c.manualSpells:[];const current=[...(c.classCantrips||[]),...(c.classSpells||[]),...(c.wizardSpellbook||[]),...(c.manualSpells||[])];if(!current.some(x=>String(x).toLocaleLowerCase('es')===item.name.toLocaleLowerCase('es')))c.manualSpells.push(item.name);}
   if(type==='item'){const name=document.querySelector('#sheet-item-search')?.value?.trim();if(!name)return;const catalog=await loadCatalog('items');const item=catalog.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));if(!item){alert('Elige un objeto existente en el catálogo.');return;}c.manualInventory=Array.isArray(c.manualInventory)?c.manualInventory:[];const existing=c.manualInventory.find(x=>x.name===item.name);if(existing)existing.quantity=Number(existing.quantity||1)+1;else c.manualInventory.push({name:item.name,quantity:1});}
   await CharacterStorageHTML.save(c);await renderCharacterSheet();await publishHtmlCharacters();return;}
- if(event.target.closest('#delete-character-sheet')){const c=(await readCharacters()).find(x=>x.id===activeCharacterId);if(!c)return;if(!confirm('¿Eliminar a '+(c.name||'este personaje')+'?'))return;await CharacterStorageHTML.remove(activeCharacterId);activeCharacterId=null;await renderLibrary();showView('library');}
+ if(event.target.closest('#delete-character-sheet')){const c=(await readCharacters()).find(x=>x.id===activeCharacterId);if(!c)return;if(!confirm('¿Eliminar a '+(c.name||'este personaje')+'?'))return;await CharacterStorageHTML.remove(activeCharacterId);activeCharacterId=null;await renderLibrary();await publishHtmlCharacters();showView('library');}
 });
 document.querySelector('#back-to-library')?.addEventListener('click',()=>showView('library'));
 
