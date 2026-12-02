@@ -1,3 +1,4 @@
+(function(){
 /* Reglas de encuentros portadas desde -creacion-personaje-dnd-2024. */
 const ENCOUNTER_BUDGETS = {
   1:{easy:50,normal:75,hard:100}, 2:{easy:100,normal:150,hard:200},
@@ -221,3 +222,4 @@ function createEncounterFromTemplate(available, budget, template, random = Math.
 }
 
 window.DMEncounterRules={ENCOUNTER_BUDGETS,ENCOUNTER_TEMPLATES,crValue,numericCr,monsterXp,canPurchase,withinBudget,encounterSignature,createEncounterFromTemplate};
+})();
