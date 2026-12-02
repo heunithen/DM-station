@@ -93,4 +93,7 @@ test('auxiliary workspace scripts use explicit APIs instead of removed globals',
   assert.doesNotMatch(integrations.dice, /(?<![\\w$.])(?:toast|openModule)\s*\(/);
 
   assert.doesNotMatch(integrations.grid, /\bgridMenu\b/);
+  assert.match(integrations.encounterRules, /^\\(function\\(\\)\\s*\\{/);
+  assert.match(integrations.encounterRules, /window\\.DMEncounterRules=/);
+  assert.match(integrations.encounterRules.trimEnd(), /\\}\\)\\(\\);$/);
 });
