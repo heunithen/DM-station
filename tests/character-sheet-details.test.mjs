@@ -27,6 +27,11 @@ test('el equipo inicial conserva el último objeto antes de la cantidad de moned
   assert.equal(result.items[0].quantity, 2);
 });
 
+test('la alternativa de dinero del trasfondo se suma al inventario', () => {
+  assert.ok(app.includes("builder.backgroundEquipmentChoice==='B'?'50 po'"));
+  assert.ok(app.includes('currencyGold:bg.currencyGold+cl.currencyGold'));
+});
+
 test('cada especie tiene un tamaño fijo o una elección explícita permitida', () => {
   assert.deepEqual(SPECIES_RULES.Aasimar.sizes, ['Mediano', 'Pequeño']);
   assert.deepEqual(SPECIES_RULES.Humano.sizes, ['Mediano', 'Pequeño']);
