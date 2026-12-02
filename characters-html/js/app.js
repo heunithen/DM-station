@@ -753,7 +753,7 @@ function sheetWeaponCard(item,character,weaponData=[]){
  if(!name)return '';
  const fallbackWeapons={'arco corto':{damage:'1d6',range:'24/96 m',damageType:'perforante',ranged:true},'hacha a dos manos':{damage:'1d12',range:'1,5 m',damageType:'cortante'},'hacha de mano':{damage:'1d6',range:'6/18 m',damageType:'cortante'},'lanza':{damage:'1d6',range:'1,5 m / 6/18 m',damageType:'perforante'}};\n const data=weaponData.find(x=>String(x.name||x.title||'').toLowerCase()===name.toLowerCase())||fallbackWeapons[name.toLowerCase()]||{};
  const abilities=character.abilities||{},finesse=String(data.properties||'').toLowerCase().includes('sutil')||String(data.properties||'').toLowerCase().includes('finesse');
- const ranged=String(data.category||data.type||'').toLowerCase().includes('distancia')||String(data.range||'').includes('/');
+ const ranged=/arco|ballesta|bow|crossbow/i.test(name)||String(data.category||data.type||'').toLowerCase().includes('distancia');
  const ability= ranged&&!finesse?'Destreza':finesse?(abilityMod(abilities.Destreza)>=abilityMod(abilities.Fuerza)?'Destreza':'Fuerza'):(abilityMod(abilities.Fuerza)>=abilityMod(abilities.Destreza)?'Fuerza':'Destreza');
  const attack=abilityMod(abilities[ability])+2;
  const damage=data.damage||data.dmg||'';
