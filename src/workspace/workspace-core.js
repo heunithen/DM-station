@@ -198,6 +198,15 @@ function zoomAt(next,cx,cy){const st=$('#stage'),v=scene().viewport,rect=st.getB
 $('#zoomIn').onclick=()=>zoomAt((scene().viewport?.zoom||1)*1.2);
 $('#zoomOut').onclick=()=>zoomAt((scene().viewport?.zoom||1)/1.2);
 $('#zoomLabel').onclick=()=>{scene().viewport={x:2000,y:1500,zoom:1};applySceneCamera();saveCamera()};
+ // Zoom de escena con la rueda. Se ignoran campos editables para no alterar sus valores.
+ $('#stage').addEventListener('wheel',e=>{
+  if(e.target.closest('input,textarea,select,button,[contenteditable="true"],.stage-tools'))return;
+  if($('.app')?.classList.contains('hidden'))return;
+  e.preventDefault();
+  const current=Number(scene()?.viewport?.zoom)||1;
+  const factor=Math.exp(-Math.max(-240,Math.min(240,e.deltaY))*.0015);
+  zoomAt(current*factor,e.clientX,e.clientY);
+ },{passive:false});
 const sceneMenu=document.createElement('div');sceneMenu.id='sceneContextMenu';sceneMenu.className='stage-context-menu';document.body.appendChild(sceneMenu);
 let workspaceTool='select';
 const workspaceToolbar=document.querySelector('.rail-edit-tools');
