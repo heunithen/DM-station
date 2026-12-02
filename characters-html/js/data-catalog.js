@@ -1,6 +1,6 @@
 // Resolver los catálogos respecto de este módulo, no de la URL del documento.
 // Así funciona tanto en la página independiente como dentro del iframe de DM Station.
-const DATA_ROOT = new URL('../data/', import.meta.url);
+const DATA_ROOT = new URL('../../characters/src/', import.meta.url);
 const DATA_FILES = {
   items: new URL('equipmentCatalog.json', DATA_ROOT),
   spells: new URL('spells.json', DATA_ROOT),
@@ -14,7 +14,7 @@ export async function loadCatalog(type) {
   if (!cache.has(type)) {
     let response = await fetch(DATA_FILES[type]);
     // Compatibilidad: si el catálogo enriquecido de equipo no está disponible
-    // en Pages, usar el catálogo base que también se publica desde characters/src.
+    // en Pages, usar el catálogo base del mismo directorio de datos.
     if (!response.ok && type === 'items') {
       response = await fetch(new URL('items.json', DATA_ROOT));
     }
