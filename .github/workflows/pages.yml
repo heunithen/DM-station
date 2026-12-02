@@ -54,6 +54,10 @@ jobs:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Wait for Pages artifact registration
         run: sleep 10
+      # GitHub Pages también ejecuta su workflow automático de publicación por rama.
+      # Esperar a que termine evita que ese despliegue paralelo sobrescriba dist.
+      - name: Wait for branch-based Pages deployment
+        run: sleep 75
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
