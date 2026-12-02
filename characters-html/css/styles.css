@@ -82,10 +82,10 @@
 .builder-class-learn>span,.builder-background-learn>span,.builder-class-info-section>span,.builder-background-info-section>span{color:var(--accent,#d2b16c);font-size:9px;font-weight:700;letter-spacing:.1em}
 .builder-class-learn h5,.builder-background-learn h5,.builder-class-info-section h5,.builder-background-info-section h5{margin:7px 0;font-size:14px}
 .builder-class-flyer-description,.builder-background-description{font-size:12px;line-height:1.65}
-.builder-class-emblem-button{display:block;width:112px;height:112px;margin:0 auto 14px;padding:8px;border:1px solid var(--border-accent,var(--border,#555));border-radius:50%;background:radial-gradient(circle,rgba(190,155,95,.16),rgba(0,0,0,.16));cursor:pointer}
+.builder-class-emblem-button{display:block;width:112px;height:112px;margin:0 auto 14px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:default}
 .builder-class-emblem-frame{display:grid;width:100%;height:100%;place-items:center}
 .builder-class-emblem{display:block;max-width:100%;max-height:100%;object-fit:contain}
-.builder-class-emblem-button.chosen{border-color:var(--accent,#d2b16c);box-shadow:0 0 0 3px rgba(210,177,108,.15)}
+.builder-class-emblem-button.chosen{border:0;box-shadow:none}
 .builder-class-information,.builder-background-information{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .builder-class-info-section,.builder-background-info-section{padding:12px;border:1px solid var(--border,#555);border-radius:8px;background:rgba(0,0,0,.1);min-width:0}
 .builder-class-info-section strong,.builder-background-info-section strong{font-size:12px;line-height:1.5}
@@ -370,3 +370,29 @@
 /* Separación visual de personajes heredados sin campaña */
 .library-section-heading{margin:24px 0 6px;padding-top:16px;border-top:1px solid var(--border);font-size:15px;line-height:1.25;font-weight:800;color:var(--text)}
 .library-section-note{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}
+
+/* Controles de modificadores con flechas */
+.sheet-stepper{display:inline-grid;grid-template-columns:24px minmax(30px,auto) 24px;align-items:center;gap:3px;margin:2px auto}
+.sheet-stepper button{width:24px;height:24px;padding:0;border:1px solid var(--border,#665b78);border-radius:4px;background:rgba(157,122,197,.13);color:var(--text,#eee);font-size:16px;line-height:1;cursor:pointer}
+.sheet-stepper button:hover{border-color:var(--accent,#c9b0e7);background:rgba(157,122,197,.28)}
+.sheet-stepper strong{min-width:30px;text-align:center;font-size:12px;font-weight:800}
+.sheet-ability-card .sheet-stepper{margin:2px auto}
+.sheet-skill-row .sheet-stepper{margin:0 0 0 auto}
+.sheet-skill-row .sheet-stepper strong{border:0;min-width:24px;height:auto;font-size:11px}
+.builder-fixed-size{margin:10px 0 0;padding:9px 11px;border:1px solid var(--border,#555);border-radius:6px;color:var(--muted,#bbb);font-size:12px}
+.sheet-weapon-card{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.sheet-weapon-card h4{grid-column:1/-1;font-size:14px}
+.sheet-weapon-card>div span{font-size:8px}
+.sheet-weapon-card>div strong{font-size:11px;line-height:1.45}
+.sheet-weapon-card>small{grid-column:1/-1;color:var(--muted,#aaa);font-size:9px}
+.sheet-spell-group{margin:12px 0;padding-top:8px;border-top:1px solid var(--border,#555)}
+.sheet-spell-group>h4,.sheet-spell-slots>h4{margin:0 0 7px;color:var(--accent,#c9b0e7);font-size:12px}
+.sheet-spell-slots{display:grid;gap:7px;margin:10px 0 16px;padding:10px;border:1px solid var(--border,#555);border-radius:7px;background:rgba(157,122,197,.06)}
+.sheet-spell-slot-row{display:grid;grid-template-columns:minmax(120px,1fr) auto auto;gap:10px;align-items:center}
+.sheet-spell-slot-row>span{font-size:10px;font-weight:700}
+.sheet-spell-slot-row>small{font-size:9px;color:var(--muted,#aaa);white-space:nowrap}
+.sheet-spell-slot-boxes{display:flex;gap:5px}
+.sheet-spell-slot{width:20px;height:20px;padding:0;border:1px solid var(--accent,#9d7ac5);border-radius:4px;background:transparent;color:var(--text,#eee);font-size:13px;line-height:1;cursor:pointer}
+.sheet-spell-slot.is-used{background:rgba(157,122,197,.45);color:#fff}
+.sheet-inventory-currency{margin:0 0 10px;padding:8px 10px;border:1px solid var(--border,#555);border-radius:5px;font-size:11px}
+@media(max-width:600px){.sheet-weapon-card{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet-spell-slot-row{grid-template-columns:1fr auto}.sheet-spell-slot-row>small{grid-column:2}}
