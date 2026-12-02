@@ -177,8 +177,7 @@ function formatMonsterStatBlock(raw,monsterName=''){
   type,
   group:String(monster.group||'').trim()||type
  };
-}
-function initBestiaryModule(){
+}function initBestiaryModule(){
  (async()=>{
   try{
    DM_TOOL_DATA.monsters ||= await loadToolJson('./src/tools-data/monsters.json');
