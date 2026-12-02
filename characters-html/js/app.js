@@ -913,7 +913,7 @@ function uniqueNames(values){return [...new Set((values||[]).map(x=>typeof x==='
 function spellSlotCounts(character){
  const level=Math.max(1,Math.min(20,Number(character.level)||1));
  const full=[[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];
- const half=[[],[],[2],[3],[3],[4,2],[4,2],[4,3],[4,3],[4,3,2],[4,3,2],[4,3,3],[4,3,3],[4,3,3,1],[4,3,3,1],[4,3,3,2],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2]];
+ const half=[[],[2],[3],[3],[4,2],[4,2],[4,3],[4,3],[4,3,2],[4,3,2],[4,3,3],[4,3,3],[4,3,3,1],[4,3,3,1],[4,3,3,2],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2]];
  if(character.characterClass==='Brujo')return [{level:Math.min(5,Math.ceil(level/2)),count:level===1?1:level<11?2:level<17?3:4,pact:true}];
  const slots=['Bardo','Clérigo','Druida','Hechicero','Mago'].includes(character.characterClass)?full[level-1]:['Paladín','Explorador'].includes(character.characterClass)?half[level-1]:[];
  return slots.map((count,index)=>({level:index+1,count,pact:false}));
