@@ -1,9 +1,5 @@
 (function(){
  const $=s=>document.querySelector(s);
- const grid=typeof gridMenu!=='undefined'?gridMenu:null;
- if(grid){
-  // La grilla global fue retirada; cada objeto Map conserva su propia cuadrícula.
- }
  // El escalado se controla directamente desde el puntero; no requiere tiradores flotantes.
   window.exitObjectScaleMode=()=>{};
   // Realce semántico para modificadores y valores mecánicos en texto de herramientas.
