@@ -1,7 +1,3 @@
-  assert.match(sources.core, /callWorkspaceModule\('assets','hydrateWorkspace'/);
-  assert.match(sources.core, /callWorkspaceModule\('assets','pruneUnused'/);
-  assert.match(sources.scene, /sceneCore\.call\('assets','putBlob'/);
-  assert.match(sources.panels, /panelsCore\.call\('assets','putBlob'/);
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -115,6 +111,10 @@ test('shared character, music, dice and scene state stays inside registered modu
   assert.match(sources.scene, /sceneCore\.call\('panels','getCharacters'\)/);
   assert.match(sources.core, /callWorkspaceModule\('scene','getClipboard'\)/);
   assert.match(sources.core, /callWorkspaceModule\('assets','prepareWorkspace'/);
+  assert.match(sources.core, /callWorkspaceModule\('assets','hydrateWorkspace'/);
+  assert.match(sources.core, /callWorkspaceModule\('assets','pruneUnused'/);
+  assert.match(sources.scene, /sceneCore\.call\('assets','putBlob'/);
+  assert.match(sources.panels, /panelsCore\.call\('assets','putBlob'/);
   assert.match(sources.tools, /toolsCore\.call\('encounterRules','getApi'\)/);
   assert.match(sources.core, /activateObjectScaleMode,/);
   assert.match(integrations.dice, /registerModule\('dice',\{rollFromExternal:rollDiceFromExternal,initDiceTool\}\)/);
