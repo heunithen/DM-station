@@ -12,8 +12,13 @@ const cache = new Map();
 export async function loadCatalog(type) {
   if (!DATA_FILES[type]) throw new Error('Catálogo desconocido: ' + type);
   if (!cache.has(type)) {
-    const response = await fetch(DATA_FILES[type]);
-    if (!response.ok) throw new Error('No se pudo cargar ' + type + ' (' + response.status + ').');
+    let response = await fetch(DATA_FILES[type]);
+    // Compatibilidad: si el catálogo enriquecido de equipo no está disponible
+    // en Pages, usar el catálogo base que también se publica desde characters/src.
+    if (!response.ok && type === 'items') {
+      response = await fetch(new URL('items.json', DATA_ROOT));
+    }
+    if (!response.ok) throw new Error('No se pudo cargar ' + type + ' (' + response.status + '): ' + response.url);
     const raw = await response.json();
     let rows = raw;
     if (type === 'classes') {
