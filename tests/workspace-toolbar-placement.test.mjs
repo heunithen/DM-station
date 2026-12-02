@@ -23,3 +23,10 @@ test('workspace core binds edit modes to the main rail and does not create a flo
   assert.match(core, /querySelector\('\.rail-edit-tools'\)/);
   assert.doesNotMatch(core, /appendChild\(workspaceToolbar\)/);
 });
+
+
+test('workspace edit tools use the same purple active treatment as selected rail items', () => {
+  const styles = read('src/workspace/styles/07-final-overrides.css');
+  assert.match(styles, /\.rail-edit-tools \.workspace-tool\.active\{background:#493765;color:#f3eaff;box-shadow:inset 0 0 0 1px #72549a\}/);
+  assert.doesNotMatch(styles, /\.rail-edit-tools \.workspace-tool\.active\{background:#e7dfd0/);
+});
