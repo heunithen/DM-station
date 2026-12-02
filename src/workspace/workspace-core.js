@@ -132,8 +132,12 @@ function addSceneItem(kind,item){
  selectedLayer=target.layers.indexOf(layer);
  selectedItem={layer:selectedLayer,item:layer.items.length-1};
  selectedObjects.clear();
- render();
+ // Save before rendering so a render exception cannot discard the new item.
  persist();
+ try{render()}catch(error){
+  console.error('DM Station: no se pudo representar el elemento recién creado.',error);
+  DMWorkspaceCore.notify('El elemento se guardó, pero hubo un error al mostrarlo. Revisa la consola para más detalles.');
+ }
  return item;
 }
 
@@ -195,7 +199,17 @@ function render(){
  if($('#layerList'))$('#layerList').innerHTML=[...s.layers].reverse().map((l,rev)=>{let i=s.layers.length-1-rev;return '<div class="layer '+(i===selectedLayer?'selected':'')+'" data-layer="'+i+'"><button class="eye" data-eye="'+i+'" title="Mostrar u ocultar">'+(l.visible?'◉':'○')+'</button><span class="layer-thumb"></span><span class="layer-name">'+esc(l.name)+'<small>'+esc(l.kind)+'</small></span><span class="layer-menu">⋮</span></div>'}).join('');
  document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-eye]'))return;selectedLayer=+b.dataset.layer;render()});
  document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=e=>{e.stopPropagation();s.layers[+b.dataset.eye].visible=!s.layers[+b.dataset.eye].visible;render();persist()});
- if(!s.worldVersion){s.layers.forEach(l=>(l.items||[]).forEach(it=>{it.x=Math.round((2000+(Number(it.x||50)-50)*12)/50)*50;it.y=Math.round((1500+(Number(it.y||50)-50)*12)/50)*50;if(it.type==='image')it.width=Math.max(100,Math.round(4000*(Number(it.width||25)/100)/50)*50)}));s.worldVersion=1}
+ if(!s.worldVersion){
+   s.layers.forEach(l=>(l.items||[]).forEach(it=>{
+    const oldX=Number(it.x??50),oldY=Number(it.y??50);
+    // Convert only legacy percentage coordinates; preserve world-pixel positions.
+    if(!(oldX>=0&&oldX<=100&&oldY>=0&&oldY<=100))return;
+    it.x=Math.round((2000+(oldX-50)*12)/50)*50;
+    it.y=Math.round((1500+(oldY-50)*12)/50)*50;
+    if(it.type==='image')it.width=Math.max(100,Math.round(4000*(Number(it.width||25)/100)/50)*50);
+   }));
+   s.worldVersion=1;
+  }
  s.viewport=s.viewport||{x:2000,y:1500,zoom:1};
  let html='';
  // Los mapas se insertan primero para que queden siempre detrás de todos los elementos.
