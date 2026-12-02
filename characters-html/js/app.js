@@ -302,7 +302,8 @@ function renderBuilder() {
   const spellCounts=CLASS_SPELL_COUNTS[builder.className]||null;
   const spellList=CLASS_SPELL_LISTS[builder.className]||null;
   const bonusCantrip=(builder.className==='Clérigo'&&builder.classSpecialChoice==='Taumaturgo')||(builder.className==='Druida'&&builder.classSpecialChoice==='Naturalista');
-  const requiredCantrips=(spellCounts?.cantrips||0)+(bonusCantrip?1:0);\n  const classCantripsMarkup=spellCounts&&spellCounts.cantrips?checkboxGroup('classCantrips','Trucos de clase',spellList.cantrips,builder.classCantrips,requiredCantrips):'';
+  const requiredCantrips=(spellCounts?.cantrips||0)+(bonusCantrip?1:0);
+  const classCantripsMarkup=spellCounts&&spellCounts.cantrips?checkboxGroup('classCantrips','Trucos de clase',spellList.cantrips,builder.classCantrips,requiredCantrips):'';
   const wizardBookMarkup=builder.className==='Mago'?checkboxGroup('wizardSpellbook','Libro de conjuros: elige 6',spellList.level1,builder.wizardSpellbook,spellCounts.spellbook):'';
   const classSpellOptions=builder.className==='Mago'?builder.wizardSpellbook:spellList?.level1||[];
   const classSpellsMarkup=spellCounts&&spellCounts.spells?checkboxGroup('classSpells',builder.className==='Mago'?'Conjuros preparados (elige 4 del libro)':'Conjuros de nivel 1',classSpellOptions,builder.classSpells,spellCounts.spells):'';
