@@ -27,13 +27,14 @@ function ensureFolders(data){
 }
 try{campaigns=JSON.parse(localStorage.getItem('dmstation-campaigns-v1'))||[]}catch(e){campaigns=[]}
 if(!campaigns.length){try{const legacy=JSON.parse(localStorage.getItem('dmstation-workspace-v4'));if(legacy?.scenes?.length)campaigns=[{id:'legacy-'+Date.now(),name:'Confines de Valdoria',workspace:legacy,updatedAt:Date.now()}]}catch(e){}}
-let selectedLayer=0,selectedItem=null,zoom=100,grid=true;
+let selectedLayer=0,selectedItem=null,zoom=100,grid=true,campaignOpenRequest=0;
 let persistQueue=Promise.resolve();
 function persist(){
+ const targetState=state,targetCampaignId=activeCampaignId;
  persistQueue=persistQueue.then(async()=>{
-  const savedWorkspace=await window.DMSceneAssets.prepareWorkspace(state);
-  if(activeCampaignId){
-   const item=campaigns.find(x=>x.id===activeCampaignId);
+  const savedWorkspace=await window.DMSceneAssets.prepareWorkspace(targetState);
+  if(targetCampaignId){
+   const item=campaigns.find(x=>x.id===targetCampaignId);
    if(item){item.workspace=savedWorkspace;item.updatedAt=Date.now();localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns))}
   }
   // Keep the legacy recovery key, but never duplicate binary data into localStorage.
@@ -56,10 +57,11 @@ async function deleteCharactersForCampaign(campaignId){
 
 function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map((x,i)=>{const themes=[['#66627d','#252a3b','✦','FANTASÍA'],['#6b5a50','#29232a','♜','AVENTURA'],['#4d6670','#202a35','◇','MISTERIO'],['#655477','#282337','⚔','CAMPAÑA']];const t=themes[i%themes.length];const desc=x.description||'Una aventura por descubrir. Continúa donde quedó la última sesión.';return '<article class="campaign-card campaign-card-wrap"><button class="campaign-card-open" data-campaign="'+esc(x.id)+'"><div class="campaign-cover" style="background:linear-gradient(135deg,'+t[0]+','+t[1]+')"><span class="cover-tag">'+t[3]+'</span><span class="cover-symbol">'+t[2]+'</span></div><div class="campaign-card-body"><b>'+esc(x.name)+'</b><span class="campaign-description">'+esc(desc)+'</span><div class="campaign-meta"><span>'+(x.workspace?.scenes?.length||0)+' escenas</span><strong>Última sesión · '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</strong></div></div></button><button class="campaign-delete" data-delete-campaign="'+esc(x.id)+'" title="Eliminar campaña" aria-label="Eliminar campaña">Eliminar</button></article>'}).join(''):'<div class="campaign-empty">Todavía no hay campañas guardadas.<br>Crea una campaña para comenzar a preparar tu partida.</div>';box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign));box.querySelectorAll('[data-delete-campaign]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=b.dataset.deleteCampaign,item=campaigns.find(x=>x.id===id);if(!item)return;if(!confirm('¿Eliminar la campaña «'+item.name+'», sus escenas y todos los personajes vinculados? Esta acción no se puede deshacer.'))return;b.disabled=true;try{await deleteCharactersForCampaign(id,item);campaigns=campaigns.filter(x=>x.id!==id);if(activeCampaignId===id)activeCampaignId=null;localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns));renderCampaigns()}catch(error){b.disabled=false;alert('No se pudo eliminar la campaña y sus personajes. No se eliminó la campaña. '+(error?.message||''))}})}
 async function openCampaign(id){
- const item=campaigns.find(x=>x.id===id);if(!item)return;
+ const request=++campaignOpenRequest,item=campaigns.find(x=>x.id===id);if(!item)return;
  const nextState=item.workspace||JSON.parse(JSON.stringify(starter));
  try{await window.DMSceneAssets.hydrateWorkspace(nextState)}
- catch(error){alert('No se pudieron recuperar los mapas o archivos de esta campaña. No se han eliminado los datos antiguos. '+(error?.message||''));return}
+ catch(error){if(request===campaignOpenRequest)alert('No se pudieron recuperar los mapas o archivos de esta campaña. No se han eliminado los datos antiguos. '+(error?.message||''));return}
+ if(request!==campaignOpenRequest)return;
  activeCampaignId=id;state=nextState;
  if(!state.scenes?.length)state=JSON.parse(JSON.stringify(starter));
  ensureFolders(state);$('#campaignScreen').classList.add('hidden');$('.app').classList.remove('hidden');
