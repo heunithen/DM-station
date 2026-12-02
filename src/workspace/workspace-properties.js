@@ -105,6 +105,7 @@ $('#propertiesContent')?.addEventListener('click',e=>{
  }
  core.render();core.persist();
 });
+document.addEventListener('pointerup',()=>{if(activeTab==='properties')render();});
 core.registerModule('properties',{render});
 setTab('elements');
 })();
