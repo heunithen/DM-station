@@ -374,9 +374,9 @@ function chooseBuilderBackground(value){
  builder.background=value;backgroundChosen=true;backgroundSetup=true;
 }
 function builderWizardNext(){
- if(builderStep===1)chooseBuilderClass(CLASSES[classSlideIndex]);
- if(builderStep===2)chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);
- if(builderStep===3)chooseBuilderSpecies(SPECIES[speciesSlideIndex]);
+ if(builderStep===1)chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);
+ if(builderStep===2)chooseBuilderSpecies(SPECIES[speciesSlideIndex]);
+ if(builderStep===3)chooseBuilderClass(CLASSES[classSlideIndex]);
  if(builderStep<11){
   const stepErrors=validateBuilder().errors.filter(error=>builderStepForError(error)<=builderStep);
   if(stepErrors.length){message.textContent=stepErrors.join(' ');message.classList.add('error');return;}
@@ -389,9 +389,9 @@ function builderWizardNext(){
  builderStep=Math.min(11,builderStep+1);message.textContent='';message.classList.remove('error');renderBuilder();saveBuilderDraft();
 }
 function renderBuilder() {
-  if(builderStep===1)chooseBuilderClass(CLASSES[classSlideIndex]);
-  if(builderStep===2)chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);
-  if(builderStep===3)chooseBuilderSpecies(SPECIES[speciesSlideIndex]);
+  if(builderStep===1)chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);
+  if(builderStep===2)chooseBuilderSpecies(SPECIES[speciesSlideIndex]);
+  if(builderStep===3)chooseBuilderClass(CLASSES[classSlideIndex]);
   normalizeBuilderSkillChoices();
   const bg=BACKGROUNDS[builder.background], speciesOptions=SPECIES_CHOICES[builder.species]||[], cls=CLASS_SKILLS[builder.className];
   const featSkills=[...builder.backgroundFeatChoices,...builder.speciesFeatChoices].filter(x=>STANDARD_SKILLS.includes(x));
