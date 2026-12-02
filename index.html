@@ -43,7 +43,7 @@
   </div></div>
   
  </section>
- <aside class="right"><div class="righthead"><span>Carpetas y escenas</span><small id="sceneCount"></small></div><div class="layers"><div class="layer-actions"><button id="addFolder">＋ Carpeta</button><button id="addScene">＋ Escena</button></div><input id="elementSearch" class="module-input" placeholder="Buscar elemento..." style="margin:0 0 10px"><div id="folderTree"></div></div><div class="right-music-controls"><div class="right-music-now" id="rightMusicNow">Sin canción seleccionada</div><div class="right-music-buttons"><button id="rightMusicPrev" title="Canción anterior">◀|</button><button id="rightMusicPlay" title="Reproducir o pausar">▶</button><button id="rightMusicNext" title="Siguiente canción">|▶</button></div><label>Volumen <input id="rightMusicVolume" type="range" min="0" max="1" step="0.05" value="0.6"></label></div><div class="layer-help"><button class="module-btn" id="openFiles">▧ Administrar archivos</button><br>Carpetas → escenas → capas → elementos.</div></aside>
+ <aside class="right"><div class="righthead right-tabs" role="tablist" aria-label="Panel de escena"><button type="button" class="right-tab active" id="elementsTab" role="tab" aria-selected="true" aria-controls="elementsPane">Elementos</button><button type="button" class="right-tab" id="propertiesTab" role="tab" aria-selected="false" aria-controls="propertiesPane">Propiedades</button><small id="sceneCount"></small></div><div class="layers right-pane" id="elementsPane" role="tabpanel" aria-labelledby="elementsTab"><div class="layer-actions"><button id="addFolder">＋ Carpeta</button><button id="addScene">＋ Escena</button></div><input id="elementSearch" class="module-input" placeholder="Buscar elemento..." style="margin:0 0 10px"><div id="folderTree"></div></div><div class="properties-pane right-pane hidden" id="propertiesPane" role="tabpanel" aria-labelledby="propertiesTab"><div id="propertiesContent"></div></div><div class="right-music-controls"><div class="right-music-now" id="rightMusicNow">Sin canción seleccionada</div><div class="right-music-buttons"><button id="rightMusicPrev" title="Canción anterior">◀|</button><button id="rightMusicPlay" title="Reproducir o pausar">▶</button><button id="rightMusicNext" title="Siguiente canción">|▶</button></div><label>Volumen <input id="rightMusicVolume" type="range" min="0" max="1" step="0.05" value="0.6"></label></div><div class="layer-help"><button class="module-btn" id="openFiles">▧ Administrar archivos</button><br>Carpetas → escenas → capas → elementos.</div></aside>
 </div>
 </div>
 <section class="character-app-overlay hidden" id="characterAppOverlay" aria-label="Creación de personaje">
@@ -52,6 +52,7 @@
 </section>
 <audio id="folderAudio" preload="none" loop></audio><div class="module hidden" id="module"><div class="module-head"><b id="moduleTitle">Herramienta</b><button class="iconbtn" id="closeModule">✕</button></div><div class="module-body" id="moduleBody"></div></div>
 <script src="./src/workspace/workspace-core.js"></script>
+<script src="./src/workspace/workspace-properties.js"></script>
 <script src="./src/workspace/scene-assets.js"></script>
 <script src="./src/tools-data/encounter-rules.js"></script>
 <script src="./src/workspace/workspace-tools.js"></script>
