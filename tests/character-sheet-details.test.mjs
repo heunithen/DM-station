@@ -82,7 +82,8 @@ test('el modificador aumenta al cruzar cada umbral de puntuación', () => {
 test('la hoja guarda automáticamente los cambios sin botón manual', () => {
   assert.ok(!app.includes('id="save-sheet-values"'));
   assert.ok(app.includes("addEventListener('input',event=>{\n if(event.target.closest('[data-sheet-edit]'))scheduleSheetAutosave(false);"));
-  assert.ok(app.includes("addEventListener('change',event=>{\n if(event.target.closest('[data-sheet-edit]'))scheduleSheetAutosave(true);"));
+  assert.ok(app.includes("document.querySelector('#character-sheet-content')?.addEventListener('change',event=>{"));
+  assert.ok(app.includes("if(event.target.closest('[data-sheet-edit]'))scheduleSheetAutosave(true);"));
   assert.ok(app.includes('async function persistCharacterSheetEdits()'));
   assert.ok(app.includes('await CharacterStorageHTML.save(character);await publishHtmlCharacters();'));
   assert.ok(app.includes("status.textContent='Guardado automáticamente.'"));
