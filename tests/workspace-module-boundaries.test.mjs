@@ -1,3 +1,7 @@
+  assert.match(sources.core, /callWorkspaceModule\\('assets','hydrateWorkspace'/);
+  assert.match(sources.core, /callWorkspaceModule\\('assets','pruneUnused'/);
+  assert.match(sources.scene, /sceneCore\\.call\\('assets','putBlob'/);
+  assert.match(sources.panels, /panelsCore\\.call\\('assets','putBlob'/);
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
