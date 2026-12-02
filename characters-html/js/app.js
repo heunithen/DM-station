@@ -201,7 +201,14 @@ function renderBuilderNavigation(){
 function setBuilderStepVisibility(){
  const g=builderStepSections();
  const classSkillGroup=g.cl?.querySelector('[data-wizard-group="class-skills"]');
- if(classSkillGroup&&g.sp&&!g.sp.contains(classSkillGroup))g.sp.append(classSkillGroup);
+ let classSkillSection=null;
+ if(classSkillGroup){
+  classSkillSection=document.createElement('section');
+  classSkillSection.className='builder-section builder-class-skills-section';
+  const heading=document.createElement('h3');heading.textContent='Competencias de clase';
+  classSkillSection.append(heading,classSkillGroup);
+  builderContent.insertBefore(classSkillSection,g.sp?.nextSibling||null);
+ }
  const nameLabel=g.identity?.querySelector('input[name="name"]')?.closest('label');
  if(nameLabel&&g.sp&&!g.sp.contains(nameLabel))g.sp.insertBefore(nameLabel,g.sp.children[1]||null);
  const personalGrid=g.bg?.querySelector('textarea[name="personality"]')?.closest('.field-grid');
@@ -210,11 +217,12 @@ function setBuilderStepVisibility(){
  if(generateButton&&g.identity&&!g.identity.contains(generateButton))g.identity.querySelector('[data-wizard-group="identity-details"]')?.append(generateButton);
  const hide=el=>{if(el)el.hidden=true;},show=el=>{if(el)el.hidden=false;};
  Object.values(g).flat().filter(Boolean).forEach(hide);
+ hide(classSkillSection);
  const groups=(section,names,visible)=>{section?.querySelectorAll('[data-wizard-group]').forEach(el=>el.hidden=true);if(visible)(Array.isArray(names)?names:[names]).forEach(name=>show(section?.querySelector('[data-wizard-group="'+name+'"]')));};
  if(builderStep===0){show(g.identity);groups(g.identity,'identity-concept',true);}
  if(builderStep===1){show(g.bg);groups(g.bg,['background-pick','background-choices'],true);const pick=g.bg?.querySelector('[data-wizard-group="background-pick"]'),choices=g.bg?.querySelector('[data-wizard-group="background-choices"]');if(pick)pick.hidden=backgroundSetup;if(choices)choices.hidden=!backgroundSetup;}
  if(builderStep===2){show(g.cl);groups(g.cl,'class-pick',true);}
- if(builderStep===3){show(g.sp);show(g.cl);if(classSkillGroup)show(classSkillGroup);const pick=g.sp?.querySelector('[data-wizard-group="species-pick"]'),choices=g.sp?.querySelector('[data-wizard-group="species-choices"]');if(pick)pick.hidden=speciesSetup;if(choices)choices.hidden=!speciesSetup;}
+ if(builderStep===3){show(g.sp);show(g.cl);show(classSkillSection);if(classSkillGroup)show(classSkillGroup);const pick=g.sp?.querySelector('[data-wizard-group="species-pick"]'),choices=g.sp?.querySelector('[data-wizard-group="species-choices"]');if(pick)pick.hidden=speciesSetup;if(choices)choices.hidden=!speciesSetup;}
  if(builderStep===4||builderStep===5){show(g.ability);groups(g.ability,builderStep===4?'ability-scores':'ability-increases',true);}
  if(builderStep===6){show(g.cl);groups(g.cl,'class-mastery',true);}
  if(builderStep===7){show(g.cl);groups(g.cl,'class-equipment',true);g.equipment.forEach(show);g.backgroundEquipment.forEach(show);}
@@ -329,7 +337,7 @@ function renderBuilder() {
   const featChoiceFields=(feat,source,selected)=>{if(feat.startsWith('Iniciado en la magia')){const spellClass=feat.match(/\(([^)]+)\)/)?.[1]||'';const list=CLASS_SPELL_LISTS[spellClass];const magic=builder[source+'Magic']||{cantrips:[],spell:'',ability:'Inteligencia'};if(!list)return '';return '<div class="builder-subsection"><p class="muted">Iniciado en la magia · '+esc(spellClass)+': elige dos trucos y un conjuro de nivel 1. Elige también la aptitud mágica.</p>'+checkboxGroup(source+'FeatMagicCantrips','Trucos de la dote',list.cantrips,magic.cantrips,2)+selectField('Conjuro de nivel 1',source+'FeatMagicSpell',list.level1,magic.spell,'Selecciona un conjuro')+selectField('Aptitud mágica de la dote',source+'FeatMagicAbility',MAGIC_ABILITIES,magic.ability)+'</div>';}const opts=featChoicesFor(feat);if(!opts.length)return '';return '<div class="field-grid"><p class="muted">Elige tres opciones distintas para '+esc(feat)+'.</p>'+[0,1,2].map(index=>{const blocked=featBlocked(source).concat(selected.filter((_,i)=>i!==index));return selectField('Elección '+(index+1),source+'FeatChoice'+index,opts.filter(x=>!blocked.includes(x)||x===selected[index]),selected[index]||'','Selecciona una opción');}).join('')+'</div>';};
   const speciesSize=speciesRule.size?selectField('Tamaño','speciesSize',SPECIES_SIZES,builder.speciesSize,'Selecciona un tamaño'):'';
   const speciesMagic=speciesRule.magicAbility?selectField('Aptitud mágica del linaje','speciesMagicAbility',MAGIC_ABILITIES,builder.speciesMagicAbility,'Selecciona una aptitud mágica'):'';
-  const skillBoxes=cls.options.map(skill=>'<label class="check-option"><input type="checkbox" name="classSkills" value="'+esc(skill)+'" '+(builder.classSkills.includes(skill)?'checked':'')+' '+(bg.skills.includes(skill)||skill===builder.speciesSkill||featSkills.includes(skill)?'disabled':'')+'> '+esc(skill)+(bg.skills.includes(skill)||featSkills.includes(skill)?' · ya obtenida por otra fuente':'')+'</label>').join('');
+  const skillBoxes=cls.options.map(skill=>'<label class="check-option"><input type="checkbox" name="classSkills" value="'+esc(skill)+'" '+(builder.classSkills.includes(skill)?'checked':'')+' '+(bg.skills.includes(skill)||skill===builder.speciesSkill||featSkills.includes(skill)||(!builder.classSkills.includes(skill)&&builder.classSkills.length>=cls.count)?'disabled':'')+'> '+esc(skill)+(bg.skills.includes(skill)||featSkills.includes(skill)?' · ya obtenida por otra fuente':'')+'</label>').join('');
   const backgroundToolOptions=backgroundToolOptionsForRender(builder.background);
   builderContent.innerHTML=
     
