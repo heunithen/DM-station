@@ -150,7 +150,7 @@ async function renderLibrary() {
     if (!campaignCharacters.length && !unassignedCharacters.length) {
       const empty=document.createElement('div');
       empty.className='empty-state';
-      empty.textContent='Esta campaña todavía no tiene personajes. Crea uno para añadirlo a su biblioteca.';
+      empty.textContent=htmlCreatorSceneContext.campaignId?'Esta campaña todavía no tiene personajes. Crea uno para añadirlo a su biblioteca.':'Abre el creador desde una campaña de DM Station para acceder a su biblioteca. Los personajes antiguos sin campaña se muestran aquí.';
       list.append(empty);
       return;
     }
