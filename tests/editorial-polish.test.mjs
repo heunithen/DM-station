@@ -46,7 +46,7 @@ test('la minificha presenta rasgos y dotes en bloques legibles', async () => {
   const core = await readFile(new URL('../src/workspace/workspace-core.js', import.meta.url), 'utf8');
   assert.ok(core.includes('class="cyber-sheet-trait"'));
   assert.ok(core.includes('class="cyber-sheet-trait cyber-sheet-feat"'));
-  assert.match(editorial, /\.cyber-character-sheet \.cyber-sheet-section \.cyber-sheet-trait>b\s*\{[^}]*font-size:12px/s);
+  assert.match(editorial, /\.cyber-character-sheet \.cyber-sheet-section \.cyber-sheet-trait>b\s*\{[^}]*font:700 12px/s);
   assert.match(editorial, /\.cyber-character-sheet \.cyber-sheet-trait>p\s*\{[^}]*line-height:1\.45/s);
   assert.match(editorial, /width:760px/);
 });
