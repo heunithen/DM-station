@@ -73,3 +73,19 @@
  .cyber-character-sheet .cyber-sheet-columns{gap:10px;padding-right:14px;padding-left:14px}
  .cyber-character-sheet .cyber-sheet-identity>b{font-size:24px}
 }
+
+/* Ajustes de legibilidad solicitados para conjuros, iniciativa y fichas de reglas. */
+#moduleBody .spell-card-text,
+#moduleBody .spell-description,
+#moduleBody .spell-card-text p{color:#29251f!important;font-size:13px!important;line-height:1.65!important}
+#moduleBody .spell-card-text p{margin:0 0 10px}
+#moduleBody .initiative-name{color:#f4efff!important;font-weight:800!important}
+#moduleBody .initiative-name small{color:#c9bfd9!important}
+#moduleBody .spell-ritual-filter{display:flex;align-items:center;gap:8px;min-height:38px;padding:8px 10px;border:1px solid #514467;border-radius:6px;background:#211d2a;color:#eee8f7;font-size:12px;font-weight:700}
+#moduleBody .spell-ritual-filter input{width:16px;height:16px;accent-color:#b99a52}
+.scene-rule-card{box-sizing:border-box;width:820px;max-width:min(820px,88vw);max-height:560px;overflow:auto;padding:0;background:#fbf7ed;color:#25221f;border:1px solid #c9bba0;border-top:5px solid #514467;border-radius:3px}
+.scene-rule-card header{position:sticky;top:0;z-index:1;padding:10px 14px;background:#fbf7ed;color:#514467;border-bottom:2px solid #8f3038}
+.scene-rule-card header b{font:700 19px Georgia,serif}
+.scene-rule-card>div{padding:12px 16px;font:13px/1.6 Georgia,serif;color:#29251f;white-space:normal;overflow-wrap:anywhere}
+.scene-rule-card>div p{margin:0 0 10px}
+.scene-rule-card footer{padding:7px 14px;color:#6b6258;border-top:1px solid #d3c5ac}
