@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "DM Station",
+  "short_name": "DM Station",
+  "description": "Espacio local de dirección de juego para D&D.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9e7df",
+  "theme_color": "#e9e7df"
+}
