@@ -7,6 +7,33 @@ let sceneClipboard=[];
 let contextMenuObject=null,contextMenuWorld={x:2000,y:1500},contextMenuPanelTarget=null;
 function sceneWorldPoint(clientX,clientY){const st=$('#stage'),v=sceneCore.getScene().viewport||{x:2000,y:1500,zoom:1},r=st.getBoundingClientRect(),z=v.zoom||1;return{x:Math.round((v.x+(clientX-r.left-st.clientWidth/2)/z)/50)*50,y:Math.round((v.y+(clientY-r.top-st.clientHeight/2)/z)/50)*50}}
 function closeSceneContextMenu(){const m=$('#sceneContextMenu');if(m)m.style.display='none';contextMenuObject=null;contextMenuPanelTarget=null}
+
+function showPanelContextMenu(e){
+ const folderRow=e.target.closest('[data-folder-open]'),sceneRow=e.target.closest('[data-scene-index]'),itemRow=e.target.closest('[data-tree-item]');
+ if(!folderRow&&!sceneRow&&!itemRow)return;
+ e.preventDefault();
+ const m=$('#sceneContextMenu');if(!m)return;
+ contextMenuObject=null;
+ if(folderRow){
+  contextMenuPanelTarget={type:'folder',id:folderRow.dataset.folderOpen};
+  const f=sceneCore.getState().folders.find(x=>x.id===contextMenuPanelTarget.id);
+  m.innerHTML='<div class="menu-caption">Carpeta: '+esc(f?.name||'')+'</div><button data-scene-action="delete">Eliminar carpeta y sus escenas</button>';
+ }else if(sceneRow){
+  contextMenuPanelTarget={type:'scene',index:Number(sceneRow.dataset.sceneIndex)};
+  const sc=sceneCore.getState().scenes[contextMenuPanelTarget.index];
+  m.innerHTML='<div class="menu-caption">Escena: '+esc(sc?.name||'')+'</div><button data-scene-action="delete">Eliminar escena</button>';
+ }else{
+  contextMenuPanelTarget=null;contextMenuObject=itemRow.dataset.treeItem;
+  contextMenuWorld=sceneCore.getScene()?.viewport||{x:2000,y:1500};
+  const [li,ii]=contextMenuObject.split(':').map(Number),item=sceneCore.getScene()?.layers[li]?.items[ii];
+  if(!item)return;
+  m.innerHTML='<div class="menu-caption">'+esc(item.name||'Elemento')+'</div><button data-scene-action="delete">Eliminar</button><button data-scene-action="copy">Copiar este objeto</button>'+(item.type==='map'?'<button data-scene-action="edit-map">Editar mapa y cuadrícula</button>':'')+(item.characterId?'<button data-scene-action="open-character">Abrir ficha completa</button><button data-scene-action="toggle-view">Cambiar presentación</button><button data-scene-action="character-trait-note">Colocar rasgo en la escena</button>':'');
+ }
+ m.style.display='block';
+ m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,e.clientX))+'px';
+ m.style.top=Math.max(6,Math.min(innerHeight-m.offsetHeight-6,e.clientY))+'px';
+}
+
 function showSceneContextMenu(e){
  e.preventDefault();const stage=$('#stage'),m=$('#sceneContextMenu');if(!m)return;
  // Resolver el objeto directamente bajo el puntero: el evento puede llegar desde una capa/fondo contenedor.
@@ -82,5 +109,5 @@ const modules={
 'Ajustes':()=>'<p>Preferencias generales de la aplicación.</p><section class="module-settings-section"><h3>Visualización</h3><label class="dm-color-setting"><span><strong>Colores de características</strong><small>Aplica colores identificativos a características, armas, rasgos, defensa, puntos de golpe y conjuros en toda la aplicación.</small></span><input id="dmColorSystemToggle" type="checkbox" checked><i aria-hidden="true"></i></label><p class="properties-hint">Puedes desactivarlo en cualquier momento. La preferencia se conserva en este navegador.</p></section><div class="module-row">Almacenamiento<small>Local en este navegador</small></div><div class="module-row">Modo de trabajo<small>DM individual · D&D</small></div>'
 };
 
-sceneCore.registerModule('scene',{getClipboard:()=>sceneClipboard,getModuleContent:name=>modules[name],closeSceneContextMenu,showSceneContextMenu,handleSceneContextAction,openMapEditor});
+sceneCore.registerModule('scene',{getClipboard:()=>sceneClipboard,getModuleContent:name=>modules[name],closeSceneContextMenu,showSceneContextMenu,showPanelContextMenu,handleSceneContextAction,openMapEditor});
 })();
