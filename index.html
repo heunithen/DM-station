@@ -17,12 +17,13 @@
 <link rel="stylesheet" href="./src/workspace/styles/08-character-color-system.css">
 <link rel="stylesheet" href="./src/workspace/styles/09-journal.css">
 <link rel="stylesheet" href="./src/workspace/styles/10-scene-navigation.css">
+<link rel="stylesheet" href="./src/workspace/styles/11-welcome-screen.css">
 <script src="./src/workspace/character-color-system.js" defer></script>
 
 
 
 </head>
-<body><section class="campaign-screen" id="campaignScreen"><div class="campaign-shell"><header class="campaign-top"><div class="campaign-brand"><img class="brand-logo" src="./assets/DMstation%20logo.png" alt="DM Station"><small>Tu espacio de dirección de juego</small></div><div class="campaign-top-label">Biblioteca de campañas</div></header><main class="campaign-content"><div class="campaign-intro"><div class="eyebrow">DUNGEON MASTER WORKSPACE</div><h1>Campañas</h1><p>Selecciona una campaña para continuar o crea una nueva aventura. Cada una conserva su propio mundo, escenas y herramientas.</p></div><div class="campaign-toolbar"><h2>Tu biblioteca</h2><button class="campaign-create" id="createCampaign">＋ Nueva campaña</button></div><div class="campaign-list" id="campaignList"></div></main><footer class="campaign-foot">Los datos de tus campañas se guardan localmente en este dispositivo.</footer></div></section><div class="app hidden">
+<body><section class="welcome-screen" id="welcomeScreen" aria-labelledby="welcomeTitle"><div class="welcome-card"><img src="./assets/DMstation%20logo.png" alt="DM Station" class="welcome-logo"><div class="welcome-eyebrow">DUNGEON MASTER WORKSPACE</div><h1 id="welcomeTitle">Tu mesa de juego comienza aquí</h1><p>DM Station se disfruta mejor en pantalla completa. Entra para acceder a tus campañas y preparar tu próxima partida.</p><button type="button" class="welcome-enter" id="welcomeEnter">Entrar a DM Station <span aria-hidden="true">→</span></button><small class="welcome-footnote">Puedes continuar aunque el navegador no permita activar la pantalla completa.</small></div></section><section class="campaign-screen hidden" id="campaignScreen"><div class="campaign-shell"><header class="campaign-top"><div class="campaign-brand"><img class="brand-logo" src="./assets/DMstation%20logo.png" alt="DM Station"><small>Tu espacio de dirección de juego</small></div><div class="campaign-top-label">Biblioteca de campañas</div></header><main class="campaign-content"><div class="campaign-intro"><div class="eyebrow">DUNGEON MASTER WORKSPACE</div><h1>Campañas</h1><p>Selecciona una campaña para continuar o crea una nueva aventura. Cada una conserva su propio mundo, escenas y herramientas.</p></div><div class="campaign-toolbar"><h2>Tu biblioteca</h2><button class="campaign-create" id="createCampaign">＋ Nueva campaña</button></div><div class="campaign-list" id="campaignList"></div></main><footer class="campaign-foot">Los datos de tus campañas se guardan localmente en este dispositivo.</footer></div></section><div class="app hidden">
 <header class="topbar">
  <div class="brand"><img class="app-logo" src="./assets/DMstation%20logo.png" alt="DM Station"></div>
  <div class="topgroup"><button class="topbtn" id="campaignName">⌂ &nbsp; Confines de Valdoria ▾</button><span class="divider"></span><span class="crumb">Escena / <b id="crumbScene">Escena inicial</b></span></div>
@@ -89,4 +90,5 @@
 
 
 
+<script src="./src/workspace/welcome-screen.js"></script>
 <script src="./pwa.js" defer></script>\n</body></html>
