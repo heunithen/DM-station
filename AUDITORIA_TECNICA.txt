@@ -599,3 +599,29 @@ REVISIÓN DE INICIATIVA Y GENERACIÓN DE ENCUENTROS — 2026-12-03
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 70%.
 Se profundizó en la lógica de iniciativa y en la selección de composiciones del generador de encuentros, incluyendo el criterio matemático de ajuste al presupuesto. Se añadieron un defecto de desplazamiento del turno al eliminar participantes y un error de ordenación que afecta a tres plantillas del generador. La auditoría sigue incompleta: faltan validación de archivos y formatos, revisión exhaustiva de todos los módulos y catálogos, CSS/responsive y accesibilidad, inventario de recursos y dependencias, workflows, contraste de reglas D&D y pruebas reales de navegador/offline.
+
+HALLAZGOS ADICIONALES — TABLERO VACÍO Y ESTADO DE GUARDADO DE BITÁCORA (2026-12-03)
+
+A-043 | BAJA | El menú contextual del tablero falla cuando la campaña no tiene escenas
+Archivos: src/workspace/scene-context-menu.js, showSceneContextMenu(); src/workspace/workspace-scene.js, sceneWorldPoint().
+Evidencia: workspace-core.js permite explícitamente el estado de campaña sin escenas: render() muestra el mensaje «Esta campaña no tiene escenas» y sale de la función sin bloquear los eventos contextuales del tablero. El listener contextmenu del tablero sigue llamando showSceneContextMenu(). Esa función consulta sceneCore.getScene().layers para determinar si existen tokens y llama sceneWorldPoint(); esta última también accede directamente a sceneCore.getScene().viewport. Cuando no hay escenas, getScene() devuelve undefined y ambos accesos pueden lanzar TypeError antes de construir el menú.
+Impacto: en una campaña vacía, el clic derecho sobre el tablero no puede abrir el menú contextual y puede generar errores en consola. La creación de escenas mediante el botón dedicado sigue disponible; el defecto se limita al flujo contextual en ese estado.
+Recomendación: comprobar que getScene() exista al inicio de showSceneContextMenu() y salir sin abrir menú cuando la campaña esté vacía; además, hacer sceneWorldPoint() tolerante a ausencia de escena. Añadir una prueba con cero escenas.
+Estado: ERROR DE MANEJO DE ESTADO VACÍO CONFIRMADO POR INSPECCIÓN ESTÁTICA; falta prueba interactiva.
+
+A-044 | MEDIA | La Bitácora puede indicar que guardó automáticamente aunque la persistencia haya fallado
+Archivos: src/workspace/workspace-journal.js, saveSoon(); src/workspace/workspace-core.js, persist().
+Evidencia: saveSoon() espera core.persist() y, si la promesa se resuelve, cambia el estado a «Guardado automáticamente». Sin embargo, persist() convierte su propia cadena de guardado en una promesa que captura errores mediante catch(), actualiza el estado global y notifica, pero no vuelve a lanzar el error ni devuelve un resultado de fallo. Por ello, await core.persist() puede resolverse incluso después de que el guardado haya fallado y el bloque de éxito de Bitácora muestra una confirmación incorrecta. El catch de saveSoon() no puede detectar ese fallo con el contrato actual.
+Impacto: el usuario puede creer que una sesión, hoja o nota de Bitácora quedó guardada cuando no se persistió correctamente. La interfaz local presenta dos estados contradictorios: error en el estado global y éxito en el estado de Bitácora.
+Recomendación: hacer que persist() propague el error o devuelva un resultado explícito {ok,error}; actualizar saveSoon() para mostrar éxito solo cuando ese resultado confirme la escritura. Mantener la notificación de error global sin ocultar el fallo al módulo llamador. Añadir prueba simulando fallo de localStorage/IndexedDB.
+Estado: FALSA CONFIRMACIÓN DERIVADA DEL CONTRATO DE PROMESA CONFIRMADA POR INSPECCIÓN ESTÁTICA; falta reproducir con almacenamiento fallido.
+
+REVISIÓN DE TABLERO VACÍO Y BITÁCORA — 2026-12-03
+- Se comprobó que render() contempla campañas sin escenas y muestra un estado vacío, pero el listener contextual del tablero continúa activo; los accesos no protegidos a getScene() en el módulo de contexto provocan el caso A-043.
+- Se comparó saveSoon() de Bitácora con el contrato real de persist(). La promesa de persist() absorbe errores, por lo que el indicador de Bitácora puede mostrar éxito aunque el guardado haya fallado (A-044). El problema comparte causa raíz con la gestión de errores de persistencia descrita en A-011, pero afecta específicamente a la señal visual de guardado automático de la Bitácora.
+- Se revisaron también la división automática de páginas de Bitácora y la sincronización de notas vinculadas. No se encontró en esta lectura un defecto adicional demostrable que justificara registrar otro hallazgo.
+- No se modificó código de la aplicación. No se ejecutaron pruebas de navegador ni simulaciones de cuota/almacenamiento fallido.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 71%.
+Se amplió la revisión del ciclo de vida de escenas, menú contextual, edición de mapas, historial de campaña y Bitácora. Se añadieron un fallo del menú contextual en campañas sin escenas y una confirmación de guardado automático potencialmente falsa en Bitácora. La auditoría sigue incompleta: faltan revisión exhaustiva de importaciones y archivos, módulos restantes, catálogos y reglas, CSS/responsive, accesibilidad, assets/dependencias, workflows y pruebas reales de navegador/offline.
