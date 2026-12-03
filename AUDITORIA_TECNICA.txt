@@ -1,0 +1,147 @@
+AUDITORIA TECNICA — DM STATION
+Repositorio: heunithen/DM-station
+Rama auditada: main
+Fecha de inicio: 2026-12-03
+Estado: EN CURSO — primera pasada estructural y de datos
+Alcance de esta entrega: inspección estática de archivos fuente accesibles en GitHub. No se han modificado módulos de la aplicación ni se ha declarado aprobada una prueba de ejecución visual.
+
+OBJETIVO Y CRITERIO
+Revisar el código completo por áreas: arquitectura y dependencias, persistencia y recuperación de datos, lógica de campañas/escenas, herramientas, creador y fichas, datos JSON, estilos, seguridad, accesibilidad, rendimiento, pruebas y despliegue.
+Cada hallazgo se clasifica como confirmado, riesgo por verificar o mejora. No se debe convertir una sospecha en error confirmado sin reproducirla o demostrarla en el código.
+Este documento es acumulativo. En cada continuación, leer este archivo primero, conservar los hallazgos previos, añadir nuevos apartados con fecha/área y actualizar el estado. No borrar hallazgos resueltos: marcarlos como RESUELTO con commit y evidencia.
+
+RESUMEN EJECUTIVO PROVISIONAL
+- La aplicación está compuesta por una página principal con módulos JavaScript clásicos, un creador de personajes en módulos ES, varios catálogos JSON y una hoja de estilos dividida en 12 archivos.
+- El guardado principal de campañas sigue usando localStorage; los archivos binarios de escena se separan en IndexedDB.
+- La biblioteca del creador usa IndexedDB independiente.
+- Hay duplicación de datos de workspace entre la lista de campañas y una clave heredada de recuperación.
+- La cascada CSS tiene muchas reglas !important y una capa de overrides tardía de gran tamaño.
+- La carga del creador depende de Google Fonts externas, incompatible con disponibilidad tipográfica garantizada sin conexión.
+- Se encontraron dos inconsistencias verificables de presentación/datos: contador fijo de 391 conjuros (coincide hoy con el JSON) y 501 de 504 monstruos sin campo description, aunque los 504 tienen statBlock; esto último no es automáticamente un defecto si la interfaz usa statBlock.
+- El informe aún no representa una auditoría exhaustiva terminada. Faltan áreas por recorrer y validaciones dinámicas.
+
+HALLAZGOS
+
+A-001 | MEDIA | Dependencia externa de tipografías en el creador
+Archivo: characters-html/css/styles.css, línea 1.
+Evidencia: @import carga Inter y Libre Baskerville desde fonts.googleapis.com.
+Impacto: sin conexión, la aplicación no puede garantizar que se carguen esas fuentes; dependerá de fuentes alternativas del sistema. Esto afecta consistencia visual y autonomía offline, no necesariamente el funcionamiento de la aplicación.
+Recomendación: alojar localmente los archivos de fuente con licencia compatible o definir una pila local coherente y probar el modo sin conexión.
+Estado: ABIERTO.
+
+A-002 | ALTA | Persistencia duplicada del workspace en localStorage
+Archivo: src/workspace/workspace-core.js, aproximadamente líneas 71–82.
+Evidencia: persist() actualiza dmstation-campaigns-v1 con las campañas y también escribe el workspace activo completo en dmstation-workspace-v4 como clave de recuperación heredada.
+Impacto: duplica el contenido serializado del workspace activo. En campañas con muchos elementos/metadatos puede aumentar el consumo de cuota de localStorage y provocar errores de guardado aunque los archivos binarios se hayan externalizado. La clave heredada también puede quedar desfasada respecto de la campaña activa.
+Recomendación: medir tamaños reales y diseñar una estrategia de migración/recuperación que no duplique permanentemente el documento completo. No retirar la clave hasta definir y probar recuperación compatible.
+Estado: ABIERTO; falta medir tamaño y reproducir cuota.
+
+A-003 | MEDIA | Biblioteca de personajes recupera todos los registros antes de filtrar por campaña
+Archivo: characters-html/js/storage.js, líneas aproximadas 70–78.
+Evidencia: list() ejecuta objectStore(STORE).getAll() y luego filterCharactersForCampaign() filtra en memoria. Existe un índice campaignId creado en la base de datos, pero esta consulta no lo utiliza.
+Impacto: el tiempo y memoria de lectura crecen con el total de personajes de todas las campañas, aunque se esté mostrando una sola campaña.
+Recomendación: consultar el índice campaignId cuando se solicita una campaña concreta y mantener una ruta compatible para personajes sin asignar.
+Estado: ABIERTO.
+
+A-004 | MEDIA | Riesgo de renderizado obsoleto en la biblioteca del creador
+Archivo: characters-html/js/app.js, función renderLibrary() (comienza alrededor de línea 140).
+Evidencia: renderLibrary() vacía la lista y espera la lectura asíncrona de personajes; el contexto de campaña se mantiene en htmlCreatorSceneContext. La función puede volver a ejecutarse tras cambios de contexto y operaciones de asignación/eliminación. No se observa en el flujo revisado un identificador de solicitud que invalide una lectura anterior.
+Impacto: una lectura lenta iniciada para un contexto anterior podría terminar después de otra más reciente y pintar resultados de la campaña equivocada. Es un riesgo de concurrencia; falta reproducirlo con dos operaciones solapadas.
+Recomendación: capturar campaignId al inicio, asignar requestId incremental y descartar respuestas que ya no sean la solicitud vigente.
+Estado: ABIERTO; riesgo por verificar en ejecución.
+
+A-005 | MEDIA | Capas de estilo acumuladas y uso intensivo de !important
+Archivos: src/workspace/styles/01-base.css, 02-design-system.css, 04-campaign-panels.css, 05-content-formatting.css, 07-final-overrides.css, 08-character-color-system.css, 12-editorial-polish.css.
+Evidencia: recuento estático en los archivos revisados: 01-base (25 !important), 02-design-system (48), 04-campaign-panels (5), 05-content-formatting (6), 07-final-overrides (81), 08-character-color-system (23), 12-editorial-polish (12). La capa 07 contiene 283 líneas y la 12 contiene 477.
+Impacto: la prioridad de reglas depende de múltiples capas y excepciones. Aumenta el riesgo de contradicciones, dificulta explicar problemas de ancho/flujo de texto y eleva el coste de cambios futuros.
+Recomendación: inventariar selectores repetidos y reglas efectivas por componente; consolidar por componente y eliminar !important solo después de verificar cascada y regresiones visuales.
+Estado: ABIERTO.
+
+A-006 | MEDIA | Contador de conjuros fijado manualmente en el código
+Archivo: src/workspace/workspace-tools.js, función initSpellModule(), rama sin filtros (alrededor de línea 27).
+Evidencia: se muestra literalmente “391 conjuros disponibles”, mientras que el JSON actual src/characters/data/spells.json contiene 391 registros.
+Impacto: el valor coincide en la versión revisada, pero quedará desactualizado si cambia el catálogo.
+Recomendación: mostrar DM_TOOL_DATA.spells.length, evitando un dato duplicado manualmente.
+Estado: ABIERTO; defecto de mantenibilidad confirmado, discrepancia actual no detectada.
+
+A-007 | MEDIA | Apertura de base de datos de música sin gestión explícita de bloqueo/cambio de versión
+Archivo: src/workspace/workspace-panels.js, función musicDB() (alrededor de línea 37).
+Evidencia: la apertura de IndexedDB define onupgradeneeded, onsuccess y onerror, pero no se observa onblocked ni db.onversionchange en el fragmento revisado. En cambio, characters-html/js/storage.js sí gestiona db.onversionchange y scene-assets.js gestiona onblocked.
+Impacto: varias pestañas o una futura actualización del esquema podrían dejar la apertura/upgrade de la biblioteca de música bloqueada o con conexiones antiguas abiertas.
+Recomendación: aplicar el mismo patrón robusto de ciclo de vida de IndexedDB usado en los otros módulos.
+Estado: ABIERTO; falta probar con dos pestañas y cambio de versión.
+
+A-008 | BAJA | Bloques finally vacíos en la capa de almacenamiento de personajes
+Archivo: characters-html/js/storage.js, métodos list(), get(), save(), remove() y removeByCampaign().
+Evidencia: varios bloques finally están vacíos.
+Impacto: ruido estructural y falsa impresión de limpieza/gestión de recursos. No provocan por sí mismos un fallo.
+Recomendación: eliminarlos si no se añade una acción de limpieza real.
+Estado: ABIERTO.
+
+A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros
+Archivo: src/tools-data/monsters.json.
+Evidencia: el JSON contiene 504 monstruos; 501 no tienen description. Los registros inspeccionados sí contienen statBlock. Se detectó un nombre repetido: “Vampire Familiar” aparece dos veces.
+Impacto: depende de cómo consuman los datos los módulos. Si la interfaz espera description en alguna vista, puede mostrar contenido vacío; si utiliza statBlock, la ausencia puede ser intencional. El nombre duplicado puede producir ambigüedad en búsquedas o selección.
+Recomendación: revisar el renderizador del bestiario, confirmar si description es opcional, inspeccionar los dos registros Vampire Familiar y comprobar si son variantes legítimas o duplicados accidentales. No generar descripciones inventadas.
+Estado: ABIERTO; requiere revisar los consumidores y los dos registros.
+
+A-010 | BAJA | La prueba editorial valida fragmentos de CSS/HTML, no el resultado visual
+Archivo: tests/editorial-polish.test.mjs.
+Evidencia: las pruebas verifican con includes y expresiones regulares que existan selectores y fragmentos de marcado concretos en CSS/JS.
+Impacto: pueden pasar aunque el navegador aplique otra regla posterior, el contenedor tenga un ancho inesperado o el texto se vea comprimido. No sustituyen pruebas de layout ni capturas visuales.
+Recomendación: conservar estas pruebas como regresiones estructurales y añadir pruebas de navegador para ancho, overflow, jerarquía y lectura en paneles/fichas/cartas.
+Estado: ABIERTO.
+
+VERIFICACIONES DE DATOS REALIZADAS
+- src/characters/data/spells.json: 391 registros; 0 sin description; 0 nombres duplicados detectados.
+- src/tools-data/rules.json: 1.174 registros; 0 sin description; 0 nombres duplicados detectados.
+- src/characters/data/items.json: 567 registros; 0 sin description; 0 nombres duplicados detectados. Esto indica que, en el catálogo actual inspeccionado, el problema histórico de objetos sin descripción ya no aparece en este archivo.
+- src/tools-data/monsters.json: 504 registros; 501 sin campo description; 1 nombre duplicado detectado (“Vampire Familiar”); el primer registro inspeccionado tiene statBlock. Falta validar todos los consumidores y las excepciones.
+Los recuentos se calcularon analizando el contenido JSON descargado de la rama main, no por inferencia.
+
+ARCHIVOS INSPECCIONADOS EN ESTA PASADA
+- package.json
+- index.html
+- src/workspace/workspace-core.js
+- src/workspace/workspace-scene.js
+- src/workspace/workspace-panels.js
+- src/workspace/workspace-tools.js
+- src/workspace/workspace-journal.js
+- src/workspace/scene-assets.js
+- src/workspace/scene-navigation.js
+- src/workspace/dice-log.js
+- src/workspace/grid-emphasis.js
+- src/workspace/scene-context-menu.js
+- src/workspace/character-color-system.js
+- src/tools-data/encounter-rules.js
+- src/workspace/styles/01-base.css a 12-editorial-polish.css (archivos presentes y referenciados por index.html)
+- characters-html/index.html
+- characters-html/js/app.js
+- characters-html/js/storage.js
+- characters-html/js/data-catalog.js
+- characters-html/css/styles.css
+- src/characters/data/spells.json
+- src/characters/data/items.json
+- src/tools-data/rules.json
+- src/tools-data/monsters.json
+- tests/editorial-polish.test.mjs
+
+PENDIENTE PARA CONTINUAR
+1. Leer este archivo antes de añadir resultados.
+2. Revisar íntegramente workspace-core.js por ciclo de vida de campañas, borrado, importación/migración, historial, guardado asíncrono, restauración y errores.
+3. Revisar workspace-scene.js y scene-context-menu.js por coordenadas, zoom, selección, arrastre, escalado, copiar/pegar, borrado y límites.
+4. Revisar workspace-tools.js completo: bestiario, reglas, conjuros, encuentros e iniciativa; contrastar todos los consumidores de los JSON.
+5. Revisar dice-log.js y el motor 3D importado: limpieza de canvas/renderer, resize, animaciones que no terminan, visibilidad y teclado.
+6. Revisar creator completo: reglas de creación, validación, persistencia de borradores, importación de catálogos, ficha, conjuros, inventario y sincronización con la campaña.
+7. Auditar todos los catálogos JSON y sus esquemas; comprobar claves, campos requeridos, duplicados, referencias y registros incompletos.
+8. Revisar CSS con análisis de selectores repetidos, reglas contradictorias, overflow y responsive; incluir la causa raíz pendiente del texto comprimido de conjuros.
+9. Identificar todos los tests y workflows reales del repositorio. Ejecutar pruebas disponibles o documentar por qué no pudieron ejecutarse; revisar resultados de Actions.
+10. Revisar seguridad de HTML dinámico, URLs, archivos subidos, validación de entradas, almacenamiento local y permisos.
+11. Añadir nuevos hallazgos aquí, con archivo, zona/línea, evidencia, impacto, prioridad, recomendación y estado.
+12. Al finalizar, escribir un resumen final con cobertura, pruebas ejecutadas, limitaciones y lista priorizada.
+
+LIMITACIONES DE ESTA PRIMERA PASADA
+- No se ha ejecutado el proyecto en un navegador ni se han medido estilos calculados.
+- No se ha ejecutado node --test ni node --check en un entorno que contenga el checkout completo.
+- No se ha completado todavía el inventario recursivo de todos los archivos ni de los workflows de GitHub Actions.
+- Los hallazgos de concurrencia y bloqueo de IndexedDB necesitan reproducción; se mantienen como riesgos, no como defectos demostrados.
