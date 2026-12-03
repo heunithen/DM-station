@@ -652,3 +652,26 @@ REVISIÓN DEL ESTADO VACÍO E INVENTARIO DE ARCHIVOS — 2026-12-03
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 72%.
 La pasada amplió la revisión del estado de campaña sin escenas a otras herramientas, y añadió un inventario recursivo del árbol Git para localizar recursos vacíos. Se incorporaron un fallo transversal de inicialización/colocación en campañas sin escenas y cuatro imágenes vacías sin referencias literales. Siguen pendientes la auditoría integral de validación de archivos y MIME, los módulos y catálogos aún no revisados, CSS/responsive y accesibilidad, inventario de assets huérfanos y dependencias, workflows y pruebas reales de navegador/offline.
+
+
+HALLAZGOS ADICIONALES — INTEGRIDAD DEL CATÁLOGO Y CONSTRUCTOR DE ENCUENTROS (2026-12-03)
+
+A-047 | MEDIA | Tres criaturas válidas del bestiario quedan excluidas del constructor de encuentros por metadatos de VD vacíos
+Archivos: src/tools-data/monsters.json; src/tools-data/encounter-rules.js, crValue()/monsterXp(); src/workspace/workspace-tools.js, initEncounterModule() (zona aproximada línea 289).
+Evidencia: los registros «Arch-hag», «Centaur Warden» y «Violet Fungus Necrohulk» tienen el campo cr vacío en monsters.json. Sin embargo, sus statBlock sí contiene el desafío y PX: Arch-hag indica Challenge 21 y 33.000 PX; Centaur Warden indica CR7 y 2.900 PX; Violet Fungus Necrohulk indica CR7 y 2.900 PX. El bestiario sí recupera el VD desde statBlock mediante parseMonsterCatalogEntry(), pero el constructor de encuentros no utiliza ese normalizador: calcula R.crValue(monster) y R.monsterXp(monster) directamente sobre el registro original. crValue() solo lee monster.cr y monsterXp() solo extrae PX de ese mismo campo o de la tabla por VD. El constructor filtra después los registros con xp>0, por lo que las tres criaturas se descartan.
+Impacto: las tres criaturas aparecen en el bestiario, pero no están disponibles en el catálogo del constructor ni en sus composiciones aleatorias. El comportamiento difiere entre herramientas y el dato fuente contiene información suficiente para corregir la clasificación sin inventar valores.
+Recomendación: normalizar el catálogo de monstruos con una única función compartida antes de alimentar bestiario y constructor, o completar los tres campos cr con los valores que ya aparecen en sus statblocks. Añadir una prueba que confirme que las tres criaturas tienen VD y PX correctos y pueden seleccionarse en encuentros.
+Estado: OMISIÓN CONFIRMADA POR COMPARACIÓN DE DATOS Y CONSUMIDORES; no se modificó el catálogo.
+
+REVISIÓN DE METADATOS DEL BESTIARIO — 2026-12-03
+- Se analizaron los 504 registros de src/tools-data/monsters.json y se comparó el VD y los PX de cr con el texto de statBlock. No se detectaron discrepancias en los valores numéricos presentes en ambos campos.
+- Se identificaron tres registros con cr vacío. Los tres tienen un VD y PX legibles en statBlock, pero initEncounterModule() consume los metadatos originales sin aplicar el fallback que sí utiliza parseMonsterCatalogEntry() en el bestiario. Esto causa su exclusión del constructor por el filtro xp>0 (A-047).
+- Se detectaron además dos criaturas con VD 0 y XP 0 (Seahorse y Shrieker Fungus). No se registran como defecto: el constructor exige coste positivo para comprar una criatura y no está demostrado que deban incluirse en encuentros por presupuesto.
+- En el catálogo rules.json, 983 de 1.174 entradas no tienen pdfPage ni printedPage; los campos se comportan como metadatos de procedencia opcionales y no se encontró un consumidor que los exija. No se clasifica como defecto funcional.
+- En equipmentCatalog.json, armorBase/armorMaxDex están ausentes en 555 de 567 objetos y rarity en 211; la ausencia corresponde a objetos que no son armaduras o que no tienen rareza aplicable, por lo que no se registra como defecto general. Las 567 entradas conservan descripción y nombre.
+- Se compararon también los tres registros incompletos de monsters.json con characters/src/monsters.json: ambos catálogos contienen los mismos campos vacíos, por lo que no es una divergencia aislada entre las copias.
+- No se modificaron catálogos ni código. No se ejecutaron pruebas en navegador.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 73%.
+La revisión cruzó los metadatos de VD/PX del bestiario con el parser y el constructor de encuentros, detectando tres criaturas omitidas por una diferencia entre los dos consumidores. También se comprobaron las ausencias de campos en reglas y equipo para distinguir metadatos opcionales de defectos. Siguen pendientes la revisión integral de validación de archivos y entradas, módulos restantes del creador, sincronización de catálogos, CSS/responsive y accesibilidad, inventario de assets/dependencias, workflows y pruebas reales de navegador/offline.
