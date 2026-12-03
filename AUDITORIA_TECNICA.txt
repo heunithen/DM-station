@@ -332,3 +332,33 @@ ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Áreas parcialmente revisadas: arquitectura/persistencia, escena y menús contextuales, herramientas principales, motor 3D, creador, almacenamiento IndexedDB, catálogos, PWA/workflows y estilos.
 Áreas pendientes o insuficientes: revisión línea por línea del resto del creador y módulos, reglas completas de negocio D&D, iniciativa y encuentros con pruebas deterministas, inventario recursivo total, seguridad exhaustiva, accesibilidad, responsive/estilos calculados, pruebas reales de navegador y modo offline limpio.
 Progreso estimado de auditoría: 45%. Es una estimación de cobertura de áreas, no una medición exacta de líneas revisadas ni un porcentaje de defectos encontrados.
+
+
+HALLAZGOS ADICIONALES — SEXTA PASADA (ACCESIBILIDAD Y PRUEBAS)
+
+A-026 | BAJA | Algunos diálogos personalizados no exponen semántica de diálogo ni cierre accesible consistente
+Archivos: src/workspace/workspace-core.js, showCreateCampaignDialog(); src/workspace/workspace-scene.js, openMapEditor().
+Evidencia: el diálogo “Nueva campaña” crea un overlay y un formulario, pero el contenedor no declara role="dialog" ni aria-modal, no tiene nombre accesible asociado, no implementa cierre con Escape y no mantiene un ciclo de foco dentro del diálogo. El editor de mapa crea una section visual sin role de diálogo ni aria-modal, y su cierre se limita a los botones visibles.
+Impacto: lectores de pantalla pueden no identificar el contexto modal; usuarios de teclado pueden perder el foco detrás del overlay o no disponer del mismo patrón de cierre que en los demás diálogos. La aplicación tiene otros diálogos que sí declaran role="dialog" o role="alertdialog", por lo que la experiencia queda inconsistente.
+Recomendación: unificar los diálogos en un componente accesible con nombre, aria-modal, foco inicial, contención/restauración de foco, Escape y comportamiento de pantalla completa probado.
+Estado: ABIERTO; diferencias de implementación confirmadas por inspección.
+
+INVENTARIO REAL DE PRUEBAS
+El directorio tests contiene 15 archivos y 67 casos test() con aproximadamente 315 aserciones estáticas/funcionales ligeras.
+- Hay pruebas que ejecutan funciones puras reales, como el filtrado de personajes por campaña.
+- Hay pruebas que evalúan módulos en un entorno VM simulado, como parte del almacenamiento de recursos.
+- La mayoría lee archivos y comprueba patrones, nombres de selectores, presencia de código o límites declarados.
+- Ninguna de las 15 pruebas utiliza Playwright, Puppeteer, jsdom, happy-dom o WebDriver. Por tanto, no hay pruebas reales de DOM/navegador, layout, accesibilidad, gestos, animación WebGL, IndexedDB real ni uso offline.
+- El workflow de CI sí ejecuta npm test y los chequeos de sintaxis; no se debe describir la suite como inexistente. La limitación es su profundidad y la ausencia de navegador real.
+Ajuste de A-010: la observación inicial se mantiene, pero se amplía a la suite completa. Las pruebas estructurales son útiles y detectan regresiones de fuente; no demuestran la experiencia visual y de interacción.
+
+OBSERVACIONES ADICIONALES DE PWA Y RECURSOS
+- El inventario confirma 12 hojas CSS en src/workspace/styles y 12 scripts/módulos propios en src/workspace, además de pwa.js, sw.js y el motor 3D.
+- La lista PRECACHE_URLS incluye solo 7 de las 12 hojas CSS de workspace y omite scripts cargados directamente por index.html. La validación actual verifica existencia de cada URL declarada, pero no cobertura completa de las dependencias.
+- El workflow de Pages construye dist copiando characters/src/*.json a characters-html/data, por lo que el conjunto publicado puede incluir archivos que no están presentes en el directorio fuente characters-html/data versionado. Hay que auditar las dependencias efectivamente utilizadas en runtime antes de clasificarlos como faltantes.
+- El árbol contiene datos de nivel y opciones de subida de nivel que no aparecen entre los catálogos declarados por data-catalog.js. Todavía no se ha determinado si están sin uso, reservados para otra vista o utilizados por una ruta distinta. No se marcan como código muerto hasta completar búsqueda de referencias.
+
+ESTADO ACTUALIZADO DE LA AUDITORÍA — 2026-12-03
+Progreso estimado: 50%.
+Criterio: estimación por cobertura de áreas y profundidad de revisión, no porcentaje de líneas ni de defectos. Se han inventariado los directorios principales, leído módulos centrales y todos los 15 archivos de pruebas; sigue faltando revisión exhaustiva del creador, reglas de negocio, catálogos completos, hojas de estilo, accesibilidad, seguridad y pruebas de navegador.
+La auditoría permanece EN CURSO.
