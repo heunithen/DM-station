@@ -362,3 +362,35 @@ ESTADO ACTUALIZADO DE LA AUDITORÍA — 2026-12-03
 Progreso estimado: 50%.
 Criterio: estimación por cobertura de áreas y profundidad de revisión, no porcentaje de líneas ni de defectos. Se han inventariado los directorios principales, leído módulos centrales y todos los 15 archivos de pruebas; sigue faltando revisión exhaustiva del creador, reglas de negocio, catálogos completos, hojas de estilo, accesibilidad, seguridad y pruebas de navegador.
 La auditoría permanece EN CURSO.
+
+
+HALLAZGOS ADICIONALES — SÉPTIMA PASADA (ARCHIVOS HEREDADOS Y DOCUMENTACIÓN)
+
+A-027 | BAJA | Módulo de almacenamiento de personajes aparentemente heredado y sin consumidores activos
+Archivo: src/character-storage.js.
+Evidencia: el módulo define CharacterStorage sobre una base IndexedDB distinta (dm-station-characters), mientras que el creador actual importa CharacterStorageHTML desde characters-html/js/storage.js y usa otra base (dm-station-characters-html-preview). No aparece incluido como script en index.html ni characters-html/index.html, ni en los imports de los módulos activos revisados ni en las pruebas enumeradas.
+Impacto: mantener un segundo sistema de almacenamiento sin consumidores claros aumenta la confusión sobre cuál es la biblioteca oficial y puede inducir futuras modificaciones en el módulo equivocado. No se ha demostrado que el archivo sea cargado en producción.
+Recomendación: confirmar referencias en todo el árbol e historial; si no hay consumidores, moverlo a una carpeta legacy o eliminarlo en una tarea de limpieza separada, tras comprobar que no contiene una migración de datos necesaria.
+Estado: CANDIDATO A CÓDIGO HEREDADO; falta búsqueda exhaustiva en todas las referencias históricas/dinámicas.
+
+A-028 | BAJA | README no refleja el estado actual de la arquitectura ni la suite de pruebas
+Archivo: README.md.
+Evidencia: la organización documentada menciona cuatro scripts principales del workspace y describe npm test principalmente como una prueba de aislamiento de campañas. El árbol actual tiene 12 scripts en src/workspace y 15 archivos de prueba con 67 casos. Además, el README afirma que la interfaz y herramientas incluidas en precarga quedan disponibles offline, pero A-018 documenta que la lista de precarga no cubre todos los estilos y scripts cargados por index.html.
+Impacto: la documentación puede llevar a conclusiones equivocadas sobre arquitectura, cobertura de validación y alcance real del modo sin conexión.
+Recomendación: actualizar README al terminar la auditoría, describir los módulos actuales, explicar los límites del offline y listar las categorías reales de pruebas.
+Estado: ABIERTO.
+
+INVENTARIO DE ESTRUCTURA PRINCIPAL
+- Raíz: 17 entradas principales en el listado consultado, incluyendo manuales de referencia, app, assets, scripts, tests y carpetas de personajes.
+- src/workspace: 12 scripts y 12 hojas CSS.
+- characters-html/js: 6 módulos JavaScript.
+- tests: 15 archivos.
+- scripts: 1 validador.
+- src/tools-data: 1 módulo de reglas de encuentros y 2 catálogos JSON.
+- src/characters/data: 6 catálogos JSON.
+- characters-html/data: 5 catálogos versionados; el workflow de Pages también copia los JSON de characters/src al directorio de distribución.
+Este inventario cubre los directorios fuente principales; falta revisar recursivamente los subdirectorios de assets/vendor, imágenes, manuales y respaldos para tamaño, referencias y recursos huérfanos.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 55%.
+Se incorporó revisión del árbol de directorios, el módulo heredado de almacenamiento y la documentación. Todavía no está terminada la auditoría de seguridad, accesibilidad, reglas de juego, catálogos, estilos ni validación visual/offline.
