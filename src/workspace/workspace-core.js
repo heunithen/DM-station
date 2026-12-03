@@ -187,6 +187,7 @@ function render(){
  ensureFolders(state);
  syncCharacterSceneContext();
  const s=scene();
+ renderFolderTree();
   if(!s){
    const count=$('#sceneCount');if(count)count.textContent='0 escenas';
    const name=$('#sceneName'),crumb=$('#crumbScene'),icon=$('#sceneIcon'),type=$('#sceneType');if(name)name.textContent='Sin escenas';if(crumb)crumb.textContent='Sin escenas';if(icon)icon.textContent='';if(type)type.textContent='';
