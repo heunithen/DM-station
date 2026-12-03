@@ -8,3 +8,17 @@
 .scene-nav-arrow:hover:not(:disabled){border-color:#9272ba;background:#493765;color:#fff}
 .scene-nav-arrow:disabled{opacity:.28;cursor:default}
 @media(max-width:700px){.scene-navigation{max-width:calc(100% - 115px);gap:5px}.scene-navigation .scene-title{flex-direction:column;align-items:center;gap:2px}.scene-navigation #sceneName{max-width:100%;font-size:12px}.scene-navigation #sceneType{font-size:9px}.scene-nav-arrow{width:26px;height:26px}}
+
+/* Controles de cámara e historial integrados en la barra del tablero. */
+.workspace-actions{display:flex;align-items:center;gap:5px;flex:none}
+.workspace-actions>button,.camera-coordinates button,.history-controls button{min-width:30px;height:30px;padding:0 8px;border:1px solid #51465f;border-radius:6px;background:#292431;color:#eee7f7;font:600 14px/1 system-ui,sans-serif;cursor:pointer}
+.workspace-actions>button:hover,.camera-coordinates button:hover,.history-controls button:hover:not(:disabled){border-color:#9674bf;background:#40334f;color:#fff}
+.workspace-actions button:disabled{opacity:.3;cursor:default}
+.camera-coordinates,.history-controls{display:flex;align-items:center;gap:4px}
+.camera-coordinates{padding:0 5px 0 8px;height:30px;border:1px solid #453b52;border-radius:7px;background:#211e29;color:#c9bed8;font:600 11px/1.2 ui-monospace,SFMono-Regular,monospace;white-space:nowrap}
+.camera-coordinates span{min-width:43px}
+.camera-coordinates button{min-width:27px;width:27px;height:25px;padding:0;font-size:17px}
+.history-controls{padding:0 3px;border-left:1px solid #51465f;margin-left:2px}
+.history-controls button{min-width:28px;width:28px;padding:0;font-size:19px}
+@media(max-width:850px){.workspace-actions{gap:3px}.camera-coordinates{gap:2px;padding:0 3px;font-size:10px}.camera-coordinates span{min-width:36px}.workspace-actions>button{min-width:27px;padding:0 5px}}
+@media(max-width:620px){.camera-coordinates{display:none}.history-controls{margin-left:0}}
