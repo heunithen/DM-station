@@ -82,18 +82,14 @@ async function initRulesModule(){
   }
   return '<p>'+escape(lines.join(' ').replace(/\s+/g,' ').trim())+'</p>';
  }).join('');
- const categories=[...new Set(rules.map(r=>r.category||'General'))].sort((a,b)=>a.localeCompare(b,'es'));
- const sources=[...new Set(rules.map(r=>r.source||'Manual del Jugador 2024'))].sort();
  const letters=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
- $('#rulesCategory').innerHTML='<option value="">Todas las categorías</option>'+categories.map(c=>'<option value="'+escape(c)+'">'+escape(c)+'</option>').join('');
- $('#rulesSource').innerHTML='<option value="">Todas las fuentes</option>'+sources.map(c=>'<option value="'+escape(c)+'">'+escape(c)+'</option>').join('');
  $('#rulesLetter').innerHTML='<option value="">Todas las letras</option>'+letters.map(c=>'<option>'+c+'</option>').join('');
  let openAll=false;
  const render=()=>{
-  const query=normalize($('#rulesSearch').value),category=$('#rulesCategory').value,source=$('#rulesSource').value,letter=$('#rulesLetter').value,pageMin=Number($('#rulesPageMin').value)||0,pageMax=Number($('#rulesPageMax').value)||Infinity;
-  const active=!!(query||category||source||letter||pageMin||pageMax!==Infinity);
+  const query=normalize($('#rulesSearch').value),letter=$('#rulesLetter').value;
+  const active=!!(query||letter);
   if(!active){$('#rulesCount').textContent=rules.length+' entradas disponibles';$('#rulesNavigation').innerHTML='';$('#rulesList').innerHTML='<p class="tool-empty">Aplica al menos un filtro para consultar las reglas.</p>';return}
-  const list=rules.filter(r=>(!category||r.category===category)&&(!source||(r.source||'Manual del Jugador 2024')===source)&&(!letter||title(r.name).charAt(0).toLocaleUpperCase('es')===letter)&&((Number(r.pdfPage)||0)>=pageMin)&&((Number(r.pdfPage)||0)<=pageMax)&&(!query||normalize(r.name+' '+r.description+' '+r.category).includes(query))).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));
+  const list=rules.filter(r=>(!letter||title(r.name).charAt(0).toLocaleUpperCase('es')===letter)&&(!query||normalize(r.name).includes(query))).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));
   const usedLetters=[...new Set(list.map(r=>title(r.name).charAt(0)))].sort((a,b)=>a.localeCompare(b,'es'));
   $('#rulesCount').textContent=list.length+' / '+rules.length+' reglas';$('#rulesNavigation').innerHTML=usedLetters.length?'<span>Ir a:</span>'+usedLetters.map(l=>'<a href="#scene-rules-letter-'+encodeURIComponent(l)+'">'+escape(l)+'</a>').join(''):'';
   $('#rulesList').innerHTML=list.length?usedLetters.map(l=>'<section class="rules-group"><h3 class="rules-letter" id="scene-rules-letter-'+encodeURIComponent(l)+'">'+escape(l)+'</h3>'+list.filter(r=>title(r.name).charAt(0)===l).map(rule=>{
@@ -102,10 +98,10 @@ async function initRulesModule(){
    if(rule.category==='Abreviatura')return '<div class="rule-abbreviation"><strong>'+highlight+'</strong><span class="rule-category category-abreviatura">'+escape(rule.category)+'</span><span class="rule-abbreviation-meaning">→ '+escape(paragraphs(rule.description).join(' '))+'</span><span class="rule-page">p. '+escape(rule.pdfPage??'—')+'</span></div>';
    return '<details class="rule-card" id="scene-rule-'+encodeURIComponent(rule.name)+'" '+(openAll?'open':'')+'><summary><span class="rule-name">'+highlight+'</span><span class="rule-category category-'+normalize(rule.category).replace(/\s+/g,'-')+'">'+escape(rule.category)+'</span><span class="rule-page">p. '+escape(rule.pdfPage??'—')+'</span></summary><div class="rule-details"><div class="rule-description">'+formatRuleDescription(rule.description)+'</div>'+(related.length?'<div class="rule-related"><strong>Ver también:</strong> '+related.map(n=>'<button type="button" data-related-rule="'+escape(n)+'">'+escape(title(n))+'</button>').join(' · ')+'</div>':'')+'<button type="button" class="module-btn rule-note-button" data-rule-note="'+escape(rule.name)+'">Colocar regla en la escena</button><small class="rule-source">'+escape(rule.source||'Manual del Jugador 2024')+'</small></div></details>';
   }).join('')+'</section>').join(''):'<p class="rules-empty">No hay reglas que coincidan con los filtros.</p>';
-  $('#rulesList').querySelectorAll('[data-related-rule]').forEach(b=>b.onclick=()=>{$('#rulesSearch').value=b.dataset.relatedRule;$('#rulesCategory').value='';toolsCore.render();setTimeout(()=>document.getElementById('scene-rule-'+encodeURIComponent(b.dataset.relatedRule))?.scrollIntoView({behavior:'smooth',block:'center'}),60)});
+  $('#rulesList').querySelectorAll('[data-related-rule]').forEach(b=>b.onclick=()=>{$('#rulesSearch').value=b.dataset.relatedRule;$('#rulesLetter').value='';toolsCore.render();setTimeout(()=>document.getElementById('scene-rule-'+encodeURIComponent(b.dataset.relatedRule))?.scrollIntoView({behavior:'smooth',block:'center'}),60)});
   $('#rulesList').querySelectorAll('[data-rule-note]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const rule=rules.find(r=>r.name===b.dataset.ruleNote);if(!rule)return;const v=toolsCore.getScene().viewport||{x:2000,y:1500};toolsCore.addSceneItem('Reglas',{type:'rule-card',name:rule.name,category:rule.category||'Regla',source:rule.source||'Manual del Jugador 2024',description:rule.description||'',x:Math.round(v.x/50)*50,y:Math.round(v.y/50)*50});toolsCore.notify('Regla colocada en la escena.')});
  };
- ['rulesSearch','rulesCategory','rulesSource','rulesLetter','rulesPageMin','rulesPageMax'].forEach(id=>$('#'+id).addEventListener(id==='rulesSearch'?'input':'change',render));
+ ['rulesSearch','rulesLetter'].forEach(id=>$('#'+id).addEventListener(id==='rulesSearch'?'input':'change',render));
  $('#rulesOpenAll').onclick=()=>{openAll=!openAll;$('#rulesOpenAll').textContent=openAll?'Cerrar todas':'Abrir todas';toolsCore.render()};
  toolsCore.render();
 }

@@ -396,3 +396,157 @@
 .sheet-spell-slot.is-used{background:rgba(157,122,197,.45);color:#fff}
 .sheet-inventory-currency{margin:0 0 10px;padding:8px 10px;border:1px solid var(--border,#555);border-radius:5px;font-size:11px}
 @media(max-width:600px){.sheet-weapon-card{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet-spell-slot-row{grid-template-columns:1fr auto}.sheet-spell-slot-row>small{grid-column:2}}
+
+
+/* Creador: títulos principales de clase, trasfondo y especie con jerarquía clara. */
+.builder-class-title,
+.builder-background-title,
+.builder-species-title-row h4{
+  font-size:clamp(29px,3.4vw,36px)!important;
+  line-height:1.16!important;
+  font-weight:700!important;
+  letter-spacing:.015em;
+  color:var(--text,#f4effa);
+  text-shadow:0 2px 12px rgba(0,0,0,.28);
+}
+.builder-class-title-row,
+.builder-background-title-row,
+.builder-species-title-row{min-height:48px;margin:16px 0 18px}
+@media(max-width:650px){
+  .builder-class-title,
+  .builder-background-title,
+  .builder-species-title-row h4{font-size:28px!important}
+}
+
+
+/* Ficha: los conjuros y sus descripciones deben aprovechar todo el ancho disponible. */
+#character-sheet-content [data-sheet-panel="spells"] {
+  display: none;
+  width: 100%;
+  min-width: 0;
+}
+#character-sheet-content [data-sheet-panel="spells"].active {
+  display: block;
+}
+#character-sheet-content [data-sheet-panel="spells"] > .sheet-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-spell-group,
+#character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry,
+#character-sheet-content [data-sheet-panel="spells"] .sheet-entry-description {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry summary strong {
+  min-width: 0;
+  text-align: left;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry summary span {
+  max-width: 100%;
+  text-align: right;
+  white-space: normal;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-entry-description p {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  text-align: left;
+}
+@media (max-width: 600px) {
+  #character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry summary span {
+    text-align: left;
+  }
+}
+
+/* Ficha de personaje: las descripciones de conjuros usan una sola columna completa. */
+#character-sheet-content [data-sheet-panel="spells"],
+#character-sheet-content [data-sheet-panel="spells"] > .sheet-card,
+#character-sheet-content [data-sheet-panel="spells"] .sheet-spell-group,
+#character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry,
+#character-sheet-content [data-sheet-panel="spells"] .sheet-entry-description {
+  display: block !important;
+  position: static;
+  float: none;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  grid-column: 1 / -1 !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  columns: 1 !important;
+  column-count: 1 !important;
+  column-width: auto !important;
+  box-sizing: border-box;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-entry-description p {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 12px 0 2px !important;
+  columns: 1 !important;
+  column-count: 1 !important;
+  column-width: auto !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+/* Panel de conjuros: estructura independiente, sin el grid heredado de las tarjetas de ficha. */
+#character-sheet-content .sheet-spells-panel {
+  display: none !important;
+  width: 100%;
+  min-width: 0;
+}
+#character-sheet-content .sheet-spells-panel.active {
+  display: block !important;
+}
+#character-sheet-content .sheet-spells-card {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none;
+}
+#character-sheet-content .sheet-spells-content {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none;
+}
+#character-sheet-content .sheet-spells-content > *,
+#character-sheet-content .sheet-spells-content .sheet-spell-group,
+#character-sheet-content .sheet-spells-content .sheet-catalog-entry,
+#character-sheet-content .sheet-spells-content .sheet-entry-description {
+  display: block !important;
+  float: none !important;
+  position: static !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  box-sizing: border-box;
+}
+#character-sheet-content .sheet-spells-content .sheet-entry-description p {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 12px 0 2px !important;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-align: left;
+}

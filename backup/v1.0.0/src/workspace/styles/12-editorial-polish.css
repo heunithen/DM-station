@@ -1,0 +1,476 @@
+/* DM Station · refinamiento editorial y de legibilidad
+   Capa aditiva: conserva la identidad visual y mejora la lectura sin alterar datos ni lógica. */
+:root{
+  --dm-text-primary:#f4effb;
+  --dm-text-secondary:#d0c9dc;
+  --dm-text-muted:#aaa2b8;
+  --dm-panel-border:#51465f;
+}
+
+/* Escena: documentos más legibles y con una jerarquía editorial consistente. */
+#sceneElements .scene-rule-card{
+  width:340px;
+  border-width:1px;
+  border-color:#b49a6a;
+  box-shadow:0 8px 22px #000a;
+}
+#sceneElements .scene-rule-card header{
+  padding:11px 13px 9px;
+  border-bottom:2px solid #b08a4e;
+}
+#sceneElements .scene-rule-card header b{font-size:16px;line-height:1.2}
+#sceneElements .scene-rule-card header small{font-size:9px;letter-spacing:.07em}
+#sceneElements .scene-rule-card>div{
+  padding:12px 14px;
+  font-size:12px;
+  line-height:1.58;
+  overflow-wrap:anywhere;
+}
+#sceneElements .scene-rule-card>div p{margin:0 0 9px}
+#sceneElements .scene-rule-card>div p:last-child{margin-bottom:0}
+#sceneElements .scene-rule-card footer{padding:6px 12px;font-size:9px}
+
+#sceneElements .scene-statblock{
+  width:320px;
+  border:1px solid #b08a55;
+  box-shadow:0 8px 22px #000a;
+}
+#sceneElements .scene-statblock header{
+  align-items:flex-start;
+  padding:10px 12px 8px;
+  border-bottom:2px solid #b08a55;
+}
+#sceneElements .scene-statblock header b{font-size:16px;line-height:1.2}
+#sceneElements .scene-statblock header small{font-size:10px;line-height:1.35}
+#sceneElements .scene-statblock pre{
+  padding:11px 13px;
+  font:11px/1.52 Georgia,serif;
+  overflow-wrap:anywhere;
+  tab-size:2;
+}
+
+#sceneElements .scene-spell-card{
+  width:300px;
+  border:1px solid #b08a4e;
+  box-shadow:0 8px 22px #000a;
+}
+#sceneElements .scene-spell-card header{padding:11px 13px 8px}
+#sceneElements .scene-spell-card header b{font-size:16px;line-height:1.2}
+#sceneElements .scene-spell-card header span{font-size:9px;letter-spacing:.08em}
+#sceneElements .spell-card-tags{gap:5px;padding:7px 10px;flex-wrap:wrap}
+#sceneElements .spell-card-tags i{font-size:9px;padding:4px 6px}
+#sceneElements .spell-card-meta{gap:6px;padding:8px 10px}
+#sceneElements .spell-card-meta span{font-size:10px;line-height:1.35}
+#sceneElements .spell-card-meta b{font-size:8px;letter-spacing:.04em;margin-bottom:2px}
+#sceneElements .scene-spell-card>p{
+  padding:11px 12px;
+  font:11px/1.55 Georgia,serif;
+  overflow-wrap:anywhere;
+}
+#sceneElements .scene-spell-card footer{padding:7px 10px;font-size:8px;line-height:1.4}
+
+/* Resumen de personaje: menos microtexto y mejor separación de secciones. */
+#sceneElements .character-mini-card.character-summary-card{
+  width:600px;min-width:600px;max-width:600px;
+  border-color:#a78bfa;
+}
+#sceneElements .character-summary-card .summary-card-header{
+  min-height:82px;padding:10px 13px;gap:12px;
+}
+#sceneElements .character-summary-card .summary-card-header img,
+#sceneElements .character-summary-card .summary-card-header .mini-card-placeholder{
+  width:62px;height:62px;
+}
+#sceneElements .character-summary-card .summary-card-header>div:nth-child(2)>b{font-size:19px}
+#sceneElements .character-summary-card .summary-card-header small{font-size:11px}
+#sceneElements .character-summary-card .summary-card-header em{font-size:10px}
+#sceneElements .character-summary-card h4{font-size:10px;letter-spacing:.07em;margin-bottom:7px}
+#sceneElements .character-summary-card .summary-card-main{
+  grid-template-columns:1fr .95fr 1.2fr;
+  gap:10px;padding:11px 12px;
+}
+#sceneElements .character-summary-card .summary-abilities>span,
+#sceneElements .character-summary-card .summary-combat-grid>span{padding:4px 6px;font-size:10px}
+#sceneElements .character-summary-card .summary-abilities>span b,
+#sceneElements .character-summary-card .summary-combat-grid>span b{font-size:9px}
+#sceneElements .character-summary-card .summary-abilities>span strong,
+#sceneElements .character-summary-card .summary-combat-grid>span strong{font-size:11px}
+#sceneElements .character-summary-card .summary-attacks>div,
+#sceneElements .character-summary-card .summary-card-bottom section>div>div{
+  padding:4px 5px;font-size:10px;line-height:1.35;
+}
+#sceneElements .character-summary-card .summary-skills>span{font-size:9px;padding:3px 4px}
+#sceneElements .character-summary-card .summary-card-bottom{gap:12px;padding:10px 12px}
+#sceneElements .character-summary-card footer{padding:7px 12px;font-size:9px;line-height:1.4}
+
+/* Texto de consulta en las herramientas: legible sin convertirlo todo en titulares. */
+#moduleBody{
+  color:var(--dm-text-secondary);
+  font-size:13px;
+  line-height:1.55;
+}
+#moduleBody p,#moduleBody li{
+  font-size:inherit;
+  line-height:1.6;
+}
+#moduleBody h1{font-size:23px!important;line-height:1.2!important}
+#moduleBody h2{font-size:19px!important;line-height:1.25!important}
+#moduleBody h3{font-size:16px!important;line-height:1.3!important}
+#moduleBody h4{font-size:13px!important;line-height:1.35!important}
+#moduleBody strong,#moduleBody b{font-weight:800}
+#moduleBody .bestiary-description{font-size:12px;line-height:1.62}
+#moduleBody .bestiary-description pre{
+  font:12px/1.58 Georgia,serif;
+  padding:13px 14px;
+}
+#moduleBody .spell-card-text{font-size:12px;line-height:1.65}
+#moduleBody .spell-card-stats small{font-size:9px}
+#moduleBody .spell-card-stats b{font-size:11px;line-height:1.35}
+#moduleBody .rule-description p{font-size:12px;line-height:1.65;padding:10px 12px}
+#moduleBody .rule-details{font-size:12px;line-height:1.6}
+#moduleBody .rule-name{font-size:14px}
+#moduleBody .rule-page{font-size:10px}
+
+/* Etiquetas, botones y controles con objetivos de interacción más claros. */
+.rail button[title]:after{
+  padding:7px 10px;font-size:11px;font-weight:650;
+  border:1px solid #625477;box-shadow:0 5px 14px #0008;
+}
+.rail button:focus-visible,.rail-edit-tools .workspace-tool:focus-visible,
+.workspace-actions button:focus-visible,.right button:focus-visible{
+  outline:2px solid #b99aff;outline-offset:2px;
+}
+.workspace-actions{align-items:center;gap:5px}
+.workspace-actions button{min-height:32px;padding:7px 10px;font-size:12px}
+.right .folder-name{font-size:16px!important}
+.right .tree-scene{font-size:14px!important;line-height:1.35;padding:7px 8px}
+.right .tree-layer-name{font-size:13px!important}
+.right .tree-object{font-size:12px!important}
+.right .folder-music-note{font-size:10px;line-height:1.45}
+
+/* En ventanas estrechas, las tarjetas conservan su ancho sin forzar desbordes horizontales. */
+@media(max-width:900px){
+  #sceneElements .character-mini-card.character-summary-card{
+    width:540px;min-width:540px;max-width:540px;
+  }
+  #sceneElements .character-summary-card .summary-card-main{
+    grid-template-columns:1fr 1fr;
+  }
+  #sceneElements .character-summary-card .summary-attacks{grid-column:1/-1}
+}
+@media(max-width:650px){
+  #sceneElements .scene-rule-card{width:300px}
+  #sceneElements .scene-statblock{width:290px}
+  #sceneElements .scene-spell-card{width:280px}
+  #sceneElements .character-mini-card.character-summary-card{
+    width:480px;min-width:480px;max-width:480px;
+  }
+  #moduleBody{font-size:12px}
+}
+
+/* Segunda pasada: aplicar el formato a la estructura real de los statblocks. */
+#sceneElements .scene-statblock{
+  width:360px;
+  max-width:min(360px,88vw);
+  max-height:none;
+  overflow:visible;
+}
+#sceneElements .scene-statblock header b{font-size:18px;line-height:1.18}
+#sceneElements .scene-statblock header small{font-size:11px;line-height:1.4}
+#sceneElements .scene-statblock .monster-statblock{
+  gap:6px;
+  padding:12px 14px;
+  font:12.5px/1.58 Georgia,serif;
+}
+#sceneElements .scene-statblock .monster-statblock-profile{
+  padding-bottom:8px;
+  font-size:13px;
+  line-height:1.4;
+}
+#sceneElements .scene-statblock .monster-statblock-line{
+  padding:5px 8px;
+  font-size:12px;
+  line-height:1.5;
+}
+#sceneElements .scene-statblock .monster-statblock-section{
+  margin:10px 0 3px;
+  padding:7px 8px;
+  font-size:11px;
+  line-height:1.35;
+}
+#sceneElements .scene-statblock .monster-statblock-action,
+#sceneElements .scene-statblock .monster-statblock-text{
+  padding:3px 4px;
+  font-size:12px;
+  line-height:1.58;
+}
+#sceneElements .scene-statblock .monster-statblock-action strong{font-weight:800}
+
+#sceneElements .scene-spell-card{
+  width:320px;
+  max-width:min(320px,88vw);
+  max-height:none;
+  overflow:visible;
+}
+#sceneElements .scene-spell-card header b{font-size:18px;line-height:1.2}
+#sceneElements .scene-spell-card header span{font-size:10px;line-height:1.35}
+#sceneElements .scene-spell-card .spell-card-tags i{font-size:10px;line-height:1.3}
+#sceneElements .scene-spell-card .spell-card-meta{gap:8px;padding:9px 11px}
+#sceneElements .scene-spell-card .spell-card-meta span{font-size:11px;line-height:1.4}
+#sceneElements .scene-spell-card .spell-card-meta b{font-size:9px;line-height:1.3}
+#sceneElements .scene-spell-card>p{padding:13px 14px;font:12px/1.62 Georgia,serif}
+#sceneElements .scene-spell-card footer{padding:8px 11px;font-size:9px;line-height:1.45}
+
+#sceneElements .scene-rule-card{
+  width:360px;
+  max-width:min(360px,88vw);
+  max-height:none;
+  overflow:visible;
+}
+#sceneElements .scene-rule-card header b{font-size:18px;line-height:1.2}
+#sceneElements .scene-rule-card header small{font-size:10px;line-height:1.4}
+#sceneElements .scene-rule-card>div{padding:13px 15px;font-size:13px;line-height:1.65}
+#sceneElements .scene-rule-card>div p{margin:0 0 11px}
+#sceneElements .scene-rule-card>div p:last-child{margin-bottom:0}
+#sceneElements .scene-rule-card footer{font-size:9px;line-height:1.45}
+
+#module.module:not(.module-wide){
+  width:min(440px,calc(100vw - 100px));
+}
+#module.module.module-wide{
+  width:min(820px,calc(100vw - 100px));
+  max-width:calc(100vw - 100px);
+}
+#module .bestiary-description .monster-statblock{
+  gap:6px;
+  padding:12px 14px;
+  font:12px/1.58 Georgia,serif;
+}
+#module .bestiary-description .monster-statblock-profile{font-size:13px}
+#module .bestiary-description .monster-statblock-line{font-size:12px;line-height:1.5}
+#module .bestiary-description .monster-statblock-section{font-size:11px;line-height:1.35}
+#module .bestiary-description .monster-statblock-action,
+#module .bestiary-description .monster-statblock-text{font-size:12px;line-height:1.58}
+#module .spell-description{font-size:13px;line-height:1.65}
+#module .spell-description p{font-size:13px;line-height:1.65}
+#module .rule-description p{font-size:13px;line-height:1.65;padding:11px 13px}
+#module .rule-name{font-size:15px}
+#module .rule-category,#module .rule-page{font-size:10px}
+
+@media(max-width:650px){
+  #module.module:not(.module-wide){width:calc(100vw - 82px)}
+  #module.module.module-wide{width:calc(100vw - 82px);max-width:calc(100vw - 82px)}
+  #sceneElements .scene-statblock,#sceneElements .scene-rule-card{width:320px;max-width:88vw}
+  #sceneElements .scene-spell-card{width:300px;max-width:88vw}
+}
+
+
+
+/* Tercera pasada: diferenciar mejor las fichas de consulta y compactar la minificha. */
+#sceneElements .character-mini-card.character-summary-card{
+  width:760px;
+  min-width:760px;
+  max-width:760px;
+}
+#sceneElements .character-summary-card .summary-card-header{
+  min-height:74px;
+  padding:9px 12px;
+  border-bottom:2px solid #a78bfa;
+}
+#sceneElements .character-summary-card .summary-card-header>div:nth-child(2)>b{
+  font-size:20px;
+  line-height:1.12;
+  letter-spacing:.015em;
+}
+#sceneElements .character-summary-card h4{
+  font-size:10px;
+  line-height:1.25;
+  font-weight:800;
+  color:#795d3c;
+  padding-bottom:4px;
+  border-bottom:1px solid #c9b99d;
+}
+#sceneElements .character-summary-card .summary-abilities>span,
+#sceneElements .character-summary-card .summary-combat-grid>span{
+  border:1px solid #d7c9b0;
+  border-radius:4px;
+  background:#f8f1e4;
+}
+#sceneElements .character-summary-card .summary-abilities>span b,
+#sceneElements .character-summary-card .summary-combat-grid>span b{
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.035em;
+}
+#sceneElements .character-summary-card .summary-abilities>span strong,
+#sceneElements .character-summary-card .summary-combat-grid>span strong{
+  font-size:12px;
+  font-weight:800;
+}
+#sceneElements .character-summary-card .summary-card-bottom{
+  border-top:1px solid #c9b99d;
+}
+
+/* Statblock: separar con claridad perfil, defensas, rasgos y acciones. */
+#sceneElements .scene-statblock .monster-statblock-profile{
+  color:#70404a;
+  font-weight:700;
+  border-bottom:1px solid #c6a7a0;
+}
+#sceneElements .scene-statblock .monster-statblock-line{
+  border-left:2px solid #c6a36b;
+  background:rgba(191,164,119,.13);
+}
+#sceneElements .scene-statblock .monster-statblock-section{
+  color:#7b3944;
+  font-weight:800;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  border-bottom:1px solid #c7a77a;
+}
+#sceneElements .scene-statblock .monster-statblock-action strong{
+  color:#603d32;
+}
+#sceneElements .scene-statblock .monster-statblock-action + .monster-statblock-action{
+  border-top:1px dotted #d4c5ad;
+  padding-top:6px;
+}
+#module .bestiary-description .monster-statblock-profile{
+  color:#70404a;
+  font-weight:700;
+  border-bottom:1px solid #c6a7a0;
+}
+#module .bestiary-description .monster-statblock-section{
+  color:#7b3944;
+  font-weight:800;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  border-bottom:1px solid #c7a77a;
+}
+#module .bestiary-description .monster-statblock-action strong{
+  color:#603d32;
+}
+
+/* Mantener tarjetas completas al cambiar de ancho de pantalla. */
+@media(max-width:900px){
+  #sceneElements .character-mini-card.character-summary-card{
+    width:500px;
+    min-width:500px;
+    max-width:500px;
+  }
+}
+@media(max-width:650px){
+  #sceneElements .character-mini-card.character-summary-card{
+    width:460px;
+    min-width:460px;
+    max-width:460px;
+  }
+}
+
+
+/* Rasgos y dotes: nombre destacado y descripción legible en bloque propio. */
+#sceneElements .cyber-character-sheet .cyber-sheet-section .cyber-sheet-trait{
+  display:block;
+  min-width:0;
+  padding:7px 0 8px;
+  border-bottom:1px dotted #c8ad8b;
+  font-size:11px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-trait>b{
+  display:block;
+  margin:0 0 3px;
+  color:#713126;
+  font:700 12px/1.25 Georgia,'Times New Roman',serif;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-trait>p{
+  margin:0;
+  color:#49352d;
+  font:11px/1.45 Arial,Helvetica,sans-serif;
+  white-space:normal;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-trait>small{
+  display:inline-block;
+  margin:0 0 3px;
+  color:#8a633d;
+  font-size:9px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-section.dm-traits-section{
+  padding:0 2px;
+}
+@media(max-width:900px){
+  #sceneElements .character-mini-card.character-summary-card{width:700px;min-width:700px;max-width:700px}
+}
+@media(max-width:650px){
+  #sceneElements .character-mini-card.character-summary-card{width:640px;min-width:640px;max-width:640px}
+}
+
+
+/* Minificha: mostrar las 18 habilidades y distinguir competencias reales. */
+#sceneElements .cyber-character-sheet .cyber-sheet-skills .cyber-skill-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:7px;
+  padding:3px 0;
+  font-size:10px;
+  line-height:1.3;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>b{
+  min-width:0;
+  font-size:10px;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>b small{
+  margin-left:3px;
+  color:#8b7561;
+  font-size:8px;
+  font-weight:700;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>strong{
+  min-width:22px;
+  text-align:right;
+  font-size:10px;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>em{
+  min-width:53px;
+  color:#8b7561;
+  font-size:8px;
+  font-style:normal;
+  text-align:right;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row.is-proficient>em{
+  color:#71472c;
+  font-weight:800;
+}
+
+
+/* Minificha compacta: salvaciones, pasivas, sentidos, recursos y equipo. */
+#sceneElements .cyber-character-sheet .cyber-sheet-saves{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;
+}
+#sceneElements .cyber-character-sheet .cyber-save{
+ display:flex;align-items:center;justify-content:space-between;gap:2px;
+ padding:4px 3px;border:1px solid #d8c7aa;border-radius:4px;background:#f8f1e4;font-size:9px;
+}
+#sceneElements .cyber-character-sheet .cyber-save.is-proficient{border-color:#98703e;background:#efe0c5}
+#sceneElements .cyber-character-sheet .cyber-save i{font-style:normal;color:#8a633d;font-size:8px}
+#sceneElements .cyber-character-sheet .cyber-sheet-passives,
+#sceneElements .cyber-character-sheet .cyber-sheet-meta{display:flex;flex-wrap:wrap;gap:5px 9px;font-size:9px;line-height:1.35}
+#sceneElements .cyber-character-sheet .cyber-sheet-passives span{white-space:nowrap}
+#sceneElements .cyber-character-sheet .cyber-sheet-meta span{min-width:0}
+#sceneElements .cyber-character-sheet .cyber-sheet-equipment{font-size:9px;line-height:1.35;overflow-wrap:anywhere}
+#sceneElements .cyber-character-sheet .cyber-sheet-gold{display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid #d3c1a4;font-size:10px}
+#sceneElements .cyber-character-sheet .dm-traits-group h5,
+#sceneElements .cyber-character-sheet .dm-feats-group h5{margin:5px 0 1px;color:#7b3944;font:800 9px/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#sceneElements .cyber-character-sheet .dm-traits-group .cyber-sheet-trait,
+#sceneElements .cyber-character-sheet .dm-feats-group .cyber-sheet-trait{padding:3px 0 4px}
+#sceneElements .cyber-character-sheet .dm-traits-group .cyber-sheet-trait>b,
+#sceneElements .cyber-character-sheet .dm-feats-group .cyber-sheet-trait>b{font-size:10px}
+#sceneElements .cyber-character-sheet .cyber-sheet-spells{margin-top:6px;padding-top:5px;border-top:1px solid #c9b99d;display:grid;gap:2px;font-size:9px;line-height:1.35}
+#sceneElements .cyber-character-sheet .cyber-sheet-spells>b{color:#713126;font-size:10px}
+#sceneElements .cyber-character-sheet .cyber-sheet-spells small{color:#80684f}
+#sceneElements .cyber-character-sheet .cyber-sheet-section>h4{margin-top:7px;margin-bottom:4px}
