@@ -396,3 +396,9 @@
 .sheet-spell-slot.is-used{background:rgba(157,122,197,.45);color:#fff}
 .sheet-inventory-currency{margin:0 0 10px;padding:8px 10px;border:1px solid var(--border,#555);border-radius:5px;font-size:11px}
 @media(max-width:600px){.sheet-weapon-card{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet-spell-slot-row{grid-template-columns:1fr auto}.sheet-spell-slot-row>small{grid-column:2}}
+
+
+/* Contraste solicitado: textos secundarios y grises del creador y las fichas en blanco. */
+:root{--muted:#fff!important}
+.lead,.status-note,.brand,.brand small,.back-link,.empty-state,.character-card p,.footnote,label,.roadmap-item p,.state,.notice,footer,.catalog-entry p,.catalog-empty,.builder-section .muted,.muted,.portrait-placeholder,.sheet-identity p,.sheet-edit>span,.sheet-ability-card>span,.sheet-ability-card>small,.sheet-stat span,.sheet-stat small,.sheet-skill-head,.sheet-empty,.sheet-level-card>p,.sheet-origin,.sheet-mastery-list span,.sheet-feature-row p,.sheet-entry-description p,.sheet-muted,.sheet-full-editor>p,.sheet-full-editor-status,.sheet-delete-row button,.sheet-weapon-card>div span,.sheet-weapon-card>small,.sheet-spell-slot-row>small,.sheet-spell-slot-row>span,.library-section-note,.builder-fixed-size{color:#fff!important;opacity:1!important}
+input::placeholder,textarea::placeholder{color:#fff!important;opacity:.9!important}
