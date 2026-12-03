@@ -1,7 +1,7 @@
 name: Deploy DM Station to GitHub Pages
 on:
   push:
-    branches: [main, feature/dnd2024-character-integration]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
