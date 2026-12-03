@@ -276,3 +276,59 @@ ESTADO DE VALIDACIÓN AUTOMATIZADA AL 2026-12-03
 - El workflow “Validate DM Station” para el commit d99af53d4192f3f28fdceb97bccf474b17766048 terminó con conclusión success (run 47045672887). Sus pasos de npm test, check:workspace, comprobaciones del creador y validate-source.mjs terminaron correctamente.
 - El workflow de publicación “Deploy DM Station with HTML character creator” asociado a ese mismo commit estaba en ejecución al momento de esta anotación (run 47045673015). No se declara publicado hasta confirmar su conclusión.
 - Esta validación demuestra que las comprobaciones automatizadas existentes pasan; no demuestra que la precarga offline sea completa ni que el diseño se haya verificado visualmente.
+
+
+HALLAZGOS ADICIONALES — QUINTA PASADA (CREADOR, ARCHIVOS Y CATÁLOGOS)
+
+A-022 | ALTA | El guardado automático de borradores del creador oculta los errores de almacenamiento
+Archivo: characters-html/js/app.js, persistBuilderDraftNow(), líneas aproximadas 67–73.
+Evidencia: el borrador se serializa en localStorage dentro de un try/catch vacío. Si setItem falla por cuota, almacenamiento deshabilitado o error de serialización, la excepción se descarta y no se informa al usuario. El retrato subido admite hasta 8 MB y se convierte a Data URL Base64, cuyo tamaño codificado supera el tamaño original; localStorage tiene una cuota reducida frente a IndexedDB.
+Impacto: el usuario puede creer que el creador conserva automáticamente el progreso cuando el navegador no ha guardado el borrador. La combinación de retratos grandes y localStorage hace plausible el fallo por cuota.
+Recomendación: mover los borradores a IndexedDB o separar el retrato binario del borrador; exponer el resultado de guardado y mostrar un aviso persistente cuando no se pueda guardar. Mantener una recuperación/migración compatible con borradores existentes.
+Estado: ABIERTO; captura silenciosa de errores confirmada. El fallo por cuota requiere reproducción en navegador.
+
+A-023 | MEDIA | Copias de catálogos de monstruos presentan divergencias de contenido
+Archivos: src/tools-data/monsters.json y characters-html/data/monsters.json.
+Evidencia: ambos archivos contienen 504 registros con los mismos nombres y en el mismo orden, pero 21 registros tienen diferencias en el campo statBlock. El catálogo principal y el duplicado usado dentro de characters-html no son idénticos.
+Impacto: dos herramientas pueden mostrar estadísticas distintas para la misma criatura dependiendo del catálogo que consulten. La divergencia dificulta corregir un statblock una sola vez y garantizar coherencia entre bestiario y creador.
+Recomendación: identificar qué vista utiliza el catálogo duplicado, determinar cuál es la fuente canónica y automatizar la sincronización o generar la copia durante el ensamblado. Antes de sobrescribir, revisar las 21 diferencias y conservar la versión correcta de cada registro.
+Estado: ABIERTO; divergencia confirmada; impacto real en pantalla pendiente de identificar.
+
+A-024 | MEDIA | Los archivos importados a escenas no tienen límite de tamaño ni validación de tipo efectiva
+Archivos: src/workspace/scene-assets.js, putBlob(); src/workspace/workspace-panels.js, importación de archivos; src/workspace/workspace-scene.js, acción import-map.
+Evidencia: putBlob() solo verifica que el valor sea Blob y guarda el archivo completo en IndexedDB. El selector general de archivos admite varios formatos y no impone tamaño máximo; el selector de mapas usa accept="image/*", pero ese atributo solo filtra la interfaz del selector y no valida el contenido real. No se observa un límite de bytes antes de almacenar.
+Impacto: un archivo accidentalmente enorme o un formato inesperado puede consumir cuota local, demorar el guardado/hidratación o hacer fallar la persistencia de una campaña completa. La extensión y el MIME tampoco constituyen validación suficiente del contenido.
+Recomendación: definir límites por categoría (mapas/imágenes/documentos/audio), validar MIME y extensión en código, informar el tamaño antes de importar y manejar explícitamente QuotaExceededError sin dejar elementos parcialmente creados.
+Estado: ABIERTO; ausencia de límites en el código revisado confirmada.
+
+A-025 | BAJA | Los datos de equipo existen en dos catálogos con esquemas distintos y una fuente canónica no documentada
+Archivos: src/characters/data/items.json y characters-html/data/equipmentCatalog.json.
+Evidencia: ambos contienen 567 nombres en el mismo orden y no se detectaron nombres exclusivos, pero los 567 registros presentan diferencias de campos. equipmentCatalog.json incorpora propiedades adicionales como rarity, priceCopper, priceLabel, magical y datos de armadura que no aparecen en items.json.
+Impacto: no es necesariamente un error: el catálogo del creador parece ser una versión enriquecida. Sin embargo, mantener dos representaciones con igual lista y diferente esquema permite que futuras correcciones de descripción, precio o propiedades queden aplicadas solo en una de ellas.
+Recomendación: documentar el catálogo fuente y el proceso de enriquecimiento; comprobar que los campos descriptivos comunes se mantengan sincronizados y automatizar una validación de correspondencia.
+Estado: ABIERTO; diferencia de esquema confirmada, intencionalidad pendiente de documentar.
+
+ACLARACIÓN DE DATOS DUPLICADOS
+- src/characters/data/spells.json y characters-html/data/spells.json son idénticos (mismo SHA).
+- src/characters/data/classFeatures.json y characters-html/data/classFeatures.json son idénticos (mismo SHA).
+- src/characters/data/subclassProgression.json y characters-html/data/subclassProgression.json son idénticos (mismo SHA).
+- Los dos catálogos de monstruos comparten 504 nombres y orden, pero difieren en 21 statBlock.
+- Los dos catálogos de equipo comparten 567 nombres y orden, pero tienen esquemas diferentes; no se debe tratarlos como duplicados idénticos.
+
+OBSERVACIONES SOBRE EL MOTOR 3D DE DADOS
+- assets/dice3d.js usa un GLB compartido para el d20, clona el modelo por tirada y libera geometrías/materiales/renderer al cancelar o limpiar.
+- La animación tiene watchdog de 3,9 segundos y callback de error, y el controlador de la tirada también aplica un timeout externo de aproximadamente 4,2 segundos antes de recurrir a la animación alternativa.
+- No se ha podido reproducir el fallo intermitente de tiradas incompletas solo con lectura estática. La presencia de dos watchdogs y fallback reduce el riesgo, pero requiere prueba real de varias tiradas rápidas, cambio de herramienta y cierre del overlay durante la animación.
+- El montaje de iconos 3D crea un listener de scroll y un ResizeObserver. El Observer se desconecta cuando se reemplaza el montaje; el listener de scroll no se retira explícitamente. El impacto parece limitado porque el montaje se realiza una vez para el dock persistente, pero conviene implementar limpieza simétrica si el contenedor puede desmontarse o reemplazarse.
+Estado: riesgo de limpieza menor, sin defecto reproducido.
+
+REVISIÓN DE SEGURIDAD — ALCANCE PARCIAL
+- El código revisado escapa la mayoría de nombres, descripciones y etiquetas antes de insertarlos en plantillas HTML (función esc()).
+- El canal postMessage entre creador e interfaz principal comprueba origen y ventana emisora antes de aceptar mensajes.
+- Aún falta revisar de forma sistemática todas las inserciones innerHTML, atributos URL, SVG guardado en workspace, rutas de archivos y validación de mensajes. No se declara superada una auditoría de seguridad.
+- La carga de retratos usa FileReader y valida prefijo image/ y tamaño de 8 MB; no valida la firma real del archivo ni decodifica la imagen para limitar dimensiones. Esto queda pendiente de prueba y evaluación de riesgo.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Áreas parcialmente revisadas: arquitectura/persistencia, escena y menús contextuales, herramientas principales, motor 3D, creador, almacenamiento IndexedDB, catálogos, PWA/workflows y estilos.
+Áreas pendientes o insuficientes: revisión línea por línea del resto del creador y módulos, reglas completas de negocio D&D, iniciativa y encuentros con pruebas deterministas, inventario recursivo total, seguridad exhaustiva, accesibilidad, responsive/estilos calculados, pruebas reales de navegador y modo offline limpio.
+Progreso estimado de auditoría: 45%. Es una estimación de cobertura de áreas, no una medición exacta de líneas revisadas ni un porcentaje de defectos encontrados.
