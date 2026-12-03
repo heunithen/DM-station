@@ -1,4 +1,4 @@
-name: Deploy preview to GitHub Pages
+name: Deploy DM Station to GitHub Pages
 on:
   push:
     branches: [main, feature/dnd2024-character-integration]
@@ -30,16 +30,29 @@ jobs:
         run: |
           npm install
           npm run build
-      - name: Assemble DM Station site
+      - name: Assemble DM Station site and version metadata
+        env:
+          BUILD_ID: build-${{ github.run_number }}-${{ github.run_attempt }}-${{ github.sha }}
+          COMMIT_SHA: ${{ github.sha }}
+          BRANCH_NAME: ${{ github.ref_name }}
         run: |
-          mkdir -p dist/src/tools-data dist/src/characters/data
-          cp index.html dist/index.html
-          mkdir -p dist/assets
+          mkdir -p dist/src/tools-data dist/src/characters/data dist/assets
+          sed "s/__DM_BUILD_ID__/${BUILD_ID}/g" index.html > dist/index.html
+          sed "s/__DM_BUILD_ID__/${BUILD_ID}/g" sw.js > dist/sw.js
+          cp manifest.webmanifest dist/manifest.webmanifest
           cp assets/dice3d.js dist/assets/dice3d.js
           cp src/tools-data/encounter-rules.js dist/src/tools-data/encounter-rules.js
           cp src/tools-data/monsters.json dist/src/tools-data/monsters.json
           cp src/tools-data/rules.json dist/src/tools-data/rules.json
           cp src/characters/data/spells.json dist/src/characters/data/spells.json
+          cat > dist/version.json <<EOF
+          {
+            "build": "${BUILD_ID}",
+            "commit": "${COMMIT_SHA}",
+            "branch": "${BRANCH_NAME}",
+            "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
