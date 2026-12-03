@@ -110,9 +110,9 @@ async function handleSceneContextAction(action){
  if(action==='token'||action==='beast'){const name=prompt(action==='beast'?'Nombre de la criatura':'Nombre del personaje');if(name?.trim()){sceneCore.addSceneItem('Tokens',{type:'token',name:name.trim(),foe:action==='beast',x:pos.x,y:pos.y,hp:0,maxHp:0,tempHp:0,ac:10});}}
  closeSceneContextMenu();
 }
-function removeSceneObject(el){
+async function removeSceneObject(el){
  const ref=el.dataset.object||el.dataset.deleteRef;if(!ref)return;const [li,ii]=ref.split(':').map(Number),layer=sceneCore.getScene().layers[li];if(!layer||!layer.items[ii])return;
- if(!confirm('¿Eliminar este elemento de la escena?'))return;layer.items.splice(ii,1);if(sceneCore.getSelectedItem()?.layer===li&&sceneCore.getSelectedItem()?.item===ii)sceneCore.setSelectedItem(null);sceneCore.render();sceneCore.persist();sceneCore.notify('Elemento eliminado.');
+ if(!await confirmSceneAction('¿Eliminar este elemento de la escena?'))return;layer.items.splice(ii,1);if(sceneCore.getSelectedItem()?.layer===li&&sceneCore.getSelectedItem()?.item===ii)sceneCore.setSelectedItem(null);sceneCore.render();sceneCore.persist();sceneCore.notify('Elemento eliminado.');
 }
 
 const modules={
