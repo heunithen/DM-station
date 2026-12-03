@@ -35,3 +35,10 @@
 .journal-session-link b{font-size:11px;overflow-wrap:anywhere}
 .journal-session-link small{color:#aaa1b8;font-size:9px}
 .journal-page-list-section{min-width:0}
+
+/* Jerarquía visual de la bitácora: sesiones > hojas > edición. */
+.journal-session-list,.journal-page-list-section{padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid #403849}
+.journal-pages-head b{font-size:12px;font-weight:800;color:#eee7f7}
+.journal-page-meta{font-size:10px;letter-spacing:.8px}
+.journal-intro{max-width:640px}
+.journal-page-link.active{box-shadow:inset 3px 0 #b99cdd}
