@@ -58,6 +58,6 @@ test('la minificha muestra las 18 habilidades y diferencia competencia y pericia
     assert.ok(core.includes("['"+skill+"'"), 'Falta la habilidad '+skill);
   }
   assert.ok(core.includes("class=\"cyber-skill-row'+(v.trained?' is-proficient':'')+'\""));
-  assert.ok(core.includes("expertise?'Experto':trained?'Competente':'—'"));
+  assert.ok(core.includes("v.expertise?'●●':v.trained?'●':'—'"));
   assert.match(editorial, /\.cyber-character-sheet \.cyber-skill-row>em/);
 });
