@@ -223,3 +223,50 @@ Conclusión provisional: la lógica actual inspeccionada no reproduce el antiguo
 
 ESTADO DE LA AUDITORÍA
 La auditoría sigue EN CURSO. Esta pasada amplía la revisión del bestiario y del generador de encuentros. Aún no se ha ejecutado la aplicación ni las pruebas automatizadas en navegador, y falta completar la inspección del resto de módulos y datos.
+
+
+HALLAZGOS ADICIONALES — CUARTA PASADA (PWA Y VALIDACIÓN)
+
+A-018 | ALTA | La precarga offline no incluye todos los recursos que necesita la interfaz principal
+Archivo: sw.js, arreglo PRECACHE_URLS.
+Evidencia: index.html carga 12 hojas de estilo, hasta 12-editorial-polish.css, pero el service worker precarga solo las hojas 01 a 07. También faltan en PRECACHE_URLS scripts que index.html carga directamente, entre ellos scene-navigation.js, workspace-journal.js, welcome-screen.js y character-color-system.js. El service worker se registra al evento load desde pwa.js, después de que la página inicial ya ha solicitado esos recursos; por ello, la instalación inicial no garantiza que queden guardados en la caché de runtime.
+Impacto: la aplicación puede abrir offline con hojas de estilo y funciones ausentes en una instalación nueva o después de limpiar la caché. Esto contradice la expectativa de disponibilidad offline completa.
+Recomendación: generar la lista de precarga desde las referencias reales de index.html y las dependencias necesarias del creador; incluir CSS, scripts y datos esenciales. Añadir una prueba que compare las dependencias requeridas con PRECACHE_URLS, no solo que compruebe que los elementos ya listados existen.
+Estado: ABIERTO; omisión confirmada por comparación entre index.html y sw.js.
+
+A-019 | MEDIA | La validación actual comprueba que los recursos precargados existan, pero no que estén todos
+Archivo: scripts/validate-source.mjs y .github/workflows/pages.yml.
+Evidencia: validate-source.mjs recorre las URLs que ya están en sw.js y verifica su existencia. El workflow de Pages repite esa validación sobre dist. Ninguno compara las referencias de index.html con PRECACHE_URLS para detectar recursos requeridos que falten en la precarga.
+Impacto: el despliegue puede aprobar aunque el shell offline esté incompleto, como ocurre con los recursos identificados en A-018.
+Recomendación: añadir una validación de cobertura de precache y un test específico que falle si falta una hoja de estilo o script local requerido.
+Estado: ABIERTO.
+
+A-020 | BAJA | Recurso CSS duplicado en la lista de precarga
+Archivo: sw.js, arreglo PRECACHE_URLS.
+Evidencia: ./characters-html/css/styles.css aparece dos veces.
+Impacto: trabajo de precarga redundante y lista menos clara. No parece causar fallo funcional.
+Recomendación: eliminar la entrada duplicada y añadir detección de duplicados a la validación.
+Estado: ABIERTO.
+
+A-021 | MEDIA | Los chequeos de sintaxis no cubren todos los scripts que se cargan
+Archivos: package.json, .github/workflows/ci.yml y .github/workflows/pages.yml.
+Evidencia: check:workspace valida varios módulos, pero no incluye scene-navigation.js, welcome-screen.js ni character-color-system.js. Los workflows tampoco validan explícitamente pwa.js y sw.js con node --check. El script de validación de recursos comprueba presencia de archivos, no sintaxis.
+Impacto: un error sintáctico en esos puntos de entrada podría no ser detectado por las comprobaciones actuales antes de publicar.
+Recomendación: añadir todos los scripts propios cargados por index.html al chequeo de sintaxis, incluyendo los scripts de módulos ES con el modo correspondiente.
+Estado: ABIERTO.
+
+REVISIÓN DE WORKFLOWS
+- .github/workflows/ci.yml ejecuta npm test, npm run check:workspace, comprobaciones de sintaxis del creador y scripts de validación de recursos.
+- .github/workflows/pages.yml repite comprobaciones, ensambla dist, verifica algunos catálogos y recursos PWA, y publica Pages desde main.
+- scripts/validate-source.mjs valida referencias locales de CSS/JS en index.html, rutas de precarga ya declaradas en sw.js y el icono del manifest. No verifica cobertura completa del shell offline.
+- No se ha inspeccionado todavía el historial de ejecuciones de Actions ni se ha ejecutado localmente el pipeline completo.
+
+ACTUALIZACIÓN DE PRIORIDADES
+1. A-018: integridad del modo offline/PWA.
+2. A-011: confirmación de guardado antes de conocer el resultado.
+3. A-002 y A-014: persistencia duplicada y consistencia entre localStorage e IndexedDB.
+4. A-003: eficiencia de consulta de la biblioteca.
+5. A-005: complejidad de cascada CSS y formato.
+6. A-019/A-021: cobertura incompleta de validaciones.
+7. A-016: duplicación del registro de monstruo.
+La prioridad es provisional y podrá cambiar al reproducir problemas o medir impacto.
