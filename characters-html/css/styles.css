@@ -473,3 +473,36 @@
     text-align: left;
   }
 }
+
+/* Ficha de personaje: las descripciones de conjuros usan una sola columna completa. */
+#character-sheet-content [data-sheet-panel="spells"],
+#character-sheet-content [data-sheet-panel="spells"] > .sheet-card,
+#character-sheet-content [data-sheet-panel="spells"] .sheet-spell-group,
+#character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry,
+#character-sheet-content [data-sheet-panel="spells"] .sheet-entry-description {
+  display: block !important;
+  position: static;
+  float: none;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  grid-column: 1 / -1 !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  columns: 1 !important;
+  column-count: 1 !important;
+  column-width: auto !important;
+  box-sizing: border-box;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-entry-description p {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 12px 0 2px !important;
+  columns: 1 !important;
+  column-count: 1 !important;
+  column-width: auto !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
