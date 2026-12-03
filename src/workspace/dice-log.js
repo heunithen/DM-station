@@ -154,7 +154,7 @@ diceCore.registerModule('dice',{rollFromExternal:rollDiceFromExternal,initDiceTo
    </article>
 
   </main>
-  <footer class="dm-screen-footer"><img src="./assets/DMstation%20logo.png" alt="DM Station" style="width:100px;height:18px;object-fit:contain;object-position:left center"><span>REGLAS 2024 · CONSULTA RÁPIDA</span></footer>`;
+  <footer class="dm-screen-footer"><span>REGLAS 2024 · CONSULTA RÁPIDA</span></footer>`;
  document.body.appendChild(screen);
  // Ajusta la escala del tablero al alto disponible para que toda la referencia
  // quede visible de una vez, sin desplazamiento vertical u horizontal.
