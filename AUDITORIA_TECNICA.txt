@@ -145,3 +145,51 @@ LIMITACIONES DE ESTA PRIMERA PASADA
 - No se ha ejecutado node --test ni node --check en un entorno que contenga el checkout completo.
 - No se ha completado todavía el inventario recursivo de todos los archivos ni de los workflows de GitHub Actions.
 - Los hallazgos de concurrencia y bloqueo de IndexedDB necesitan reproducción; se mantienen como riesgos, no como defectos demostrados.
+
+
+HALLAZGOS ADICIONALES — SEGUNDA PASADA
+
+A-011 | ALTA | El botón Guardar anuncia éxito antes de terminar el guardado
+Archivo: src/workspace/workspace-core.js, manejador de #saveBtn (zona final del archivo).
+Evidencia: el manejador llama persist() y acto seguido muestra “Campaña guardada en este dispositivo”, sin esperar la promesa devuelta. persist() realiza trabajo asíncrono y captura sus errores internamente.
+Impacto: el usuario puede recibir una confirmación de guardado aunque IndexedDB/localStorage falle después. Esto es especialmente delicado porque la aplicación es local y el usuario depende de ese almacenamiento.
+Recomendación: hacer que persist() exponga un resultado inequívoco de éxito/error y que el botón espere ese resultado antes de notificar. No mostrar confirmación optimista.
+Estado: ABIERTO; problema de flujo confirmado por inspección estática.
+
+A-012 | MEDIA | La apertura de IndexedDB de recursos puede quedar envenenada tras un bloqueo
+Archivo: src/workspace/scene-assets.js, función openDB(), líneas aproximadas 10–25.
+Evidencia: dbPromise almacena la promesa de apertura. El controlador onblocked la rechaza, pero no restablece dbPromise a null. Las llamadas posteriores pueden reutilizar la promesa rechazada en vez de intentar abrir la base de nuevo.
+Impacto: si otra pestaña bloquea una actualización de la base, la instancia actual puede quedarse sin poder reintentar la apertura durante el resto de su vida.
+Recomendación: limpiar dbPromise al fallar o quedar bloqueada, manejar explícitamente los estados de apertura y probar el escenario con dos pestañas.
+Estado: ABIERTO; comportamiento deducido directamente del ciclo de promesa, falta reproducción.
+
+A-013 | BAJA | Color de tema PWA no coincide con la interfaz oscura
+Archivo: index.html, meta theme-color.
+Evidencia: el valor declarado es #e9e7df, tono claro, mientras la interfaz principal usa fondos oscuros.
+Impacto: navegadores móviles pueden mostrar la barra de estado/elementos del navegador con un color que no corresponde al diseño real.
+Recomendación: definir el color de tema que corresponda a la pantalla visible y revisar también manifest.webmanifest.
+Estado: ABIERTO.
+
+A-014 | MEDIA | El flujo de guardado no ofrece confirmación de persistencia atómica de datos binarios y metadatos
+Archivo: src/workspace/workspace-core.js, persist(); src/workspace/scene-assets.js, prepareWorkspace()/putBlob().
+Evidencia: la persistencia de recursos binarios en IndexedDB y la persistencia del documento de campaña en localStorage se realizan en almacenes distintos y en pasos separados. No existe una transacción común entre ambos sistemas.
+Impacto: un cierre inesperado o fallo entre pasos puede dejar referencias sin archivo o archivos sin referencias. pruneUnused() ayuda a limpiar huérfanos, pero no convierte ambas escrituras en una operación atómica.
+Recomendación: añadir una estrategia de recuperación/verificación al abrir campañas: detectar referencias de archivos faltantes, no eliminar datos si la reparación no es segura y limpiar huérfanos solo después de confirmar el documento guardado.
+Estado: ABIERTO; riesgo arquitectónico confirmado, falta probar interrupciones reales.
+
+A-015 | BAJA | Falta un controlador onblocked en la base de datos de personajes
+Archivo: characters-html/js/storage.js, openDatabase().
+Evidencia: la apertura de dm-station-characters-html-preview define onupgradeneeded, onsuccess y onerror, pero no onblocked.
+Impacto: si otra pestaña mantiene abierta una versión anterior y bloquea una actualización, la interfaz puede quedar esperando sin explicar al usuario qué ocurre.
+Recomendación: manejar onblocked con un mensaje recuperable y permitir reintentar una vez que se cierre la otra pestaña.
+Estado: ABIERTO; escenario por reproducir.
+
+CORRECCIÓN DE PRECISIÓN SOBRE A-004
+El flujo de renderLibrary() usa readCharacters() y vuelve a filtrar con el contexto vigente después del await. Por ello, la hipótesis de que una lectura antigua pinte necesariamente la campaña equivocada no está demostrada. Se conserva como riesgo de concurrencia/duplicación de renders, pero debe verificarse con pruebas de contexto solapado antes de clasificarla como defecto. La consulta getAll() y el filtrado en memoria sí están confirmados en A-003.
+
+NOTAS DE ALCANCE Y PRÓXIMOS PASOS
+- Se verificó que el catálogo src/characters/data/items.json tiene 567 objetos y 0 descripciones vacías; el déficit histórico de 493 descripciones no aparece en ese archivo actual.
+- El catálogo de conjuros contiene 391 registros, de modo que el contador fijo actual coincide, aunque sigue siendo deuda de mantenimiento.
+- La comprobación de monstruos sigue pendiente de confirmar qué componentes consumen description y cuáles usan statBlock.
+- Deben revisarse los otros puntos de entrada de guardado, cierre de campaña, cambios de carpeta y borrado; el botón Guardar no es el único flujo que podría anunciar éxito antes de tiempo.
+- Aún no se han ejecutado pruebas automatizadas ni navegador. La auditoría continúa.
