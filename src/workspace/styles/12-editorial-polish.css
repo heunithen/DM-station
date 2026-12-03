@@ -446,3 +446,31 @@
   color:#71472c;
   font-weight:800;
 }
+
+
+/* Minificha compacta: salvaciones, pasivas, sentidos, recursos y equipo. */
+#sceneElements .cyber-character-sheet .cyber-sheet-saves{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;
+}
+#sceneElements .cyber-character-sheet .cyber-save{
+ display:flex;align-items:center;justify-content:space-between;gap:2px;
+ padding:4px 3px;border:1px solid #d8c7aa;border-radius:4px;background:#f8f1e4;font-size:9px;
+}
+#sceneElements .cyber-character-sheet .cyber-save.is-proficient{border-color:#98703e;background:#efe0c5}
+#sceneElements .cyber-character-sheet .cyber-save i{font-style:normal;color:#8a633d;font-size:8px}
+#sceneElements .cyber-character-sheet .cyber-sheet-passives,
+#sceneElements .cyber-character-sheet .cyber-sheet-meta{display:flex;flex-wrap:wrap;gap:5px 9px;font-size:9px;line-height:1.35}
+#sceneElements .cyber-character-sheet .cyber-sheet-passives span{white-space:nowrap}
+#sceneElements .cyber-character-sheet .cyber-sheet-meta span{min-width:0}
+#sceneElements .cyber-character-sheet .cyber-sheet-equipment{font-size:9px;line-height:1.35;overflow-wrap:anywhere}
+#sceneElements .cyber-character-sheet .cyber-sheet-gold{display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid #d3c1a4;font-size:10px}
+#sceneElements .cyber-character-sheet .dm-traits-group h5,
+#sceneElements .cyber-character-sheet .dm-feats-group h5{margin:5px 0 1px;color:#7b3944;font:800 9px/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#sceneElements .cyber-character-sheet .dm-traits-group .cyber-sheet-trait,
+#sceneElements .cyber-character-sheet .dm-feats-group .cyber-sheet-trait{padding:3px 0 4px}
+#sceneElements .cyber-character-sheet .dm-traits-group .cyber-sheet-trait>b,
+#sceneElements .cyber-character-sheet .dm-feats-group .cyber-sheet-trait>b{font-size:10px}
+#sceneElements .cyber-character-sheet .cyber-sheet-spells{margin-top:6px;padding-top:5px;border-top:1px solid #c9b99d;display:grid;gap:2px;font-size:9px;line-height:1.35}
+#sceneElements .cyber-character-sheet .cyber-sheet-spells>b{color:#713126;font-size:10px}
+#sceneElements .cyber-character-sheet .cyber-sheet-spells small{color:#80684f}
+#sceneElements .cyber-character-sheet .cyber-sheet-section>h4{margin-top:7px;margin-bottom:4px}
