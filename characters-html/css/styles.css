@@ -506,3 +506,47 @@
   overflow-wrap: anywhere;
   text-align: left;
 }
+
+/* Panel de conjuros: estructura independiente, sin el grid heredado de las tarjetas de ficha. */
+#character-sheet-content .sheet-spells-panel {
+  display: none !important;
+  width: 100%;
+  min-width: 0;
+}
+#character-sheet-content .sheet-spells-panel.active {
+  display: block !important;
+}
+#character-sheet-content .sheet-spells-card {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none;
+}
+#character-sheet-content .sheet-spells-content {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none;
+}
+#character-sheet-content .sheet-spells-content > *,
+#character-sheet-content .sheet-spells-content .sheet-spell-group,
+#character-sheet-content .sheet-spells-content .sheet-catalog-entry,
+#character-sheet-content .sheet-spells-content .sheet-entry-description {
+  display: block !important;
+  float: none !important;
+  position: static !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  box-sizing: border-box;
+}
+#character-sheet-content .sheet-spells-content .sheet-entry-description p {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 12px 0 2px !important;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-align: left;
+}
