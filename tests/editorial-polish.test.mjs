@@ -29,7 +29,7 @@ test('los paneles de herramientas aprovechan más ancho y se adaptan a pantallas
 
 
 test('la minificha queda más compacta y el statblock distingue sus secciones', () => {
-  assert.match(editorial, /\.character-mini-card\.character-summary-card\s*\{[^}]*width:540px/s);
+  assert.match(editorial, /\.character-mini-card\.character-summary-card\s*\{[^}]*width:760px/s);
   assert.match(editorial, /\.monster-statblock-section\s*\{[^}]*text-transform:uppercase/s);
   assert.match(editorial, /\.monster-statblock-profile\s*\{[^}]*font-weight:700/s);
 });
