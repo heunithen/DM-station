@@ -268,9 +268,9 @@
 
 /* Tercera pasada: diferenciar mejor las fichas de consulta y compactar la minificha. */
 #sceneElements .character-mini-card.character-summary-card{
-  width:540px;
-  min-width:540px;
-  max-width:540px;
+  width:760px;
+  min-width:760px;
+  max-width:760px;
 }
 #sceneElements .character-summary-card .summary-card-header{
   min-height:74px;
@@ -365,4 +365,46 @@
     min-width:460px;
     max-width:460px;
   }
+}
+
+
+/* Rasgos y dotes: nombre destacado y descripción legible en bloque propio. */
+#sceneElements .cyber-character-sheet .cyber-sheet-section .cyber-sheet-trait{
+  display:block;
+  min-width:0;
+  padding:7px 0 8px;
+  border-bottom:1px dotted #c8ad8b;
+  font-size:11px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-trait>b{
+  display:block;
+  margin:0 0 3px;
+  color:#713126;
+  font:700 12px/1.25 Georgia,'Times New Roman',serif;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-trait>p{
+  margin:0;
+  color:#49352d;
+  font:11px/1.45 Arial,Helvetica,sans-serif;
+  white-space:normal;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-trait>small{
+  display:inline-block;
+  margin:0 0 3px;
+  color:#8a633d;
+  font-size:9px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-section.dm-traits-section{
+  padding:0 2px;
+}
+@media(max-width:900px){
+  #sceneElements .character-mini-card.character-summary-card{width:700px;min-width:700px;max-width:700px}
+}
+@media(max-width:650px){
+  #sceneElements .character-mini-card.character-summary-card{width:640px;min-width:640px;max-width:640px}
 }
