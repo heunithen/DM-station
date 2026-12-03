@@ -417,3 +417,59 @@
   .builder-background-title,
   .builder-species-title-row h4{font-size:28px!important}
 }
+
+
+/* Ficha: los conjuros y sus descripciones deben aprovechar todo el ancho disponible. */
+#character-sheet-content [data-sheet-panel="spells"] {
+  display: none;
+  width: 100%;
+  min-width: 0;
+}
+#character-sheet-content [data-sheet-panel="spells"].active {
+  display: block;
+}
+#character-sheet-content [data-sheet-panel="spells"] > .sheet-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-spell-group,
+#character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry,
+#character-sheet-content [data-sheet-panel="spells"] .sheet-entry-description {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry summary strong {
+  min-width: 0;
+  text-align: left;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry summary span {
+  max-width: 100%;
+  text-align: right;
+  white-space: normal;
+}
+#character-sheet-content [data-sheet-panel="spells"] .sheet-entry-description p {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  text-align: left;
+}
+@media (max-width: 600px) {
+  #character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #character-sheet-content [data-sheet-panel="spells"] .sheet-catalog-entry summary span {
+    text-align: left;
+  }
+}
