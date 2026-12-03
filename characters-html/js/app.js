@@ -182,7 +182,7 @@ async function renderLibrary() {
 
       const remove=document.createElement('button');remove.type='button';remove.className='delete-button';remove.textContent='Eliminar personaje';
       remove.addEventListener('click',async()=>{
-        if(!confirm('¿Eliminar a '+(character.name||'este personaje')+'?'))return;
+        if(!await showCreatorDialog('¿Eliminar a '+(character.name||'este personaje')+'?',{kind:'confirm',title:'Eliminar personaje'}))return;
         await CharacterStorageHTML.remove(character.id);
         await renderLibrary();
         await publishHtmlCharacters();
@@ -202,16 +202,37 @@ async function renderLibrary() {
     const box=document.createElement('div');box.className='empty-state';box.textContent='Error al abrir la biblioteca: '+error.message;list.replaceChildren(box);
   }
 }
+function showCreatorDialog(message,{kind='alert',title='DM Station'}={}) {
+ return new Promise(resolve=>{
+  const overlay=document.createElement('div');overlay.className='creator-dialog-overlay';
+  overlay.innerHTML='<section class="creator-dialog" role="dialog" aria-modal="true" aria-labelledby="creator-dialog-title"><h2 id="creator-dialog-title"></h2><p class="creator-dialog-message"></p><div class="creator-dialog-actions"></div></section>';
+  overlay.querySelector('h2').textContent=title;overlay.querySelector('.creator-dialog-message').textContent=message;
+  const actions=overlay.querySelector('.creator-dialog-actions');
+  const finish=value=>{overlay.remove();resolve(value)};
+  if(kind==='confirm'){const cancel=document.createElement('button');cancel.type='button';cancel.className='creator-dialog-secondary';cancel.textContent='Cancelar';cancel.onclick=()=>finish(false);actions.append(cancel);}
+  const accept=document.createElement('button');accept.type='button';accept.className='creator-dialog-primary';accept.textContent='Aceptar';accept.onclick=()=>finish(kind==='confirm');actions.append(accept);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)finish(false)});
+  overlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();finish(false)}});
+  document.body.append(overlay);accept.focus();
+ });
+}
+function creatorDialogStyles(){
+ if(document.querySelector('#creator-dialog-styles'))return;
+ const style=document.createElement('style');style.id='creator-dialog-styles';style.textContent='.creator-dialog-overlay{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:20px;background:rgba(5,7,15,.78);backdrop-filter:blur(5px)}.creator-dialog{width:min(440px,100%);padding:24px;border:1px solid rgba(196,174,116,.45);border-radius:14px;background:#171a27;color:#f3f0e8;box-shadow:0 24px 80px #000b}.creator-dialog h2{margin:0 0 12px;font-size:1.2rem;color:#e5d2a0}.creator-dialog-message{margin:0;line-height:1.55;white-space:pre-wrap}.creator-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.creator-dialog-actions button{padding:9px 18px;border-radius:8px;border:1px solid #82734f;cursor:pointer}.creator-dialog-primary{background:#b79a5b;color:#17140e;font-weight:700}.creator-dialog-secondary{background:#292d3c;color:#eee}';
+ document.head.append(style);
+}
+creatorDialogStyles();
+
 function showView(name) {
   for(const view of views) document.querySelector('#'+view).classList.toggle('active',view===name);
   document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
   if(name==='builder') renderBuilder();
   if(name==='sheet') renderCharacterSheet();
 }
-function startBuilder(){
+async function startBuilder(){
  if(document.querySelector('#builder')?.classList.contains('active')){renderBuilder();return;}
  let hasDraft=false;try{hasDraft=Boolean(localStorage.getItem(draftKeyForCampaign(htmlCreatorSceneContext.campaignId)));}catch{}
- if(hasDraft&&confirm('Hay un borrador de creación guardado en este dispositivo. ¿Quieres continuar donde lo dejaste?')){showView('builder');return;}
+ if(hasDraft&&await showCreatorDialog('Hay un borrador de creación guardado en este dispositivo. ¿Quieres continuar donde lo dejaste?\n\nSi eliges cancelar, comenzarás una creación nueva.',{kind:'confirm',title:'Recuperar borrador'})){showView('builder');return;}
  if(hasDraft)try{localStorage.removeItem(draftKeyForCampaign(htmlCreatorSceneContext.campaignId));}catch{}
  builder=freshBuilder();builderStep=0;classSlideIndex=Math.max(0,CLASSES.indexOf(builder.className));classChosen=false;speciesSlideIndex=0;speciesSetup=false;speciesChosen=false;backgroundSlideIndex=Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background));backgroundSetup=false;backgroundChosen=false;portraitGalleryOpen=false;nameGender='Hombre';rolled={};
  showView('builder');saveBuilderDraft();
@@ -1031,10 +1052,10 @@ document.querySelector('#character-sheet-content')?.addEventListener('click',asy
  const tab=event.target.closest('[data-sheet-tab]');if(tab){const root=document.querySelector('#character-sheet-content');root.querySelectorAll('[data-sheet-tab]').forEach(x=>x.classList.toggle('active',x===tab));root.querySelectorAll('[data-sheet-panel]').forEach(x=>x.classList.toggle('active',x.dataset.sheetPanel===tab.dataset.sheetTab));return;}
  const add=event.target.closest('[data-add-sheet]');if(add){const type=add.dataset.addSheet;const rows=await readCharacters();const c=rows.find(x=>x.id===activeCharacterId);if(!c)return;
   if(type==='trait'){const value=document.querySelector('#sheet-trait-choice')?.value;if(!value)return;const choice=JSON.parse(value);const classes=await loadCatalog('classes');const sub=await loadCatalog('subclasses');let feature=classes.find(f=>f.className===c.characterClass&&Number(f.level)===Number(choice.level)&&f.name===choice.name);if(!feature&&choice.subclassName){feature=sub.find(f=>f.className===c.characterClass&&f.subclassName===choice.subclassName&&Number(f.level)===Number(choice.level)&&f.name===choice.name);}if(feature){c.manualClassTraits=Array.isArray(c.manualClassTraits)?c.manualClassTraits:[];if(!c.manualClassTraits.some(f=>f.name===feature.name&&Number(f.level)===Number(feature.level)&&(f.subclassName||'')===(feature.subclassName||'')))c.manualClassTraits.push({...feature,origin:(feature.subclassName||'Clase')+' · Nivel '+feature.level});}}
-  if(type==='spell'){const name=document.querySelector('#sheet-spell-search')?.value?.trim();if(!name)return;const catalog=await loadCatalog('spells');const item=catalog.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));if(!item){alert('Elige un conjuro existente en el catálogo.');return;}c.manualSpells=Array.isArray(c.manualSpells)?c.manualSpells:[];const current=[...(c.classCantrips||[]),...(c.classSpells||[]),...(c.wizardSpellbook||[]),...(c.manualSpells||[])];if(!current.some(x=>String(x).toLocaleLowerCase('es')===item.name.toLocaleLowerCase('es')))c.manualSpells.push(item.name);}
-  if(type==='item'){const name=document.querySelector('#sheet-item-search')?.value?.trim();if(!name)return;const catalog=await loadCatalog('items');const item=catalog.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));if(!item){alert('Elige un objeto existente en el catálogo.');return;}c.manualInventory=Array.isArray(c.manualInventory)?c.manualInventory:[];const existing=c.manualInventory.find(x=>x.name===item.name);if(existing)existing.quantity=Number(existing.quantity||1)+1;else c.manualInventory.push({name:item.name,quantity:1});}
+  if(type==='spell'){const name=document.querySelector('#sheet-spell-search')?.value?.trim();if(!name)return;const catalog=await loadCatalog('spells');const item=catalog.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));if(!item){await showCreatorDialog('Elige un conjuro existente en el catálogo.',{title:'Conjuro no encontrado'});return;}c.manualSpells=Array.isArray(c.manualSpells)?c.manualSpells:[];const current=[...(c.classCantrips||[]),...(c.classSpells||[]),...(c.wizardSpellbook||[]),...(c.manualSpells||[])];if(!current.some(x=>String(x).toLocaleLowerCase('es')===item.name.toLocaleLowerCase('es')))c.manualSpells.push(item.name);}
+  if(type==='item'){const name=document.querySelector('#sheet-item-search')?.value?.trim();if(!name)return;const catalog=await loadCatalog('items');const item=catalog.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));if(!item){await showCreatorDialog('Elige un objeto existente en el catálogo.',{title:'Objeto no encontrado'});return;}c.manualInventory=Array.isArray(c.manualInventory)?c.manualInventory:[];const existing=c.manualInventory.find(x=>x.name===item.name);if(existing)existing.quantity=Number(existing.quantity||1)+1;else c.manualInventory.push({name:item.name,quantity:1});}
   await CharacterStorageHTML.save(c);await renderCharacterSheet();await publishHtmlCharacters();return;}
- if(event.target.closest('#delete-character-sheet')){const c=(await readCharacters()).find(x=>x.id===activeCharacterId);if(!c)return;if(!confirm('¿Eliminar a '+(c.name||'este personaje')+'?'))return;await CharacterStorageHTML.remove(activeCharacterId);activeCharacterId=null;await renderLibrary();await publishHtmlCharacters();showView('library');}
+ if(event.target.closest('#delete-character-sheet')){const c=(await readCharacters()).find(x=>x.id===activeCharacterId);if(!c)return;if(!await showCreatorDialog('¿Eliminar a '+(c.name||'este personaje')+'?',{kind:'confirm',title:'Eliminar personaje'}))return;await CharacterStorageHTML.remove(activeCharacterId);activeCharacterId=null;await renderLibrary();await publishHtmlCharacters();showView('library');}
 });
 document.querySelector('#back-to-library')?.addEventListener('click',()=>showView('library'));
 
