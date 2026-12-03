@@ -88,7 +88,7 @@ export const CharacterStorageHTML = Object.freeze({
       await done;
       return row || null;
     } finally {
-      db.close();
+
     }
   },
 
@@ -115,7 +115,7 @@ export const CharacterStorageHTML = Object.freeze({
       await done;
       return record;
     } finally {
-      db.close();
+
     }
   },
 
@@ -135,7 +135,7 @@ export const CharacterStorageHTML = Object.freeze({
       await done;
       return true;
     } finally {
-      db.close();
+
     }
   },
 
@@ -159,7 +159,7 @@ export const CharacterStorageHTML = Object.freeze({
       await done;
       return removed;
     } finally {
-      db.close();
+
     }
   }
 });
