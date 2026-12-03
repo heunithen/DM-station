@@ -4,6 +4,7 @@ const $=s=>document.querySelector(s);
 const core=window.DMWorkspaceCore;
 if(!core)return;
 let activeTab='elements';
+let pendingChanges={};
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 function setTab(name){
@@ -83,48 +84,58 @@ function render(){
  body+='<div class="properties-actions"><button type="button" data-property-action="duplicate">Duplicar</button><button type="button" class="danger" data-property-action="delete">Eliminar</button></div>';
  box.innerHTML='<div class="properties-heading"><span class="properties-type-icon">'+(icons[type]||'◇')+'</span><div><strong>'+esc(item.name||labels[type]||'Elemento')+'</strong><small>'+esc(labels[type]||'Elemento')+' · '+esc(scene.layers[selected.layer]?.name||'Capa')+'</small></div></div>'+body;
 }
-function updateItem(key,value){
+function stageItemChange(key,value){
+ pendingChanges[key]=value;
+ const actions=$('#propertiesContent .properties-edit-actions');
+ if(actions)actions.dataset.dirty='true';
+}
+function applyPendingChanges(){
  const selected=core.getSelectedItem?.(),scene=core.getScene?.(),item=selected&&scene?.layers?.[selected.layer]?.items?.[selected.item];
  if(!item)return;
- if(['x','y','scale','width','hp','maxHp','tempHp','ac','gridSize','gridThickness','gridOffsetX','gridOffsetY','gridOpacity'].includes(key)){
-  const n=Number(value);if(!Number.isFinite(n))return;
-  if(key==='scale')item.scale=Math.max(.1,Math.min(10,n));
-  else if(key==='width')item.width=Math.max(50,n);
-  else if(key==='gridSize'){item.gridSettings||={};item.gridSettings.size=Math.max(1,n)}
-  else if(key==='gridThickness'){item.gridSettings||={};item.gridSettings.thickness=Math.max(.1,n)}
-  else if(key==='gridOffsetX'||key==='gridOffsetY'){item.gridSettings||={};item.gridSettings[key==='gridOffsetX'?'offsetX':'offsetY']=n}
-  else if(key==='gridOpacity'){item.gridSettings||={};item.gridSettings.opacity=Math.max(0,Math.min(100,n))}
-  else item[key]=Math.max(0,n);
- }else if(key==='gridEnabled'||key==='locked'||key==='foe'){
-  if(key==='gridEnabled'){item.gridSettings||={};item.gridSettings.enabled=!!value}
-  else item[key]=!!value;
- }else if(key==='gridColor'){item.gridSettings||={};item.gridSettings.color=value}
- else item[key]=value;
- if(item.type==='map'&&item.gridSettings){item.gridSvg=core.buildMapGridSvg(item.imageWidth||1000,item.imageHeight||1000,item.gridSettings)}
- core.render();core.persist();
+ Object.entries(pendingChanges).forEach(([key,value])=>{
+  if(['x','y','scale','width','hp','maxHp','tempHp','ac','gridSize','gridThickness','gridOffsetX','gridOffsetY','gridOpacity'].includes(key)){
+   const n=Number(value);if(!Number.isFinite(n))return;
+   if(key==='scale')item.scale=Math.max(.1,Math.min(10,n));
+   else if(key==='width')item.width=Math.max(50,n);
+   else if(key==='gridSize'){item.gridSettings||={};item.gridSettings.size=Math.max(1,n)}
+   else if(key==='gridThickness'){item.gridSettings||={};item.gridSettings.thickness=Math.max(.1,n)}
+   else if(key==='gridOffsetX'||key==='gridOffsetY'){item.gridSettings||={};item.gridSettings[key==='gridOffsetX'?'offsetX':'offsetY']=n}
+   else if(key==='gridOpacity'){item.gridSettings||={};item.gridSettings.opacity=Math.max(0,Math.min(100,n))}
+   else item[key]=Math.max(0,n);
+  }else if(key==='gridEnabled'||key==='locked'||key==='foe'){
+   if(key==='gridEnabled'){item.gridSettings||={};item.gridSettings.enabled=!!value}
+   else item[key]=!!value;
+  }else if(key==='gridColor'){item.gridSettings||={};item.gridSettings.color=value}
+  else item[key]=value;
+ });
+ if(item.type==='map'&&item.gridSettings)item.gridSvg=core.buildMapGridSvg(item.imageWidth||1000,item.imageHeight||1000,item.gridSettings);
+ pendingChanges={};core.render();core.persist();render();
 }
+$('#propertiesContent')?.addEventListener('input',e=>{
+ const input=e.target.closest('[data-property]');if(!input||input.type==='checkbox')return;
+ stageItemChange(input.dataset.property,input.value);
+});
 $('#propertiesContent')?.addEventListener('change',e=>{
  const input=e.target.closest('[data-property]');if(!input)return;
- updateItem(input.dataset.property,input.type==='checkbox'?input.checked:input.value);
+ stageItemChange(input.dataset.property,input.type==='checkbox'?input.checked:input.value);
 });
 $('#propertiesContent')?.addEventListener('click',e=>{
  const button=e.target.closest('[data-property-action]');if(!button)return;
+ const action=button.dataset.propertyAction;
+ if(action==='apply'){applyPendingChanges();return;}
+ if(action==='discard'){pendingChanges={};render();return;}
  const selected=core.getSelectedItem?.(),scene=core.getScene?.(),item=selected&&scene?.layers?.[selected.layer]?.items?.[selected.item];
  if(!item)return;
- if(button.dataset.propertyAction==='duplicate'){
+ if(action==='duplicate'){
   const copy=JSON.parse(JSON.stringify(item));copy.x=number(copy.x)+50;copy.y=number(copy.y)+50;delete copy.locked;
   scene.layers[selected.layer].items.push(copy);
   core.setSelectedItem({layer:selected.layer,item:scene.layers[selected.layer].items.length-1});
- }else if(button.dataset.propertyAction==='delete'){
+ }else if(action==='delete'){
   if(item.locked){core.notify('Desbloquea el elemento antes de eliminarlo.');return;}
-  scene.layers[selected.layer].items.splice(selected.item,1);core.setSelectedItem(null);
- }else if(button.dataset.propertyAction==='toggle-lock'){
-  item.locked=!item.locked;
- }else if(button.dataset.propertyAction==='apply-scale'){
-  const input=$('[data-property="toolScale"]'),scale=Math.max(.1,Math.min(10,number(input?.value,100)/100));
-  item.scale=scale;
+  if(!confirm('¿Eliminar «'+(item.name||'este elemento')+'» de la escena?'))return;
+  scene.layers[selected.layer].items.splice(selected.item,1);pendingChanges={};core.setSelectedItem(null);
  }else return;
- core.render();core.persist();
+ core.render();core.persist();render();
 });
 document.addEventListener('pointerup',()=>{if(activeTab==='properties')render();});
 document.addEventListener('dm-workspace-tool-change',()=>{if(activeTab==='properties')render();});
