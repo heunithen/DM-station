@@ -574,3 +574,28 @@ REVISIÓN DE MÓDULOS DE HERRAMIENTAS — 2026-12-03
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 69%.
 La revisión cubrió siete módulos adicionales de workspace y los principales renderizados de herramientas. Se añadieron un defecto confirmado de mutación compartida de encuentros guardados y un riesgo de inserción HTML desde el historial local de dados. Permanecen pendientes la revisión completa de los módulos de formato, validación de importaciones y MIME, inventario recursivo de recursos, CSS/responsive, accesibilidad, coherencia integral de catálogos/reglas y pruebas reales de navegador/offline.
+
+HALLAZGOS ADICIONALES — REVISIÓN DE INICIATIVA Y GENERADOR DE ENCUENTROS (2026-12-03)
+
+A-041 | MEDIA | Quitar un participante puede desplazar incorrectamente el turno activo de iniciativa
+Archivo: src/workspace/workspace-tools.js, initInitiativeModule(), manejador data-initiative-remove (línea aproximada 267).
+Evidencia: al eliminar un participante, el código filtra el arreglo y después limita initiativeTurn al último índice disponible con Math.min(). No conserva el ID del participante activo ni descuenta uno cuando se elimina una entrada anterior al turno actual. Ejemplo: si el turno activo está en el índice 3 y se elimina el participante del índice 1, el participante activo pasa al índice 2, pero initiativeTurn permanece en 3; la selección salta al siguiente participante. Si se elimina el propio participante activo, tampoco existe una política explícita para elegir el siguiente turno.
+Impacto: el orden de turnos puede cambiar de forma inesperada al retirar participantes durante el combate. El DM puede saltarse un turno o dejar activo a otro personaje sin advertirlo.
+Recomendación: capturar el ID activo antes de filtrar; después localizar ese ID en el arreglo nuevo y ajustar initiativeTurn. Si se elimina el activo, definir explícitamente si el turno pasa al siguiente participante o al anterior, incluyendo el caso de eliminar al último de la ronda. Añadir pruebas para eliminar antes, después y en el propio turno activo.
+Estado: ERROR DE AJUSTE DEL ÍNDICE CONFIRMADO POR INSPECCIÓN ESTÁTICA; falta prueba interactiva en navegador.
+
+A-042 | ALTA | Las plantillas Jefe individual, Dúo y Trío priorizan composiciones más alejadas del presupuesto
+Archivo: src/tools-data/encounter-rules.js, createEncounterFromTemplate(), ramas solo y duo/trio.
+Evidencia: en la plantilla solo, la ordenación usa Math.abs(budget - b.xp) - Math.abs(budget - a.xp), que ordena por distancia descendente; después toma los primeros candidatos. En dúo/trío ocurre lo mismo con Math.abs(budget-a.total) - Math.abs(budget-b.total). En ambos casos, bestDistance queda asociado a la composición más distante y finalists conserva las composiciones más alejadas, no las más cercanas. Esto contradice los comentarios del generador, que indican que se prioriza quedar cerca del 100 % del presupuesto. La rama addBestFit sí ordena por distancia ascendente, por lo que el comportamiento no es uniforme entre plantillas.
+Impacto: el generador puede proponer encuentros de presupuesto notablemente inferior al disponible para las plantillas solo, dúo y trío, aun cuando existan combinaciones que aprovechen mejor los PX. También puede escoger una criatura muy barata como jefe individual. La restricción de no superar el máximo permitido se mantiene, pero no se cumple el objetivo de aproximarse al presupuesto.
+Recomendación: ordenar las distancias de menor a mayor en ambas ramas y aplicar la tolerancia a partir de la menor distancia real. Añadir pruebas deterministas con presupuestos y catálogos pequeños donde existan alternativas cercanas y lejanas, comprobando que se elija una de las composiciones más próximas al presupuesto sin exceder el límite.
+Estado: ERROR DE ORDENACIÓN CONFIRMADO POR INSPECCIÓN ESTÁTICA; falta ejecutar pruebas deterministas y comprobar resultados con el catálogo completo.
+
+REVISIÓN DE INICIATIVA Y GENERACIÓN DE ENCUENTROS — 2026-12-03
+- Se revisó el ciclo de edición de iniciativa, en particular la conservación del turno activo al cambiar el orden y al quitar participantes. El cambio manual de iniciativa sí conserva el ID activo tras ordenar; el borrado no aplica esa misma protección (A-041).
+- Se revisó createEncounterFromTemplate() en sus ramas de jefe individual, dúo y trío, además de addBestFit(). Se detectó que las dos primeras estrategias de selección ordenan en sentido inverso al esperado; addBestFit() sí prioriza correctamente la menor distancia (A-042).
+- No se modificó código de la aplicación. No se ejecutaron pruebas de navegador ni pruebas deterministas específicas para estos dos casos.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 70%.
+Se profundizó en la lógica de iniciativa y en la selección de composiciones del generador de encuentros, incluyendo el criterio matemático de ajuste al presupuesto. Se añadieron un defecto de desplazamiento del turno al eliminar participantes y un error de ordenación que afecta a tres plantillas del generador. La auditoría sigue incompleta: faltan validación de archivos y formatos, revisión exhaustiva de todos los módulos y catálogos, CSS/responsive y accesibilidad, inventario de recursos y dependencias, workflows, contraste de reglas D&D y pruebas reales de navegador/offline.
