@@ -54,11 +54,12 @@ function captureHistory(){
  redoHistory=[];lastHistorySnapshot=current;refreshHistoryButtons();
 }
 function restoreHistorySnapshot(snapshot){
+ const activeSceneId=state.scenes?.[state.activeScene]?.id;
  const cameraByScene=new Map((state.scenes||[]).map(sc=>[sc.id,sc.viewport?{...sc.viewport}:null]));
  state=JSON.parse(snapshot);
  (state.scenes||[]).forEach(sc=>{const camera=cameraByScene.get(sc.id);if(camera)sc.viewport=camera;});
  if(!state.scenes?.length)state.activeScene=0;
- else state.activeScene=Math.max(0,Math.min(Number(state.activeScene)||0,state.scenes.length-1));
+ else{const activeIndex=state.scenes.findIndex(sc=>sc.id===activeSceneId);state.activeScene=activeIndex>=0?activeIndex:Math.max(0,Math.min(Number(state.activeScene)||0,state.scenes.length-1));}
  state.activeFolderId=state.scenes?.[state.activeScene]?.folderId||state.folders?.[0]?.id||null;
  selectedLayer=0;selectedItem=null;selectedObjects.clear();
  lastHistorySnapshot=makeHistorySnapshot();suppressHistoryCapture=true;
