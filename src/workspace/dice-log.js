@@ -93,7 +93,7 @@ initQuickDiceDock();
 function mountQuickDiceIcons(){const dock=E('quickDiceDock');if(!dock||dock.dataset.icon3d)return;dock.dataset.icon3d='pending';dice3DReady.then(async engine=>{if(!engine?.mountDieIcons){dock.dataset.icon3d='fallback';return}const specs=[{id:20,sides:20}];await engine.mountDieIcons(dock,specs);}).catch(error=>{console.error(error);dock.dataset.icon3d='fallback'})}
 mountQuickDiceIcons();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!E('diceOverlay').classList.contains('hidden'))close()});
-diceCore.registerModule('dice',{rollFromExternal:rollDiceFromExternal,initDiceTool,close:close});
+diceCore.registerModule('dice',{rollFromExternal:rollDiceFromExternal,initDiceTool});
 })();
 // Pantalla del DM: referencia rápida D&D 2024 en formato panorámico.
 (()=>{
