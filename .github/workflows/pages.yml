@@ -1,5 +1,6 @@
 name: Deploy DM Station with HTML character creator
 # GitHub Pages production is deployed exclusively from main.
+# Re-publish canonical main after a stale feature-branch deployment replaced Pages.
 on:
   push:
     branches: [main]
