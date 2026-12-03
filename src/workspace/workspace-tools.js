@@ -201,12 +201,12 @@ function formatMonsterStatBlock(raw,monsterName=''){
    fill('bestiarySize','Todos los tamaños',unique('size'));
    fill('bestiaryType','Todos los tipos',unique('type'));
    let filteredMonsters=[];
-   const ids=['bestiarySearch','bestiaryCr','bestiaryGroup','bestiarySize','bestiaryType'];
+   const ids=['bestiarySearch','bestiaryCr','bestiarySize','bestiaryType'];
    const renderBestiary=()=>{
-    const val=id=>$('#'+id).value,q=val('bestiarySearch').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es'),cr=val('bestiaryCr'),group=val('bestiaryGroup'),size=val('bestiarySize'),type=val('bestiaryType');
+    const val=id=>$('#'+id).value,q=val('bestiarySearch').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es'),cr=val('bestiaryCr'),size=val('bestiarySize'),type=val('bestiaryType');
     if(!ids.some(id=>val(id).trim()!=='')){filteredMonsters=[];$('#bestiaryCount').textContent=monsters.length+' criaturas disponibles';$('#bestiaryResults').innerHTML='<p class="tool-empty">Escribe un nombre o aplica un filtro para consultar las criaturas.</p>';return}
     const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
-    const list=monsters.filter(x=>(!q||normalize([x.monster.name,x.group,x.monster.description,x.type].join(' ')).includes(q))&&(!cr||x.cr===cr)&&(!group||x.group===group)&&(!size||x.size===size)&&(!type||x.type===type));
+    const list=monsters.filter(x=>(!q||normalize(x.monster.name).includes(q))&&(!cr||x.cr===cr)&&(!size||x.size===size)&&(!type||x.type===type));
     filteredMonsters=list;$('#bestiaryCount').textContent=list.length+' de '+monsters.length+' criaturas';
     $('#bestiaryResults').innerHTML=list.slice(0,160).map((x,i)=>'<details class="bestiary-entry"><summary><span><b>'+esc(x.monster.name)+'</b><small>'+esc(x.size+' '+x.type)+' · VD '+esc(x.cr||'—')+' · '+x.xp.toLocaleString('es-CL')+' PX · CA '+(x.ac||'—')+' · PG '+(x.hp||'—')+'</small></span><span class="bestiary-actions"><button class="module-btn bestiary-token" data-bestiary-token="'+i+'" type="button">Crear token</button><button class="module-btn bestiary-statblock" data-bestiary-statblock="'+i+'" type="button">Crear statblock</button></span></summary><div class="bestiary-description">'+(x.monster.description?'<p>'+esc(x.monster.description)+'</p>':'')+formatMonsterStatBlock(x.monster.statBlock||'No stat block available.',x.monster.name)+'</div></details>').join('')||'<p>No hay criaturas que coincidan con esos filtros.</p>';
    };
