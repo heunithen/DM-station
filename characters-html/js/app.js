@@ -159,7 +159,7 @@ async function renderLibrary() {
     const appendCard = (character, unassigned = false) => {
       const card=document.createElement('article');card.className='character-card';
       const title=document.createElement('h3');title.textContent=character.name;
-      if(character.portrait){const portrait=document.createElement('img');portrait.className='library-portrait';portrait.src=character.portrait;portrait.alt='Retrato de '+character.name;card.append(portrait);}
+      if(character.portrait){const portrait=document.createElement('img');portrait.className='library-portrait';portrait.loading='lazy';portrait.decoding='async';portrait.src=character.portrait;portrait.alt='Retrato de '+character.name;card.append(portrait);}
       const details=document.createElement('p');details.textContent=[character.species||'Especie pendiente',character.characterClass||'Clase pendiente','Nivel '+character.level].join(' · ');
       const concept=document.createElement('p');concept.textContent=character.concept||'Sin concepto registrado.';
       const actions=document.createElement('div');actions.className='card-actions';
@@ -1110,4 +1110,4 @@ window.addEventListener('message',async event=>{
  }
 });
 
-renderLibrary();applyStandard();renderBuilder();
+renderLibrary();applyStandard();
