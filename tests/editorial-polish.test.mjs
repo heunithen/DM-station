@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const editorial = await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8');
+const design = await readFile(new URL('../src/workspace/styles/02-design-system.css', import.meta.url), 'utf8');
+
+test('la capa editorial mejora los elementos reales del statblock, no solo etiquetas pre', () => {
+  for (const selector of [
+    '#sceneElements .scene-statblock .monster-statblock',
+    '#sceneElements .scene-statblock .monster-statblock-action',
+    '#sceneElements .scene-statblock .monster-statblock-section',
+    '#module .bestiary-description .monster-statblock'
+  ]) assert.ok(editorial.includes(selector), `Falta el selector efectivo: ${selector}`);
+  assert.match(design, /\.monster-statblock-action/);
+});
+
+test('las tarjetas de escena tienen tipografía legible y crecimiento según contenido', () => {
+  assert.match(editorial, /#sceneElements \.scene-statblock\s*\{[^}]*max-height:none/s);
+  assert.match(editorial, /#sceneElements \.scene-rule-card>div\s*\{[^}]*font-size:13px/s);
+  assert.match(editorial, /#sceneElements \.scene-spell-card>p\s*\{[^}]*font:12px\/1\.62/s);
+});
+
+test('los paneles de herramientas aprovechan más ancho y se adaptan a pantallas pequeñas', () => {
+  assert.match(editorial, /#module\.module:not\(\.module-wide\)\s*\{[^}]*440px/s);
+  assert.match(editorial, /#module\.module\.module-wide\s*\{[^}]*820px/s);
+  assert.match(editorial, /@media\(max-width:650px\)[\s\S]*#module\.module\.module-wide/);
+});
