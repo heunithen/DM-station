@@ -444,7 +444,9 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sceneContextM
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.repeat)return;
   const target=e.target;
-  if(target?.isContentEditable||target?.closest?.('input,textarea,select,[contenteditable="true"],[role="dialog"]'))return;
+  // Escape debe cerrar herramientas incluso cuando el foco está en sus buscadores.
+  // Solo se reserva para edición de texto enriquecido o campos multilínea.
+  if(target?.isContentEditable||target?.closest?.('textarea,[contenteditable="true"]'))return;
   const contextMenu=document.querySelector('#sceneContextMenu:not(.hidden),#panelContextMenu:not(.hidden)');
   if(contextMenu){DMWorkspaceCore.call('scene','closeSceneContextMenu');e.preventDefault();return;}
   const musicPicker=document.getElementById('sceneMusicPicker');
@@ -461,7 +463,8 @@ document.addEventListener('keydown',e=>{
    document.dispatchEvent(new CustomEvent('dm-workspace-tool-change',{detail:{tool:workspaceTool}}));
    e.preventDefault();return;
   }
-  if(selectedObjects.size||selectedItem){
+  const hasVisualSelection=!!document.querySelector('#sceneElements .object-selected,.background-selected');
+  if(selectedObjects.size||selectedItem||hasVisualSelection){
    selectedObjects.clear();selectedItem=null;
    document.querySelectorAll('#sceneElements [data-object]').forEach(n=>n.classList.remove('object-selected'));
    document.querySelectorAll('.background-selected').forEach(n=>n.classList.remove('background-selected'));
