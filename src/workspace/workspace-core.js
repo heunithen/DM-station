@@ -266,18 +266,34 @@ function shiftLayer(d){let a=scene().layers,b=selectedLayer+d;if(b<0||b>=a.lengt
 function applySceneCamera(){const st=$('#stage'),world=$('#stageWorld'),v=scene()?.viewport;if(!st||!world||!v)return;const z=Math.max(.1,Math.min(10,Number(v.zoom)||1));v.zoom=z;const tx=st.clientWidth/2-(Number(v.x)||0)*z,ty=st.clientHeight/2-(Number(v.y)||0)*z,transform='translate('+tx+'px,'+ty+'px) scale('+z+')';world.style.transformOrigin='0 0';world.style.transform=transform;const elements=$('#sceneElements');if(elements){elements.style.transformOrigin='0 0';elements.style.transform=transform;elements.querySelectorAll('[data-object]').forEach(el=>{const ref=(el.dataset.object||'').split(':').map(Number),item=scene().layers[ref[0]]?.items[ref[1]];if(!item)return;const objectScale=Math.max(.1,Math.min(10,Number(item.scale)||1));item.scale=objectScale;el.style.transformOrigin='center center';el.style.transform=el.classList.contains('token')?'translate(-50%,-50%) scale('+objectScale+')':'scale('+objectScale+')';});}$('#zoomLabel').textContent=(z*100<1?(z*100).toFixed(3):(z*100).toFixed(z*100<10?1:0))+'%';}
 function saveCamera(){if(scene()){scene().viewport=scene().viewport||{x:2000,y:1500,zoom:1};persist()}}
 function zoomAt(next,cx,cy){const activeScene=scene(),st=$('#stage');if(!activeScene||!st)return;const v=activeScene.viewport||(activeScene.viewport={x:2000,y:1500,zoom:1}),rect=st.getBoundingClientRect(),px=cx==null?rect.width/2:cx-rect.left,py=cy==null?rect.height/2:cy-rect.top,old=Math.max(.1,Number(v.zoom)||1),n=Math.max(.1,Math.min(10,Number(next)||1)),wx=(Number(v.x)||2000)+(px-rect.width/2)/old,wy=(Number(v.y)||1500)+(py-rect.height/2)/old;v.zoom=n;v.x=wx-(px-rect.width/2)/n;v.y=wy-(py-rect.height/2)/n;applySceneCamera();saveCamera()}
-$('#zoomIn').onclick=()=>zoomAt((scene().viewport?.zoom||1)*1.2);
-$('#zoomOut').onclick=()=>zoomAt((scene().viewport?.zoom||1)/1.2);
-$('#zoomLabel').onclick=()=>{scene().viewport={x:2000,y:1500,zoom:1};applySceneCamera();saveCamera()};
- // Zoom de escena con la rueda. Se ignoran campos editables para no alterar sus valores.
+// Controles de zoom delegados: siguen funcionando aunque se reconstruyan partes de la barra.
+const workspaceBar=$('.workspacebar');
+workspaceBar?.addEventListener('click',e=>{
+ const control=e.target.closest('#zoomIn,#zoomOut,#zoomLabel');
+ if(!control||$('.app')?.classList.contains('hidden'))return;
+ e.preventDefault();
+ const current=Number(scene()?.viewport?.zoom)||1;
+ if(control.id==='zoomIn')zoomAt(current*1.2);
+ else if(control.id==='zoomOut')zoomAt(current/1.2);
+ else{scene().viewport={x:2000,y:1500,zoom:1};applySceneCamera();saveCamera();}
+});
+ // Zoom con rueda sobre el tablero. Los controles y campos conservan su comportamiento.
  $('#stage').addEventListener('wheel',e=>{
-  if(e.target.closest('input,textarea,select,button,[contenteditable="true"],.stage-tools'))return;
+  if(e.target.closest('input,textarea,select,button,[contenteditable="true"]'))return;
   if($('.app')?.classList.contains('hidden'))return;
   e.preventDefault();
   const current=Number(scene()?.viewport?.zoom)||1;
-  const factor=Math.exp(-Math.max(-240,Math.min(240,e.deltaY))*.0015);
+  const delta=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*$('#stage').clientHeight:e.deltaY;
+  const factor=Math.exp(-Math.max(-600,Math.min(600,delta))*.0015);
   zoomAt(current*factor,e.clientX,e.clientY);
  },{passive:false});
+ // Atajos de teclado para acercar, alejar y restablecer la vista.
+ document.addEventListener('keydown',e=>{
+  if($('.app')?.classList.contains('hidden')||e.target?.closest('input,textarea,select,[contenteditable="true"]'))return;
+  if(e.key==='+'||e.key==='=')zoomAt((Number(scene()?.viewport?.zoom)||1)*1.2);
+  else if(e.key==='-'||e.key==='_')zoomAt((Number(scene()?.viewport?.zoom)||1)/1.2);
+  else if(e.key==='0'&&!e.ctrlKey&&!e.metaKey){scene().viewport={x:2000,y:1500,zoom:1};applySceneCamera();saveCamera();}
+ });
 const sceneMenu=document.createElement('div');sceneMenu.id='sceneContextMenu';sceneMenu.className='stage-context-menu';document.body.appendChild(sceneMenu);
 let workspaceTool='select';
 const getWorkspaceTool=()=>workspaceTool;
