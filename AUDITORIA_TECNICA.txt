@@ -689,3 +689,16 @@ REVISIÓN ADICIONAL — IMPORTACIÓN DE MAPAS, ARCHIVOS Y WORKFLOWS (2026-12-03)
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 74%.
 La revisión cubrió importación de mapas y archivos, carga de retratos y ambos workflows de GitHub Actions. Se precisó que A-024 y A-037 abarcan dos rutas distintas de importación de archivos y se confirmó que el pipeline de CI/despliegue no realiza pruebas reales de navegador ni de modo offline. La auditoría sigue incompleta: falta terminar el inventario de assets y dependencias, contrastar todas las copias de catálogos que se ensamblan en dist, recorrer los módulos restantes del creador, completar CSS/responsive y accesibilidad y ejecutar pruebas dinámicas de navegador/offline.
+
+
+REVISIÓN DEL CATÁLOGO DE MAGIA INICIAL DEL CREADOR — 2026-12-03
+
+- Se contrastaron todas las listas de conjuros iniciales definidas en characters-html/js/builder-data.js (CLASS_SPELL_LISTS) con el catálogo characters-html/data/spells.json.
+- Las listas cubren ocho clases lanzadoras de conjuros. Se comprobaron trucos y conjuros de nivel 1 de cada lista contra los 391 nombres del catálogo; no se encontraron nombres ausentes ni diferencias de escritura que impidan su correspondencia exacta, ignorando mayúsculas/minúsculas.
+- Se verificó que las opciones de magia inicial son listas específicas de clase y no se detectaron referencias rotas hacia el catálogo general. Esta comprobación no certifica que cada lista sea una transcripción exhaustiva de todas las opciones permitidas por las reglas oficiales: solo verifica que cada opción que el creador ofrece existe en su catálogo.
+- Se revisó también getBackgroundCharacteristics() y su tabla BACKGROUND_TABLE frente a las 16 opciones de BACKGROUNDS. Las 16 opciones tienen una tabla de personalidad/ideales/vínculos/defectos asociada; no se detectaron trasfondos sin correspondencia. Los nueve alineamientos admitidos por el creador tienen una entrada en ALIGNMENT_TAGS.
+- No se encontró un defecto nuevo demostrable en estas dos áreas. No se modificaron datos ni código y no se ejecutaron pruebas de navegador.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 75%.
+Se completó una comprobación cruzada de integridad entre las listas de magia inicial del creador y el catálogo de 391 conjuros: todas las opciones ofrecidas existen en el catálogo. También se verificó la cobertura de las tablas de características aleatorias para los 16 trasfondos y los nueve alineamientos disponibles. Esta pasada aporta validación de integridad referencial, pero no sustituye el contraste de reglas con el manual oficial ni las pruebas de interacción. Continúan pendientes la auditoría integral del creador, la sincronización de catálogos publicados, CSS/responsive y accesibilidad, inventario de assets/dependencias y pruebas reales de navegador/offline.
