@@ -67,7 +67,7 @@ function render(){
  if(type==='token'){
   body+=section('Estadísticas','<div class="properties-grid">'+field('PG actuales','hp',number(item.hp),'number','min="0" step="1"')+field('PG máximos','maxHp',number(item.maxHp),'number','min="0" step="1"')+field('PG temporales','tempHp',number(item.tempHp),'number','min="0" step="1"')+field('Clase de armadura','ac',number(item.ac),'number','min="0" step="1"')+'</div>'+check('Criatura adversaria','foe',item.foe));
  }else if(type==='note'){
-  body+=section('Contenido','<label class="properties-field">Texto<textarea data-property="text">'+esc(item.text||'')+'</textarea></label><label class="properties-field">Color<select data-property="color"><option value="yellow" '+((item.color||'yellow')==='yellow'?'selected':'')+'>Amarillo</option><option value="blue" '+(item.color==='blue'?'selected':'')+'>Azul</option><option value="green" '+(item.color==='green'?'selected':'')+'>Verde</option><option value="pink" '+(item.color==='pink'?'selected':'')+'>Rosa</option><option value="purple" '+(item.color==='purple'?'selected':'')+'>Violeta</option></select></label>');
+  body+=section('Contenido','<label class="properties-field">Texto<textarea data-property="text">'+esc(Object.prototype.hasOwnProperty.call(pendingChanges,'text')?pendingChanges.text:(item.text||''))+'</textarea></label><label class="properties-field">Color<select data-property="color"><option value="yellow" '+((Object.prototype.hasOwnProperty.call(pendingChanges,'color')?pendingChanges.color:item.color||'yellow')==='yellow'?'selected':'')+'>Amarillo</option><option value="blue" '+((Object.prototype.hasOwnProperty.call(pendingChanges,'color')?pendingChanges.color:item.color)==='blue'?'selected':'')+'>Azul</option><option value="green" '+((Object.prototype.hasOwnProperty.call(pendingChanges,'color')?pendingChanges.color:item.color)==='green'?'selected':'')+'>Verde</option><option value="pink" '+((Object.prototype.hasOwnProperty.call(pendingChanges,'color')?pendingChanges.color:item.color)==='pink'?'selected':'')+'>Rosa</option><option value="purple" '+((Object.prototype.hasOwnProperty.call(pendingChanges,'color')?pendingChanges.color:item.color)==='purple'?'selected':'')+'>Violeta</option></select></label>');
  }else if(type==='map'||type==='image'){
   body+=section('Imagen',field('Ancho (px)','width',number(item.width,1000),'number','min="50" step="10"')+(type==='map'?'<p class="properties-hint">La cuadrícula se configura sobre este mapa y no modifica la cuadrícula global de la escena.</p>':''));
   if(type==='map'){
@@ -136,7 +136,6 @@ $('#propertiesContent')?.addEventListener('click',e=>{
  }else return;
  core.render();core.persist();render();
 });
-document.addEventListener('pointerup',()=>{if(activeTab==='properties')render();});
 document.addEventListener('dm-workspace-tool-change',()=>{if(activeTab==='properties')render();});
 document.addEventListener('dm-workspace-selection-change',()=>{if(activeTab==='properties')render();});
 core.registerModule('properties',{render});
