@@ -415,3 +415,44 @@ REVISIÓN ADICIONAL DE MÓDULOS — 2026-12-03
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 58%.
 Se amplió la revisión de los flujos de campaña, las acciones de escena, el bestiario/conjuros/iniciativa y el creador/ficha. Continúan pendientes la revisión integral de reglas D&D y progresión, auditoría completa de datos y referencias, CSS/responsive, seguridad, accesibilidad global, inventario de assets y pruebas de navegador/offline.
+
+
+HALLAZGOS ADICIONALES — NOVENA PASADA (FICHA, PROGRESIÓN Y CATÁLOGOS)
+
+A-030 | ALTA | El autosave de la ficha puede guardar cambios en el personaje equivocado al cambiar de ficha rápidamente
+Archivo: characters-html/js/app.js, persistCharacterSheetEdits() (líneas 1011–1033), scheduleSheetAutosave() (1035–1039), openCharacterSheet() (136–139) y showView() (226–231).
+Evidencia: el temporizador de autosave se programa al editar la ficha, pero no se cancela al salir de la vista ni al abrir otro personaje. La función persistCharacterSheetEdits() consulta activeCharacterId dentro de la tarea asíncrona encolada, no captura el ID al momento de programar el guardado. También consulta los campos del elemento global #character-sheet-content cuando la tarea se ejecuta. openCharacterSheet(id) cambia activeCharacterId y showView('sheet') vuelve a renderizar ese mismo contenedor.
+Escenario de fallo: se edita un valor del personaje A y se inicia el retardo de 450 ms; antes de que venza, se vuelve a la biblioteca y se abre el personaje B; al vencer el temporizador, el callback puede leer el ID B y los campos de la ficha B, o una combinación de estado que no corresponde al momento en que se hizo el cambio. Si ya había una tarea en cola, también puede ejecutarse después del cambio de personaje.
+Impacto: cambios recientes pueden guardarse en un personaje distinto del que se estaba editando, o perderse al reemplazarse el formulario antes del guardado. Es un riesgo de integridad de datos de prioridad alta.
+Recomendación: capturar characterId y una copia de los valores editados al programar cada guardado; cancelar y vaciar el temporizador al cambiar de ficha o salir; invalidar tareas antiguas mediante un token de sesión de edición. La tarea debe escribir exclusivamente sobre el ID capturado y no consultar el formulario global una vez encolada. Añadir prueba determinista A→B con temporizador y promesa de almacenamiento controlados.
+Estado: RIESGO DE CONCURRENCIA CONFIRMADO POR INSPECCIÓN ESTÁTICA; requiere prueba automatizada para reproducir el escenario.
+
+A-031 | MEDIA | El cálculo de CA trata armaduras mágicas sin base definida como si fueran armadura sin equipar
+Archivos: characters-html/js/app.js, sheetArmorControls() (línea 889) y calculateArmorClass() (888); characters-html/data/equipmentCatalog.json.
+Evidencia: el selector incluye todos los registros cuyo type es “Armadura”. En 27 registros de armadura, 12 tienen armorBase numérico y 15 tienen armorBase null. Para construir las opciones, sheetArmorControls() convierte armorBase null en data-armor-base="10"; calculateArmorClass() interpreta el valor como CA base 10 más Destreza. Entre los registros sin base están “Armadura +1, +2 o +3”, “Armadura adamantina”, “Armadura de invulnerabilidad”, “Armadura de mithral” y otras armaduras mágicas que requieren conocer el tipo/base de armadura sobre la que se aplican.
+Impacto: al seleccionar una de esas armaduras, la hoja puede mostrar una CA numérica incorrecta como si el personaje no llevara armadura, en vez de indicar que falta especificar la base o pedir el tipo de armadura subyacente.
+Recomendación: no presentar una CA calculada como válida cuando el registro no tiene armorBase. Para armaduras mágicas genéricas, solicitar el modelo/base de armadura al que se aplica el efecto o mantener la CA como pendiente. Añadir pruebas para armadura ligera, media, pesada y armadura mágica sin base.
+Estado: COMPORTAMIENTO INCORRECTO DEDUCIDO DIRECTAMENTE DEL FLUJO; no requiere inferir el valor de CA correcto para confirmar que el fallback a 10 es engañoso.
+
+A-032 | MEDIA | El control de escudo solo modela un bono fijo de +2 y no representa bonificaciones mágicas
+Archivos: characters-html/js/app.js, sheetArmorControls() (889) y calculateArmorClass() (888); characters-html/data/equipmentCatalog.json.
+Evidencia: shieldAvailable se calcula como verdadero si el inventario contiene cualquier registro type “Escudo”. La interfaz ofrece una casilla booleana y calculateArmorClass() suma exactamente 2 cuando está marcada. El catálogo incluye “Escudo +1, +2 o +3” y otros escudos mágicos, pero el cálculo no lee un bono individual del objeto equipado ni permite seleccionar cuál escudo está activo.
+Impacto: el resultado de CA no puede representar correctamente escudos mágicos con bonificación adicional; además, basta tener cualquier escudo en el inventario para habilitar el control, sin distinguir cuál está equipado.
+Recomendación: cambiar el checkbox por un selector de escudo equipado, modelar el bono base y el bono mágico como valores separados y aplicar el total correspondiente. Para escudos con efectos no numéricos, conservar el bono base y no inventar bonificaciones adicionales.
+Estado: LIMITACIÓN FUNCIONAL CONFIRMADA POR INSPECCIÓN ESTÁTICA.
+
+VERIFICACIÓN DE CATÁLOGOS Y PROGRESIÓN — 2026-12-03
+- characters-html/data/classFeatures.json y src/characters/data/classFeatures.json son idénticos (SHA 1213dc02885ed0c3a58d5c87d1fdb6e4bf664a0d). Contienen 223 rasgos distribuidos entre las 12 clases. No se detectaron nombres/descripciones vacíos, niveles fuera del rango 1–20 ni duplicados exactos por clase+nivel+nombre.
+- characters-html/data/subclassProgression.json y src/characters/data/subclassProgression.json son idénticos (SHA 79ecb2ab85c81eca5843cbbe5aa4d73651d44778). Contienen 48 subclases (4 por clase) y 240 rasgos. No se detectaron nombres ni descripciones vacíos. Los niveles varían según la progresión de cada clase, por lo que no se deben validar con una secuencia universal común.
+- characters-html/data/equipmentCatalog.json contiene 567 registros, 0 descripciones vacías y 0 nombres duplicados. Sus 567 nombres y descripciones coinciden con src/characters/data/items.json; el catálogo enriquecido agrega campos de rareza, precio normalizado, indicador mágico y parámetros de armadura.
+- No existe characters-html/data/feats.json en la rama consultada. No se marca como recurso faltante porque el código revisado no lo declara en DATA_FILES; las dotes iniciales parecen definirse en constantes del propio app.js. Se debe mantener esta distinción para no asumir una dependencia inexistente.
+- data-catalog.js aplana correctamente el formato anidado de classFeatures y subclassProgression; el recuento cero observado en un análisis preliminar de subclassProgression fue un error del analizador utilizado en esa comprobación, no un defecto del catálogo ni del cargador. No se añade como hallazgo.
+
+REVISIÓN DEL NIVEL Y SUBCLASE
+- La hoja combina rasgos de clase disponibles hasta el nivel actual con rasgos de subclase guardados manualmente en manualClassTraits. El catálogo de subclases contiene 240 rasgos y el selector de rasgos disponibles incluye las subclases de la clase del personaje; falta comprobar en pruebas funcionales si esa selección libre es una decisión deliberada del modo de edición manual o si debería quedar vinculada a una subclase elegida.
+- La tabla de progresión de nivel muestra los nombres de rasgos de clase y subclase del nivel correspondiente, sin distinguir visualmente en la celda a qué subclase pertenece cada rasgo. Se registra como observación de presentación/semántica pendiente, no como error de reglas confirmado.
+- La hoja presenta una tabla de XP/progresión hasta nivel 20 y muestra el nivel actual, pero el código revisado no realiza una subida automática de nivel ni aplica de forma integral las nuevas elecciones de clase/subclase al cambiar de nivel. La función parece servir como referencia y edición manual; falta confirmar la intención del diseño antes de clasificarlo como carencia.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 61%.
+Se revisaron el cargador de catálogos, las 12 progresiones de clase, las 48 subclases, el inventario completo de 567 objetos y el ciclo de autosave/cálculo de CA de la ficha. Continúan pendientes reglas de creación contrastadas punto por punto con las fuentes D&D, datos de monstruos/conjuros/reglas, seguridad exhaustiva, responsive/CSS, accesibilidad global, recursos estáticos, workflows y pruebas reales de navegador/offline.
