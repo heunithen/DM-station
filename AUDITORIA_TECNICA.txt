@@ -270,3 +270,9 @@ ACTUALIZACIÓN DE PRIORIDADES
 6. A-019/A-021: cobertura incompleta de validaciones.
 7. A-016: duplicación del registro de monstruo.
 La prioridad es provisional y podrá cambiar al reproducir problemas o medir impacto.
+
+
+ESTADO DE VALIDACIÓN AUTOMATIZADA AL 2026-12-03
+- El workflow “Validate DM Station” para el commit d99af53d4192f3f28fdceb97bccf474b17766048 terminó con conclusión success (run 47045672887). Sus pasos de npm test, check:workspace, comprobaciones del creador y validate-source.mjs terminaron correctamente.
+- El workflow de publicación “Deploy DM Station with HTML character creator” asociado a ese mismo commit estaba en ejecución al momento de esta anotación (run 47045673015). No se declara publicado hasta confirmar su conclusión.
+- Esta validación demuestra que las comprobaciones automatizadas existentes pasan; no demuestra que la precarga offline sea completa ni que el diseño se haya verificado visualmente.
