@@ -221,9 +221,9 @@ function renderCharacterMiniCard(it,ref,pos){
  const abilityRows=names.map(([short,name])=>'<span data-ability-color="'+abilityColorKey[name]+'"><b>'+short+'</b><strong>'+miniCardValue(abilities[name],'—')+'</strong></span>').join('');
  const skills=miniList(it.skills).map(x=>typeof x==='string'?'<div class="cyber-skill-row"><b>'+esc(x)+'</b><strong>Competente</strong></div>':'<div class="cyber-skill-row"><b>'+esc(x.name||'Habilidad')+'</b><strong>'+miniCardValue(x.value)+'</strong></div>').join('')||'<small class="cyber-sheet-empty">Sin competencias registradas</small>';
  const attacks=miniList(it.attacks).filter(x=>x&&((typeof x==='string'&&x.trim())||(x.name&&x.name.trim()))).map(x=>'<div class="cyber-sheet-row"><b>'+esc(typeof x==='string'?x:x.name)+'</b><span>'+miniCardValue(typeof x==='string'?'':x.value,'')+'</span></div>').join('')||'<small class="cyber-sheet-empty">Consulta las armas en la ficha completa</small>';
- const featureRows=miniList(it.features).map(x=>'<div class="cyber-sheet-row"><b>'+esc(x.name||'Rasgo')+'</b><span>'+miniCardValue(x.value||x.description,'Ver ficha completa')+'</span></div>').join('');
- const feats=miniList(it.feats).map(x=>'<div class="cyber-sheet-row"><b>'+esc(x)+'</b><span>Dote</span></div>').join('');
- const features=featureRows+feats||'<small class="cyber-sheet-empty">Sin rasgos adicionales registrados</small>';
+ const featureRows=miniList(it.features).map(x=>'<div class="cyber-sheet-trait"><b>'+esc(typeof x==='string'?x:(x.name||'Rasgo'))+'</b>'+(typeof x==='string'?'':'<p>'+miniCardValue(x.description||x.value,'Consulta la ficha completa para más detalles')+'</p>')+'</div>').join('');
+ const feats=miniList(it.feats).map(x=>'<div class="cyber-sheet-trait cyber-sheet-feat"><b>'+esc(typeof x==='string'?x:(x.name||'Dote'))+'</b><small>Dote</small>'+(typeof x==='string'?'':'<p>'+miniCardValue(x.description||x.value,'Consulta la ficha completa para más detalles')+'</p>')+'</div>').join('');
+  const features=featureRows+feats||'<small class="cyber-sheet-empty">Sin rasgos adicionales registrados</small>';
  const equipment=miniList(it.equipment).map(x=>typeof x==='string'?x:(x.name||x.item||'')).filter(Boolean);
  const identity=[it.species,it.className,'Nivel '+Number(it.level||1)].filter(Boolean).join(' · ');
  const portraitSource=String(it.portrait||'').trim().replace(/^\.\.\//,'./');
