@@ -381,7 +381,7 @@ Recomendación: actualizar README al terminar la auditoría, describir los módu
 Estado: ABIERTO.
 
 INVENTARIO DE ESTRUCTURA PRINCIPAL
-- Raíz: 17 entradas principales en el listado consultado, incluyendo manuales de referencia, app, assets, scripts, tests y carpetas de personajes.
+- Raíz: 19 entradas principales en el listado consultado, incluyendo manuales de referencia, app, assets, scripts, tests y carpetas de personajes.
 - src/workspace: 12 scripts y 12 hojas CSS.
 - characters-html/js: 6 módulos JavaScript.
 - tests: 15 archivos.
