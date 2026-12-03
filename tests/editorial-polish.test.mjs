@@ -47,7 +47,7 @@ test('la minificha presenta rasgos y dotes en bloques legibles', async () => {
   assert.ok(core.includes('class="cyber-sheet-trait"'));
   assert.ok(core.includes('class="cyber-sheet-trait cyber-sheet-feat"'));
   assert.match(editorial, /#sceneElements \.cyber-character-sheet \.cyber-sheet-trait>b\s*\{[^}]*font:700 12px\/1\.25/s);
-  assert.match(editorial, /\.cyber-character-sheet \.cyber-sheet-trait>p\s*\{[^}]*line-height:1\.45/s);
+  assert.match(editorial, /#sceneElements \.cyber-character-sheet \.cyber-sheet-trait>p\s*\{[^}]*font:11px\/1\.45/);
   assert.match(editorial, /width:760px/);
 });
 
@@ -57,7 +57,7 @@ test('la minificha muestra las 18 habilidades y diferencia competencia y pericia
   for (const skill of ['Acrobacias','Arcanos','Atletismo','Engaño','Historia','Interpretación','Intimidación','Investigación','Juego de Manos','Medicina','Naturaleza','Percepción','Perspicacia','Persuasión','Religión','Sigilo','Supervivencia','Trato con Animales']) {
     assert.ok(core.includes("['"+skill+"'"), 'Falta la habilidad '+skill);
   }
-  assert.ok(core.includes("class=\"cyber-skill-row'+(trained?' is-proficient':'')+'\""));
+  assert.ok(core.includes("class=\"cyber-skill-row'+(v.trained?' is-proficient':'')+'\""));
   assert.ok(core.includes("expertise?'Experto':trained?'Competente':'—'"));
   assert.match(editorial, /\.cyber-character-sheet \.cyber-skill-row>em/);
 });
