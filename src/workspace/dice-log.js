@@ -107,7 +107,7 @@ diceCore.registerModule('dice',{rollFromExternal:rollDiceFromExternal,initDiceTo
  screen.setAttribute('aria-label','Pantalla del DM');
  screen.innerHTML=`
   <header class="dm-screen-header">
-   <div class="dm-screen-brand"><img src="./assets/DMstation%20logo.png" alt="DM Station" style="width:112px;height:30px;object-fit:contain"><div><b>PANTALLA DEL DM</b><small>REFERENCIA RÁPIDA · D&D 2024</small></div></div>
+   <div class="dm-screen-brand"><img class="dm-screen-logo" src="./assets/DMstation%20logo.png" alt="DM Station" title="Volver a campañas" role="button" tabindex="0" style="width:112px;height:30px;object-fit:contain;cursor:pointer"><div><b>PANTALLA DEL DM</b><small>REFERENCIA RÁPIDA · D&D 2024</small></div></div>
    <div class="dm-screen-hint">Pulsa <kbd>ESC</kbd> para cerrar</div>
    <button class="dm-screen-close" type="button" aria-label="Cerrar pantalla del DM">✕</button>
   </header>
@@ -175,10 +175,13 @@ diceCore.registerModule('dice',{rollFromExternal:rollDiceFromExternal,initDiceTo
  const dmScreenObserver=new ResizeObserver(scheduleDMFit);
  dmScreenObserver.observe(screen);
  window.addEventListener('resize',scheduleDMFit);
- // Recalcula después de abrir, cuando el navegador ya aplicó fullscreen.
- const close=()=>{if(document.fullscreenElement===screen)document.exitFullscreen?.().catch(()=>{});screen.classList.add('hidden');trigger.focus();};
- trigger.addEventListener('click',()=>{screen.classList.remove('hidden');scheduleDMFit();const enter=screen.requestFullscreen?.();if(enter&&typeof enter.then==='function')enter.then(()=>{scheduleDMFit();screen.querySelector('.dm-screen-close').focus()}).catch(()=>{scheduleDMFit();screen.querySelector('.dm-screen-close').focus()});else{scheduleDMFit();screen.querySelector('.dm-screen-close').focus();}});
- screen.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!screen.classList.contains('hidden')){screen.classList.add('hidden');trigger.focus();}});
+ // La Pantalla del DM se muestra dentro de la ventana, sin activar fullscreen.
+ const close=()=>{screen.classList.add('hidden');trigger.focus();};
+ trigger.addEventListener('click',()=>{screen.classList.remove('hidden');scheduleDMFit();screen.querySelector('.dm-screen-close').focus();});
+ const goCampaigns=()=>{screen.classList.add('hidden');document.getElementById('characterAppOverlay')?.classList.add('hidden');document.querySelector('.app')?.classList.add('hidden');document.getElementById('campaignScreen')?.classList.remove('hidden');window.DMWorkspaceCore?.renderCampaigns?.();};
+ const logo=screen.querySelector('.dm-screen-logo');
+ logo.addEventListener('click',goCampaigns);
+ logo.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goCampaigns();}});
  screen.querySelector('.dm-screen-close').addEventListener('click',close);
  screen.addEventListener('click',e=>{if(e.target===screen)close();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!screen.classList.contains('hidden')){e.preventDefault();close();}});
