@@ -190,7 +190,7 @@ function render(){
   if(!s){
    const count=$('#sceneCount');if(count)count.textContent='0 escenas';
    const name=$('#sceneName'),crumb=$('#crumbScene'),icon=$('#sceneIcon'),type=$('#sceneType');if(name)name.textContent='Sin escenas';if(crumb)crumb.textContent='Sin escenas';if(icon)icon.textContent='';if(type)type.textContent='';
-   const bg=$('#stageBackground');if(bg){bg.style.backgroundImage='none';bg.style.left='0px';bg.style.top='0px'}
+   const bg=$('#stageBackground');if(bg){bg.style.backgroundImage='none';bg.style.visibility='hidden';bg.style.left='0px';bg.style.top='0px'}
    const elements=$('#sceneElements');if(elements)elements.innerHTML='<div class="workspace-empty-scene"><b>Esta campaña no tiene escenas</b><span>Usa «＋ Escena» para crear una nueva.</span></div>';
    const list=$('#layerList');if(list)list.innerHTML='';const layerCount=$('#layerCount');if(layerCount)layerCount.textContent='0 capas';
    const world=$('#stageWorld');if(world)world.style.transform='';const zoomLabel=$('#zoomLabel');if(zoomLabel)zoomLabel.textContent='100%';
