@@ -408,3 +408,41 @@
 @media(max-width:650px){
   #sceneElements .character-mini-card.character-summary-card{width:640px;min-width:640px;max-width:640px}
 }
+
+
+/* Minificha: mostrar las 18 habilidades y distinguir competencias reales. */
+#sceneElements .cyber-character-sheet .cyber-sheet-skills .cyber-skill-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:7px;
+  padding:3px 0;
+  font-size:10px;
+  line-height:1.3;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>b{
+  min-width:0;
+  font-size:10px;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>b small{
+  margin-left:3px;
+  color:#8b7561;
+  font-size:8px;
+  font-weight:700;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>strong{
+  min-width:22px;
+  text-align:right;
+  font-size:10px;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>em{
+  min-width:53px;
+  color:#8b7561;
+  font-size:8px;
+  font-style:normal;
+  text-align:right;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row.is-proficient>em{
+  color:#71472c;
+  font-weight:800;
+}
