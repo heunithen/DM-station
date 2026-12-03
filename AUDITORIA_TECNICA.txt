@@ -515,3 +515,32 @@ REVISIÓN DE DATOS PUBLICADOS Y CONSUMIDORES — 2026-12-03
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 66%.
 Se comparó el contrato de publicación de personajes con los consumidores reales del workspace, incluida la mini ficha, la lista de personajes y las acciones para colocar tokens/fichas. Se detectaron tres defectos adicionales: datos omitidos, identificadores de habilidades inconsistentes y doble interpretación de modificadores. Siguen pendientes auditoría integral de seguridad, CSS/responsive, accesibilidad, inventario recursivo de recursos, revisión completa de reglas y validación dinámica en navegador/offline.
+
+
+HALLAZGOS ADICIONALES — DUODÉCIMA PASADA (SEGURIDAD Y CICLO DE VIDA DE RECURSOS)
+
+A-037 | MEDIA | Se crean URL de objetos para archivos importados sin registrar su ciclo de revocación
+Archivos: src/workspace/workspace-panels.js, importación del módulo Archivos; src/workspace/workspace-scene.js, acción import-map; src/workspace/scene-assets.js, urlCache/pruneUnused().
+Evidencia: al importar archivos y mapas, los dos primeros módulos llaman directamente a URL.createObjectURL(file). El gestor scene-assets.js solo registra y revoca las URL que él mismo crea mediante getUrl() y guarda en urlCache. pruneUnused() revoca exclusivamente las URL encontradas en ese Map; no recibe ni conoce las URL creadas directamente por los otros módulos. Tampoco se encontró una llamada a URL.revokeObjectURL() para esas URL en los flujos de cierre del editor, eliminación del archivo o cambio de escena.
+Impacto: las referencias a Blob pueden permanecer retenidas durante toda la sesión del navegador después de eliminar o reemplazar archivos. En sesiones largas con importaciones repetidas, especialmente de mapas e imágenes grandes, puede aumentar el consumo de memoria. El cierre de la pestaña libera los recursos, por lo que no se considera una fuga permanente.
+Recomendación: centralizar la creación y revocación de URL en scene-assets.js, o guardar las URL temporales en un registro explícito y revocarlas cuando ya no estén referenciadas. Añadir pruebas de importación, eliminación, reemplazo y cambio de escena.
+Estado: CICLO DE VIDA INCOMPLETO CONFIRMADO POR INSPECCIÓN ESTÁTICA; falta medir el consumo en navegador.
+
+A-038 | MEDIA | El SVG de cuadrícula guardado en la escena se inserta directamente como HTML sin validar su contenido
+Archivo: src/workspace/workspace-core.js, renderSceneGridOverlays(); src/workspace/workspace-scene.js, openMapEditor().
+Evidencia: renderSceneGridOverlays() asigna item.gridSvg directamente a layer.innerHTML cuando el campo existe. El flujo normal genera ese SVG con buildMapGridSvg(), que valida el color hexadecimal y convierte los parámetros geométricos a números. Sin embargo, el renderizador no vuelve a generar ni valida el SVG almacenado: confía en cualquier cadena persistida en gridSvg. El campo se conserva dentro del objeto de escena en localStorage.
+Impacto: el flujo normal de edición produce un SVG acotado, pero un valor manipulado, corrupto o procedente de una estructura heredada podría insertar marcado SVG arbitrario en el DOM. No se ha demostrado una ruta de importación remota que permita a un tercero introducir ese campo, por lo que se clasifica como riesgo de contenido persistido y no como XSS explotable confirmado.
+Recomendación: no insertar SVG persistido como cadena HTML. Guardar únicamente gridSettings y regenerar el SVG con buildMapGridSvg() al renderizar; como alternativa, validar estrictamente el esquema y sanitizar el SVG antes de insertarlo. Añadir una prueba con gridSvg alterado.
+Estado: SUMIDERO HTML CONFIRMADO; ORIGEN NO CONFIABLE NO DEMOSTRADO.
+
+REVISIÓN DE SEGURIDAD Y RECURSOS — 2026-12-03
+- Se inspeccionaron los puntos de inserción innerHTML/atributos de workspace-core.js, workspace-panels.js, workspace-scene.js, scene-context-menu.js, workspace-journal.js y characters-html/js/app.js.
+- La mayoría de nombres, títulos, notas y descripciones revisados se insertan mediante esc() o textContent. Los valores numéricos usados en estilos de posición se convierten a Number antes de concatenarse.
+- Los mensajes postMessage entre creador y workspace mantienen comprobaciones de origen y ventana emisora ya descritas en la pasada anterior.
+- Se detectó el sumidero SVG persistido de A-038. No se ha completado la búsqueda de todos los sumideros en los módulos de herramientas, dados, librerías y datos.
+- scene-assets.js valida que los datos heredados comiencen por data:, pero putBlob() no aplica límites de tamaño ni verificación real del contenido MIME; esto se mantiene dentro del alcance de A-024 y requiere una revisión de validación de archivos más amplia.
+- No se ejecutaron pruebas dinámicas de XSS, navegador ni memoria. No se modificó código de la aplicación.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 68%.
+Se amplió la inspección de los sumideros HTML, mensajes, URLs de medios y ciclo de vida de Blob URLs en seis módulos. Se añadieron un defecto confirmado de liberación incompleta de URL temporales y un riesgo de inserción de SVG persistido. Siguen pendientes los restantes módulos y catálogos, validación de archivos, revisión completa de dependencias y assets, accesibilidad/responsive, reglas D&D, workflows y pruebas reales de navegador/offline.
