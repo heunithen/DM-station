@@ -730,3 +730,30 @@ REVISIÓN DE PROGRESIÓN DE NIVEL Y DATOS AUXILIARES DEL CREADOR — 2026-12-03
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 77%.
 Se revisaron los datos de progresión de nivel y las definiciones auxiliares, verificando las 12 clases de nivel 1 a 20, los 20 umbrales de experiencia y la integridad de las cinco elecciones registradas. También se comparó el módulo estático de rasgos iniciales con el catálogo JSON: las 12 clases coinciden exactamente. Se identificó que los dos JSON auxiliares de progresión se publican pero no se encontró conexión directa desde el creador inspeccionado; queda como cuestión de integración/legado por verificar, no como defecto confirmado. Siguen pendientes el resto de módulos y reglas del creador, CSS/responsive y accesibilidad, inventario completo de assets/dependencias, pruebas reales de navegador/offline y revisión integral de seguridad y persistencia.
+
+
+REVISIÓN DE PROGRESIÓN DE FICHA Y VALIDACIÓN DE CAMPOS EDITABLES — 2026-12-03
+
+A-050 | MEDIA | La tabla de progresión de la ficha mezcla rasgos de todas las subclases
+Archivo: characters-html/js/app.js, función renderCharacterSheetUnsafe(), construcción de featureOptions y tabla data-sheet-panel="level" (zona aproximada líneas 946–987).
+Evidencia: featureOptions se construye concatenando classFeatureCatalog con todos los subclassRows de la clase actual: [...classFeatureCatalog,...subclassRows]. La tabla de progresión recorre los 20 niveles y obtiene los nombres con featureOptions.filter(f => Number(f.level) === l), sin filtrar por una subclase seleccionada ni separar los rasgos por subclase. subclassRows contiene los rasgos de las subclases del catálogo, no solo los de una subclase concreta.
+Impacto: en la pestaña «Subir nivel», cada fila puede enumerar rasgos exclusivos de varias subclases como si todos formasen parte de la progresión del personaje. Esto ofrece una referencia engañosa y puede llevar al DM a conceder rasgos incompatibles entre sí. La ficha no contiene una selección de subclase que permita filtrar esa tabla.
+Recomendación: separar los rasgos comunes de clase de los rasgos de subclase y mostrar estos últimos agrupados por subclase como opciones alternativas. Si el personaje tiene una subclase seleccionada, mostrar su progresión; si todavía no la tiene, indicar claramente que son opciones y no rasgos adquiridos automáticamente. No inferir una subclase a partir de los rasgos añadidos manualmente.
+Estado: COMPORTAMIENTO CONFIRMADO POR INSPECCIÓN ESTÁTICA; falta validar la presentación en navegador.
+
+A-051 | MEDIA | Los campos numéricos de la hoja no imponen límites coherentes antes de guardar
+Archivo: characters-html/js/app.js, funciones sheetInput(), sheetStat() y persistCharacterSheetEdits() (zona aproximada líneas 892–905 y 1010–1030).
+Evidencia: sheetInput() genera inputs type="number" con step="1", pero no establece min/max ni rangos por tipo de dato. persistCharacterSheetEdits() acepta cualquier Number finito para puntuaciones de característica, cantidad de dados de golpe, competencia, velocidad, PG actuales y PG máximos. La única restricción específica visible es que hitDiceCount se limita a 1–20; los demás valores no tienen validación de dominio antes de CharacterStorageHTML.save().
+Impacto: la hoja puede almacenar valores físicamente inválidos o incoherentes, como puntuaciones negativas o superiores al máximo permitido, PG máximos negativos, velocidad negativa o bonificador de competencia arbitrario. Estos datos afectan cálculos derivados y pueden propagarse al workspace cuando se publican los personajes.
+Recomendación: definir límites por campo y validarlos en la lógica de guardado, no solo en atributos HTML. Como mínimo, validar puntuaciones de característica, PG, velocidad y bonificador de competencia; permitir excepciones solo cuando exista una necesidad explícita de reglas caseras. Rechazar o corregir el valor antes de persistirlo y mostrar un mensaje claro.
+Estado: AUSENCIA DE LÍMITES Y VALIDACIÓN CONFIRMADA POR INSPECCIÓN ESTÁTICA; no se han probado todos los rangos posibles en navegador.
+
+NOTAS DE ESTA PASADA
+- Se recorrió la construcción de la ficha, las listas de rasgos de clase/subclase, la tabla de progresión, los espacios de conjuro y el guardado de campos editables.
+- A-050 no duplica A-034: A-034 trata de los campos que no se publican al workspace; A-050 afecta a la información que la propia ficha presenta como progresión de nivel.
+- A-051 no duplica A-031/A-032: esos hallazgos tratan el cálculo de CA y el equipamiento; A-051 trata la ausencia general de límites para los campos numéricos editables.
+- No se modificó código, datos ni estilos. No se ejecutaron pruebas de navegador.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 78%.
+La pasada amplió la auditoría de la hoja de personaje y detectó que la tabla de progresión combina rasgos de todas las subclases de la clase, además de la ausencia de validación de rango en la mayoría de los campos numéricos editables. La cobertura del creador sigue siendo parcial: falta terminar la revisión de reglas de creación y elecciones de clase/especie, accesibilidad y responsive, catálogo visual, seguridad de entradas y pruebas dinámicas. También siguen pendientes el inventario completo de recursos y dependencias y la validación real del modo offline.
