@@ -544,3 +544,33 @@ REVISIÓN DE SEGURIDAD Y RECURSOS — 2026-12-03
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 68%.
 Se amplió la inspección de los sumideros HTML, mensajes, URLs de medios y ciclo de vida de Blob URLs en seis módulos. Se añadieron un defecto confirmado de liberación incompleta de URL temporales y un riesgo de inserción de SVG persistido. Siguen pendientes los restantes módulos y catálogos, validación de archivos, revisión completa de dependencias y assets, accesibilidad/responsive, reglas D&D, workflows y pruebas reales de navegador/offline.
+
+
+HALLAZGOS ADICIONALES — PASADA SIGUIENTE (HERRAMIENTAS, HISTORIAL Y ENCUENTROS)
+
+A-039 | MEDIA | Cargar un encuentro guardado comparte las referencias de sus criaturas con el constructor editable
+Archivo: src/workspace/workspace-tools.js, initEncounterModule(), renderSaved() y changeQty().
+Evidencia: el botón Cargar asigna selected=saved[+b.dataset.loadSaved].items directamente. No crea una copia del arreglo ni de sus elementos. Las operaciones posteriores del constructor (incrementar/disminuir cantidades, eliminar criaturas o reemplazar la selección) mutan ese mismo arreglo y sus objetos, que siguen siendo los datos del encuentro guardado en la escena. Por tanto, cargar un encuentro para modificarlo puede alterar la versión guardada antes de pulsar «Guardar encuentro».
+Impacto: se pierde la separación entre plantilla guardada y borrador de edición. Un ajuste accidental puede modificar el encuentro persistido sin confirmación explícita; si se elimina una criatura del constructor, también desaparece del encuentro guardado en memoria.
+Recomendación: al cargar, clonar profundamente el contenido editable (structuredClone cuando esté disponible, o copia compatible con el esquema JSON); conservar el encuentro guardado intacto hasta una acción explícita de sobrescritura/guardado. Añadir prueba: cargar, modificar y cancelar no debe cambiar el encuentro original.
+Estado: ALIASING Y MUTACIÓN COMPARTIDA CONFIRMADOS POR INSPECCIÓN ESTÁTICA.
+
+A-040 | MEDIA | El historial de dados reconstruye HTML con valores de localStorage sin escapar ni validar el esquema
+Archivo: src/workspace/dice-log.js, hist(), save() y log().
+Evidencia: hist() solo intenta JSON.parse y no comprueba que el resultado sea un arreglo de registros con tipos y campos válidos. log() concatena directamente x.total, x.at, x.formula, x.values[].value y otros valores del almacenamiento local dentro de box.innerHTML. Los valores de kind se resuelven mediante un mapa cerrado, pero los campos anteriores no pasan por esc() ni se asignan mediante textContent.
+Impacto: si el registro local se manipula o queda corrupto con contenido HTML, el historial puede insertar marcado arbitrario en el DOM al abrir la herramienta. No se identificó una vía remota directa para modificar esta clave; por tanto, es un riesgo de XSS persistente condicionado a la modificación del almacenamiento local, no una explotación remota demostrada.
+Recomendación: validar y normalizar cada registro leído (tipos, rangos, arrays y longitud), escapar todos los campos dinámicos o construir los nodos mediante textContent. Descartar registros inválidos y añadir una prueba con campos que contengan etiquetas HTML y atributos de evento.
+Estado: SUMIDERO innerHTML Y AUSENCIA DE VALIDACIÓN CONFIRMADOS; EXPLOTABILIDAD REMOTA NO DEMOSTRADA.
+
+REVISIÓN DE MÓDULOS DE HERRAMIENTAS — 2026-12-03
+- Se inspeccionaron workspace-tools.js, dice-log.js, scene-context-menu.js, scene-navigation.js, character-color-system.js, welcome-screen.js y grid-emphasis.js.
+- En el bestiario, los nombres, descripciones y campos de catálogo revisados pasan por esc() o por formateadores que deben revisarse por separado; los filtros dinámicos construyen opciones con escape. No se detectó en esta pasada un vector equivalente al del historial de dados.
+- En el compendio de conjuros, reglas y bestiario, la salida de los campos descriptivos observados usa esc()/escape() antes de incorporarse al HTML. La auditoría de los formateadores de statblock y reglas aún no está cerrada.
+- loadToolJson() construye una URL a partir de rutas literales internas de los módulos y comprueba response.ok y el tipo general de JSON. No es un cargador de rutas arbitrarias expuestas al usuario en los flujos inspeccionados.
+- En el constructor de encuentros se confirmó que cargar una entrada guardada comparte referencias con el arreglo de edición; registrado en A-039.
+- En el historial de dados se confirmó que los datos de localStorage se interpolan directamente en innerHTML sin validación estructural; registrado en A-040.
+- No se ejecutaron pruebas dinámicas de XSS ni pruebas de mutación de encuentros en navegador. No se modificó código de la aplicación.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 69%.
+La revisión cubrió siete módulos adicionales de workspace y los principales renderizados de herramientas. Se añadieron un defecto confirmado de mutación compartida de encuentros guardados y un riesgo de inserción HTML desde el historial local de dados. Permanecen pendientes la revisión completa de los módulos de formato, validación de importaciones y MIME, inventario recursivo de recursos, CSS/responsive, accesibilidad, coherencia integral de catálogos/reglas y pruebas reales de navegador/offline.
