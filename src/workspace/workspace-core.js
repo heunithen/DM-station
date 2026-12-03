@@ -501,6 +501,40 @@ document.querySelectorAll('[data-canvas]').forEach(b=>b.onclick=()=>{if(b.datase
 
 
 // Explicit boundary for the next workspace-module extraction steps.
+// Escape global: se ejecuta en fase de captura para que los campos internos de
+// las herramientas no bloqueen el cierre ni la limpieza de la selección.
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.repeat||$('.app')?.classList.contains('hidden'))return;
+ const module=document.getElementById('module');
+ const characterOverlay=document.getElementById('characterAppOverlay');
+ const dmScreen=document.getElementById('dmScreen');
+ const musicPicker=document.getElementById('sceneMusicPicker');
+ const contextMenu=document.querySelector('#sceneContextMenu:not(.hidden),#panelContextMenu:not(.hidden)');
+ if(contextMenu){DMWorkspaceCore.call('scene','closeSceneContextMenu');e.preventDefault();e.stopImmediatePropagation();return;}
+ if(musicPicker){musicPicker.querySelector('.smp-cancel')?.click();e.preventDefault();e.stopImmediatePropagation();return;}
+ if(dmScreen&&!dmScreen.classList.contains('hidden')){dmScreen.querySelector('.dm-screen-close')?.click();e.preventDefault();e.stopImmediatePropagation();return;}
+ if(characterOverlay&&!characterOverlay.classList.contains('hidden')){characterOverlay.classList.add('hidden');e.preventDefault();e.stopImmediatePropagation();return;}
+ if(module&&!module.classList.contains('hidden')){
+  module.classList.add('hidden');
+  document.querySelectorAll('[data-module]').forEach(b=>b.classList.remove('active'));
+  e.preventDefault();e.stopImmediatePropagation();return;
+ }
+ const hasSelection=selectedObjects.size>0||selectedItem!==null||
+  !!document.querySelector('#sceneElements .object-selected,.background-selected');
+ if(hasSelection){
+  selectedObjects.clear();selectedItem=null;
+  document.querySelectorAll('#sceneElements .object-selected,#sceneElements .background-selected,.background-selected').forEach(n=>n.classList.remove('object-selected','background-selected'));
+  render();
+  e.preventDefault();e.stopImmediatePropagation();return;
+ }
+ if(workspaceTool!=='select'){
+  workspaceTool='select';
+  workspaceToolbar?.querySelectorAll('.workspace-tool').forEach(b=>b.classList.toggle('active',b.dataset.workspaceTool==='select'));
+  document.dispatchEvent(new CustomEvent('dm-workspace-tool-change',{detail:{tool:'select'}}));
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
+
 const DMWorkspaceCore = window.DMWorkspaceCore = Object.freeze({
  registerModule:registerWorkspaceModule, call:callWorkspaceModule, notify:message=>{const fn=workspaceModules.get('panels')?.toast;if(typeof fn==='function')return fn(message);console.warn('DM Station:',message);},
  getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getFolder:folder, ensureSceneLayer, ensureToolLayers, addSceneItem,
