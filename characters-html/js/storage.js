@@ -17,8 +17,10 @@ function transactionDone(tx) {
   });
 }
 
+let characterDatabasePromise = null;
 function openDatabase() {
-  return new Promise((resolve, reject) => {
+  if(characterDatabasePromise) return characterDatabasePromise;
+  characterDatabasePromise = new Promise((resolve, reject) => {
     if (!('indexedDB' in globalThis)) return reject(new Error('Este navegador no admite IndexedDB.'));
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
@@ -38,10 +40,10 @@ function openDatabase() {
     };
     request.onsuccess = () => {
       const db = request.result;
-      db.onversionchange = () => db.close();
+      db.onversionchange = () => { db.close(); characterDatabasePromise = null; };
       resolve(db);
     };
-    request.onerror = () => reject(request.error || new Error('No se pudo abrir la biblioteca local.'));
+    request.onerror = () => { characterDatabasePromise = null; reject(request.error || new Error('No se pudo abrir la biblioteca local.')); };
   });
 }
 
@@ -74,7 +76,6 @@ export const CharacterStorageHTML = Object.freeze({
       await done;
       return filterCharactersForCampaign(rows, { campaignId, includeUnassigned });
     } finally {
-      db.close();
     }
   },
 
