@@ -366,17 +366,3 @@
     max-width:460px;
   }
 }
-
-
-/* Las cartas de conjuro conservan los párrafos y saltos del texto original. */
-#sceneElements .scene-spell-card .spell-card-text{
-  padding:12px 14px;
-  color:#39332d;
-  font:12px/1.62 Georgia,serif;
-  overflow-wrap:anywhere;
-}
-#sceneElements .scene-spell-card .spell-card-text p{
-  margin:0 0 9px;
-  white-space:normal;
-}
-#sceneElements .scene-spell-card .spell-card-text p:last-child{margin-bottom:0}
