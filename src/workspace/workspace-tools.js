@@ -197,7 +197,6 @@ function formatMonsterStatBlock(raw,monsterName=''){
    const unique=(key)=>[...new Set(monsters.map(x=>x[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
    const fill=(id,label,values)=>{const element=$('#'+id);if(!element)throw new Error('Falta el control del filtro '+id+'.');element.innerHTML='<option value="">'+label+'</option>'+values.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')};
    fill('bestiaryCr','Todos los VD',[...new Set(monsters.map(x=>x.cr).filter(Boolean))].sort((a,b)=>R.numericCr(a)-R.numericCr(b)));
-   fill('bestiaryGroup','Todos los grupos',unique('group'));
    fill('bestiarySize','Todos los tamaños',unique('size'));
    fill('bestiaryType','Todos los tipos',unique('type'));
    let filteredMonsters=[];
