@@ -456,3 +456,24 @@ REVISIÓN DEL NIVEL Y SUBCLASE
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 61%.
 Se revisaron el cargador de catálogos, las 12 progresiones de clase, las 48 subclases, el inventario completo de 567 objetos y el ciclo de autosave/cálculo de CA de la ficha. Continúan pendientes reglas de creación contrastadas punto por punto con las fuentes D&D, datos de monstruos/conjuros/reglas, seguridad exhaustiva, responsive/CSS, accesibilidad global, recursos estáticos, workflows y pruebas reales de navegador/offline.
+
+
+HALLAZGOS ADICIONALES — DÉCIMA PASADA (SINCRONIZACIÓN DE PERSONAJES CON EL WORKSPACE)
+
+A-033 | MEDIA | La CA publicada al workspace ignora la armadura y el escudo equipados en la ficha
+Archivo: characters-html/js/app.js, publishHtmlCharacters() (líneas 1062–1085), especialmente construcción del objeto simplificado (1082).
+Evidencia: la ficha calcula la CA visible mediante sheetArmorControls(), usando sheet.equippedArmor, armorBase, armorMaxDex y sheet.equippedShield. Sin embargo, publishHtmlCharacters() construye el dato enviado a la ventana padre con ac:Number(sheet.armorClass||calculateArmorClass(c)). El registro inicial crea sheet.armorClass como cadena vacía, y calculateArmorClass(c) sin argumentos calcula la CA sin armadura y sin escudo (10 + Destreza). No consulta los objetos equipados ni reutiliza el cálculo mostrado en la ficha. El resultado se transmite mediante postMessage como dm-station:characters.
+Impacto: las representaciones del personaje en DM Station que consumen el mensaje publicado pueden mostrar una CA distinta de la hoja del creador. Un personaje con armadura o escudo puede aparecer con una CA inferior a la que realmente tiene. El error no depende de que la ficha visual esté mal: el valor de salida se calcula por una ruta distinta.
+Recomendación: crear una única función de cálculo de CA que reciba el personaje, el objeto de armadura equipado y el escudo equipado; utilizarla tanto en la hoja como en publishHtmlCharacters(). Añadir una prueba que compare CA de ficha y CA exportada para personaje sin armadura, armadura ligera/media/pesada y escudo.
+Estado: DISCREPANCIA ENTRE LA FICHA Y EL DATO PUBLICADO CONFIRMADA POR INSPECCIÓN ESTÁTICA; falta comprobar en navegador qué componentes visibles consumen el campo ac.
+
+REVISIÓN DE SINCRONIZACIÓN Y REGLAS — 2026-12-03
+- Se confirmó que publishHtmlCharacters() crea una representación simplificada de cada personaje y la envía al workspace por postMessage. La lista de habilidades publicada combina las competencias de trasfondo, clase, especie y dotes sin duplicar nombres mediante Set; aplica bonificador de competencia y pericia.
+- La CA se deriva en dos rutas distintas: la ficha usa los controles de armadura/escudo, mientras que el objeto publicado no los considera (A-033).
+- Los espacios de conjuro usados se guardan directamente en IndexedDB y se vuelve a renderizar la ficha; el flujo no pasa por el autosave general de campos.
+- La revisión estática de creación confirma validaciones para características, competencias, herramientas, idiomas, dotes de origen, maestrías, equipo y elecciones de conjuros iniciales. No se ha contrastado aún cada elección con el texto fuente oficial; no se certifica conformidad completa con D&D 2024.
+- No se ha alterado código de aplicación ni catálogos.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 63%.
+Se amplió la revisión de las reglas y validaciones de creación y de la sincronización de fichas desde el creador hacia el workspace. Se identificó una discrepancia adicional en la CA publicada. Continúan pendientes el contraste exhaustivo de reglas con fuentes oficiales, la revisión de todos los componentes consumidores del mensaje, seguridad de contenido dinámico, estilos/responsive, inventario de recursos y pruebas reales de navegador/offline.
