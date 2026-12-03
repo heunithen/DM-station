@@ -280,3 +280,11 @@
 .tree-object-row .tree-object{flex:1;min-width:0;text-align:left}
 .folder-row,.tree-scene-row{display:flex;align-items:center;gap:3px}
 .tree-scene-row .tree-scene{flex:1;min-width:0;text-align:left}
+
+
+/* Contraste solicitado: sustituir texto gris u oscuro por blanco en la interfaz oscura. */
+:root{--muted:#fff!important}
+.right,.right small,.right .crumb,.right .layer-name,.right .layer-name small,.right .layer-help,.right .eye,.right .layer-menu,.right .tree-toggle,.right .tree-eye,.right .tree-layer-name,.right .tree-object,.right .tree-scene,.right .right-tab,.right .properties-empty,.right .properties-heading small,.right .properties-section h4,.right .properties-field,.right .properties-check,.right .properties-hint,.right .tree-delete{color:#fff!important}
+#moduleBody p,#moduleBody small,#moduleBody label,#moduleBody .muted,#moduleBody .hint,#moduleBody .empty-description,#moduleBody .module-description,#moduleBody .tool-description,#moduleBody .tool-hint,#moduleBody .tool-empty,#moduleBody .rules-empty,#moduleBody .spell-summary-meta,#moduleBody .rule-page,#moduleBody .rule-source,#moduleBody .module-count,#moduleBody .tool-count,#moduleBody .module-row small,#moduleBody .bestiary-filters label,#moduleBody .spell-filter-grid label,#moduleBody .encounter-config-grid label,#moduleBody .initiative-entry small,#moduleBody .spell-description small,#moduleBody .music-now small,#moduleBody .music-progress,#moduleBody .music-volume,#moduleBody .rules-navigation,#moduleBody .rule-category,#moduleBody .rule-related,#moduleBody .rule-abbreviation{color:#fff!important;opacity:1!important}
+#moduleBody input::placeholder,#moduleBody textarea::placeholder{color:#fff!important;opacity:.9!important}
+.workspace-empty-scene,.workspace-empty-scene span,.properties-empty,.properties-heading small,.properties-hint{color:#fff!important}
