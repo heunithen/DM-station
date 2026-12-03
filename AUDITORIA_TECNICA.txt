@@ -193,3 +193,33 @@ NOTAS DE ALCANCE Y PRÓXIMOS PASOS
 - La comprobación de monstruos sigue pendiente de confirmar qué componentes consumen description y cuáles usan statBlock.
 - Deben revisarse los otros puntos de entrada de guardado, cierre de campaña, cambios de carpeta y borrado; el botón Guardar no es el único flujo que podría anunciar éxito antes de tiempo.
 - Aún no se han ejecutado pruebas automatizadas ni navegador. La auditoría continúa.
+
+
+HALLAZGOS ADICIONALES — TERCERA PASADA
+
+A-016 | MEDIA | Registro duplicado de Vampire Familiar en el catálogo del bestiario
+Archivo: src/tools-data/monsters.json.
+Evidencia: hay dos registros con nombre exacto “Vampire Familiar”, ambos VD 3 / 700 PX, con el mismo perfil, CA, PG, características, rasgo, acciones y reacción/acción adicional. Uno está asociado a pdfPage 8 / printedPage 5 y el otro a pdfPage 317 / printedPage 314. El segundo presenta diferencias de saltos de línea y puntuación, pero no una variante mecánica identificable.
+Impacto: el bestiario muestra dos resultados con el mismo nombre y el constructor de encuentros puede tratar ambos como la misma criatura por nombre, seleccionando indistintamente el registro. La duplicación también afecta la integridad del catálogo.
+Recomendación: contrastar las páginas fuente y confirmar si el segundo registro es una repetición editorial o una variante. Si es la misma criatura, conservar un registro canónico y documentar la procedencia alternativa sin duplicar la criatura en los resultados.
+Estado: ABIERTO; duplicación del registro confirmada, legitimidad editorial pendiente.
+
+A-017 | BAJA | El color de tema de la página principal está definido como claro mientras el espacio de trabajo es oscuro
+Archivo: index.html, meta name="theme-color".
+Evidencia: #e9e7df es el color declarado; el área de bienvenida y la interfaz de trabajo usan fondos oscuros.
+Impacto: posible discrepancia en la barra superior del navegador en móviles, además de la inconsistencia detectada en A-013 para la experiencia del creador.
+Recomendación: definir los colores de tema por pantalla si el diseño lo requiere y verificar el comportamiento PWA instalado.
+Estado: ABIERTO.
+
+ACLARACIÓN SOBRE A-009 — DESCRIPCIÓN DE MONSTRUOS
+La ausencia de description no provoca actualmente un bloque vacío en el bestiario principal: el renderizador muestra ese párrafo solo si existe description y construye la ficha con statBlock. El constructor de encuentros también obtiene CA/PG desde statBlock. Por tanto, los 501 registros sin description se clasifican como inconsistencia del esquema/dato opcional, no como 501 fichas rotas. Debe revisarse si otras vistas consumen description directamente antes de proponer completar esos campos.
+
+REVISIÓN DEL GENERADOR DE ENCUENTROS
+- createEncounterFromTemplate() en src/tools-data/encounter-rules.js usa una cantidad fija de 2 para duo y 3 para trio. La búsqueda recursiva selecciona exactamente esa cantidad de criaturas; no se encontró en esa función un camino que convierta por sí solo un trío en seis criaturas.
+- La plantilla horde genera entre 6 y 8 criaturas, como indica su descripción.
+- boss_minions comienza con jefe y dos secuaces y puede completar hasta ocho criaturas según presupuesto.
+- El constructor coloca una ficha por unidad al usar placeEncounter().
+Conclusión provisional: la lógica actual inspeccionada no reproduce el antiguo problema de seis criaturas para la plantilla trio. Falta ejecutar pruebas deterministas del generador y revisar si el selector “Cualquiera” o el renderizado de la interfaz pudo originar la confusión en versiones anteriores.
+
+ESTADO DE LA AUDITORÍA
+La auditoría sigue EN CURSO. Esta pasada amplía la revisión del bestiario y del generador de encuentros. Aún no se ha ejecutado la aplicación ni las pruebas automatizadas en navegador, y falta completar la inspección del resto de módulos y datos.
