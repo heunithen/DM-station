@@ -1,4 +1,5 @@
 name: Deploy DM Station with HTML character creator
+# GitHub Pages production is deployed exclusively from main.
 on:
   push:
     branches: [main]
