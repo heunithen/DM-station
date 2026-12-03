@@ -841,3 +841,36 @@ ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 84%.
 La pasada amplió la cobertura en motor de dados 3D, carga de modelos GLB, PWA, manifiesto, workflows de despliegue, dependencias locales y árbol completo de recursos/copias. Se incorporaron A-055 y A-056. El hallazgo A-055 identifica que el watchdog no protege la fase de carga asíncrona del d20; A-056 identifica que el workflow valida un GLB diferente al utilizado por el motor. También se precisó que el respaldo v1.0.0 contiene 328 archivos idénticos a los activos, sin divergencias en las rutas compartidas.
 El 84% es una estimación de cobertura por áreas y profundidad de inspección, no una medición de líneas ni una certificación de ausencia de errores. Quedan pendientes la revisión integral de inserciones HTML/URLs y de recursos gráficos por referencia, el análisis completo de dependencias y rutas dinámicas, pruebas de navegador reales (incluidos fallos de carga GLB y offline), y terminar la verificación funcional de módulos y persistencia.
+
+
+REVISIÓN AMPLIADA DE SEGURIDAD HTML, URLS Y BIBLIOTECA MUSICAL — 2026-12-03
+
+A-057 | BAJA | El tipo MIME de los archivos de escena se inserta en HTML sin escape
+Archivo: src/workspace/workspace-panels.js, función renderSceneFiles(), aproximadamente línea 22.
+Evidencia: el nombre del archivo se procesa mediante esc(f.name), pero el valor f.type se concatena directamente dentro de un fragmento asignado a box.innerHTML: (f.type||'Archivo'). El tamaño se normaliza numéricamente y el índice procede del recorrido local. El campo type se guarda como metadato del archivo en la escena y no se vuelve a escapar al renderizar.
+Impacto: si el estado local contiene un registro de archivo con un tipo MIME manipulado o corrupto que incluya comillas/marcado HTML, el panel puede interpretar ese contenido como marcado y crear elementos no previstos. El flujo normal de importación recibe File.type del navegador, que suele estar normalizado; no se ha demostrado que una carga ordinaria permita introducir una cadena explotable. Se clasifica como riesgo de inyección de HTML persistente en datos locales, no como vulnerabilidad remota demostrada.
+Recomendación: aplicar esc(f.type||'Archivo') al interpolar el metadato y revisar de forma uniforme cualquier campo almacenado que se incorpore a innerHTML. Preferir textContent para metadatos que no necesitan formato.
+Estado: INSERCIÓN SIN ESCAPE CONFIRMADA; explotabilidad en el flujo normal no demostrada.
+
+A-058 | BAJA | El borrado de una pista musical oculta los errores de IndexedDB y puede dejar archivos huérfanos
+Archivo: src/workspace/workspace-panels.js, función renderMusicList(), manejador data-mremove; también loadConnectedMusicFolder().
+Evidencia: al quitar una pista, el manejador ejecuta await musicDelete(t.id).catch(()=>{}), elimina de todos modos la referencia del arreglo musicTracks, persiste la campaña y vuelve a renderizar. Si la transacción IndexedDB falla, el registro con el Blob o FileSystemFileHandle permanece en dmstation-music-library-v1, pero ya no aparece en la lista ni hay una referencia normal para recuperarlo. En loadConnectedMusicFolder() se usa el mismo patrón de captura silenciosa al borrar entradas antiguas.
+Impacto: fallos de almacenamiento pueden dejar archivos musicales inaccesibles ocupando cuota de IndexedDB. El usuario recibe la impresión de que la canción fue eliminada, aunque su registro binario no se haya borrado. La aplicación no informa del error ni ofrece limpieza/reintento.
+Recomendación: no retirar la referencia de la campaña hasta confirmar la eliminación o registrar explícitamente el estado pendiente; informar si falla. Añadir una rutina de reconciliación que compare los IDs de la biblioteca con las referencias de carpetas y elimine huérfanos solo después de una confirmación segura.
+Estado: MANEJO SILENCIOSO DEL ERROR CONFIRMADO POR INSPECCIÓN; no se ha simulado una transacción IndexedDB fallida.
+
+NOTAS DE SEGURIDAD Y REVISIÓN DE HTML DINÁMICO
+- Se revisaron inserciones innerHTML y asignaciones de URL en workspace-core.js, workspace-scene.js, scene-context-menu.js, workspace-journal.js, workspace-panels.js, workspace-tools.js y characters-html/js/app.js.
+- En las vistas revisadas, nombres de campaña, carpetas, escenas, objetos, notas, sesiones, páginas, nombres de personajes, títulos de reglas y datos del bestiario pasan por funciones de escape o se insertan mediante textContent. Esto reduce el riesgo en esas rutas, pero no certifica toda la aplicación ni sustituye una prueba de entradas manipuladas.
+- Se confirmó la excepción concreta de f.type en A-057.
+- Se volvió a verificar que el SVG persistido de cuadrícula se inserta como HTML sin volver a validar en renderSceneGridOverlays(); ya está descrito en A-038 y no se duplica.
+- Se volvió a verificar que el historial de dados concatena campos almacenados en localStorage a innerHTML; ya está descrito en A-040 y no se duplica.
+- Las URL de imagen de elementos se interpolan en atributo src en workspace-core.js. En el flujo ordinario proceden de URL.createObjectURL o Data URL de archivos locales; no se demostró una vía externa de inyección. La validación del contenido/tipo de archivo sigue cubierta por A-024 y el tratamiento de SVG persistido por A-038.
+- El protocolo postMessage entre el creador y workspace comprueba event.origin y event.source; el creador publica a window.location.origin. No se detectó una omisión nueva en este intercambio.
+- Los datos de reglas y monstruos se escapan antes de generar HTML en las rutas inspeccionadas. formatMonsterStatBlock() escapa cada línea antes de producir etiquetas de formato controladas por el código.
+- No se modificó código ni datos y no se ejecutaron pruebas dinámicas de inyección.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 86%.
+La pasada amplió la revisión de inserciones HTML, metadatos persistidos, URL de recursos, mensajería entre ventanas y errores de la biblioteca musical. Se añadieron A-057 (metadato MIME interpolado sin escape en la lista de archivos) y A-058 (fallo de borrado IndexedDB ocultado, con posible residuo huérfano). Se revisaron además las rutas de escape de nombres, notas, reglas, bestiario y bitácora; los riesgos ya registrados A-038 y A-040 no se duplicaron.
+El porcentaje sigue siendo una estimación de cobertura por áreas, no un porcentaje de código libre de errores. Quedan pendientes revisión de todos los recursos y rutas dinámicas, análisis integral de almacenamiento y recuperación, y pruebas de navegador reales: seguridad de entradas, errores IndexedDB, renderizado responsive, interacción y modo offline.
