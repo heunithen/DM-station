@@ -785,3 +785,25 @@ NOTAS DE ESTA PASADA
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 80%.
 La auditoría amplió la revisión de reglas y elecciones del creador, contrastó las listas de conjuros iniciales y los rituales del Pacto del grimorio con el catálogo, y detectó dos barreras de accesibilidad en los controles de características y en la navegación del asistente. El porcentaje representa cobertura estimada de áreas inspeccionadas, no porcentaje de líneas ni garantía de ausencia de defectos. Siguen pendientes la revisión completa de los módulos y reglas restantes del creador, accesibilidad global, CSS/responsive, assets y dependencias, seguridad de entradas y pruebas dinámicas de navegador/offline.
+
+
+REVISIÓN DE ACCESIBILIDAD DE MOVIMIENTO Y CASCADA RESPONSIVE — 2026-12-03
+
+A-054 | BAJA | Las animaciones de resultado de dados no respetan completamente la preferencia de movimiento reducido
+Archivos: src/workspace/styles/03-dice-controls.css y src/workspace/styles/06-dice-character.css.
+Evidencia: 03-dice-controls.css declara @media(prefers-reduced-motion:reduce), pero dentro de esa regla solo desactiva la animación de .dice-canvas-wrap y la transición de .dice-overlay. En el mismo archivo siguen activas las animaciones .dice-total-pop (diceTotalPop), .dice-verdict-pending (diceCdPulse) y .dice-verdict-reveal (diceVerdictReveal), que amplían, pulsan o desplazan texto del resultado. Además, 06-dice-character.css aplica diceCriticalGlow al contenedor del resultado de un crítico y no contiene una regla equivalente para movimiento reducido.
+Impacto: las personas que activan «reducir movimiento» en su sistema siguen recibiendo animaciones de escala, pulso, desenfoque y resplandor en los resultados de dados. La preferencia se respeta solo parcialmente.
+Recomendación: dentro de prefers-reduced-motion: reduce, desactivar o sustituir por transiciones instantáneas las animaciones de total, veredicto y crítico. Mantener la información de éxito, fallo y crítico mediante color/texto/íconos estáticos, sin depender del movimiento.
+Estado: DEFICIENCIA CONFIRMADA POR INSPECCIÓN ESTÁTICA; no se ha probado con el ajuste del sistema operativo activado.
+
+NOTAS DE ESTA PASADA
+- Se inspeccionaron los 12 archivos CSS de src/workspace/styles y la hoja principal characters-html/css/styles.css, incluyendo media queries, puntos de quiebre, selectores de foco, animaciones, transiciones y reglas de movimiento reducido.
+- El sistema de diseño del workspace sí declara un estilo global :focus-visible para botones, enlaces, entradas, selectores y áreas de texto. No se registra un hallazgo nuevo por ausencia general de indicador de foco.
+- La hoja del creador no contiene declaraciones CSS de animation/transition en la versión inspeccionada; por eso la ausencia de prefers-reduced-motion allí no se clasifica como defecto en esta pasada.
+- En el workspace, las reglas de movimiento reducido están presentes en 02-design-system.css y 03-dice-controls.css, pero no cubren todas las animaciones de dados; se documenta el caso concreto en A-054.
+- Se identificaron múltiples media queries repetidas en breakpoints como 650px y 850px, además de reglas responsive distribuidas entre archivos base, módulos y overrides. Esto confirma complejidad de mantenimiento ya descrita en A-005, pero la inspección estática no basta para afirmar un desbordamiento visual concreto sin medir el layout en navegador.
+- No se modificó código ni estilos. No se ejecutaron pruebas visuales en viewport móvil, zoom de navegador ni pruebas con la preferencia del sistema operativo.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 81%.
+Se recorrieron los 12 archivos CSS del workspace y la hoja CSS del creador. Se comprobó que existe un estilo global de foco visible y que la hoja del creador no contiene animaciones CSS propias. Se detectó una excepción concreta a la preferencia de movimiento reducido en las animaciones de resultados de dados, registrada como A-054. La revisión responsive estática confirma varios breakpoints y overrides repetidos, pero no permite certificar overflow ni legibilidad real sin pruebas de navegador. Siguen pendientes las pruebas visuales en tamaños de pantalla reales, revisión global de accesibilidad semántica, auditoría completa de assets/dependencias y pruebas dinámicas de navegador/offline.
