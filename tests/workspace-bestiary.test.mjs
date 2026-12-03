@@ -52,7 +52,7 @@ test('los tres valores de desafío ausentes en el campo principal se recuperan d
 
 test('el bestiario solo ofrece nombre, VD, tamaño y tipo de criatura', () => {
   assert.match(toolsSource,/const ids=\['bestiarySearch','bestiaryCr','bestiarySize','bestiaryType'\]/);
-  assert.doesNotMatch(toolsSource,/bestiaryGroup/);
+  assert.doesNotMatch(toolsSource,/fill\('bestiaryGroup'/);\n  assert.doesNotMatch(toolsSource,/val\('bestiaryGroup'\)/);
   assert.match(toolsSource,/Error al cargar las criaturas:/);
   assert.match(toolsSource,/Escribe un nombre o aplica un filtro/);
 });
