@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#e9e7df">
+<link rel="icon" type="image/png" href="./assets/DMstation%20logo.png">
+<script type="importmap">
+{"imports":{"three":"./assets/vendor/three/build/three.module.js","three/addons/":"./assets/vendor/three/examples/jsm/"}}
+</script><title>DM Station · Workspace</title>
+<link rel="stylesheet" href="./src/workspace/styles/01-base.css">
+<link rel="stylesheet" href="./src/workspace/styles/02-design-system.css">
+<link rel="stylesheet" href="./src/workspace/styles/03-dice-controls.css">
+<link rel="stylesheet" href="./src/workspace/styles/04-campaign-panels.css">
+<link rel="stylesheet" href="./src/workspace/styles/05-content-formatting.css">
+<link rel="stylesheet" href="./src/workspace/styles/06-dice-character.css">
+<link rel="stylesheet" href="./src/workspace/styles/07-final-overrides.css">
+<link rel="stylesheet" href="./src/workspace/styles/08-character-color-system.css">
+<link rel="stylesheet" href="./src/workspace/styles/09-journal.css">
+<link rel="stylesheet" href="./src/workspace/styles/10-scene-navigation.css">
+<link rel="stylesheet" href="./src/workspace/styles/11-welcome-screen.css">
+<script src="./src/workspace/character-color-system.js" defer></script>
+
+
+
+</head>
+<body><section class="welcome-screen" id="welcomeScreen" aria-labelledby="welcomeTitle"><div class="welcome-card"><img src="./assets/DMstation%20logo.png" alt="DM Station" class="welcome-logo"><div class="welcome-eyebrow">DUNGEON MASTER WORKSPACE</div><h1 id="welcomeTitle">Tu mesa de juego comienza aquí</h1><p>Entra para acceder a tus campañas y preparar tu próxima partida.</p><button type="button" class="welcome-enter" id="welcomeEnter">Entrar a DM Station <span aria-hidden="true">→</span></button></div></section><section class="campaign-screen hidden" id="campaignScreen"><div class="campaign-shell"><header class="campaign-top"><div class="campaign-brand"><img class="brand-logo" src="./assets/DMstation%20logo.png" alt="DM Station"><small>Tu espacio de dirección de juego</small></div><div class="campaign-top-label">Biblioteca de campañas</div></header><main class="campaign-content"><div class="campaign-intro"><div class="eyebrow">DUNGEON MASTER WORKSPACE</div><h1>Campañas</h1><p>Selecciona una campaña para continuar o crea una nueva aventura. Cada una conserva su propio mundo, escenas y herramientas.</p></div><div class="campaign-toolbar"><h2>Tu biblioteca</h2><button class="campaign-create" id="createCampaign">＋ Nueva campaña</button></div><div class="campaign-list" id="campaignList"></div></main><footer class="campaign-foot">Los datos de tus campañas se guardan localmente en este dispositivo.</footer></div></section><div class="app hidden">
+<header class="topbar">
+ <div class="brand"><img class="app-logo" src="./assets/DMstation%20logo.png" alt="DM Station"></div>
+ <div class="topgroup"><button class="topbtn" id="campaignName">⌂ &nbsp; Confines de Valdoria ▾</button><span class="divider"></span><span class="crumb">Escena / <b id="crumbScene">Escena inicial</b></span></div>
+ <div class="topgroup"><span class="status"><i></i> Guardado local</span><button class="iconbtn" id="saveBtn" title="Guardar">↧</button><button class="iconbtn" id="settingsBtn" title="Ajustes">⚙</button></div>
+</header>
+<div class="main">
+ <nav class="rail" aria-label="Herramientas">
+  <div class="rail-edit-tools" role="toolbar" aria-label="Edición de elementos"><button type="button" class="workspace-tool active" data-workspace-tool="select" title="Mover y seleccionar" aria-label="Mover y seleccionar"><img class="workspace-tool-icon" src="./assets/moveicon.png" alt=""></button><button type="button" class="workspace-tool" data-workspace-tool="scale" title="Escalar" aria-label="Escalar"><img class="workspace-tool-icon" src="./assets/scaleicon.png" alt=""></button><button type="button" class="workspace-tool" data-workspace-tool="delete" title="Eliminar" aria-label="Eliminar"><img class="workspace-tool-icon" src="./assets/deleicon.png" alt=""></button><button type="button" class="workspace-tool workspace-lock-tool" data-workspace-tool="lock" title="Bloquear o desbloquear elemento" aria-label="Bloquear o desbloquear elemento"><svg class="workspace-tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></button></div><div class="rail-tool-separator" role="separator" aria-orientation="horizontal"></div>
+  <button data-module="Personajes" title="Personajes"><img class="rail-tool-icon" src="./assets/personaje.webp" alt="" aria-hidden="true"></button><button data-module="Bestiario" title="Bestiario"><img class="rail-tool-icon" src="./assets/beast icon.png" alt="" aria-hidden="true"></button>
+  <button data-module="Conjuros" title="Conjuros"><img class="rail-tool-icon" src="./assets/magic icon.webp" alt="" aria-hidden="true"></button><button data-module="Reglas" title="Reglas"><img class="rail-tool-icon" src="./assets/rulzicon.png" alt="" aria-hidden="true"></button><button data-module="Encuentros" title="Encuentros"><img class="rail-tool-icon" src="./assets/ecounter icon.png" alt="" aria-hidden="true"></button>
+  <button data-module="Iniciativa" title="Iniciativa"><img class="rail-tool-icon" src="./assets/iniciative icon.png" alt="" aria-hidden="true"></button><button data-module="Dados" title="Dados"><img class="rail-tool-icon" src="./assets/dice icon.webp" alt="" aria-hidden="true"></button>
+  <button data-module="Notas" title="Notas"><img class="rail-tool-icon" src="./assets/notes icon.png" alt="" aria-hidden="true"></button><button data-module="Bitácora" title="Bitácora" aria-label="Bitácora"><span class="rail-tool-icon journal-rail-icon" aria-hidden="true">▤</span></button><button data-module="Música" title="Música">♫</button>
+  <button id="dmScreenBtn" title="Pantalla del DM" aria-label="Abrir Pantalla del DM"><img class="rail-tool-icon" src="./assets/DM screen icon.png" alt="" aria-hidden="true"></button>
+  <div class="spacer"></div><button data-module="Ayuda" title="Ayuda">?</button>
+ </nav>
+ <section class="center">
+  <div class="workspacebar"><div class="scene-navigation" role="group" aria-label="Navegación de escenas"><button type="button" id="previousScene" class="scene-nav-arrow" title="Escena anterior" aria-label="Escena anterior">‹</button><div class="scene-title"><span id="sceneName">Escena inicial</span><small id="sceneType">· Exploración</small></div><button type="button" id="nextScene" class="scene-nav-arrow" title="Escena siguiente" aria-label="Escena siguiente">›</button></div><div class="workspace-actions" aria-label="Controles del tablero">
+ <div class="camera-coordinates" aria-label="Desplazamiento de cámara"><span id="cameraCoordX">X: 0</span><span id="cameraCoordY">Y: 0</span><button type="button" id="cameraReset" title="Volver al origen X: 0, Y: 0" aria-label="Centrar cámara en el origen">◎</button></div>
+ <div class="history-controls" role="group" aria-label="Historial de edición"><button type="button" id="undoAction" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled>↶</button><button type="button" id="redoAction" title="Rehacer (Ctrl+Y o Ctrl+Mayús+Z)" aria-label="Rehacer" disabled>↷</button></div>
+ <button id="zoomOut" title="Alejar">−</button><button id="zoomLabel" title="Restablecer zoom">100%</button><button id="zoomIn" title="Acercar">＋</button>
+</div></div>
+  <div class="stage-wrap"><div class="stage" id="stage" data-scene="Escena inicial">
+   <div class="stage-world" id="stageWorld"><div class="stage-art" id="stageBackground" data-background="true"></div>
+   </div><div id="sceneElements"></div>
+   <div class="stage-tools"><div class="quick-dice-dock" id="quickDiceDock" aria-label="Lanzador rápido de d20"><div class="quick-die" data-quick-die="20"><button class="quick-die-roll" data-quick-roll="20" title="Lanzar d20" aria-label="Lanzar d20"><img class="quick-die-roll-icon" src="./assets/d20icon.webp" alt="d20"></button></div><div class="quick-roll-controls"><div class="quick-roll-modes" role="group" aria-label="Modo de tirada"><button type="button" data-quick-mode="normal" class="active" aria-pressed="true">Normal</button><button type="button" data-quick-mode="advantage" aria-pressed="false">Ventaja</button><button type="button" data-quick-mode="disadvantage" aria-pressed="false">Desventaja</button></div><div class="quick-roll-bonus"><span>Bonificador</span><button type="button" data-quick-bonus="-1" aria-label="Restar bonificador">−</button><output id="quickDiceBonus">+0</output><button type="button" data-quick-bonus="1" aria-label="Sumar bonificador">+</button></div><label class="quick-roll-cd" title="Clase de dificultad">CD <input id="quickDiceCD" type="number" min="0" max="999" step="1" value="0" aria-label="Clase de dificultad"></label></div></div></div>
+  </div></div>
+  
+ </section>
+ <aside class="right"><div class="righthead right-tabs" role="tablist" aria-label="Panel de escena"><button type="button" class="right-tab active" id="elementsTab" role="tab" aria-selected="true" aria-controls="elementsPane">Elementos</button><small id="sceneCount"></small></div><div class="layers right-pane" id="elementsPane" role="tabpanel" aria-labelledby="elementsTab"><div class="layer-actions"><button id="addFolder">＋ Carpeta</button><button id="addScene">＋ Escena</button></div><input id="elementSearch" class="module-input" placeholder="Buscar elemento..." style="margin:0 0 10px"><div id="folderTree"></div></div><div class="right-music-controls"><div class="right-music-now" id="rightMusicNow">Sin canción seleccionada</div><div class="right-music-buttons"><button id="rightMusicPrev" title="Canción anterior">◀|</button><button id="rightMusicPlay" title="Reproducir o pausar">▶</button><button id="rightMusicNext" title="Siguiente canción">|▶</button></div><label>Volumen <input id="rightMusicVolume" type="range" min="0" max="1" step="0.05" value="0.6"></label></div></aside>
+</div>
+</div>
+<section class="character-app-overlay hidden" id="characterAppOverlay" aria-label="Creación de personaje">
+ <header><strong><img class="character-app-logo" src="./assets/DMstation%20logo.png" alt="DM Station" title="Volver a campañas" role="button" tabindex="0" aria-label="Volver a la pantalla de campañas" style="height:30px;width:120px;object-fit:contain;vertical-align:middle;margin-right:12px;cursor:pointer"> <span> / Creación de personaje · D&D 2024</span></strong><button id="closeCharacterApp">← Volver</button></header>
+ <iframe src="./characters/" title="Creador y fichas de personaje D&D 2024"></iframe>
+</section>
+<audio id="folderAudio" preload="none" loop></audio><div class="module hidden" id="module"><div class="module-head"><b id="moduleTitle">Herramienta</b><button class="iconbtn" id="closeModule">✕</button></div><div class="module-body" id="moduleBody"></div></div>
+<script src="./src/workspace/workspace-core.js"></script>
+<script src="./src/workspace/scene-navigation.js"></script>
+<script src="./src/workspace/scene-assets.js"></script>
+<script src="./src/tools-data/encounter-rules.js"></script>
+<script src="./src/workspace/workspace-tools.js"></script>
+<script src="./src/workspace/workspace-scene.js"></script>
+<div id="diceOverlay" class="dice-overlay hidden" role="status" aria-live="polite" aria-label="Resultado de la tirada"><div class="dice-overlay-inner"><div class="dice-banner-dice"><div id="diceStage" class="dice-stage"></div></div><div class="dice-banner-info"><p id="diceOverlaySubtitle" class="dice-overlay-subtitle"></p><div id="diceTotal" class="dice-total">—</div><div id="diceVerdict" class="dice-verdict" aria-live="polite"></div><div id="diceBreakdown" class="dice-breakdown"></div></div></div></div>
+
+
+
+
+
+<script src="./src/workspace/dice-log.js"></script>
+<script src="./src/workspace/workspace-journal.js"></script>
+<script src="./src/workspace/workspace-panels.js"></script>
+
+
+
+<script src="./src/workspace/grid-emphasis.js"></script>
+
+
+
+
+<script src="./src/workspace/scene-context-menu.js"></script>
+
+
+
+
+
+
+
+
+
+<script src="./src/workspace/welcome-screen.js"></script>
+<script src="./pwa.js" defer></script>\n</body></html>

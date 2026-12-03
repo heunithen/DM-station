@@ -1,0 +1,42 @@
+/* Jerarquía editorial y lectura compacta */
+.module-head>b,.module-head>h2{font-size:15px!important;font-weight:750;letter-spacing:.15px}
+.module-body h1,.module-body h2,.module-body h3,.module-body h4{line-height:1.25}
+.module-body h1{font-size:21px}.module-body h2{font-size:18px}.module-body h3{font-size:15px}.module-body h4{font-size:12px}
+.module-body p,.module-body li{line-height:1.55}
+.module-body strong,.module-body b,.rule-description strong,.bestiary-description strong,.spell-card-text strong{font-weight:800;color:#fff}
+.rule-name{font-size:14px}.rule-card summary{padding:11px 13px}.rule-details{font-size:11px}
+.spell-entry summary b{font-size:16px}.bestiary-entry summary b{font-size:15px}
+.character-summary-card .summary-card-main{grid-template-columns:1.05fr .95fr 1.2fr}
+.character-summary-card .summary-card-bottom{grid-template-columns:1fr 1fr;gap:7px}
+.character-summary-card .summary-abilities>span{padding:2px 4px}
+.character-summary-card .summary-attacks>div,.character-summary-card .summary-card-bottom section>div>div{padding:2px 3px}
+.character-summary-card .summary-card-bottom h4{margin-bottom:4px}
+.character-summary-card .summary-skills{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5px}
+.character-summary-card .summary-skills>span{font-size:8px;min-width:0}
+.character-summary-card .summary-card-bottom section:nth-child(2)>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
+.object-resize-handle{position:absolute;width:17px;height:17px;padding:0;border:2px solid #fff;border-radius:50%;background:#8b6bc1;box-shadow:0 1px 6px #000b;z-index:100;touch-action:none}
+ .object-resize-handle.scale-top-left{left:-9px;top:-9px;cursor:nwse-resize}
+ .object-resize-handle.scale-bottom-right{right:-9px;bottom:-9px;cursor:nwse-resize}
+.object-resize-handle:after{content:"";position:absolute;inset:4px;border:1px solid #fff;border-radius:50%}
+ [data-object].scale-mode-active{outline:2px solid #b99aff!important;outline-offset:3px}
+ .object-resize-handle:after{inset:0;border:0;border-radius:0;color:#fff;font:700 13px/13px Arial,sans-serif;text-align:center}
+ .object-resize-handle.scale-top-left:after{content:"↖"}
+ .object-resize-handle.scale-bottom-right:after{content:"↘"}
+.object-selected{outline:2px solid #b99aff!important;outline-offset:3px}
+.grid-config-menu{min-width:230px;gap:10px!important}
+.grid-config-menu label{font-size:10px}
+.grid-config-menu input[type=range]{width:112px;accent-color:#a78bfa}
+.grid-config-menu input[type=color]{width:46px;height:26px;border:1px solid #655879;border-radius:4px;overflow:hidden}
+.grid-config-menu output{min-width:27px;text-align:right;color:#d7c9ef;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.module-body h1{font-size:19px}.module-body h2{font-size:16px}.module-body h3{font-size:14px}.character-summary-card .summary-card-main{grid-template-columns:1fr 1fr}.character-summary-card .summary-attacks{grid-column:1/-1}}
+
+/* Las fichas del workspace crecen con su contenido y no generan scroll interno. */
+#sceneElements .scene-statblock,
+#sceneElements .scene-spell-card,
+#sceneElements .scene-rule-card {
+  max-height: none !important;
+  overflow: visible !important;
+}
+#sceneElements .scene-statblock header {
+  position: static;
+}

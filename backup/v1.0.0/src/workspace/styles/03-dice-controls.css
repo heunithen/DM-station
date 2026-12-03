@@ -1,0 +1,163 @@
+.dice-tool{color:var(--ink)}.dice-label,.dice-builder label{display:block;color:var(--muted);font-size:10px}.dice-builder{display:grid;grid-template-columns:1fr 1fr;gap:7px}.dice-builder .module-input{margin:5px 0 8px;padding:8px 6px}.dice-modes{display:flex;gap:12px;flex-wrap:wrap;padding:8px 0;color:#c5c1d2;font-size:10px}.dice-modes label,.dice-animation-toggle{display:flex;align-items:center;gap:5px}.dice-animation-toggle{font-size:10px;color:var(--muted);padding:6px 0 12px}.dice-roll{width:100%;padding:11px!important;font-size:12px!important;display:flex;align-items:center;justify-content:center;gap:9px}.dice-roll-icon{width:23px;height:23px;object-fit:contain;flex:0 0 23px;display:block}.dice-log-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 7px}.dice-log-head b{font-size:11px}.dice-log{display:flex;flex-direction:column;gap:6px}.dice-log-entry{padding:8px 9px;border:1px solid #3b3b4c;border-radius:6px;background:#20212c}.dice-log-entry strong{display:block;font-size:11px;color:#eee9fa}.dice-log-entry small{display:block;color:#9d9bad;font-size:9px;margin-top:4px}.dice-empty{color:var(--muted);font-size:10px;padding:10px 0}
+.dice-overlay{position:fixed;top:50%;left:0;right:0;z-index:120;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:clamp(8px,2vh,22px) 0;color:#f3efff;opacity:1;transform:translateY(-50%);transition:opacity .35s ease,transform .35s ease}.dice-overlay.hidden{display:none}.dice-overlay-inner{width:100%;min-height:132px;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,38px);padding:10px clamp(12px,4vw,48px);background:linear-gradient(100deg,#171520f5 0%,#302541f5 48%,#171520f5 100%);border-top:1px solid #9272c7;border-bottom:1px solid #9272c7;box-shadow:0 12px 38px #05040c99;backdrop-filter:blur(12px)}.dice-banner-dice{display:flex;align-items:center;justify-content:center;min-width:0;max-width:58%;overflow:hidden}.dice-stage{width:100%;height:112px;min-height:112px;display:block;padding:2px;overflow:visible}.dice-3d-canvas{display:block;width:100%;height:100%;filter:drop-shadow(0 8px 8px #07070d99)}.dice-canvas-wrap{width:clamp(64px,9vw,112px);height:clamp(64px,9vw,112px);flex:none;display:grid;place-items:center;filter:drop-shadow(0 8px 8px #07070d99);animation:diceArrive .65s cubic-bezier(.2,.75,.25,1) both}.dice-canvas-wrap canvas{width:100%;height:100%;overflow:visible}.dice-canvas-wrap.discarded{opacity:.35;transform:scale(.82)}.dice-banner-info{min-width:145px;max-width:42%;text-align:center}.dice-total{font:600 clamp(28px,4.4vw,52px) Georgia,serif;color:#fff;margin:2px 0;line-height:1.05;overflow-wrap:anywhere}.dice-total-pop{animation:diceTotalPop 1.05s cubic-bezier(.16,1,.3,1)}@keyframes diceTotalPop{0%{transform:scale(1);text-shadow:0 0 0 #d9ad5000}28%{transform:scale(1.58);text-shadow:0 0 34px #f3cc68,0 0 70px #d9ad50aa}58%{transform:scale(.92);text-shadow:0 0 18px #d9ad50aa}78%{transform:scale(1.16);text-shadow:0 0 28px #f3cc68}100%{transform:scale(1);text-shadow:0 0 0 #d9ad5000}}.dice-verdict-pending{color:#f6d98e!important;animation:diceCdPulse .9s cubic-bezier(.16,1,.3,1) infinite alternate;text-shadow:0 0 18px #d9ad50aa;transform-origin:center}.dice-verdict-reveal{animation:diceVerdictReveal .85s cubic-bezier(.16,1,.3,1);text-shadow:0 0 24px currentColor}@keyframes diceCdPulse{from{transform:scale(1);letter-spacing:2px;text-shadow:0 0 8px #d9ad5077}to{transform:scale(1.32);letter-spacing:4px;text-shadow:0 0 30px #f3cc68}}@keyframes diceVerdictReveal{0%{opacity:0;transform:scale(.35) translateY(12px);filter:blur(5px)}58%{opacity:1;transform:scale(1.28) translateY(-2px);filter:blur(0);text-shadow:0 0 34px currentColor}78%{transform:scale(.94)}100%{transform:scale(1);filter:blur(0)}}.dice-verdict{min-height:20px;font:700 clamp(13px,1.8vw,19px) Georgia,serif;letter-spacing:2px;margin:4px 0}.dice-verdict.success{color:#9ce0b1}.dice-verdict.failure{color:#f0a0a0}.dice-breakdown{color:#c2bbd4;font-size:10px}.dice-overlay-subtitle{color:#b5afc6;font-size:10px;margin:0 0 4px;letter-spacing:.4px}.dice-crit{color:#e8c88f!important}.dice-fail{color:#e5a0a0!important}@keyframes diceArrive{0%{transform:translateY(-24px) rotate(-25deg) scale(.65);opacity:0}70%{transform:translateY(4px) rotate(8deg) scale(1.08);opacity:1}100%{transform:translateY(0) rotate(0) scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.dice-canvas-wrap{animation:none!important}.dice-overlay{transition:none!important}}@media(max-width:560px){.dice-overlay-inner{min-height:108px;gap:7px;padding:7px 8px}.dice-banner-dice{max-width:58%}.dice-stage{height:88px;min-height:88px}.dice-canvas-wrap{width:clamp(42px,12vw,66px);height:clamp(42px,12vw,66px)}.dice-banner-info{min-width:110px;max-width:42%}.dice-total{font-size:clamp(23px,7vw,34px)}.dice-verdict{font-size:12px;letter-spacing:1px}.dice-overlay-subtitle{font-size:9px}}
+/* Resultado de dados compacto: no bloquea toda la escena. */
+.dice-overlay{left:50%;right:auto;width:min(560px,calc(100vw - 28px));padding:0;transform:translate(-50%,-50%)}
+.dice-overlay-inner{width:100%;min-height:136px;gap:18px;padding:12px 20px;border:1px solid #9272c7;border-radius:14px;box-shadow:0 14px 42px #05040ccc}
+.dice-banner-dice{flex:0 1 46%;max-width:46%;overflow:visible}
+.dice-stage{min-height:112px;gap:4px;flex-wrap:wrap}
+.dice-canvas-wrap{width:clamp(76px,8vw,108px);height:clamp(76px,8vw,108px)}
+.dice-banner-info{flex:1;min-width:140px;max-width:54%}
+@media(max-width:560px){
+ .dice-overlay{width:calc(100vw - 20px)}
+ .dice-overlay-inner{min-height:104px;gap:6px;padding:8px}
+ .dice-banner-dice{max-width:44%;flex-basis:44%}
+ .dice-stage{height:82px;min-height:82px}
+ .dice-canvas-wrap{width:clamp(54px,14vw,72px);height:clamp(54px,14vw,72px)}
+ .dice-banner-info{min-width:112px;max-width:56%}
+}
+/* Tarjeta vertical para el resultado de la tirada. */
+.dice-overlay{
+ left:50%;right:auto;width:min(400px,calc(100vw - 28px));
+ padding:0;transform:translate(-50%,-50%);
+}
+.dice-overlay-inner{
+ width:100%;min-height:0;flex-direction:column;gap:8px;
+ padding:18px 20px 20px;border:1px solid #9272c7;border-radius:16px;
+ background:linear-gradient(160deg,#302541f7 0%,#171520fa 100%);
+ box-shadow:0 16px 48px #05040ccc;
+}
+.dice-banner-dice{
+ width:100%;max-width:100%;flex:none;overflow:visible;
+}
+.dice-stage{
+ width:100%;height:260px;min-height:260px;padding:0;
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;
+}
+.dice-3d-canvas{width:100%;height:100%}
+.dice-canvas-wrap{
+ width:clamp(55px,14vw,95px);height:clamp(55px,14vw,95px);
+}
+.dice-banner-info{
+ width:100%;max-width:100%;min-width:0;flex:none;text-align:center;
+ padding-top:8px;border-top:1px solid #ffffff20;
+}
+.dice-total{font-size:clamp(36px,7vw,54px)}
+.dice-breakdown{overflow-wrap:anywhere}
+@media(max-width:560px){
+ .dice-overlay{width:min(360px,calc(100vw - 24px))}
+ .dice-overlay-inner{gap:6px;padding:14px 14px 16px}
+ .dice-stage{height:220px;min-height:220px}
+ .dice-canvas-wrap{width:clamp(56px,19vw,80px);height:clamp(56px,19vw,80px)}
+ .dice-banner-info{min-width:0;max-width:100%}
+}
+/* Centrar la tarjeta en el espacio real entre el rail y el panel derecho. */
+.dice-overlay{left:calc((100vw + 58px - 340px)/2)}
+@media(max-width:850px){
+ .dice-overlay{left:calc((100vw + 58px - 280px)/2)}
+}
+@media(max-width:650px){
+ .dice-overlay{left:calc((100vw + 46px - 230px)/2)}
+}
+
+/* Lanzador rápido permanente: d20 dorado, modo y bonificador. */
+.stage-tools{left:50%;right:auto;transform:translateX(-50%);width:auto;max-width:calc(100% - 24px);background:#20212eeF;border:1px solid #514467;border-radius:13px;padding:8px 12px;box-shadow:0 7px 24px #08081099}
+.quick-dice-dock{overflow:visible;max-width:none;gap:12px}
+.quick-die{min-width:54px;gap:2px}
+.stage-tools .quick-die-roll{width:54px;height:54px;padding:5px;border:1px solid #c99b3b;border-radius:50%;background:radial-gradient(circle at 35% 25%,#51432b,#17151c 76%);box-shadow:0 0 0 2px #c99b3b22,0 4px 14px #0009}
+.stage-tools .die-icon{width:42px;height:42px;background:transparent;border:0;clip-path:none;color:transparent;text-shadow:none}
+.quick-die-caption{font-size:8px!important;letter-spacing:1.1px;color:#d9ad50;font-weight:800}
+.quick-roll-controls{display:grid;gap:7px;min-width:210px}
+.quick-roll-modes{display:grid;grid-template-columns:1fr;gap:7px}.quick-roll-modes button{width:100%;min-width:0}
+.quick-roll-modes button,.quick-roll-bonus button{border:1px solid #514467;border-radius:6px;background:#292536;color:#c8c3d6;cursor:pointer}
+.quick-roll-modes button{flex:1;padding:6px 8px;font-size:10px;font-weight:700;white-space:nowrap}
+.quick-roll-modes button.active{background:#49385f;border-color:#b18be8;color:#fff}
+.quick-roll-bonus{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:#aaa6bd;font-size:10px}
+.quick-roll-bonus span{margin-right:auto}
+.quick-roll-bonus button{width:27px;height:25px;padding:0;font-size:16px;line-height:1}
+.quick-roll-bonus output{min-width:28px;text-align:center;color:#e8c16d;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.stage-tools{left:50%;right:auto;bottom:8px;transform:translateX(-50%);padding:6px 8px;gap:8px}.quick-dice-dock{gap:8px}.quick-die{min-width:46px}.stage-tools .quick-die-roll{width:46px;height:46px}.stage-tools .die-icon{width:36px;height:36px}.quick-roll-controls{min-width:0}.quick-roll-modes button{padding:6px 5px;font-size:9px}.quick-roll-bonus{gap:5px}.quick-roll-bonus button{width:25px;height:24px}}
+
+/* El botón del lanzador flotante utiliza el mismo icono y composición que «Lanzar dados». */
+.stage-tools .quick-die{min-width:0}
+.stage-tools .quick-die-roll{
+ width:auto;height:auto;min-height:34px;padding:5px 9px;
+ display:flex;align-items:center;justify-content:center;gap:7px;
+ border:1px solid #c99b3b;border-radius:7px;
+ background:linear-gradient(180deg,#493b27,#29221b);
+ color:#f3e5c5;font-size:11px;font-weight:700;white-space:nowrap;
+ box-shadow:0 3px 10px #08081066;
+}
+.stage-tools .quick-die-roll-icon{width:23px;height:23px;object-fit:contain;flex:0 0 23px;display:block}
+.stage-tools .quick-die-roll:hover{background:linear-gradient(180deg,#5a482e,#35291d);filter:brightness(1.08)}
+@media(max-width:650px){
+ .stage-tools .quick-die-roll{min-height:30px;padding:3px 6px;gap:5px;font-size:10px}
+ .stage-tools .quick-die-roll-icon{width:23px;height:23px;flex-basis:23px}
+}
+
+/* El icono d20 ocupa el botón completo, sin que el texto desborde el control compacto. */
+.stage-tools .quick-die-roll{width:42px;height:42px;min-height:42px;padding:4px;border-radius:50%;font-size:0;gap:0;overflow:hidden}
+.stage-tools .quick-die-roll-icon{width:32px;height:32px;flex:0 0 32px;object-fit:contain}
+@media(max-width:650px){.stage-tools .quick-die-roll{width:38px;height:38px;min-height:38px;padding:3px}.stage-tools .quick-die-roll-icon{width:30px;height:30px;flex-basis:30px}}
+
+/* Barra compacta: conserva todos los controles sin ocupar tanto escenario. */
+.stage-tools .quick-dice-dock{gap:7px}
+.stage-tools .quick-die-roll{width:34px;height:34px;padding:3px}
+.stage-tools .die-icon{width:27px;height:27px;font-size:10px}
+.stage-tools .quick-roll-controls{display:flex;flex-direction:column;gap:3px;min-width:0;width:126px}
+.stage-tools .quick-roll-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.stage-tools .quick-roll-modes button{width:auto;min-width:0;padding:4px 2px;font-size:8px;line-height:1.1;border-radius:4px}
+.stage-tools .quick-roll-bonus{gap:4px;font-size:8px;line-height:1}
+.stage-tools .quick-roll-bonus button{width:19px;height:18px;font-size:12px;border-radius:4px}
+.stage-tools .quick-roll-bonus output{min-width:20px;font-size:10px}
+.stage-tools .quick-die-caption{font-size:6px!important;letter-spacing:.7px}
+@media(max-width:650px){
+ .stage-tools{gap:5px;padding:3px 5px}
+ .stage-tools .quick-dice-dock{gap:5px}
+ .stage-tools .quick-die{min-width:0}
+ .stage-tools .quick-die-roll{width:30px;height:30px;padding:2px}
+ .stage-tools .die-icon{width:24px;height:24px;font-size:9px}
+ .stage-tools .quick-roll-controls{width:116px;gap:2px}
+ .stage-tools .quick-roll-modes{gap:2px}
+ .stage-tools .quick-roll-modes button{padding:3px 1px;font-size:7px}
+ .stage-tools .quick-roll-bonus{gap:3px;font-size:7px}
+ .stage-tools .quick-roll-bonus button{width:17px;height:17px;font-size:11px}
+ .stage-tools .quick-roll-bonus output{min-width:18px;font-size:9px}
+}
+
+/* Franja horizontal baja, con todos los controles en una sola línea. */
+.stage-tools{
+ width:min(390px,calc(100% - 24px));
+ max-width:390px;
+ padding:4px 9px;
+ border-radius:999px;
+}
+.stage-tools .quick-dice-dock{display:flex;align-items:center;gap:7px}
+.stage-tools .quick-die{display:flex;flex-direction:row;align-items:center;gap:3px;min-width:0}
+.stage-tools .quick-die-roll{width:30px;height:30px;padding:2px}
+.stage-tools .die-icon{width:24px;height:24px;font-size:9px}
+.stage-tools .quick-die-caption{font-size:6px!important;letter-spacing:.4px}
+.stage-tools .quick-roll-controls{
+ display:flex;flex-direction:row;align-items:center;gap:7px;
+ width:auto;min-width:0;
+}
+.stage-tools .quick-roll-modes{display:flex;align-items:center;gap:3px}
+.stage-tools .quick-roll-modes button{
+ width:auto;min-width:0;padding:5px 6px;font-size:8px;line-height:1;
+}
+.stage-tools .quick-roll-bonus{display:flex;align-items:center;gap:3px;font-size:8px;white-space:nowrap}
+.stage-tools .quick-roll-bonus span{display:none}
+.stage-tools .quick-roll-bonus button{width:19px;height:19px;font-size:12px}
+.stage-tools .quick-roll-bonus output{min-width:19px;font-size:9px}
+@media(max-width:650px){
+ .stage-tools{width:calc(100% - 20px);max-width:360px;padding:3px 6px}
+ .stage-tools .quick-dice-dock{gap:5px}
+ .stage-tools .quick-die{gap:2px}
+ .stage-tools .quick-die-roll{width:27px;height:27px}
+ .stage-tools .die-icon{width:21px;height:21px;font-size:8px}
+ .stage-tools .quick-roll-controls{gap:4px}
+ .stage-tools .quick-roll-modes{gap:2px}
+ .stage-tools .quick-roll-modes button{padding:4px 4px;font-size:7px}
+ .stage-tools .quick-roll-bonus{gap:2px}
+ .stage-tools .quick-roll-bonus button{width:17px;height:17px;font-size:10px}
+ .stage-tools .quick-roll-bonus output{min-width:17px;font-size:8px}
+}

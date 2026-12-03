@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171821">
+  <title>Personajes HTML · DM Station</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/character-colors.css">
+</head>
+<body>
+  <div class="app-shell">
+    <main class="main">
+      <section class="intro">
+        <p class="eyebrow">CREADOR DE PERSONAJES <span>D&amp;D 2024</span></p>
+        <h1>Personajes <em>DM Station</em></h1>
+        <p class="lead">Creador de personajes y hoja editable de D&amp;D 2024. Los personajes se guardan localmente en este navegador.</p>
+        <div class="status-line"><span class="status-dot"></span><span>Creador HTML activo</span><span class="status-note">Los datos se conservan en la biblioteca local.</span></div>
+      </section>
+
+      <nav class="tabs" aria-label="Secciones del creador">
+        <button class="tab active" data-view="library" type="button">Biblioteca</button>
+        <button class="tab" data-view="builder" type="button">Crear personaje</button>
+      </nav>
+
+      <section id="library" class="view active">
+        <div class="section-head"><div><p class="eyebrow">TUS AVENTUREROS</p><h2>Biblioteca de personajes</h2></div><button class="primary" data-go="builder" type="button">＋ Nuevo personaje</button></div>
+        <div id="character-list" class="character-grid"></div>
+        <p class="footnote">Los personajes se almacenan localmente en este navegador.</p>
+      </section>
+
+      <section id="sheet" class="view"><div id="character-sheet-content" class="character-sheet"></div></section>
+<section id="builder" class="view">
+        <div class="section-head"><div><p class="eyebrow">CREACIÓN · REGLAS 2024</p><h2>Constructor de personaje</h2></div><span class="phase-tag">CREACIÓN · NIVEL 1</span></div>
+        <form id="character-form" class="panel builder-panel">
+          <div id="builder-content"></div>
+          <div class="form-actions"><button class="secondary" data-go="library" type="button">Cancelar</button><button class="primary" type="submit">Crear personaje</button></div>
+          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <aside class="notice"><strong>Hoja de personaje:</strong> rasgos, conjuros y objetos pueden desplegarse para consultar sus descripciones y ampliarse desde los catálogos de D&amp;D 2024.</aside>
+    </main>
+    <footer><span>DM STATION · CREADOR DE PERSONAJES</span><span>Creador HTML</span></footer>
+  </div>
+  <script src="../src/workspace/character-color-system.js" defer></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

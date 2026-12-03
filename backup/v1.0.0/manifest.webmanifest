@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "DM Station",
+  "short_name": "DM Station",
+  "description": "Espacio de trabajo local para dirigir partidas de Dungeons & Dragons.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171821",
+  "theme_color": "#e9e7df",
+  "icons": [
+    {
+      "src": "./assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

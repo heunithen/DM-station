@@ -1,0 +1,282 @@
+.campaign-card-wrap{position:relative;display:flex;flex-direction:column}.campaign-card-open{display:flex;flex:1;flex-direction:column;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}.campaign-card-wrap:hover{border-color:#9475c4}.campaign-card-wrap .campaign-card-open:hover{background:transparent;transform:none}.campaign-delete{align-self:flex-end;margin:0 11px 10px;padding:5px 9px;border:1px solid #70434b;border-radius:4px;background:#30232b;color:#e6aab0;font-size:10px;cursor:pointer}.campaign-delete:hover{background:#512b35;color:#fff}
+
+ /* Distribuye el espacio vertical libre entre las tarjetas de cada columna. */
+#dmReferenceScreen .dm-column > .dm-card{
+  flex:1 1 auto;
+}
+
+.stage-tools .quick-die-roll{width:42px;height:42px;min-height:42px;padding:4px;border-radius:50%;font-size:0;gap:0;overflow:hidden}
+.stage-tools .quick-die-roll-icon{width:32px;height:32px;flex:0 0 32px;object-fit:contain}
+@media(max-width:650px){.stage-tools .quick-die-roll{width:38px;height:38px;min-height:38px;padding:3px}.stage-tools .quick-die-roll-icon{width:30px;height:30px;flex-basis:30px}}
+
+/* Usar el icono de assets directamente en el botón flotante; no sustituirlo por un dado 3D. */
+#quickDiceDock .quick-die-roll{display:flex!important;align-items:center!important;justify-content:center!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:3px!important;gap:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;overflow:hidden!important}
+#quickDiceDock .quick-die-roll>.quick-die-roll-icon{display:block!important;visibility:visible!important;opacity:1!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:none!important;max-height:none!important;flex:0 0 32px!important;object-fit:contain!important}
+@media(max-width:650px){#quickDiceDock .quick-die-roll{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}#quickDiceDock .quick-die-roll>.quick-die-roll-icon{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;flex-basis:30px!important}}
+
+
+/* Herramientas de edición integradas en la barra principal, separadas de los módulos. */
+.rail-edit-tools{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.rail-edit-tools .workspace-tool{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:9px;background:transparent;color:#73766d;font-size:20px;cursor:pointer}
+.rail-edit-tools .workspace-tool span{font-size:21px;line-height:1}
+.rail-edit-tools .workspace-tool:hover{background:#373044;color:#eee8ff}
+.rail-edit-tools .workspace-tool.active{background:#493765!important;color:#f3eaff!important;box-shadow:inset 0 0 0 1px #72549a!important;filter:brightness(1.08)}
+.rail-tool-separator{width:30px;height:1px;flex:none;margin:3px 0 5px;background:var(--line)}
+
+.rail-edit-tools .workspace-tool-icon{display:block;width:26px;height:26px;object-fit:contain;pointer-events:none}
+
+.workspace-selection-marquee{position:fixed;z-index:2147483000;pointer-events:none;border:1px solid #b99aff;background:#8d65c633;box-shadow:inset 0 0 0 1px #e2d3ff55;border-radius:2px}
+
+
+/* Tokens: PG arriba, burbujas circulares laterales y nombre independiente debajo. */
+#sceneElements .token{
+ width:54px;height:54px;position:absolute;overflow:visible;isolation:isolate;
+}
+#sceneElements .token .token-mark{position:relative;z-index:1;pointer-events:none;font-size:17px;line-height:1}
+#sceneElements .token .token-bubble{
+ position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;gap:2px;
+ min-height:16px;padding:1px 3px;border:1px solid #d8c9a5;border-radius:12px;
+ background:#24212df2;color:#fff;box-shadow:0 2px 7px #000a;
+ font:700 8px/1.1 system-ui,sans-serif;white-space:nowrap;pointer-events:auto;
+}
+#sceneElements .token .token-bubble label{font-size:8px;color:#e5d5ae;font-weight:800}
+#sceneElements .token .token-bubble span{position:static;top:auto;left:auto;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:9px;line-height:1}
+#sceneElements .token .token-bubble input{
+ box-sizing:border-box;width:19px;min-width:0;height:14px;min-height:14px!important;max-height:14px;padding:0 1px;border:0;border-radius:3px;
+ background:#11121b;color:#fff;text-align:center;font:700 9px/1 system-ui,sans-serif;
+ appearance:textfield;-moz-appearance:textfield;outline:none;
+}
+#sceneElements .token .token-bubble input::-webkit-inner-spin-button,
+#sceneElements .token .token-bubble input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#sceneElements .token .token-hp-bubble{top:-20px;left:50%;transform:translateX(-50%)}
+#sceneElements .token .token-temp-bubble,
+#sceneElements .token .token-ac-bubble{
+ top:10px;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;
+}
+#sceneElements .token .token-temp-bubble{left:-30px;background:#203e59}
+#sceneElements .token .token-ac-bubble{right:-30px;background:#40345b}
+#sceneElements .token .token-name-input{
+ position:absolute;z-index:4;top:82px;left:50%;transform:translateX(-50%);
+ box-sizing:border-box;width:112px;height:22px;padding:2px 5px;border:1px solid #74618f;
+ border-radius:5px;background:#191722ed;color:#fff;text-align:center;
+ font:600 10px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:auto;
+}
+#sceneElements .token.token-used{filter:grayscale(1);opacity:.72}
+#sceneElements .object-locked{cursor:not-allowed!important}
+#sceneElements .scene-lock-badge{
+ position:absolute;z-index:30;top:-13px;right:-13px;padding:2px 4px;
+ border:1px solid #9a83c2;border-radius:4px;background:#211a30;color:#eee5ff;
+ font:800 8px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;
+}
+
+
+/* Etiquetas de PG, Temp. y CA fuera de los indicadores y con jerarquía tipográfica uniforme. */
+#sceneElements .token .token-bubble label{display:none}
+#sceneElements .token .token-stat-label{
+ position:absolute;z-index:6;color:#e5d5ae;font:800 8px/1 system-ui,sans-serif;
+ letter-spacing:.02em;white-space:nowrap;text-align:center;pointer-events:none;
+}
+#sceneElements .token .token-label-hp{top:-30px;left:50%;transform:translateX(-50%)}
+#sceneElements .token .token-label-temp{top:47px;left:-30px;width:34px}
+#sceneElements .token .token-label-ac{top:47px;right:-30px;width:34px}
+#sceneElements .token .token-bubble input{font-size:9px}
+#sceneElements .scene-lock-badge{
+ width:15px;height:15px;display:grid;place-items:center;padding:1px;
+ border-radius:50%;background:#211a30;border:1px solid #a58bcf;
+}
+#sceneElements .scene-lock-badge svg{display:block;width:10px;height:10px;fill:none;stroke:#eee5ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sceneElements .scene-lock-feedback{background:#31503c;border-color:#8dc59c}
+#sceneElements .scene-lock-feedback svg{stroke:#d8ffe1}
+.rail-edit-tools .workspace-lock-tool svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* Indicadores de token: PG rojo, CA celeste y Temp. verde. */
+#sceneElements .token .token-hp-bubble,
+#sceneElements .token .token-temp-bubble,
+#sceneElements .token .token-ac-bubble{
+ border:1px solid #fff;
+ box-sizing:border-box;
+}
+#sceneElements .token .token-hp-bubble{background:#c62836}
+#sceneElements .token .token-temp-bubble{background:#259b61}
+#sceneElements .token .token-ac-bubble{background:#42bfe8}
+#sceneElements .token .token-bubble input{
+ background:transparent;
+ border:0;
+}
+#sceneElements .token .token-hp-bubble input{color:#fff}
+#sceneElements .token .token-temp-bubble input{color:#fff}
+#sceneElements .token .token-ac-bubble input{color:#fff}
+#sceneElements .token .token-label-hp{color:#e33443}
+#sceneElements .token .token-label-temp{color:#36c77d}
+#sceneElements .token .token-label-ac{color:#58d2f5}
+
+/* Ajuste efectivo de la etiqueta PG: separarla visualmente del indicador. */
+#sceneElements .token .token-label-hp{
+  position:absolute!important;
+  z-index:10!important;
+  top:-41px!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:translateX(-50%)!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  pointer-events:none!important;
+}
+/* Mantener los valores laterales blancos y legibles en todos los navegadores. */
+#sceneElements .token .token-temp-bubble input,
+#sceneElements .token .token-ac-bubble input{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+  visibility:visible!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  text-shadow:0 1px 2px #0008!important;
+}
+
+
+/* Panel derecho con pestañas Elementos / Propiedades. */
+.right-tabs{display:flex;align-items:center;gap:5px;padding:7px 9px!important}
+.right-tabs .right-tab{flex:0 1 auto;padding:7px 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:#aaa5b8;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer}
+.right-tabs .right-tab:hover{background:#302a3b;color:#f2ecff}
+.right-tabs .right-tab.active{background:#493765;border-color:#72549a;color:#fff}
+.right-tabs #sceneCount{margin-left:auto}
+.right-pane{min-height:0;overflow:auto}
+.properties-pane{padding:12px 11px 16px}
+.properties-empty{padding:22px 12px;text-align:center;color:#aaa5b8;font-size:12px;line-height:1.6;border:1px dashed #51465f;border-radius:8px;background:#211e29}
+.properties-heading{display:flex;align-items:center;gap:9px;margin:0 0 13px;padding:0 0 11px;border-bottom:1px solid #484052}
+.properties-type-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #70588f;border-radius:8px;background:#30263f;color:#e5d8ff;font-size:18px}
+.properties-heading strong{display:block;color:#f3effa;font-size:13px}
+.properties-heading small{display:block;margin-top:3px;color:#aaa3b6;font-size:10px}
+.properties-section{margin:0 0 13px;padding:0 0 11px;border-bottom:1px solid #393341}
+.properties-section h4{margin:0 0 9px;color:#c9b5e8;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.properties-field{display:flex;flex-direction:column;gap:5px;margin:0 0 9px;color:#c7c1d0;font-size:11px}
+.properties-field input,.properties-field textarea,.properties-field select{box-sizing:border-box;width:100%;min-width:0;padding:7px 8px;border:1px solid #4a4355;border-radius:5px;background:#191720;color:#f4f0fa;font:12px system-ui,sans-serif;outline:none}
+.properties-field input:focus,.properties-field textarea:focus,.properties-field select:focus{border-color:#9876c5;box-shadow:0 0 0 2px #9876c522}
+.properties-field textarea{min-height:82px;resize:vertical;line-height:1.45}
+.properties-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 9px}
+.properties-check{display:flex;align-items:center;gap:8px;margin:8px 0;color:#d5cfdf;font-size:11px}
+.properties-check input{accent-color:#9672c5}
+.properties-hint{margin:5px 0;color:#91899e;font-size:10px;line-height:1.45}
+.properties-actions{display:flex;gap:7px;margin-top:12px}
+.properties-actions button{flex:1;padding:8px 6px;border:1px solid #65517f;border-radius:5px;background:#30263d;color:#eee5fb;font-size:11px;cursor:pointer}
+.properties-actions button.danger{border-color:#74434d;background:#38242b;color:#f1b9c0}
+.right .layers{flex:1}
+.right .properties-pane{flex:1}
+
+
+/* Colores editables de las notas adhesivas desde Propiedades. */
+#sceneElements .canvas-note[data-note-color="yellow"]{background:#f2e4a8;color:#342d1e}
+#sceneElements .canvas-note[data-note-color="blue"]{background:#b9d7ed;color:#1e2b39}
+#sceneElements .canvas-note[data-note-color="green"]{background:#c2dfbd;color:#263725}
+#sceneElements .canvas-note[data-note-color="pink"]{background:#ecc5d5;color:#3a2630}
+#sceneElements .canvas-note[data-note-color="purple"]{background:#d4c2e8;color:#30253b}
+
+/* Mejor contraste y lectura de las explicaciones de las herramientas. */
+#moduleBody>p,#moduleBody .bestiary-tool>p,#moduleBody .rules-tool>p,#moduleBody .initiative-tool>p,#moduleBody .dice-tool>p,#moduleBody .notes-tool>p,#moduleBody .music-tool>p,#moduleBody .spell-filters>p{
+ color:#c9c4d5!important;font-size:12px!important;line-height:1.65!important;
+}
+#moduleBody .module-row small,#moduleBody .tool-count,#moduleBody .bestiary-filters label,#moduleBody .spell-filter-grid label{color:#b8b1c8}
+#moduleBody .character-choice-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:100%}
+#moduleBody .character-choice-actions .module-btn{padding:7px 9px;font-size:10px;white-space:nowrap}
+#moduleBody .character-choice-actions .character-statblock-action{border-color:#8063ad;background:#332842;color:#eadcff}
+#moduleBody .bestiary-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+#moduleBody .bestiary-actions .module-btn{font-size:10px;white-space:nowrap}
+#moduleBody .bestiary-actions .bestiary-statblock{border-color:#8063ad;background:#332842;color:#eadcff}
+#moduleBody .spell-card-footer [data-spell-card]{flex:none;padding:10px 14px;border:1px solid #d5b66e;border-radius:6px;background:linear-gradient(135deg,#80613a,#59422f);color:#fff4d8;box-shadow:0 2px 8px #08081066;font-size:11px;font-weight:800;letter-spacing:.15px}
+#moduleBody .spell-card-footer [data-spell-card]:hover{background:linear-gradient(135deg,#a17a45,#705239);border-color:#f0d18a;transform:translateY(-1px)}
+@media(max-width:520px){#moduleBody .character-choice{align-items:flex-start;flex-direction:column}#moduleBody .character-choice-actions{justify-content:flex-start}}
+
+
+
+/* Contraste tipográfico global del área de trabajo: títulos, etiquetas y metadatos. */
+#moduleTitle{
+  color:#f4efff!important;
+  font-size:19px!important;
+  font-weight:800!important;
+  line-height:1.25!important;
+  letter-spacing:.01em!important;
+  text-shadow:0 1px 2px #0006;
+}
+#moduleBody h1,#moduleBody h2,#moduleBody h3{
+  color:#f0eaff!important;
+  font-weight:750!important;
+}
+#moduleBody h4,#moduleBody h5{
+  color:#e1d5f2!important;
+  font-weight:750!important;
+}
+#moduleBody label,
+#moduleBody .module-row,
+#moduleBody .module-row>span,
+#moduleBody .module-description,
+#moduleBody .tool-description,
+#moduleBody .tool-hint,
+#moduleBody .tool-empty,
+#moduleBody .rules-empty,
+#moduleBody .spell-summary-meta,
+#moduleBody .rule-page,
+#moduleBody .rule-source,
+#moduleBody .module-count,
+#moduleBody .tool-count{
+  color:#c9c3d5!important;
+}
+#moduleBody small,
+#moduleBody .module-row small,
+#moduleBody .module-subtitle,
+#moduleBody .module-meta,
+#moduleBody .muted,
+#moduleBody .hint,
+#moduleBody .empty-description{
+  color:#b9b1c9!important;
+  opacity:1!important;
+}
+#moduleBody .module-btn,
+#moduleBody button{
+  opacity:1;
+}
+#moduleBody input::placeholder,
+#moduleBody textarea::placeholder{
+  color:#aaa2b8!important;
+  opacity:1!important;
+}
+#moduleBody .character-tool h2,
+#moduleBody .characters-tool h2,
+#moduleBody .character-library h2,
+#moduleBody .character-choice strong,
+#moduleBody .character-choice-name{
+  color:#f4efff!important;
+  font-weight:800!important;
+}
+#moduleBody .character-choice small,
+#moduleBody .character-choice p{
+  color:#c5bdd2!important;
+  opacity:1!important;
+}
+
+/* Árbol de escenas: controles de visibilidad con iconos SVG de ojo. */
+.tree-eye,.tree-object-eye{display:grid;place-items:center;flex:none;padding:3px;border:0;background:transparent;color:#b9a9d2;cursor:pointer}
+.tree-eye svg,.tree-object-eye svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tree-eye:hover,.tree-object-eye:hover{color:#fff}
+.tree-scene-row{display:flex;align-items:center;gap:3px}
+.tree-scene-toggle{flex:none}
+.tree-scene-branch{min-width:0}
+.tree-object-row{display:flex;align-items:center;gap:2px;padding-left:16px}
+.tree-object-row .tree-object{flex:1;min-width:0;text-align:left}
+.workspace-empty-scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#c9c1d8;text-align:center;pointer-events:none}
+.workspace-empty-scene b{font:600 20px Georgia,serif;color:#eee8f8}
+.workspace-empty-scene span{font:12px system-ui,sans-serif;color:#aaa2b8}
+
+/* Direct delete controls in the right-hand scene tree */
+.tree-delete{flex:0 0 24px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #72505a;border-radius:5px;background:#30232b;color:#f0a4a9;font-size:18px;line-height:1;cursor:pointer;opacity:.82}
+.tree-delete:hover,.tree-delete:focus-visible{background:#6d303b;color:#fff;opacity:1;outline:1px solid #e6a1a7}
+.tree-object-row{display:flex;align-items:center;gap:4px}
+.tree-object-row .tree-object{flex:1;min-width:0;text-align:left}
+.folder-row,.tree-scene-row{display:flex;align-items:center;gap:3px}
+.tree-scene-row .tree-scene{flex:1;min-width:0;text-align:left}
