@@ -625,3 +625,30 @@ REVISIÓN DE TABLERO VACÍO Y BITÁCORA — 2026-12-03
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 71%.
 Se amplió la revisión del ciclo de vida de escenas, menú contextual, edición de mapas, historial de campaña y Bitácora. Se añadieron un fallo del menú contextual en campañas sin escenas y una confirmación de guardado automático potencialmente falsa en Bitácora. La auditoría sigue incompleta: faltan revisión exhaustiva de importaciones y archivos, módulos restantes, catálogos y reglas, CSS/responsive, accesibilidad, assets/dependencias, workflows y pruebas reales de navegador/offline.
+
+
+HALLAZGOS ADICIONALES — ESTADO SIN ESCENAS E INVENTARIO DE RECURSOS (2026-12-03)
+
+A-045 | MEDIA | Varias herramientas no toleran una campaña que todavía no tiene escenas
+Archivos: src/workspace/workspace-tools.js, initInitiativeModule() (línea aproximada 250), initEncounterModule() (línea aproximada 290), manejadores de creación de cartas de conjuro y reglas (líneas aproximadas 34 y 90); src/workspace/workspace-core.js, addSceneItem().
+Evidencia: el núcleo permite campañas sin escenas y el renderizador muestra un estado vacío en ese caso (A-043). Sin embargo, initInitiativeModule() asigna directamente data=toolsCore.getScene() y luego accede a data.initiativeParticipants y data.layers. initEncounterModule() accede a toolsCore.getScene().encounters dentro de su inicialización asíncrona. Ambos flujos fallan si getScene() devuelve undefined. Además, los botones para crear una carta de conjuro y colocar una regla acceden directamente a toolsCore.getScene().viewport antes de llamar addSceneItem(). El núcleo expone addSceneItem(), que también necesita una escena activa.
+Impacto: en una campaña nueva o vacía, abrir Iniciativa o Encuentros puede producir una excepción y dejar la herramienta sin inicializar; consultar conjuros/reglas funciona, pero intentar colocar una carta en el tablero falla. El problema es más amplio que el menú contextual de A-043 y afecta operaciones distintas del estado vacío.
+Recomendación: definir una política uniforme para campañas sin escenas: deshabilitar las acciones dependientes del tablero con un mensaje «Crea una escena primero», o crear/seleccionar una escena explícitamente antes de inicializar esas herramientas. Añadir pruebas para abrir cada herramienta y activar sus acciones con cero escenas.
+Estado: ACCESOS NO PROTEGIDOS CONFIRMADOS POR INSPECCIÓN ESTÁTICA; falta prueba interactiva.
+
+A-046 | BAJA | El repositorio contiene cuatro imágenes de portada vacías y sin referencias encontradas
+Archivos: assets/portada.webp, portada.webp, backup/v1.0.0/assets/portada.webp y backup/v1.0.0/portada.webp.
+Evidencia: el inventario recursivo de la rama main devuelve tamaño 0 bytes para los cuatro archivos. La búsqueda de referencias literales a «portada.webp» en el código del repositorio no devuelve coincidencias.
+Impacto: estos archivos no pueden mostrarse como imágenes válidas si alguna ruta futura o externa intenta utilizarlos. También generan ruido en el inventario de recursos y pueden confundirse con assets disponibles. No se ha demostrado que formen parte de una ruta activa de la aplicación.
+Recomendación: confirmar si son restos de una portada anterior y, si no tienen uso previsto, retirarlos en una limpieza de recursos separada. No sustituirlos por una imagen inventada durante la auditoría.
+Estado: TAMAÑO CERO Y AUSENCIA DE REFERENCIAS LITERALES CONFIRMADOS; posible recurso legado sin uso.
+
+REVISIÓN DEL ESTADO VACÍO E INVENTARIO DE ARCHIVOS — 2026-12-03
+- Se contrastó el estado sin escenas con las inicializaciones de Iniciativa y Encuentros, además de las acciones para colocar cartas desde Conjuros y Reglas. Se registró A-045 porque estas rutas acceden a la escena activa sin comprobar que exista.
+- Se recorrió el árbol Git recursivo de main: 657 archivos versionados. Se identificaron cuatro archivos portada.webp de 0 bytes, dos en la raíz/árbol activo y dos en backup/v1.0.0; no se encontraron referencias literales a ese nombre mediante búsqueda de código.
+- El inventario también muestra copias de recursos grandes dentro de backup/v1.0.0. No se clasifican como duplicación defectuosa porque el respaldo puede ser intencional y no se ha confirmado qué política de conservación desea el proyecto.
+- No se modificó código de la aplicación ni se borraron recursos. No se ejecutaron pruebas dinámicas de navegador.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 72%.
+La pasada amplió la revisión del estado de campaña sin escenas a otras herramientas, y añadió un inventario recursivo del árbol Git para localizar recursos vacíos. Se incorporaron un fallo transversal de inicialización/colocación en campañas sin escenas y cuatro imágenes vacías sin referencias literales. Siguen pendientes la auditoría integral de validación de archivos y MIME, los módulos y catálogos aún no revisados, CSS/responsive y accesibilidad, inventario de assets huérfanos y dependencias, workflows y pruebas reales de navegador/offline.
