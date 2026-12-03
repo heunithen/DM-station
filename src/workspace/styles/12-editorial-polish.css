@@ -167,3 +167,100 @@
   }
   #moduleBody{font-size:12px}
 }
+
+/* Segunda pasada: aplicar el formato a la estructura real de los statblocks. */
+#sceneElements .scene-statblock{
+  width:360px;
+  max-width:min(360px,88vw);
+  max-height:none;
+  overflow:visible;
+}
+#sceneElements .scene-statblock header b{font-size:18px;line-height:1.18}
+#sceneElements .scene-statblock header small{font-size:11px;line-height:1.4}
+#sceneElements .scene-statblock .monster-statblock{
+  gap:6px;
+  padding:12px 14px;
+  font:12.5px/1.58 Georgia,serif;
+}
+#sceneElements .scene-statblock .monster-statblock-profile{
+  padding-bottom:8px;
+  font-size:13px;
+  line-height:1.4;
+}
+#sceneElements .scene-statblock .monster-statblock-line{
+  padding:5px 8px;
+  font-size:12px;
+  line-height:1.5;
+}
+#sceneElements .scene-statblock .monster-statblock-section{
+  margin:10px 0 3px;
+  padding:7px 8px;
+  font-size:11px;
+  line-height:1.35;
+}
+#sceneElements .scene-statblock .monster-statblock-action,
+#sceneElements .scene-statblock .monster-statblock-text{
+  padding:3px 4px;
+  font-size:12px;
+  line-height:1.58;
+}
+#sceneElements .scene-statblock .monster-statblock-action strong{font-weight:800}
+
+#sceneElements .scene-spell-card{
+  width:320px;
+  max-width:min(320px,88vw);
+  max-height:none;
+  overflow:visible;
+}
+#sceneElements .scene-spell-card header b{font-size:18px;line-height:1.2}
+#sceneElements .scene-spell-card header span{font-size:10px;line-height:1.35}
+#sceneElements .scene-spell-card .spell-card-tags i{font-size:10px;line-height:1.3}
+#sceneElements .scene-spell-card .spell-card-meta{gap:8px;padding:9px 11px}
+#sceneElements .scene-spell-card .spell-card-meta span{font-size:11px;line-height:1.4}
+#sceneElements .scene-spell-card .spell-card-meta b{font-size:9px;line-height:1.3}
+#sceneElements .scene-spell-card>p{padding:13px 14px;font:12px/1.62 Georgia,serif}
+#sceneElements .scene-spell-card footer{padding:8px 11px;font-size:9px;line-height:1.45}
+
+#sceneElements .scene-rule-card{
+  width:360px;
+  max-width:min(360px,88vw);
+  max-height:none;
+  overflow:visible;
+}
+#sceneElements .scene-rule-card header b{font-size:18px;line-height:1.2}
+#sceneElements .scene-rule-card header small{font-size:10px;line-height:1.4}
+#sceneElements .scene-rule-card>div{padding:13px 15px;font-size:13px;line-height:1.65}
+#sceneElements .scene-rule-card>div p{margin:0 0 11px}
+#sceneElements .scene-rule-card>div p:last-child{margin-bottom:0}
+#sceneElements .scene-rule-card footer{font-size:9px;line-height:1.45}
+
+#module.module:not(.module-wide){
+  width:min(440px,calc(100vw - 100px));
+}
+#module.module.module-wide{
+  width:min(820px,calc(100vw - 100px));
+  max-width:calc(100vw - 100px);
+}
+#module .bestiary-description .monster-statblock{
+  gap:6px;
+  padding:12px 14px;
+  font:12px/1.58 Georgia,serif;
+}
+#module .bestiary-description .monster-statblock-profile{font-size:13px}
+#module .bestiary-description .monster-statblock-line{font-size:12px;line-height:1.5}
+#module .bestiary-description .monster-statblock-section{font-size:11px;line-height:1.35}
+#module .bestiary-description .monster-statblock-action,
+#module .bestiary-description .monster-statblock-text{font-size:12px;line-height:1.58}
+#module .spell-description{font-size:13px;line-height:1.65}
+#module .spell-description p{font-size:13px;line-height:1.65}
+#module .rule-description p{font-size:13px;line-height:1.65;padding:11px 13px}
+#module .rule-name{font-size:15px}
+#module .rule-category,#module .rule-page{font-size:10px}
+
+@media(max-width:650px){
+  #module.module:not(.module-wide){width:calc(100vw - 82px)}
+  #module.module.module-wide{width:calc(100vw - 82px);max-width:calc(100vw - 82px)}
+  #sceneElements .scene-statblock,#sceneElements .scene-rule-card{width:320px;max-width:88vw}
+  #sceneElements .scene-spell-card{width:300px;max-width:88vw}
+}
+
