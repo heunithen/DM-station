@@ -33,8 +33,43 @@ let persistQueue=Promise.resolve();
 const workspaceModules=new Map();
 function registerWorkspaceModule(name,handlers){workspaceModules.set(name,Object.freeze({...handlers}));}
 function callWorkspaceModule(name,method,...args){const handler=workspaceModules.get(name)?.[method];if(typeof handler!=='function'){console.warn('DM Station: servicio no disponible',name+'.'+method);return undefined;}return handler(...args);}
+let undoHistory=[],redoHistory=[],lastHistorySnapshot=null,suppressHistoryCapture=false;
+function makeHistorySnapshot(data=state){
+ const copy=JSON.parse(JSON.stringify(data||{}));
+ (copy.scenes||[]).forEach(scene=>{delete scene.viewport;});
+ delete copy.activeScene;delete copy.activeFolderId;
+ return JSON.stringify(copy);
+}
+function refreshHistoryButtons(){
+ const undo=$('#undoAction'),redo=$('#redoAction');
+ if(undo)undo.disabled=!undoHistory.length;
+ if(redo)redo.disabled=!redoHistory.length;
+}
+function resetHistory(){undoHistory=[];redoHistory=[];lastHistorySnapshot=makeHistorySnapshot();refreshHistoryButtons();}
+function captureHistory(){
+ const current=makeHistorySnapshot();
+ if(lastHistorySnapshot===null){lastHistorySnapshot=current;return;}
+ if(current===lastHistorySnapshot||suppressHistoryCapture)return;
+ undoHistory.push(lastHistorySnapshot);if(undoHistory.length>10)undoHistory.shift();
+ redoHistory=[];lastHistorySnapshot=current;refreshHistoryButtons();
+}
+function restoreHistorySnapshot(snapshot){
+ const cameraByScene=new Map((state.scenes||[]).map(sc=>[sc.id,sc.viewport?{...sc.viewport}:null]));
+ state=JSON.parse(snapshot);
+ (state.scenes||[]).forEach(sc=>{const camera=cameraByScene.get(sc.id);if(camera)sc.viewport=camera;});
+ if(!state.scenes?.length)state.activeScene=0;
+ else state.activeScene=Math.max(0,Math.min(Number(state.activeScene)||0,state.scenes.length-1));
+ state.activeFolderId=state.scenes?.[state.activeScene]?.folderId||state.folders?.[0]?.id||null;
+ selectedLayer=0;selectedItem=null;selectedObjects.clear();
+ lastHistorySnapshot=makeHistorySnapshot();suppressHistoryCapture=true;
+ render();persist();suppressHistoryCapture=false;refreshHistoryButtons();
+}
+function undoWorkspace(){if(!undoHistory.length)return;const current=makeHistorySnapshot();redoHistory.push(current);if(redoHistory.length>10)redoHistory.shift();restoreHistorySnapshot(undoHistory.pop());}
+function redoWorkspace(){if(!redoHistory.length)return;const current=makeHistorySnapshot();undoHistory.push(current);if(undoHistory.length>10)undoHistory.shift();restoreHistorySnapshot(redoHistory.pop());}
+
 function persist(){
  const targetState=state,targetCampaignId=activeCampaignId;
+ captureHistory();
  persistQueue=persistQueue.then(async()=>{
   const savedWorkspace=await callWorkspaceModule('assets','prepareWorkspace',targetState);
   if(targetCampaignId){
@@ -68,7 +103,7 @@ async function openCampaign(id){
  catch(error){if(request===campaignOpenRequest)alert('No se pudieron recuperar los mapas o archivos de esta campaña. No se han eliminado los datos antiguos. '+(error?.message||''));return}
  if(request!==campaignOpenRequest)return;
  activeCampaignId=id;state=nextState;
- ensureFolders(state);$('#campaignScreen').classList.add('hidden');$('.app').classList.remove('hidden');
+ ensureFolders(state);resetHistory();$('#campaignScreen').classList.add('hidden');$('.app').classList.remove('hidden');
  $('#campaignName').textContent='⌂  '+item.name+' ▾';render();persist();DMWorkspaceCore.call('panels','activateFolderMusic');
 }
 function showCreateCampaignDialog(){
@@ -270,10 +305,20 @@ function createFolder(){let name=prompt('Nombre de la carpeta');if(!name?.trim()
 $('#addScene').onclick=createScene;$('#addFolder').onclick=createFolder;$('#elementSearch').oninput=renderFolderTree;
 function shiftLayer(d){let a=scene().layers,b=selectedLayer+d;if(b<0||b>=a.length)return;[a[selectedLayer],a[b]]=[a[b],a[selectedLayer]];selectedLayer=b;render();persist()}
 
-function applySceneCamera(){const st=$('#stage'),world=$('#stageWorld'),v=scene()?.viewport;if(!st||!world||!v)return;const z=Math.max(.1,Math.min(10,Number(v.zoom)||1));v.zoom=z;const tx=st.clientWidth/2-(Number(v.x)||0)*z,ty=st.clientHeight/2-(Number(v.y)||0)*z,transform='translate('+tx+'px,'+ty+'px) scale('+z+')';world.style.transformOrigin='0 0';world.style.transform=transform;const elements=$('#sceneElements');if(elements){elements.style.transformOrigin='0 0';elements.style.transform=transform;elements.querySelectorAll('[data-object]').forEach(el=>{const ref=(el.dataset.object||'').split(':').map(Number),item=scene().layers[ref[0]]?.items[ref[1]];if(!item)return;const objectScale=Math.max(.1,Math.min(10,Number(item.scale)||1));item.scale=objectScale;el.style.transformOrigin='center center';el.style.transform=el.classList.contains('token')?'translate(-50%,-50%) scale('+objectScale+')':'scale('+objectScale+')';});}$('#zoomLabel').textContent=(z*100<1?(z*100).toFixed(3):(z*100).toFixed(z*100<10?1:0))+'%';}
+function applySceneCamera(){const st=$('#stage'),world=$('#stageWorld'),v=scene()?.viewport;if(!st||!world||!v)return;const z=Math.max(.1,Math.min(10,Number(v.zoom)||1));v.zoom=z;const tx=st.clientWidth/2-(Number(v.x)||0)*z,ty=st.clientHeight/2-(Number(v.y)||0)*z,transform='translate('+tx+'px,'+ty+'px) scale('+z+')';world.style.transformOrigin='0 0';world.style.transform=transform;const elements=$('#sceneElements');if(elements){elements.style.transformOrigin='0 0';elements.style.transform=transform;elements.querySelectorAll('[data-object]').forEach(el=>{const ref=(el.dataset.object||'').split(':').map(Number),item=scene().layers[ref[0]]?.items[ref[1]];if(!item)return;const objectScale=Math.max(.1,Math.min(10,Number(item.scale)||1));item.scale=objectScale;el.style.transformOrigin='center center';el.style.transform=el.classList.contains('token')?'translate(-50%,-50%) scale('+objectScale+')':'scale('+objectScale+')';});}$('#zoomLabel').textContent=(z*100<1?(z*100).toFixed(3):(z*100).toFixed(z*100<10?1:0))+'%';const cx=$('#cameraCoordX'),cy=$('#cameraCoordY');if(cx)cx.textContent='X: '+Math.round(2000-(Number(v.x)||2000));if(cy)cy.textContent='Y: '+Math.round(1500-(Number(v.y)||1500));}
 function saveCamera(){if(scene()){scene().viewport=scene().viewport||{x:2000,y:1500,zoom:1};persist()}}
 function zoomAt(next,cx,cy){const activeScene=scene(),st=$('#stage');if(!activeScene||!st)return;const v=activeScene.viewport||(activeScene.viewport={x:2000,y:1500,zoom:1}),rect=st.getBoundingClientRect(),px=cx==null?rect.width/2:cx-rect.left,py=cy==null?rect.height/2:cy-rect.top,old=Math.max(.1,Number(v.zoom)||1),n=Math.max(.1,Math.min(10,Number(next)||1)),wx=(Number(v.x)||2000)+(px-rect.width/2)/old,wy=(Number(v.y)||1500)+(py-rect.height/2)/old;v.zoom=n;v.x=wx-(px-rect.width/2)/n;v.y=wy-(py-rect.height/2)/n;applySceneCamera();saveCamera()}
 // Controles de zoom delegados: siguen funcionando aunque se reconstruyan partes de la barra.
+$('#cameraReset')?.addEventListener('click',()=>{const v=scene()?.viewport;if(!v)return;v.x=2000;v.y=1500;applySceneCamera();saveCamera();});
+$('#undoAction')?.addEventListener('click',undoWorkspace);
+$('#redoAction')?.addEventListener('click',redoWorkspace);
+document.addEventListener('keydown',e=>{
+ if($('.app')?.classList.contains('hidden')||e.target?.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]'))return;
+ if(!(e.ctrlKey||e.metaKey))return;
+ const key=e.key.toLowerCase();
+ if(key==='z'){e.preventDefault();if(e.shiftKey)redoWorkspace();else undoWorkspace();}
+ else if(key==='y'){e.preventDefault();redoWorkspace();}
+});
 const workspaceBar=$('.workspacebar');
 workspaceBar?.addEventListener('click',e=>{
  const control=e.target.closest('#zoomIn,#zoomOut,#zoomLabel');
