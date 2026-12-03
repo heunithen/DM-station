@@ -57,7 +57,6 @@ function render(){
  const selected=core.getSelectedItem?.(),scene=core.getScene?.();
  const item=selected&&scene?.layers?.[selected.layer]?.items?.[selected.item];
  const tool=core.getWorkspaceTool?.()||'select';
- if(tool!=='select'){box.innerHTML=renderToolOptions(selected,item);return;}
  if(!item){box.innerHTML=renderToolOptions(selected,item);return;}
  const type=item.type||'elemento';
  const labels={token:'Token',note:'Nota',map:'Mapa',image:'Imagen', 'character-card':'Mini ficha','spell-card':'Tarjeta de conjuro','rule-card':'Tarjeta de regla',statblock:'Bloque de estadísticas'};
