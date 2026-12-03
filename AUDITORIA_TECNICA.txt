@@ -477,3 +477,41 @@ REVISIÓN DE SINCRONIZACIÓN Y REGLAS — 2026-12-03
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 63%.
 Se amplió la revisión de las reglas y validaciones de creación y de la sincronización de fichas desde el creador hacia el workspace. Se identificó una discrepancia adicional en la CA publicada. Continúan pendientes el contraste exhaustivo de reglas con fuentes oficiales, la revisión de todos los componentes consumidores del mensaje, seguridad de contenido dinámico, estilos/responsive, inventario de recursos y pruebas reales de navegador/offline.
+
+
+HALLAZGOS ADICIONALES — UNDÉCIMA PASADA (CONTRATO DE DATOS DE MINI FICHAS)
+
+A-034 | MEDIA | La publicación de personajes omite campos que el renderizador de mini fichas intenta presentar
+Archivos: characters-html/js/app.js, publishHtmlCharacters() (líneas aproximadas 1069–1084); src/workspace/workspace-core.js, renderCharacterMiniCard() (218–265).
+Evidencia: publishHtmlCharacters() construye un objeto simplificado que incluye identidad, características, habilidades, rasgos, dotes, ataques, equipo, competencia, PG, CA, iniciativa y velocidad. El renderizador de mini fichas también consulta savingThrowProficiencies, skillExpertise, hitDice, inspiration, languages, senses/speciesSenses, spellChoices/classCantrips/classSpells/wizardSpellbook, spellcastingAbility, spellSaveDc/spellDC, spellAttackBonus y datos de oro. Esos campos no se incluyen en el objeto simplificado publicado. Como consecuencia, el renderizador cae en valores vacíos o por defecto: salvaciones sin competencias, idiomas limitados a “Común”, dados de golpe sin registrar, inspiración sin valor, sin sentidos, sin resumen de conjuros y sin oro registrado, aunque el personaje sí tenga esos datos en su ficha original.
+Impacto: la mini ficha no representa fielmente la hoja completa y puede mostrar información incompleta o engañosa. El problema afecta tanto a la mini ficha colocada en la escena como a la representación simplificada que se copia desde sceneCharacters.
+Recomendación: definir un contrato de datos explícito entre el creador y el workspace. Publicar los campos que la mini ficha realmente utiliza, con normalización estable y valores opcionales; añadir una prueba de contrato que compare un personaje con datos completos en la ficha y su objeto publicado. Si algún campo no debe mostrarse, retirar su presentación en lugar de simular un dato por defecto.
+Estado: OMISIONES CONFIRMADAS POR COMPARACIÓN ENTRE EL OBJETO PUBLICADO Y LOS CAMPOS LEÍDOS POR EL RENDERIZADOR.
+
+A-035 | MEDIA | Tres nombres de habilidades no coinciden entre el creador y la mini ficha
+Archivos: characters-html/js/app.js, publishHtmlCharacters() (tabla skillsAbility, líneas aproximadas 1066–1074); src/workspace/workspace-core.js, renderCharacterMiniCard() (skillDefinitions, líneas 225–229).
+Evidencia: el creador publica “Conocimiento arcano”, “Juego de manos” y “Trato con animales”. La mini ficha define las mismas habilidades como “Arcanos”, “Juego de Manos” y “Trato con Animales”. La función normalizeSkill() elimina tildes y convierte a minúsculas, pero no unifica sinónimos ni diferencias de denominación. Por ello, esas entradas no encuentran coincidencia en skillEntries y se representan como no entrenadas/sin bonificador explícito en las filas con esos nombres.
+Impacto: las competencias y bonificadores de esas habilidades pueden desaparecer o mostrarse como “—” en la mini ficha, aunque el creador sí los haya publicado.
+Recomendación: compartir un catálogo único de identificadores estables para habilidades y usar etiquetas localizadas solo para presentación. Como corrección mínima, normalizar los tres nombres a una misma denominación antes de comparar. Añadir una prueba para las 18 habilidades.
+Estado: DISCREPANCIA DE IDENTIFICADORES CONFIRMADA POR INSPECCIÓN ESTÁTICA.
+
+A-036 | ALTA | La mini ficha puede interpretar modificadores positivos como puntuaciones de característica
+Archivo: src/workspace/workspace-core.js, renderCharacterMiniCard(), función abilityModifier() (línea aproximada 223); characters-html/js/app.js, publishHtmlCharacters() (líneas aproximadas 1072–1074).
+Evidencia: el creador no publica las puntuaciones de característica originales en el objeto simplificado: publica modificadores calculados y formateados como cadenas con signo (por ejemplo, “+3”). En la mini ficha, abilityModifier() convierte el valor a número y, si está entre 3 y 20, lo interpreta como una puntuación original y calcula floor((n-10)/2). Así, un modificador publicado de +3 se vuelve a interpretar como puntuación 3 y produce −4; +4 produce −3, etc. Los valores +0, +1 y +2 no entran en esa rama, lo que hace que el error dependa del modificador.
+Impacto: los cálculos de habilidades, salvaciones y puntuaciones pasivas pueden quedar gravemente incorrectos para personajes con modificadores positivos de +3 o superiores. El número mostrado en la fila de característica sigue siendo el modificador publicado, pero los cálculos derivados no concuerdan con él.
+Recomendación: establecer si el contrato transmite puntuaciones originales o modificadores, no inferirlo por el rango numérico. Preferible publicar las puntuaciones originales y calcular modificadores una sola vez, o declarar explícitamente que el valor ya es un modificador y utilizarlo directamente. Añadir pruebas con modificadores de −1, +2, +3 y +5.
+Estado: ERROR DE INTERPRETACIÓN CONFIRMADO POR COMPARACIÓN DE PRODUCTOR Y CONSUMIDOR.
+
+REVISIÓN DE DATOS PUBLICADOS Y CONSUMIDORES — 2026-12-03
+- workspace-panels.js recibe el mensaje dm-station:characters solo si el origen coincide con el de la aplicación y la ventana emisora es exactamente el iframe del creador. La validación de origen/emisor está presente.
+- renderSceneCharacterList() muestra nombre, clase, nivel, PG y CA y permite crear token o mini ficha.
+- placeCharacterInScene() copia el objeto simplificado completo para una mini ficha; para un token conserva solo los campos básicos de combate y el characterId que permite abrir la ficha completa.
+- workspace-core.js renderCharacterMiniCard() consume más propiedades que las incluidas en publishHtmlCharacters(); omisiones registradas en A-034.
+- La mini ficha normaliza tildes y mayúsculas, pero no equivalencias de nombres de habilidades; A-035.
+- La representación de características publicada son modificadores con signo, mientras que el consumidor los interpreta a veces como puntuaciones originales; A-036.
+- El iframe valida los mensajes entrantes por origen y ventana padre. El listener del workspace valida origen y ventana emisora. No se ha completado todavía una revisión de todos los mensajes y acciones externas ni de las entradas dinámicas.
+- No se modificó código de la aplicación.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 66%.
+Se comparó el contrato de publicación de personajes con los consumidores reales del workspace, incluida la mini ficha, la lista de personajes y las acciones para colocar tokens/fichas. Se detectaron tres defectos adicionales: datos omitidos, identificadores de habilidades inconsistentes y doble interpretación de modificadores. Siguen pendientes auditoría integral de seguridad, CSS/responsive, accesibilidad, inventario recursivo de recursos, revisión completa de reglas y validación dinámica en navegador/offline.
