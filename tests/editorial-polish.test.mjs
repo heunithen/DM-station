@@ -34,11 +34,9 @@ test('la minificha queda más compacta y el statblock distingue sus secciones', 
   assert.match(editorial, /\.monster-statblock-profile\s*\{[^}]*font-weight:700/s);
 });
 
-
-test('las cartas de conjuro conservan los párrafos y saltos del texto fuente', async () => {
+test('las cartas de conjuro mantienen el cuerpo original sobre fondo pergamino', async () => {
   const core = await readFile(new URL('../src/workspace/workspace-core.js', import.meta.url), 'utf8');
-  assert.match(core, /class="spell-card-text"/);
-  assert.ok(core.includes(".split(/\\\\n\\\\s*\\\\n+/)"));
-  assert.ok(core.includes(".replace(/\\\\n/g,'<br>')"));
-  assert.match(editorial, /\.scene-spell-card \.spell-card-text p\s*\{[^}]*margin:0 0 9px/s);
+  assert.ok(core.includes("<p>'+esc(it.description||'')+'</p>"));
+  assert.ok(!core.includes('class="spell-card-text"'));
+  assert.ok(!editorial.includes('#sceneElements .scene-spell-card .spell-card-text'));
 });
