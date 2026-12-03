@@ -757,3 +757,31 @@ NOTAS DE ESTA PASADA
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 78%.
 La pasada amplió la auditoría de la hoja de personaje y detectó que la tabla de progresión combina rasgos de todas las subclases de la clase, además de la ausencia de validación de rango en la mayoría de los campos numéricos editables. La cobertura del creador sigue siendo parcial: falta terminar la revisión de reglas de creación y elecciones de clase/especie, accesibilidad y responsive, catálogo visual, seguridad de entradas y pruebas dinámicas. También siguen pendientes el inventario completo de recursos y dependencias y la validación real del modo offline.
+
+
+REVISIÓN DE ACCESIBILIDAD DEL CREADOR Y CONTROLES DE CARACTERÍSTICAS — 2026-12-03
+
+A-052 | MEDIA | Los controles para asignar puntuaciones de característica no tienen etiquetas accesibles asociadas
+Archivo: characters-html/js/app.js, función renderAbilities(), aproximadamente líneas 253–264.
+Evidencia: cada fila genera el nombre de la característica como un <span> separado y después crea un <select data-ability>, un <input type="number"> o botones de ajuste sin id/for, aria-label ni asociación semántica con ese nombre. En el método de compra de puntos, los botones solo se anuncian como «−» y «+»; en el método de tiradas, el botón se anuncia como «Tirar 4d6» sin identificar mediante su nombre accesible qué característica modifica. El texto visible adyacente no constituye por sí solo una etiqueta programática.
+Impacto: usuarios de lector de pantalla pueden no saber a qué característica corresponde cada control y los botones de ajuste carecen de una acción comprensible fuera del contexto visual. Afecta los cuatro métodos de asignación de características.
+Recomendación: usar <label for> con id único en los controles de selección/entrada y añadir aria-label descriptivo a los botones, por ejemplo «Restar 1 a Fuerza», «Sumar 1 a Fuerza» y «Tirar 4d6 para Fuerza». Agrupar cada fila con un nombre accesible coherente y verificarlo con lector de pantalla.
+Estado: DEFICIENCIA SEMÁNTICA CONFIRMADA POR INSPECCIÓN ESTÁTICA; no se ha ejecutado una prueba con lector de pantalla.
+
+A-053 | MEDIA | El asistente de creación reemplaza el contenido del paso sin trasladar el foco ni anunciar el nuevo paso
+Archivo: characters-html/js/app.js, funciones renderBuilder(), renderBuilderNavigation() y builderWizardNext(), aproximadamente líneas 297–301, 399–413 y 462–479.
+Evidencia: al avanzar, retroceder o volver a un paso anterior, renderBuilder() reemplaza builderContent.innerHTML y vuelve a crear los controles de navegación. No se observa una llamada que coloque el foco en el título o primer control del paso nuevo, ni una región viva que anuncie el cambio de paso. El indicador «Paso N de 12» se vuelve a insertar como contenido normal, no como anuncio accesible.
+Impacto: el control que tenía el foco se elimina del DOM. El usuario de teclado o lector de pantalla puede perder la posición y no recibir indicación de que el contenido cambió, dificultando completar el asistente de 12 pasos sin depender de la vista.
+Recomendación: tras renderizar, mover el foco a un encabezado del paso con tabindex="-1" o al primer control pertinente; anunciar «Paso N de 12: nombre del paso» mediante una región aria-live persistente y marcar el paso actual con aria-current="step". Evitar anuncios duplicados y comprobar el flujo completo con teclado y lector de pantalla.
+Estado: COMPORTAMIENTO CONFIRMADO POR INSPECCIÓN ESTÁTICA; falta prueba manual de teclado/lector de pantalla.
+
+NOTAS DE ESTA PASADA
+- Se revisó la validación de las elecciones de especie, clase, trasfondo, dotes, habilidades, herramientas, idiomas, maestrías, equipo, magia inicial y métodos de asignación de características.
+- Se contrastaron las listas de conjuros de nivel 0 y nivel 1 de las siete clases lanzadoras presentes en CLASS_SPELL_LISTS con el catálogo de conjuros. Las diferencias detectadas para «Hablar con los animales» (Druida) y «Marca del cazador» (Explorador) se agregan mediante alwaysPreparedSpells al crear el personaje, por lo que no se clasifican como omisiones.
+- Se comparó WARLOCK_TOME_RITUALS con los conjuros de nivel 1 que tienen la etiqueta R en el catálogo: los 11 nombres coinciden exactamente; no se detectaron faltantes ni entradas inválidas.
+- Se revisaron los controles de puntuación y la navegación dinámica del asistente. Se añadieron A-052 y A-053. A-026 ya cubre los diálogos personalizados y no se duplica aquí.
+- No se modificó código, catálogos ni estilos. No se ejecutaron pruebas de navegador, teclado ni lector de pantalla.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 80%.
+La auditoría amplió la revisión de reglas y elecciones del creador, contrastó las listas de conjuros iniciales y los rituales del Pacto del grimorio con el catálogo, y detectó dos barreras de accesibilidad en los controles de características y en la navegación del asistente. El porcentaje representa cobertura estimada de áreas inspeccionadas, no porcentaje de líneas ni garantía de ausencia de defectos. Siguen pendientes la revisión completa de los módulos y reglas restantes del creador, accesibilidad global, CSS/responsive, assets y dependencias, seguridad de entradas y pruebas dinámicas de navegador/offline.
