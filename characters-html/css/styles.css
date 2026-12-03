@@ -402,3 +402,7 @@
 :root{--muted:#fff!important}
 .lead,.status-note,.brand,.brand small,.back-link,.empty-state,.character-card p,.footnote,label,.roadmap-item p,.state,.notice,footer,.catalog-entry p,.catalog-empty,.builder-section .muted,.muted,.portrait-placeholder,.sheet-identity p,.sheet-edit>span,.sheet-ability-card>span,.sheet-ability-card>small,.sheet-stat span,.sheet-stat small,.sheet-skill-head,.sheet-empty,.sheet-level-card>p,.sheet-origin,.sheet-mastery-list span,.sheet-feature-row p,.sheet-entry-description p,.sheet-muted,.sheet-full-editor>p,.sheet-full-editor-status,.sheet-delete-row button,.sheet-weapon-card>div span,.sheet-weapon-card>small,.sheet-spell-slot-row>small,.sheet-spell-slot-row>span,.library-section-note,.builder-fixed-size{color:#fff!important;opacity:1!important}
 input::placeholder,textarea::placeholder{color:#fff!important;opacity:.9!important}
+
+
+/* Ocultar definitivamente la franja superior del creador, también en versiones HTML antiguas en caché. */
+body .topbar{display:none!important}
