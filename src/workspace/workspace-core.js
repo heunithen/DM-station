@@ -452,7 +452,7 @@ document.addEventListener('keydown',e=>{
   const diceOverlay=document.getElementById('diceOverlay');
   if(diceOverlay&&!diceOverlay.classList.contains('hidden')){DMWorkspaceCore.call('dice','close');e.preventDefault();return;}
   const dmScreen=document.getElementById('dmScreen');
-  if(dmScreen&&!dmScreen.classList.contains('hidden')){dmScreen.querySelector('[data-dm-screen-close],.dm-screen-close,#closeDmScreen')?.click();e.preventDefault();return;}
+  if(dmScreen&&!dmScreen.classList.contains('hidden')){dmScreen.querySelector('.dm-screen-close')?.click();e.preventDefault();return;}
   const characterOverlay=document.getElementById('characterAppOverlay');
   if(characterOverlay&&!characterOverlay.classList.contains('hidden')){characterOverlay.classList.add('hidden');e.preventDefault();return;}
   const module=document.getElementById('module');
