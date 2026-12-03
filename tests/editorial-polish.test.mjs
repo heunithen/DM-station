@@ -40,3 +40,13 @@ test('las cartas de conjuro mantienen el cuerpo original sobre fondo pergamino',
   assert.ok(!core.includes('class="spell-card-text"'));
   assert.ok(!editorial.includes('#sceneElements .scene-spell-card .spell-card-text'));
 });
+
+
+test('la minificha presenta rasgos y dotes en bloques legibles', async () => {
+  const core = await readFile(new URL('../src/workspace/workspace-core.js', import.meta.url), 'utf8');
+  assert.ok(core.includes('class="cyber-sheet-trait"'));
+  assert.ok(core.includes('class="cyber-sheet-trait cyber-sheet-feat"'));
+  assert.match(editorial, /\.cyber-character-sheet \.cyber-sheet-trait>b\s*\{[^}]*font-size:12px/s);
+  assert.match(editorial, /\.cyber-character-sheet \.cyber-sheet-trait>p\s*\{[^}]*line-height:1\.45/s);
+  assert.match(editorial, /width:760px/);
+});
