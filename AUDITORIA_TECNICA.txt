@@ -394,3 +394,24 @@ Este inventario cubre los directorios fuente principales; falta revisar recursiv
 ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 55%.
 Se incorporó revisión del árbol de directorios, el módulo heredado de almacenamiento y la documentación. Todavía no está terminada la auditoría de seguridad, accesibilidad, reglas de juego, catálogos, estilos ni validación visual/offline.
+
+
+HALLAZGOS ADICIONALES — OCTAVA PASADA (CICLO DE VIDA DE CAMPAÑAS)
+
+A-029 | ALTA | Una escritura pendiente puede restaurar una campaña después de eliminarla
+Archivo: src/workspace/workspace-core.js, persist() (líneas 71–89) y manejador data-delete-campaign (línea 99).
+Evidencia: persist() captura targetState y targetCampaignId, pero encola la operación en persistQueue. Dentro de la tarea, después de preparar los recursos, siempre vuelve a escribir dmstation-workspace-v4 con savedWorkspace (línea 81), incluso si la campaña asociada ya fue eliminada. El manejador de eliminación elimina la campaña de campaigns, borra dmstation-workspace-v4 y actualiza dmstation-campaigns-v1, pero no espera ni invalida las escrituras que ya estaban en persistQueue. Al iniciar la aplicación, si dmstation-campaigns-v1 queda vacío, el arranque recupera dmstation-workspace-v4 como una campaña heredada.
+Escenario de fallo: se inicia un guardado asíncrono de la campaña; antes de que termine, se elimina esa campaña; el borrado quita la clave heredada; la escritura pendiente termina después y vuelve a crear dmstation-workspace-v4; al recargar, el mecanismo de recuperación puede reintroducir la campaña que se había eliminado.
+Impacto: una campaña eliminada puede reaparecer después de recargar, contradiciendo la confirmación de que la eliminación es irreversible. También puede reaparecer una copia antigua/incompleta si el guardado pendiente no contenía el último estado.
+Recomendación: serializar eliminación y persistencia en la misma cola; antes de escribir, comprobar que la campaña sigue existiendo y que la operación sigue siendo vigente. La eliminación debe esperar a que terminen o cancelar de forma segura las escrituras anteriores, borrar la clave heredada después de ellas y no permitir que una tarea antigua vuelva a escribirla. Añadir una prueba determinista que controle una promesa diferida de prepareWorkspace, elimine la campaña antes de resolverla y compruebe que la clave de recuperación no se recrea.
+Estado: RIESGO DE CONCURRENCIA CONFIRMADO POR INSPECCIÓN ESTÁTICA; escenario exacto pendiente de reproducir con prueba automatizada.
+
+REVISIÓN ADICIONAL DE MÓDULOS — 2026-12-03
+- workspace-tools.js: se revisó el flujo principal de filtros de conjuros y bestiario, la creación de cartas/statblocks y el inicio del módulo de iniciativa. El bestiario construye la ficha desde statBlock y solo agrega el párrafo description cuando el campo existe; esto confirma que la ausencia de description en la mayoría de monstruos no deja por sí sola vacía la ficha. La normalización del statblock elimina el nombre duplicado inicial si coincide exactamente con el nombre del monstruo. Se mantiene pendiente revisar exhaustivamente el parser de secciones y sus casos límite.
+- workspace-scene.js: se revisaron las acciones de borrar carpetas/escenas/elementos, copiar/pegar, bloquear, escalar y cambiar presentación. La eliminación de carpetas conserva la biblioteca de personajes, como indica la confirmación; la eliminación de escenas también conserva personajes. Falta probar interacciones con referencias de selección y archivos binarios huérfanos.
+- characters-html/js/app.js: se profundizó en validación del creador, renderizado de ficha y autosave. La validación cubre clase, especie, trasfondo, elecciones de dotes, competencias y maestrías iniciales. La ficha recalcula modificadores derivados en el DOM y guarda cambios mediante una cola asíncrona; queda pendiente revisar reglas completas de niveles superiores y consistencia entre valores editables y derivados.
+- No se modificó ningún archivo de la aplicación. Esta pasada fue estática y no reproduce aún el escenario A-029 en navegador.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-03
+Progreso estimado: 58%.
+Se amplió la revisión de los flujos de campaña, las acciones de escena, el bestiario/conjuros/iniciativa y el creador/ficha. Continúan pendientes la revisión integral de reglas D&D y progresión, auditoría completa de datos y referencias, CSS/responsive, seguridad, accesibilidad global, inventario de assets y pruebas de navegador/offline.
