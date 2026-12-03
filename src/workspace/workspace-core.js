@@ -449,8 +449,6 @@ document.addEventListener('keydown',e=>{
   if(contextMenu){DMWorkspaceCore.call('scene','closeSceneContextMenu');e.preventDefault();return;}
   const musicPicker=document.getElementById('sceneMusicPicker');
   if(musicPicker){musicPicker.querySelector('.smp-cancel')?.click();e.preventDefault();return;}
-  const diceOverlay=document.getElementById('diceOverlay');
-  if(diceOverlay&&!diceOverlay.classList.contains('hidden')){DMWorkspaceCore.call('dice','close');e.preventDefault();return;}
   const dmScreen=document.getElementById('dmScreen');
   if(dmScreen&&!dmScreen.classList.contains('hidden')){dmScreen.querySelector('.dm-screen-close')?.click();e.preventDefault();return;}
   const characterOverlay=document.getElementById('characterAppOverlay');
