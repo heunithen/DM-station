@@ -268,6 +268,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .scene-statblock .monster-statblock-action strong{color:#6e3540}
 @media(max-width:620px){.bestiary-description .monster-statblock{font-size:11px}.scene-statblock{width:min(290px,88vw)}}
 </style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="dm-build" content="__DM_BUILD_ID__">
+<style>
+#dmUpdateNotice{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:10000;width:min(480px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;background:#252330;color:#f7f3e9;border:1px solid #b99a69;border-radius:9px;box-shadow:0 8px 28px #0008;font:12px/1.45 system-ui,sans-serif;cursor:default}
+#dmUpdateNotice .dm-update-copy{display:grid;gap:2px}
+#dmUpdateNotice .dm-update-copy strong{font-size:13px;color:#f4d99f}
+#dmUpdateNotice .dm-update-actions{display:flex;align-items:center;gap:7px;flex:none}
+#dmUpdateNotice button{border:1px solid #c6a66d;border-radius:6px;padding:8px 11px;background:#c6a66d;color:#211d18;font-weight:750;font-size:10px;letter-spacing:.5px}
+#dmUpdateNotice button:hover{background:#e0c28a}
+#dmUpdateNotice button.dm-update-later{background:transparent;border-color:#ffffff38;color:#e8e3d8;font-weight:500}
+#dmUpdateNotice button:disabled{opacity:.65;cursor:wait}
+@media(max-width:520px){#dmUpdateNotice{align-items:flex-start;flex-direction:column}#dmUpdateNotice .dm-update-actions{width:100%;justify-content:flex-end}}
+</style>
+
 </head>
 <body><section class="campaign-screen" id="campaignScreen"><div class="campaign-shell"><header class="campaign-top"><div class="campaign-brand"><div class="brandmark">✦</div><div><strong>DM STATION</strong><small>Tu espacio de dirección de juego</small></div></div><div class="campaign-top-label">Biblioteca de campañas</div></header><main class="campaign-content"><div class="campaign-intro"><div class="eyebrow">DUNGEON MASTER WORKSPACE</div><h1>Campañas</h1><p>Selecciona una campaña para continuar o crea una nueva aventura. Cada una conserva su propio mundo, escenas y herramientas.</p></div><div class="campaign-toolbar"><h2>Tu biblioteca</h2><button class="campaign-create" id="createCampaign">＋ Nueva campaña</button></div><div class="campaign-list" id="campaignList"></div></main><footer class="campaign-foot">Los datos de tus campañas se guardan localmente en este dispositivo.</footer></div></section><div class="app hidden">
 <header class="topbar">
@@ -287,6 +302,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <section class="center">
   <div class="workspacebar"><div class="scene-title"><span id="sceneIcon">🌲</span><span id="sceneName">Bosque de los susurros</span><small id="sceneType">· Exploración</small></div><div class="workspace-actions"><button id="gridBtn">▦ Grilla</button><button id="zoomOut">−</button><button id="zoomLabel">100%</button><button id="zoomIn">＋</button><button id="fullscreen">⛶</button></div></div>
   <div class="stage-wrap"><div class="stage" id="stage" data-scene="Bosque de los susurros">
+   <div id="dmUpdateNotice" class="hidden" role="status" aria-live="polite">
+    <div class="dm-update-copy"><strong>Nueva versión disponible</strong><span id="dmUpdateMessage">Se detectó una actualización de DM Station.</span></div>
+    <div class="dm-update-actions"><button id="dmUpdateNow" type="button">ACTUALIZAR</button><button id="dmUpdateLater" class="dm-update-later" type="button">Ahora no</button></div>
+   </div>
    <div class="stage-world" id="stageWorld"><div class="stage-art" id="stageBackground" data-background="true"></div><div class="stage-grid" id="stageGrid"></div>
     <div class="stage-caption"><span id="captionKicker">CAPÍTULO II · TIERRAS DEL NORTE</span><h1 id="captionTitle">Bosque de los susurros</h1><p id="captionSub">Un sendero antiguo desaparece entre los árboles.</p></div>
    </div><div id="sceneElements"></div>
@@ -1223,4 +1242,96 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&E('diceOverlay')&&!
  });
 })();
 </script>
+
+<script>
+(function(){
+  const localBuild = document.querySelector('meta[name="dm-build"]')?.content || 'unknown';
+  const notice = document.getElementById('dmUpdateNotice');
+  const message = document.getElementById('dmUpdateMessage');
+  const updateButton = document.getElementById('dmUpdateNow');
+  const laterButton = document.getElementById('dmUpdateLater');
+  let registration = null;
+  let latestBuild = null;
+
+  function showUpdate(build){
+    latestBuild = build;
+    if(message) message.textContent = 'Se detectó una versión más reciente (' + build + '). Actualiza para cargar las mejoras.';
+    notice?.classList.remove('hidden');
+  }
+
+  async function checkVersion(){
+    try{
+      const response = await fetch('./version.json?check=' + Date.now(), {cache:'no-store'});
+      if(!response.ok) return;
+      const latest = await response.json();
+      if(latest.build && latest.build !== localBuild) showUpdate(latest.build);
+    }catch(error){
+      // Sin conexión, la aplicación continúa usando la versión disponible localmente.
+    }
+  }
+
+  async function waitForWaitingWorker(timeoutMs){
+    const end = Date.now() + timeoutMs;
+    while(Date.now() < end){
+      if(registration?.waiting) return registration.waiting;
+      await new Promise(resolve => setTimeout(resolve, 300));
+      if(registration) registration = await navigator.serviceWorker.getRegistration('./') || registration;
+    }
+    return registration?.waiting || null;
+  }
+
+  async function applyUpdate(){
+    if(!updateButton) return;
+    updateButton.disabled = true;
+    updateButton.textContent = 'ACTUALIZANDO…';
+    try{
+      if(!('serviceWorker' in navigator)){
+        location.reload();
+        return;
+      }
+      registration = registration || await navigator.serviceWorker.getRegistration('./');
+      if(!registration) throw new Error('No se encontró el actualizador de la aplicación.');
+      await registration.update();
+      const waitingWorker = registration.waiting || await waitForWaitingWorker(20000);
+      if(!waitingWorker){
+        // La navegación vuelve a solicitar los archivos al servidor sin borrar datos locales.
+        location.reload();
+        return;
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', function(){
+        location.reload();
+      }, {once:true});
+      waitingWorker.postMessage({type:'SKIP_WAITING'});
+      setTimeout(function(){ location.reload(); }, 8000);
+    }catch(error){
+      updateButton.disabled = false;
+      updateButton.textContent = 'REINTENTAR';
+      if(message) message.textContent = 'No se pudo completar la actualización. Comprueba tu conexión e inténtalo otra vez.';
+    }
+  }
+
+  updateButton?.addEventListener('click', applyUpdate);
+  laterButton?.addEventListener('click', function(){ notice?.classList.add('hidden'); });
+
+  async function startUpdater(){
+    if('serviceWorker' in navigator){
+      try{
+        registration = await navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'});
+        registration.update().catch(function(){});
+      }catch(error){
+        // La comprobación de versión sigue funcionando aunque el navegador no permita SW.
+      }
+    }
+    await checkVersion();
+    setInterval(async function(){
+      if(registration) registration.update().catch(function(){});
+      await checkVersion();
+    }, 30 * 60 * 1000);
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startUpdater, {once:true});
+  else startUpdater();
+})();
+</script>
+
 </body></html>
