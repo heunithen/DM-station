@@ -264,3 +264,105 @@
   #sceneElements .scene-spell-card{width:300px;max-width:88vw}
 }
 
+
+
+/* Tercera pasada: diferenciar mejor las fichas de consulta y compactar la minificha. */
+#sceneElements .character-mini-card.character-summary-card{
+  width:540px;
+  min-width:540px;
+  max-width:540px;
+}
+#sceneElements .character-summary-card .summary-card-header{
+  min-height:74px;
+  padding:9px 12px;
+  border-bottom:2px solid #a78bfa;
+}
+#sceneElements .character-summary-card .summary-card-header>div:nth-child(2)>b{
+  font-size:20px;
+  line-height:1.12;
+  letter-spacing:.015em;
+}
+#sceneElements .character-summary-card h4{
+  font-size:10px;
+  line-height:1.25;
+  font-weight:800;
+  color:#795d3c;
+  padding-bottom:4px;
+  border-bottom:1px solid #c9b99d;
+}
+#sceneElements .character-summary-card .summary-abilities>span,
+#sceneElements .character-summary-card .summary-combat-grid>span{
+  border:1px solid #d7c9b0;
+  border-radius:4px;
+  background:#f8f1e4;
+}
+#sceneElements .character-summary-card .summary-abilities>span b,
+#sceneElements .character-summary-card .summary-combat-grid>span b{
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.035em;
+}
+#sceneElements .character-summary-card .summary-abilities>span strong,
+#sceneElements .character-summary-card .summary-combat-grid>span strong{
+  font-size:12px;
+  font-weight:800;
+}
+#sceneElements .character-summary-card .summary-card-bottom{
+  border-top:1px solid #c9b99d;
+}
+
+/* Statblock: separar con claridad perfil, defensas, rasgos y acciones. */
+#sceneElements .scene-statblock .monster-statblock-profile{
+  color:#70404a;
+  font-weight:700;
+  border-bottom:1px solid #c6a7a0;
+}
+#sceneElements .scene-statblock .monster-statblock-line{
+  border-left:2px solid #c6a36b;
+  background:rgba(191,164,119,.13);
+}
+#sceneElements .scene-statblock .monster-statblock-section{
+  color:#7b3944;
+  font-weight:800;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  border-bottom:1px solid #c7a77a;
+}
+#sceneElements .scene-statblock .monster-statblock-action strong{
+  color:#603d32;
+}
+#sceneElements .scene-statblock .monster-statblock-action + .monster-statblock-action{
+  border-top:1px dotted #d4c5ad;
+  padding-top:6px;
+}
+#module .bestiary-description .monster-statblock-profile{
+  color:#70404a;
+  font-weight:700;
+  border-bottom:1px solid #c6a7a0;
+}
+#module .bestiary-description .monster-statblock-section{
+  color:#7b3944;
+  font-weight:800;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  border-bottom:1px solid #c7a77a;
+}
+#module .bestiary-description .monster-statblock-action strong{
+  color:#603d32;
+}
+
+/* Mantener tarjetas completas al cambiar de ancho de pantalla. */
+@media(max-width:900px){
+  #sceneElements .character-mini-card.character-summary-card{
+    width:500px;
+    min-width:500px;
+    max-width:500px;
+  }
+}
+@media(max-width:650px){
+  #sceneElements .character-mini-card.character-summary-card{
+    width:460px;
+    min-width:460px;
+    max-width:460px;
+  }
+}
