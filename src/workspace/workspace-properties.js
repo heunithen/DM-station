@@ -13,12 +13,14 @@ function setTab(name){
  $('#propertiesTab')?.classList.toggle('active',!elements);
  $('#elementsTab')?.setAttribute('aria-selected',String(elements));
  $('#propertiesTab')?.setAttribute('aria-selected',String(!elements));
- $('#elementsPane')?.classList.toggle('hidden',!elements);
- $('#propertiesPane')?.classList.toggle('hidden',elements);
- if(!elements)render();
+ const elementsPane=$('#elementsPane'),propertiesPane=$('#propertiesPane');
+ if(elementsPane){elementsPane.classList.toggle('hidden',!elements);elementsPane.setAttribute('aria-hidden',String(!elements));}
+ if(propertiesPane){propertiesPane.classList.toggle('hidden',elements);propertiesPane.setAttribute('aria-hidden',String(elements));}
+ if(!elements){render();requestAnimationFrame(render);}
 }
-$('#elementsTab')?.addEventListener('click',()=>setTab('elements'));
-$('#propertiesTab')?.addEventListener('click',()=>setTab('properties'));
+const elementsTab=$('#elementsTab'),propertiesTab=$('#propertiesTab');
+if(elementsTab)elementsTab.onclick=()=>setTab('elements');
+if(propertiesTab)propertiesTab.onclick=()=>setTab('properties');
 document.querySelector('.rail-edit-tools')?.addEventListener('click',()=>{if(activeTab==='properties')render()});
 function field(label,key,value,type='text',attrs=''){
  return '<label class="properties-field">'+label+'<input data-property="'+key+'" type="'+type+'" value="'+esc(value??'')+'" '+attrs+'></label>';
