@@ -77,7 +77,7 @@
 /* Ajustes de legibilidad solicitados para conjuros, iniciativa y fichas de reglas. */
 #moduleBody .spell-card-text,
 #moduleBody .spell-description,
-#moduleBody .spell-card-text p{color:#29251f!important;font-size:13px!important;line-height:1.65!important}
+#moduleBody .spell-card-text p{color:#eee8f5!important;font-size:13px!important;line-height:1.65!important}
 #moduleBody .spell-card-text p{margin:0 0 10px}
 #moduleBody .initiative-name{color:#f4efff!important;font-weight:800!important}
 #moduleBody .initiative-name small{color:#c9bfd9!important}
