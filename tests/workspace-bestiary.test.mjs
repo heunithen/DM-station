@@ -50,9 +50,9 @@ test('los tres valores de desafío ausentes en el campo principal se recuperan d
   assert.ok(parsed.every(item=>item.xp>0));
 });
 
-test('los filtros de grupo usan el valor normalizado y los errores de carga se muestran en el panel', () => {
-  assert.match(toolsSource,/fill\('bestiaryGroup','Todos los grupos',unique\('group'\)\)/);
-  assert.match(toolsSource,/!group\|\|x\.group===group/);
+test('el bestiario solo ofrece nombre, VD, tamaño y tipo de criatura', () => {
+  assert.match(toolsSource,/const ids=\['bestiarySearch','bestiaryCr','bestiarySize','bestiaryType'\]/);
+  assert.doesNotMatch(toolsSource,/bestiaryGroup/);
   assert.match(toolsSource,/Error al cargar las criaturas:/);
   assert.match(toolsSource,/Escribe un nombre o aplica un filtro/);
 });
