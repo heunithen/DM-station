@@ -1,0 +1,1144 @@
+{
+  "source": "D&D 2024 — Manual del Jugador del repositorio",
+  "classes": {
+    "Bárbaro": [
+      {
+        "level": 1,
+        "name": "DEFENSA SIN ARMADURA",
+        "description": "Mientras no lleves armadura alguna, tu clase de armadura\nbase será igual a 10 más tus modificadores por Destreza\ny Constitución. Obtienes este beneficio aunque lleves un\nescudo."
+      },
+      {
+        "level": 1,
+        "name": "FURIA",
+        "description": "Puedes imbuirte de un poder primigenio llamado furia,\nque te otorga una fuerza y resistencia extraordinarias.\nPuedes dejarte llevar por ella como acción adicional si\nno llevas puesta una armadura pesada.\nPuedes dejarte llevar por la furia tantas veces como se\nindica para tu nivel de bárbaro en la columna “N.º de furias”\nde la tabla “Rasgos de bárbaro”. Recuperas uno de los usos\ngastados tras finalizar un descanso corto y todos tras\nfinalizar un descanso largo.\nMientras estés enfurecido, usa las siguientes reglas.\nResistencia al daño. Tienes resistencia al daño\ncontundente, cortante y perforante.\nDaño por furia. Cuando llevas a cabo un ataque que\nuse la Fuerza (ya sea con un arma o un ataque sin armas)\ny causas daño al objetivo, obtienes un bonificador al daño\nque aumenta conforme subes de nivel de bárbaro, como\nse muestra en la columna “Daño por furia” de la tabla\n“Rasgos de bárbaro”.\nVentaja en Fuerza. Tienes ventaja en las pruebas\nde Fuerza y en las tiradas de salvación de Fuerza.\nSin concentración ni conjuros. No puedes mantener\nla concentración ni lanzar conjuros.\nDuración. La furia dura hasta el final de tu siguiente\nturno y termina antes si te pones una armadura pesada\no recibes el estado de incapacitado. Si la furia sigue activa\nen tu siguiente turno, puedes prolongarla otro asalto de\nuna de las siguientes formas:\n+ Haces una tirada de ataque contra un enemigo.\n- Obligas a un enemigo a hacer una tirada de salvación.\n+ Empleas una acción adicional para prolongar tu furia.\nCada vez que prolongues la furia, durará hasta el final\nde tu siguiente turno. Puedes mantener una furia hasta\n10 minutos."
+      },
+      {
+        "level": 1,
+        "name": "MAESTRÍA CON ARMAS",
+        "description": "Tu entrenamiento con armas te permite utilizar las\npropiedades de maestría con dos tipos de armas cuerpo\na cuerpo sencillas o marciales de tu elección, como las\nhachas a dos manos y las hachas de mano. Tras finalizar\nun descanso largo, puedes llevar a cabo ejercicios con\narmas y cambiar una de dichas elecciones.\nCuando alcances ciertos niveles de bárbaro, adquirirás\nla capacidad de usar las propiedades de maestría con más\ntipos de armas, como se muestra en la columna “Maestría\ncon armas” de la tabla “Rasgos de bárbaro”."
+      },
+      {
+        "level": 2,
+        "name": "ATAQUE TEMERARIO",
+        "description": "Puedes abandonar por completo tu defensa para atacar\ncon una mayor fiereza. Cuando vayas a realizar la\nprimera tirada de ataque de tu turno, puedes decidir\natacar temerariamente. Si lo haces, tendrás ventaja en las\ntiradas de ataque que utilicen la Fuerza hasta el principio\nde tu siguiente turno, pero las tiradas de ataque contra ti\ntambién tendrán ventaja durante ese tiempo."
+      },
+      {
+        "level": 2,
+        "name": "SENTIR EL PELIGRO",
+        "description": "Eres capaz de percibir de forma casi sobrenatural cuándo\nlas cosas no son como deberían. Gracias a ello, se te da bien\nevitar el peligro. Tienes ventaja en las tiradas de salvación\nde Destreza salvo que tengas el estado de incapacitado."
+      },
+      {
+        "level": 3,
+        "name": "CONOCIMIENTO PRIMIGENIO",
+        "description": "Ganas competencia en otra habilidad de tu elección de\nla lista de habilidades disponibles para los bárbaros en\nel nivel 1.\nAdemás, mientras estés enfurecido, puedes canalizar\nel poder primigenio cuando intentes determinadas tareas.\nSiempre que hagas una prueba de característica con una\nde las siguientes habilidades, podrás hacerla como una\nprueba de Fuerza incluso si normalmente utiliza otra\ncaracterística: Acrobacias, Intimidación, Percepción,\nSigilo o Supervivencia. Cuando utilizas esta capacidad,\ntu Fuerza representa el poder primigenio que fluye por\nti y agudiza tu agilidad, porte y sentidos."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE BÁRBARO",
+        "description": "Consigues una subclase de bárbaro de tu elección.\nLas subclases de la senda del Árbol del Mundo, la senda\ndel berserker, la senda del corazón salvaje y la senda\ndel fanático se detallan tras la descripción de esta clase.\nUna subclase es una especialización que te proporciona\nrasgos cuando alcanzas ciertos niveles de bárbaro. De aquí\nen adelante, obtienes todos los rasgos de tu subclase que\nsean de tu nivel de bárbaro e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los niveles\nde bárbaro 8, 12 y 16."
+      },
+      {
+        "level": 5,
+        "name": "ATAQUE ADICIONAL",
+        "description": "Cuando lleves a cabo la acción de atacar en tu turno,\npodrás hacer dos ataques en lugar de uno."
+      },
+      {
+        "level": 5,
+        "name": "MOVIMIENTO RÁPIDO",
+        "description": "Tu velocidad aumenta en 3 m si no llevas armadura pesada."
+      },
+      {
+        "level": 7,
+        "name": "INSTINTO SALVAJE",
+        "description": "Tus instintos están tan afinados que tienes ventaja en las\ntiradas de iniciativa."
+      },
+      {
+        "level": 7,
+        "name": "SALTO INSTINTIVO",
+        "description": "Como parte de la acción adicional para dejarte llevar por\nla furia, puedes moverte hasta la mitad de tu velocidad."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los niveles\nde bárbaro 8, 12 y 16."
+      },
+      {
+        "level": 9,
+        "name": "GOLPE BRUTAL",
+        "description": "Si utilizas Ataque temerario, puedes renunciar\na cualquier ventaja en una tirada de ataque de tu\nelección basada en la Fuerza en tu turno. La tirada de\nataque elegida no debe tener desventaja. Si la tirada de\nataque elegida acierta, el objetivo sufre 1d10 de daño\nadicional del mismo tipo que inflija el arma o el ataque\nsin armas y puedes causar un efecto de Golpe brutal de\ntu elección. Tienes las siguientes opciones de efectos.\nGolpe enérgico. El objetivo es empujado 4,5 m respecto\na ti en línea recta. Luego puedes moverte hasta la mitad\nde tu velocidad directamente hacia el objetivo sin\nprovocar ataques de oportunidad.\nGolpe ralentizador. La velocidad del objetivo se\nreduce en 4,5 m hasta el principio de tu siguiente turno.\nUn objetivo solo puede sufrir un golpe ralentizador cada\nvez: el más reciente."
+      },
+      {
+        "level": 11,
+        "name": "FURIA IMPLACABLE",
+        "description": "Tu furia te permite seguir luchando incluso tras\nsufrir heridas graves. Si tus puntos de golpe se\nreducen a 0 mientras estás enfurecido, pero no mueres\ninmediatamente, puedes hacer una tirada de salvación\nde Constitución con CD 10. Si la superas, tus puntos\nde golpe pasarán a ser una cantidad igual al doble de\ntu nivel de bárbaro.\nSiempre que uses este rasgo después de la primera vez,\nla CD aumenta en 5. Tras finalizar un descanso corto\no largo, la CD vuelve a ser 10."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los niveles\nde bárbaro 8, 12 y 16."
+      },
+      {
+        "level": 13,
+        "name": "GOLPE BRUTAL MEJORADO",
+        "description": "Has perfeccionado tus formas de atacar con fiereza.\nEntre las opciones de Golpe brutal se encuentran ahora\nlos siguientes efectos:\nGolpe abrumador. El objetivo tiene desventaja en la\nsiguiente tirada de salvación que haga y no puede llevar\na cabo ataques de oportunidad hasta el principio de tu\nsiguiente turno.\nGolpe desgarrador. Antes del principio de tu siguiente\nturno, la próxima tirada de ataque realizada por otra\ncriatura contra el objetivo obtiene un bonificador de +5.\nUna tirada de ataque puede obtener solo un bonificador\nde un golpe desgarrador."
+      },
+      {
+        "level": 15,
+        "name": "FURIA PERSISTENTE",
+        "description": "Cuando tires iniciativa, puedes recuperar todos los usos\ngastados de la furia. Tras recuperar los usos de la furia de\nesta manera, no podrás volver a hacerlo hasta que finalices\nun descanso largo.\nAdemás, tu furia es tan intensa que ahora dura\n10 minutos sin necesidad de hacer nada para prolongarla\nde un asalto a otro. Tu furia termina antes si recibes el\nestado de inconsciente (no solo el de incapacitado) o te\npones una armadura pesada."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los niveles\nde bárbaro 8, 12 y 16."
+      },
+      {
+        "level": 17,
+        "name": "GOLPE BRUTAL MEJORADO",
+        "description": "El daño adicional de tu Golpe brutal aumenta a 2d10.\nAdemás, puedes utilizar dos efectos diferentes de Golpe\nbrutal siempre que uses tu rasgo Golpe brutal."
+      },
+      {
+        "level": 18,
+        "name": "PODERÍO INDÓMITO",
+        "description": "Si tu resultado en una prueba de Fuerza o una tirada de\nsalvación de Fuerza es inferior a tu puntuación de Fuerza,\npuedes usar esa puntuación en lugar del resultado."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don del ataque imparable."
+      },
+      {
+        "level": 20,
+        "name": "CAMPEÓN PRIMORDIAL",
+        "description": "Encarnas un poder primigenio. Tus puntuaciones de\nFuerza y Constitución aumentan en 4, hasta un máximo\nde 25."
+      }
+    ],
+    "Bardo": [
+      {
+        "level": 1,
+        "name": "INSPIRACIÓN BÁRDICA",
+        "description": "Puedes recurrir a tus palabras, música o danza para\ninspirar de forma sobrenatural a los demás. Esta\ninspiración se representa con tu dado de Inspiración\nbárdica, que es un d6.\nUtilizar la Inspiración bárdica. Como acción adicional,\npuedes inspirar a otra criatura que esté a 18 m o menos\nde ti y que te pueda ver u oír. Esa criatura obtiene uno de\ntus dados de Inspiración bárdica. Cada criatura no puede\ntener más de un dado de Inspiración bárdica.\nUna sola vez durante la siguiente hora, cuando la\ncriatura falle una prueba con d20, podrá tirar el dado\nde Inspiración bárdica y sumar el resultado al d20,\nlo que podría hacerle superar la prueba. Un dado de\nInspiración bárdica se gasta al tirarlo.\nNúmero de usos. Puedes conceder un dado de\nInspiración bárdica una cantidad de veces igual a tu\nmodificador por Carisma (mínimo una vez) y recuperas\ntodos sus usos tras finalizar un descanso largo.\nA niveles superiores. Tu dado de Inspiración bárdica\ncambia cuando alcanzas ciertos niveles de bardo, como\nse muestra en la columna “Dado bárdico” de la tabla\n“Rasgos de bardo”. El dado se convierte en un d8 en\nel nivel 5, un d10 en el nivel 10 y un d12 en el nivel 15."
+      },
+      {
+        "level": 1,
+        "name": "LANZAMIENTO DE CONJUROS",
+        "description": "Has aprendido a lanzar conjuros mediante tus artes\nbárdicas. Consulta el capítulo 7 para ver las reglas sobre\nel lanzamiento de conjuros. La información presentada\na continuación detalla cómo usar esas reglas con los\nconjuros de bardo, que encontrarás más adelante en la\nlista de conjuros de bardo de la descripción de la clase.\nTrucos. Conoces dos trucos de tu elección escogidos de\nentre los de la lista de conjuros de bardo. Se recomiendan\nburla dañina y luces danzantes.\nCada vez que subas un nivel de bardo, puedes sustituir\nuno de tus trucos por otro truco de tu elección de la lista\nde conjuros de bardo.\nCuando alcances los niveles 4 y 10 de bardo, aprenderás\notro truco de tu elección de la lista de conjuros de bardo,\ncomo se muestra en la columna “Trucos” de la tabla\n“Rasgos de bardo”.\nEspacios de conjuro. La tabla “Rasgos de bardo”\nmuestra cuántos espacios de conjuro tienes para lanzar\ntus conjuros de nivel 1 y superiores. Recuperas todos los\nespacios utilizados tras finalizar un descanso largo.\nConjuros preparados de nivel 1 y superiores. Preparas\nuna serie de conjuros de nivel 1 y superiores, que son los\nque podrás lanzar con este rasgo. Para empezar, elige\ncuatro conjuros de nivel 1 de la lista de conjuros de bardo.\nSe recomiendan hechizar persona, palabra de curación,\nrociada de color y susurros discordantes."
+      },
+      {
+        "level": 2,
+        "name": "APRENDIZ DE MUCHO",
+        "description": "Puedes sumar la mitad de tu bonificador por competencia\n(redondeando hacia abajo) a cualquier prueba de\ncaracterística que hagas que utilice una habilidad en la\nque no seas competente y que no use de otro modo tu\nbonificador por competencia.\nPor ejemplo, si haces una prueba de Fuerza (Atletismo)\ny no eres competente en Atletismo, puedes sumar la mitad\nde tu bonificador por competencia a la prueba."
+      },
+      {
+        "level": 2,
+        "name": "PERICIA",
+        "description": "Ganas pericia (consulta el glosario de reglas) en dos\nde tus competencias en habilidades de tu elección.\nSe recomiendan Interpretación y Persuasión si eres\ncompetente en ellas.\nEn el nivel 9 de bardo ganas pericia en otras dos\ncompetencias de tu elección."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE BARDO",
+        "description": "Consigues una subclase de bardo de tu elección.\nLas subclases del colegio de la danza, el colegio del\nconocimiento, el colegio del glamour y el colegio del valor\nse detallan tras la descripción de esta clase. Una subclase\nes una especialización que te proporciona rasgos cuando\nalcanzas ciertos niveles de bardo. De aquí en adelante,\nobtienes todos los rasgos de tu subclase que sean de tu\nnivel de bardo e inferiores.\n\nINICIO RECUADRO: EL REPERTORIO DE UN BARDO\n¿Tu bardo toca el tambor mientras canta las hazañas\nde los héroes de antaño? ¿Puntea un laúd mientras\ntararea una romántica melodía? ¿Entona arias de una\nfuerza conmovedora? ¿Recita monólogos dramáticos\nde tragedias clásicas? ¿Usa el ritmo de danzas folclóricas\npara coordinar los movimientos de sus aliados en\ncombate? ¿Compone quintillas jocosas y subidas de tono?\nCuando interpretes a un bardo, plantéate el estilo\nde actuaciones artísticas que prefieres, el estado de\nánimo que aspiras provocar y los temas que inspiran\ntus creaciones. ¿Se basan tus poemas en momentos\nde belleza natural o son reflexiones inquietantes\nsobre la pérdida de un ser querido? ¿Prefieres himnos\nidealistas o los animados cánticos de las tabernas?\n¿Te atraen las lamentaciones por los caídos o las\ncelebraciones de alegría? ¿Bailas gigas alegres o realizas\ncoreografías complicadas? ¿Te centras en un único\nestilo en tus actuaciones o aspiras a dominarlos todos?\nFIN RECUADRO"
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de bardo."
+      },
+      {
+        "level": 5,
+        "name": "FUENTE DE INSPIRACIÓN",
+        "description": "Ahora recuperas todos los usos de Inspiración bárdica\ntras finalizar un descanso corto o largo.\nAdemás, puedes gastar un espacio de conjuro (no requiere\nacción) para recuperar un uso gastado de Inspiración\nbárdica."
+      },
+      {
+        "level": 7,
+        "name": "CONTRAENCANTAMIENTO",
+        "description": "Puedes emplear notas musicales o palabras de poder para\ninterrumpir los efectos que afectan a la mente. Si tú o una\ncriatura que esté a 9 m o menos de ti falláis una tirada\nde salvación contra un efecto que aplique el estado de\nasustado o hechizado, puedes llevar a cabo una reacción\npara que se repita la tirada de salvación, y la nueva tirada\ntendrá ventaja."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de bardo."
+      },
+      {
+        "level": 9,
+        "name": "Pericia",
+        "description": "Ganas pericia (consulta el glosario de reglas) en dos\nde tus competencias en habilidades de tu elección.\nSe recomiendan Interpretación y Persuasión si eres\ncompetente en ellas.\nEn el nivel 9 de bardo ganas pericia en otras dos\ncompetencias de tu elección."
+      },
+      {
+        "level": 10,
+        "name": "SECRETOS MÁGICOS",
+        "description": "Has aprendido secretos de diversas tradiciones mágicas.\nCada vez que alcances un nivel de bardo (incluido este)\ny aumente la cantidad de conjuros preparados de la tabla\n“Rasgos de bardo”, podrás elegir cualquiera de los nuevos\nconjuros preparados de entre las listas de conjuros de bardo,\nclérigo, druida y mago. Los conjuros elegidos contarán\ncomo conjuros de bardo para ti (consulta las listas de\nconjuros en la sección de la clase correspondiente). Además,\ncuando sustituyas un conjuro preparado para esta clase,\npodrás hacerlo con un conjuro de esas listas."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de bardo."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de bardo."
+      },
+      {
+        "level": 18,
+        "name": "INSPIRACIÓN SUPERIOR",
+        "description": "Cuando tires iniciativa, recuperarás usos gastados de\nInspiración bárdica hasta que tengas dos, si tuvieras\nmenos de esta cifra."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don del recuerdo de conjuros."
+      },
+      {
+        "level": 20,
+        "name": "PALABRAS DE CREACIÓN",
+        "description": "Ahora dominas dos de las palabras de creación:\nlas\npalabras de la vida y de la muerte. Por tanto, siempre\ntienes preparados los conjuros palabra de poder: sanar\ny palabra de poder: matar. Cuando lances uno de estos\nconjuros, podrás hacer objetivo a una segunda criatura\nsi esta se encuentra a 3 m o menos del primer objetivo."
+      }
+    ],
+    "Brujo": [
+      {
+        "level": 1,
+        "name": "INVOCACIONES SOBRENATURALES",
+        "description": "Has desenterrado invocaciones sobrenaturales,\nfragmentos de conocimiento prohibido que te imbuyen\nde una capacidad mágica perpetua o de otros saberes.\nObtienes una invocación de tu elección, como Pacto del\ngrimorio. Las invocaciones se detallan más adelante en\nla descripción de esta clase, en el apartado “Opciones\nde invocación sobrenatural”.\nRequisitos. Si una invocación tiene un requisito, debes\ncumplirlo para poder aprenderla. Por ejemplo, si una\ninvocación te pide un nivel 5 o superior de brujo, podrás\nseleccionar esa invocación cuando alcances ese nivel de\nbrujo.\nSustituir y conseguir invocaciones. Cada vez que subas\nun nivel de brujo, puedes sustituir una de tus invocaciones\npor otra para la que cumplas las condiciones. No puedes\nsustituir una invocación si es un requisito de otra\ninvocación que tengas.\nObtienes más invocaciones de tu elección cuando\nalcanzas ciertos niveles de brujo, como se muestra en\nla columna “Invocaciones” de la tabla “Rasgos de brujo”.\nNo puedes elegir la misma invocación más de una vez\nsalvo que la descripción indique algo diferente."
+      },
+      {
+        "level": 1,
+        "name": "MAGIA DEL PACTO",
+        "description": "Has sellado un pacto con una entidad misteriosa mediante\nuna ceremonia ocultista para obtener poderes mágicos.\nEse ente es una voz en las sombras y no tienes clara su\nidentidad, pero el don que te ofrece sí que lo conoces:\nte ha dado la capacidad de lanzar conjuros. Consulta el\ncapítulo 7 para ver las reglas sobre el lanzamiento de\nconjuros. La información presentada a continuación\ndetalla cómo usar esas reglas con los conjuros de brujo,\nque encontrarás más adelante en la lista de conjuros de\nbrujo de la descripción de la clase.\nTrucos. Conoces dos trucos de brujo de tu elección.\nSe recomiendan descarga sobrenatural y prestidigitación.\nCada vez que subas un nivel de brujo, puedes sustituir uno\nde tus trucos de este rasgo por otro truco de brujo de tu\nelección.\nCuando alcanzas los niveles 4 y 10 de brujo, aprendes\notro truco de brujo de tu elección, como se muestra en\nla columna “Trucos” de la tabla “Rasgos de brujo”."
+      },
+      {
+        "level": 2,
+        "name": "ASTUCIA MÁGICA",
+        "description": "Puedes llevar a cabo un rito esotérico durante 1 minuto.\nAl terminarlo, recuperas una cantidad de espacios de\nconjuro utilizados de Magia del pacto igual o inferior\na la mitad de tu máximo (redondeando hacia arriba).\nCuando uses este rasgo, no podrás volver a hacerlo hasta\nque finalices un descanso largo."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE BRUJO",
+        "description": "Consigues una subclase de brujo de tu elección.\nLas subclases del patrón celestial, el patrón feérico,\nel patrón infernal y el patrón primigenio se detallan\ntras la descripción de esta clase. Una subclase es una\nespecialización que te proporciona rasgos cuando\nalcanzas ciertos niveles de brujo. De aquí en adelante,\nobtienes todos los rasgos de tu subclase que sean de tu\nnivel de brujo e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de brujo."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de brujo."
+      },
+      {
+        "level": 9,
+        "name": "CONTACTAR PATRÓN",
+        "description": "Antes solías ponerte en contacto con tu patrón a través de\nintermediarios. Ahora puedes comunicarte directamente,\nya que siempre tienes el conjuro contactar con otro plano\npreparado. Con este rasgo, puedes lanzar el conjuro sin\ngastar un espacio de conjuro para contactar con tu patrón\ny superas automáticamente la tirada de salvación del\nconjuro.\nCuando lances el conjuro con este rasgo, no podrás\nvolver a hacerlo de esta forma hasta que finalices un\ndescanso largo."
+      },
+      {
+        "level": 11,
+        "name": "ARCANUM MÍSTICO (CONJURO DE NIVEL 6)",
+        "description": "Tu patrón te recompensa con un secreto mágico denominado arcanum. Escoge un conjuro de brujo de nivel 6 como este arcanum. Puedes lanzar ese conjuro una vez sin gastar un espacio de conjuro y debes finalizar un descanso largo antes de volver a lanzarlo de este modo. Recuperas todos los usos de Arcanum místico tras finalizar un descanso largo. Siempre que subas un nivel de brujo, puedes sustituir uno de tus conjuros de arcanum por otro conjuro de brujo del mismo nivel."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de brujo."
+      },
+      {
+        "level": 13,
+        "name": "ARCANUM MÍSTICO (CONJURO DE NIVEL 7)",
+        "description": "Tu patrón te recompensa con un secreto mágico denominado arcanum. Escoge un conjuro de brujo de nivel 7 como este arcanum. Puedes lanzar ese conjuro una vez sin gastar un espacio de conjuro y debes finalizar un descanso largo antes de volver a lanzarlo de este modo. Recuperas todos los usos de Arcanum místico tras finalizar un descanso largo. Siempre que subas un nivel de brujo, puedes sustituir uno de tus conjuros de arcanum por otro conjuro de brujo del mismo nivel."
+      },
+      {
+        "level": 15,
+        "name": "ARCANUM MÍSTICO (CONJURO DE NIVEL 8)",
+        "description": "Tu patrón te recompensa con un secreto mágico denominado arcanum. Escoge un conjuro de brujo de nivel 8 como este arcanum. Puedes lanzar ese conjuro una vez sin gastar un espacio de conjuro y debes finalizar un descanso largo antes de volver a lanzarlo de este modo. Recuperas todos los usos de Arcanum místico tras finalizar un descanso largo. Siempre que subas un nivel de brujo, puedes sustituir uno de tus conjuros de arcanum por otro conjuro de brujo del mismo nivel."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de brujo."
+      },
+      {
+        "level": 17,
+        "name": "ARCANUM MÍSTICO (CONJURO DE NIVEL 9)",
+        "description": "Tu patrón te recompensa con un secreto mágico denominado arcanum. Escoge un conjuro de brujo de nivel 9 como este arcanum. Puedes lanzar ese conjuro una vez sin gastar un espacio de conjuro y debes finalizar un descanso largo antes de volver a lanzarlo de este modo. Recuperas todos los usos de Arcanum místico tras finalizar un descanso largo. Siempre que subas un nivel de brujo, puedes sustituir uno de tus conjuros de arcanum por otro conjuro de brujo del mismo nivel."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don del destino."
+      },
+      {
+        "level": 20,
+        "name": "MAESTRO SOBRENATURAL",
+        "description": "Cuando empleas tu rasgo Astucia mágica, recuperas todos\nlos espacios de conjuro utilizados de Magia del pacto."
+      }
+    ],
+    "Clérigo": [
+      {
+        "level": 1,
+        "name": "LANZAMIENTO DE CONJUROS",
+        "description": "Has aprendido a lanzar conjuros gracias a la oración y la\nmeditación. Consulta el capítulo 7 para ver las reglas sobre\nel lanzamiento de conjuros. La información presentada\na continuación detalla cómo usar esas reglas con los\nconjuros de clérigo, que encontrarás más adelante en la\nlista de conjuros de clérigo de la descripción de la clase.\nTrucos. Conoces tres trucos de tu elección escogidos de\nentre los de la lista de conjuros de clérigo. Se recomiendan\nguía, llama sagrada y taumaturgia.\nCada vez que subas un nivel de clérigo, puedes sustituir\nuno de tus trucos por otro truco de tu elección de la lista\nde conjuros de clérigo.\nCuando alcances los niveles 4 y 10 de clérigo, aprenderás\notro truco de tu elección de la lista de conjuros de clérigo,\ncomo se muestra en la columna “Trucos” de la tabla\n“Rasgos de clérigo”.\nEspacios de conjuro. La tabla “Rasgos de clérigo”\nmuestra cuántos espacios de conjuro tienes para lanzar\ntus conjuros de nivel 1 y superiores. Recuperas todos los\nespacios utilizados tras finalizar un descanso largo.\nConjuros preparados de nivel 1 y superiores. Preparas\nuna serie de conjuros de nivel 1 y superiores, que son\nlos que podrás lanzar con este rasgo. Para empezar,\nelige cuatro conjuros de nivel 1 de la lista de conjuros de\nclérigo. Se recomiendan bendición, curar heridas, escudo\nde fe y saeta guía.\nEl número de conjuros de tu lista aumenta conforme\nsubes de nivel de clérigo, como se muestra en la columna\n“Conjuros preparados” de la tabla “Rasgos de clérigo”.\nCuando ese número aumente, elige conjuros adicionales\nde la lista de conjuros de clérigo hasta que el número de\nconjuros de tu lista coincida con el número de la tabla.\nEstos conjuros deben ser de un nivel para el que tengas\nespacios de conjuro. Por ejemplo, si eres una clériga de\nnivel 3, podrías preparar cualquier combinación de seis\nconjuros de nivel 1 o 2.\nSi otro rasgo de clérigo te proporciona conjuros que\nsiempre tienes preparados, esos conjuros no cuentan para\nel total que puedes preparar con este rasgo, pero sí que\ncuentan como conjuros de clérigo para ti.\nCambiar los conjuros preparados. Tras finalizar un\ndescanso largo, puedes cambiar los conjuros que tienes\npreparados sustituyendo los que quieras por otros\nconjuros de clérigo para los que tengas espacios de\nconjuro.\nAptitud mágica. La Sabiduría es tu aptitud mágica\nen lo que respecta a tus conjuros de clérigo.\nCanalizador mágico. Puedes utilizar un símbolo sagrado\ncomo canalizador mágico para tus conjuros de clérigo."
+      },
+      {
+        "level": 1,
+        "name": "ORDEN DIVINA",
+        "description": "Te has consagrado a una de las siguientes funciones\nsacras, a tu elección.\nProtector. Te has entrenado para el combate y ganas\ncompetencia con armas marciales y entrenamiento con\narmaduras pesadas.\nTaumaturgo. Conoces un truco adicional de la lista de\nconjuros de clérigo. Además, tu conexión mística con\nlo divino te proporciona un bonificador a tus pruebas\nde Inteligencia (Conocimiento arcano y Religión).\nEl bonificador es igual a tu modificador por Sabiduría\n(mínimo de +1)."
+      },
+      {
+        "level": 2,
+        "name": "CANALIZAR DIVINIDAD",
+        "description": "Puedes canalizar energía divina directamente de\nlos Planos Exteriores para alimentar varios efectos\nmágicos. Empiezas con dos de estos efectos: Chispa\ndivina y Expulsar muertos vivientes, que se describen\na continuación. Cada vez que utilices el rasgo Canalizar\ndivinidad de esta clase, elige qué efecto de esta clase\ncreas. En niveles superiores de clérigo recibes opciones\nadicionales.\nPuedes usar el rasgo Canalizar divinidad dos veces.\nRecuperas uno de los usos gastados tras finalizar un\ndescanso corto y todos tras finalizar un descanso largo.\nObtienes usos adicionales cuando alcanzas ciertos niveles\nde clérigo, como se muestra en la columna “Canalizar\ndivinidad” de la tabla “Rasgos de clérigo”.\nSi un efecto de Canalizar divinidad requiere una tirada\nde salvación, la CD será igual a la CD de salvación de\nconjuros del rasgo Lanzamiento de conjuros de esta clase.\nChispa divina. Como acción de magia, diriges tu símbolo\nsagrado hacia otra criatura que puedas ver a 9 m o menos\nde ti y concentras energía divina en ella. Tira 1d8 y suma\ntu modificador por Sabiduría. Puedes hacer que la criatura\nrecupere una cantidad de puntos de golpe igual al resultado\nu obligar a la criatura a hacer una tirada de salvación de\nConstitución. Si la falla, sufrirá una cantidad de daño\nnecrótico o radiante (a tu elección) igual a ese resultado.\nSi la supera, sufrirá la mitad de daño (redondeando hacia\nabajo).\nTira 1d8 adicional cuando alcances los niveles 7 (2d8),\n13 (3d8) y 18 (4d8) de clérigo.\nExpulsar muertos vivientes. Como acción de magia,\nmuestras tu símbolo sagrado y rechazas a los muertos\nvivientes. Cada muerto viviente de tu elección a 9 m\no menos de ti deberá hacer una tirada de salvación de\nSabiduría. Si la falla, tendrá los estados de asustado\ne incapacitado durante 1 minuto. Durante ese tiempo,\ntratará de alejarse de ti todo lo que pueda en sus turnos.\nEste efecto termina antes de tiempo si la criatura sufre\ndaño, si tienes el estado de incapacitado o si mueres."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE CLÉRIGO",
+        "description": "Consigues una subclase de clérigo de tu elección.\nLas subclases del dominio de la guerra, el dominio de\nla luz, el dominio de la vida y el dominio del engaño se\ndetallan tras la descripción de esta clase. Una subclase\nes una especialización que te proporciona rasgos cuando\nalcanzas ciertos niveles de clérigo. De aquí en adelante,\nobtienes todos los rasgos de tu subclase que sean de tu\nnivel de clérigo e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de clérigo."
+      },
+      {
+        "level": 5,
+        "name": "ABRASAR MUERTOS VIVIENTES",
+        "description": "Cuando utilices Expulsar muertos vivientes, puedes tirar\nuna cantidad de d8 igual a tu modificador por Sabiduría\n(mínimo 1d8) y sumar los resultados. Todos los muertos\nvivientes que fallen su tirada de salvación contra ese uso\nde Expulsar muertos vivientes sufrirán una cantidad\nde daño radiante igual al resultado total de las tiradas.\nEste daño no pone fin al efecto de expulsión."
+      },
+      {
+        "level": 7,
+        "name": "GOLPES BENDITOS",
+        "description": "Te imbuyes de poder divino en la batalla. Obtienes una de\nlas siguientes opciones, a tu elección (si obtienes cualquiera\nde ellas por una subclase de clérigo de un libro antiguo,\nutiliza solo la opción que escojas para este rasgo).\nGolpe divino. Una vez en cada uno de tus turnos, cuando\naciertes a una criatura con una tirada de ataque usando\nun arma, podrás hacer que el objetivo sufra 1d8 de daño\nnecrótico o radiante adicional (a tu elección).\nLanzamiento potente. Sumas tu modificador por Sabiduría\nal daño que causas con cualquier truco de clérigo."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de clérigo."
+      },
+      {
+        "level": 10,
+        "name": "INTERCESIÓN DIVINA",
+        "description": "Puedes recurrir a tu deidad o panteón para que intervenga\nen tu nombre. Como acción de magia, elige cualquier\nconjuro de clérigo de nivel 5 o inferior que no requiera\nuna reacción para lanzarlo. Como parte de la misma\nacción, lanzas ese conjuro sin gastar un espacio de\nconjuro o sin necesidad de componentes materiales.\nNo podrás volver a utilizar este rasgo hasta que finalices\nun descanso largo."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de clérigo."
+      },
+      {
+        "level": 14,
+        "name": "GOLPES BENDITOS MEJORADOS",
+        "description": "La opción elegida para Golpes benditos se vuelve más\npoderosa.\nGolpe divino. El daño adicional de tu Golpe divino\naumenta a 2d8.\nLanzamiento potente. Cuando lances un truco de clérigo\ny causes daño a una criatura con él, podrás transmitir\nvitalidad a ti o a otra criatura que esté a 18 m o menos de ti;\nse concederá una cantidad de puntos de golpe temporales\nigual al doble de tu modificador por Sabiduría."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de clérigo."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don del destino."
+      },
+      {
+        "level": 20,
+        "name": "INTERCESIÓN DIVINA MAYOR",
+        "description": "Puedes solicitar una intercesión divina todavía más\npoderosa. Cuando uses tu rasgo Intercesión divina,\npuedes elegir deseo al seleccionar un conjuro. Si lo haces,\nno podrás volver a usar Intercesión divina hasta que\nfinalices 2d4 descansos largos."
+      }
+    ],
+    "Druida": [
+      {
+        "level": 1,
+        "name": "DRUÍDICO",
+        "description": "Sabes druídico, el idioma secreto de los druidas. Mientras\naprendías esta lengua antigua, accediste a la magia para\ncomunicarte con los animales, por lo que siempre tienes\nel conjuro hablar con los animales preparado.\nPuedes utilizar el druídico para dejar mensajes ocultos.\nTanto tú como cualquiera que conozca este idioma\nos percataréis de inmediato de la presencia de estos\nmensajes. Los demás deberán superar una prueba de\nInteligencia (Investigación) con CD 15 para detectarlos,\npero no podrán descifrarlos sin recurrir a la magia."
+      },
+      {
+        "level": 1,
+        "name": "LANZAMIENTO DE CONJUROS",
+        "description": "Has aprendido a lanzar conjuros estudiando las fuerzas\nmísticas de la naturaleza. Consulta el capítulo 7 para ver\nlas reglas sobre el lanzamiento de conjuros. La información\npresentada a continuación detalla cómo usar esas reglas con\nlos conjuros de druida, que encontrarás más adelante en\nla lista de conjuros de druida de la descripción de la clase.\nTrucos. Conoces dos trucos de tu elección escogidos de\nentre los de la lista de conjuros de druida. Se recomiendan\ncrear llama y saber druídico.\nCada vez que subas un nivel de druida, puedes sustituir\nuno de tus trucos por otro truco de tu elección de la lista\nde conjuros de druida.\nCuando alcances los niveles 4 y 10 de druida, aprenderás\notro truco de tu elección de la lista de conjuros de druida,\ncomo se muestra en la columna “Trucos” de la tabla\n“Rasgos de druida”.\nEspacios de conjuro. La tabla “Rasgos de druida”\nmuestra cuántos espacios de conjuro tienes para lanzar\ntus conjuros de nivel 1 y superiores. Recuperas todos\nlos espacios utilizados tras finalizar un descanso largo.\nConjuros preparados de nivel 1 y superiores. Preparas\nuna serie de conjuros de nivel 1 y superiores, que son\nlos que podrás lanzar con este rasgo. Para empezar,\nelige cuatro conjuros de nivel 1 de la lista de conjuros\nde druida. Se recomiendan curar heridas, encantar animal,\nfuego feérico y ola atronadora.\nEl número de conjuros de tu lista aumenta conforme\nsubes de nivel de druida, como se muestra en la columna\n“Conjuros preparados” de la tabla “Rasgos de druida”.\nCuando ese número aumente, elige conjuros adicionales\nde la lista de conjuros de druida hasta que el número de\nconjuros de tu lista coincida con el número de la tabla.\nEstos conjuros deben ser de un nivel para el que tengas\nespacios de conjuro. Por ejemplo, si eres une druide de\nnivel 3, podrías preparar cualquier combinación de seis\nconjuros de nivel 1 o 2.\nSi otro rasgo de druida te proporciona conjuros que\nsiempre tienes preparados, esos conjuros no cuentan\npara el total que puedes preparar con este rasgo, pero\nsí que cuentan como conjuros de druida para ti.\nCambiar los conjuros preparados. Tras finalizar un\ndescanso largo, puedes cambiar los conjuros que tienes\npreparados sustituyendo los que quieras por otros\nconjuros de druida para los que tengas espacios de\nconjuro.\nAptitud mágica. La Sabiduría es tu aptitud mágica\nen lo que respecta a tus conjuros de druida.\nCanalizador mágico. Puedes utilizar un canalizador\ndruídico como canalizador mágico para tus conjuros\nde druida."
+      },
+      {
+        "level": 1,
+        "name": "ORDEN PRIMIGENIA",
+        "description": "Te has consagrado a una de las siguientes funciones\nsacras, a tu elección.\nGuardián. Te has entrenado para el combate y ganas\ncompetencia con armas marciales y entrenamiento con\narmaduras medias.\nNaturalista. Conoces un truco adicional de la lista de\nconjuros de druida. Además, tu conexión mística con la\nnaturaleza te proporciona un bonificador a tus pruebas\nde Inteligencia (Conocimiento arcano y Naturaleza).\nEl bonificador es igual a tu modificador por Sabiduría\n(mínimo de +1)."
+      },
+      {
+        "level": 2,
+        "name": "COMPAÑERO SALVAJE",
+        "description": "Puedes invocar un espíritu de la naturaleza que adopta la\nforma de un animal para ayudarte. Como acción de magia,\npuedes gastar un espacio de conjuro o un uso de tu rasgo\nForma salvaje para lanzar el conjuro encontrar familiar sin\nnecesidad de componentes materiales.\nCuando lances el conjuro de esta forma, el familiar será\nun feérico y desaparecerá tras finalizar un descanso largo."
+      },
+      {
+        "level": 2,
+        "name": "FORMA SALVAJE",
+        "description": "El poder de la naturaleza te permite transformarte en\nun animal. Como acción adicional, adoptas la forma de\nuna bestia que hayas aprendido para este rasgo (consulta\n“Formas conocidas” a continuación). Conservas esa forma\ndurante una cantidad de horas igual a la mitad de tu nivel\nde druida o hasta que vuelvas a utilizar Forma salvaje,\ntengas el estado de incapacitado o mueras. También\npuedes abandonar la forma antes de tiempo como acción\nadicional.\nNúmero de usos. Puedes utilizar el rasgo Forma salvaje\ndos veces. Recuperas uno de los usos gastados tras\nfinalizar un descanso corto y todos tras finalizar un\ndescanso largo.\nObtienes usos adicionales cuando alcanzas ciertos niveles\nde druida, como se muestra en la columna “Forma salvaje”\nde la tabla “Rasgos de druida”.\n\nFormas conocidas. Conoces cuatro formas de bestia para\neste rasgo, escogidas de entre los perfiles de criaturas de\ntipo “bestia” que tengan un valor de desafío máximo de\n1/4 y que no tengan una velocidad volando (consulta las\nopciones de perfiles en el apéndice B). Se recomiendan las\nsiguientes bestias: araña, caballo de monta, lobo y rata.\nTras finalizar un descanso largo, podrás reemplazar\nuna de tus formas conocidas por otra que cumpla los\nrequisitos.\nCuando alcances determinados niveles de druida,\nla cantidad de formas conocidas y el valor de desafío\nmáximo de estas formas aumentan, como se muestra en\nla tabla “Formas de bestia”. Además, a partir del nivel 8\npodrás adoptar una forma que tenga una velocidad volando.\nAl escoger las formas conocidas, puedes consultar el\nManual de monstruos u otros libros para buscar más bestias\nsi tu Dungeon Master te lo permite.\nTABLA: Formas de bestia\nCOLUMNAS: Nivel de druida | Formas conocidas | VD máx. | Velocidad volando\nFILA: 2 | 4 | 1/4 | No\nFILA: 4 | 6 | 1/2 | No\nFILA: 8 | 8 | 1 | Sí\nFIN DE TABLA\nReglas con forma de bestia. Mientras tengas la forma\nde una bestia, conservas tu personalidad, recuerdos\ny capacidad de hablar, y se aplican las siguientes normas:\nPuntos de golpe temporales. Cuando te transformas\nusando Forma salvaje, obtienes una cantidad de puntos\nde golpe temporales igual a tu nivel de druida.\nPerfil. Tu perfil se sustituye por el perfil de la bestia, pero\nconservas tu tipo de criatura, puntos de golpe, dados de\npuntos de golpe, puntuaciones de Inteligencia, Sabiduría\ny Carisma, rasgos de clase, idiomas y dotes. También\nconservas tus competencias en habilidades y tiradas de\nsalvación y utilizas tu bonificador por competencia con\nellas, además de obtener las competencias de la criatura.\nSi el modificador de una habilidad o tirada de salvación\ndel perfil de la bestia es superior al tuyo, usa el de la bestia.\nSin lanzamiento de conjuros. No puedes lanzar conjuros,\npero cambiar de forma no te hace perder la concentración\nni interfiere de ningún otro modo con un conjuro que\nya hayas lanzado.\nObjetos. Tu capacidad de manejar objetos depende de las\nextremidades de la bestia cuya forma hayas adoptado.\nAdemás, eliges si tu equipo cae en tu espacio, se funde\ncon la nueva forma o lo sigues llevando puesto. El equipo\nque lleves puesto funcionará con normalidad, pero tu\nDM determinará si es factible que la nueva forma pueda\nllevar un objeto de equipo concreto, en función del\ntamaño y la forma de la criatura. Tu equipo no cambia\nde forma o tamaño para adaptarse a la nueva forma\ny cualquier objeto que esta no pueda llevar puesto\ndeberá caer al suelo o fundirse con la nueva forma.\nEl equipo que se funde con la forma no tendrá efecto\nmientras conserves esa forma."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE DRUIDA",
+        "description": "Consigues una subclase de druida de tu elección.\nLas subclases del círculo de la luna, el círculo de la tierra,\nel círculo de las estrellas y el círculo del mar se detallan\ntras la descripción de esta clase. Una subclase es una\nespecialización que te proporciona rasgos cuando alcanzas\nciertos niveles de druida. De aquí en adelante, obtienes\ntodos los rasgos de tu subclase que sean de tu nivel de\ndruida e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de druida."
+      },
+      {
+        "level": 5,
+        "name": "RESURGIMIENTO SALVAJE",
+        "description": "Una vez en cada uno de tus turnos, si no te quedan usos\nde Forma salvaje, puedes obtener un uso gastando un\nespacio de conjuro (no requiere acción).\nAdemás, puedes gastar un uso de tu rasgo Forma salvaje\n(no requiere acción) para obtener un espacio de conjuro\nde nivel 1, pero no podrás volver a hacerlo hasta que\nfinalices un descanso largo."
+      },
+      {
+        "level": 7,
+        "name": "FURIA ELEMENTAL",
+        "description": "El poder de los elementos fluye por ti. Obtienes una de las\nsiguientes opciones, a tu elección.\nGolpe primordial. Una vez en cada uno de tus turnos,\ncuando aciertes a una criatura con una tirada de ataque\nusando un arma o un ataque de una bestia en Forma\nsalvaje, podrás hacer que el objetivo sufra 1d8 de daño de\nfrío, fuego, relámpago o trueno adicional (elígelo cuando\naciertes).\nLanzamiento potente. Sumas tu modificador por Sabiduría\nal daño que causas con cualquier truco de druida."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de druida."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de druida."
+      },
+      {
+        "level": 15,
+        "name": "FURIA ELEMENTAL MEJORADA",
+        "description": "La opción elegida para Furia elemental se vuelve más\npoderosa, como se detalla a continuación.\nGolpe primordial. El daño adicional de tu Golpe\nprimordial aumenta a 2d8.\nLanzamiento potente. Cuando lances un truco de druida\ncon un alcance de 3 m o más, el alcance del conjuro\naumentará en 90 m."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de druida."
+      },
+      {
+        "level": 18,
+        "name": "CONJURAR COMO BESTIA",
+        "description": "Mientras utilices Forma salvaje, podrás lanzar conjuros\nen forma de bestia, salvo cualquier conjuro que tenga\nun componente material que tenga un coste especificado\no que se consuma como parte del conjuro."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don del viaje dimensional."
+      },
+      {
+        "level": 20,
+        "name": "ARCHIDRUIDA",
+        "description": "La vitalidad de la naturaleza florece en ti de manera\nconstante, lo que te otorga los siguientes beneficios.\nForma salvaje perenne. Cuando tires iniciativa y no te\nqueden usos de Forma salvaje, recuperas uno de los usos\ngastados.\nMago de la naturaleza. Puedes convertir los usos de\nForma salvaje en un espacio de conjuro (no requiere acción).\nElige una cantidad de usos no gastados de Forma salvaje\npara convertirlos en un único espacio de conjuro. Cada\nuso aporta 2 niveles de conjuro. Por ejemplo, si conviertes\ndos usos de Forma salvaje, produces un espacio de conjuro\nde nivel 4. Cuando uses este beneficio, no podrás volver\na hacerlo hasta que finalices un descanso largo.\nLongevidad. La magia primigenia que dominas ralentiza\ntu envejecimiento. Por cada diez años que pasen, tu cuerpo\nenvejece solo uno."
+      }
+    ],
+    "Explorador": [
+      {
+        "level": 1,
+        "name": "ENEMIGO PREDILECTO",
+        "description": "Siempre tienes el conjuro marca del cazador preparado.\nPuedes lanzarlo dos veces sin gastar un espacio de conjuro\ny recuperas todos los usos de esta capacidad tras finalizar\nun descanso largo.\nLa cantidad de veces que puedes lanzar el conjuro sin\ngastar un espacio aumenta según alcanzas ciertos niveles\nde explorador, como se muestra en la columna “Enemigo\npredilecto” de la tabla “Rasgos de explorador”."
+      },
+      {
+        "level": 1,
+        "name": "LANZAMIENTO DE CONJUROS",
+        "description": "Has aprendido a canalizar la esencia mágica de la\nnaturaleza para lanzar conjuros. Consulta el capítulo 7\npara ver las reglas sobre el lanzamiento de conjuros.\nLa información presentada a continuación detalla\ncómo usar esas reglas con los conjuros de explorador,\nque encontrarás más adelante en la lista de conjuros\nde explorador de la descripción de la clase.\nEspacios de conjuro. La tabla “Rasgos de explorador”\nmuestra cuántos espacios de conjuro tienes para lanzar\ntus conjuros de nivel 1 y superiores. Recuperas todos\nlos espacios utilizados tras finalizar un descanso largo.\nConjuros preparados de nivel 1 y superiores. Preparas\nuna serie de conjuros de nivel 1 y superiores, que son los\nque podrás lanzar con este rasgo. Para empezar, elige dos\nconjuros de explorador de nivel 1. Se recomiendan curar\nheridas y golpe apresador.\nEl número de conjuros de tu lista aumenta conforme\nsubes de nivel de explorador, como se muestra en la\ncolumna “Conjuros preparados” de la tabla “Rasgos de\nexplorador”. Cuando ese número aumente, elige conjuros\nde explorador adicionales hasta que el número de conjuros\nde tu lista coincida con el número de la tabla “Rasgos de\nexplorador”. Estos conjuros deben ser de un nivel para\nel que tengas espacios de conjuro. Por ejemplo, si eres\nune exploradore de nivel 5, podrías preparar cualquier\ncombinación de seis conjuros de explorador de nivel 1 o 2.\nSi otro rasgo de explorador te proporciona conjuros que\nsiempre tienes preparados, esos conjuros no cuentan para\nel total que puedes preparar con este rasgo, pero sí que\ncuentan como conjuros de explorador para ti.\nCambiar los conjuros preparados. Tras finalizar un\ndescanso largo, puedes sustituir un conjuro de tu lista\npor otro conjuro de explorador para el que tengas espacios\nde conjuro.\nAptitud mágica. La Sabiduría es tu aptitud mágica\nen lo que respecta a tus conjuros de explorador.\nCanalizador mágico. Puedes utilizar un canalizador\ndruídico como canalizador mágico para tus conjuros\nde explorador."
+      },
+      {
+        "level": 1,
+        "name": "MAESTRÍA CON ARMAS",
+        "description": "Tu entrenamiento con armas te permite utilizar las\npropiedades de maestría con dos tipos de armas de tu\nelección con las que tengas competencia, como arcos\nlargos y espadas cortas.\nTras finalizar un descanso largo, puedes cambiar\nlos tipos de armas elegidas. Por ejemplo, podrías pasar\na utilizar las propiedades de maestría con cimitarras\ny espadas largas."
+      },
+      {
+        "level": 2,
+        "name": "ESTILO DE COMBATE",
+        "description": "Obtienes una dote de estilo de combate de tu elección\n(consulta el capítulo 5). En lugar de elegir una de esas\ndotes, puedes elegir la opción presentada a continuación.\nGuerrero druídico. Aprendes dos trucos de druida de tu\nelección (consulta la sección de la clase druida para ver la\nlista de conjuros de druida). Se recomiendan guía y voluta\nestelar. Los trucos elegidos cuentan como conjuros de\nexplorador para ti y la Sabiduría es tu aptitud mágica para\nlanzarlos. Cada vez que subas un nivel de explorador, puedes\nsustituir uno de estos trucos por otro truco de druida."
+      },
+      {
+        "level": 2,
+        "name": "EXPLORADOR HÁBIL",
+        "description": "Tus viajes te proporcionan los siguientes beneficios.\nIdiomas. Conoces dos idiomas de tu elección de las\ntablas de idiomas del capítulo 2.\nPericia. Escoge una de tus competencias en habilidades\ncon las que no tengas pericia. Ganas pericia en esa habilidad."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE EXPLORADOR",
+        "description": "Consigues una subclase de explorador de tu elección.\nLas subclases de acechador en la penumbra, cazador,\nerrante feérico y señor de las bestias se detallan tras\nla descripción de esta clase. Una subclase es una\nespecialización que te proporciona rasgos cuando alcanzas\nciertos niveles de explorador. De aquí en adelante, obtienes\ntodos los rasgos de tu subclase que sean de tu nivel de\nexplorador e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de explorador."
+      },
+      {
+        "level": 5,
+        "name": "ATAQUE ADICIONAL",
+        "description": "Cuando lleves a cabo la acción de atacar en tu turno,\npodrás hacer dos ataques en lugar de uno."
+      },
+      {
+        "level": 6,
+        "name": "ERRANTE",
+        "description": "Tu velocidad aumenta en 3 m si no llevas armadura pesada.\nTambién tienes una velocidad nadando y una velocidad\ntrepando iguales a tu velocidad."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de explorador."
+      },
+      {
+        "level": 9,
+        "name": "PERICIA",
+        "description": "Escoge dos de tus competencias en habilidades con las que\nno tengas pericia. Ganas pericia en esas habilidades."
+      },
+      {
+        "level": 10,
+        "name": "INFATIGABLE",
+        "description": "Las fuerzas primigenias te ayudan ahora en tus viajes,\nlo que te otorga los siguientes beneficios.\nPuntos de golpe temporales. Como acción de magia,\npuedes concederte una cantidad de puntos de golpe\ntemporales igual a 1d8 más tu modificador por Sabiduría\n(mínimo de 1). Puedes usar esta acción una cantidad de\nveces igual a tu modificador por Sabiduría (mínimo una vez)\ny recuperas todos los usos tras finalizar un descanso largo.\nDisminuir cansancio. Tras finalizar un descanso corto,\ntu nivel de cansancio, si lo tienes, se reduce en 1."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de explorador."
+      },
+      {
+        "level": 13,
+        "name": "CAZADOR PERSISTENTE",
+        "description": "Sufrir daño no rompe tu concentración de marca del cazador."
+      },
+      {
+        "level": 14,
+        "name": "VELO DE LA NATURALEZA",
+        "description": "Invocas espíritus de la naturaleza para esconderte\nmágicamente. Como acción adicional, puedes otorgarte\nel estado de invisible hasta el final de tu siguiente turno.\nPuedes usar este rasgo una cantidad de veces igual a tu\nmodificador por Sabiduría (mínimo una vez) y recuperas\ntodos los usos tras finalizar un descanso largo."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de explorador."
+      },
+      {
+        "level": 17,
+        "name": "CAZADOR PRECISO",
+        "description": "Tienes ventaja en las tiradas de ataque contra la criatura\nque tenga tu marca del cazador sobre ella."
+      },
+      {
+        "level": 18,
+        "name": "SENTIDOS SALVAJES",
+        "description": "Tu conexión con las fuerzas de la naturaleza te otorga\nvisión ciega hasta 9 m."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don del viaje dimensional."
+      },
+      {
+        "level": 20,
+        "name": "AZOTE DE ENEMIGOS",
+        "description": "El dado de daño de tu marca del cazador es un d10 en lugar\nde un d6."
+      }
+    ],
+    "Guerrero": [
+      {
+        "level": 1,
+        "name": "ESTILO DE COMBATE",
+        "description": "Has pulido tu destreza marcial y obtienes una dote de\nestilo de combate de tu elección (consulta el capítulo 5).\nSe recomienda Defensa.\nCada vez que subas un nivel de guerrero, puedes sustituir\nla dote que hayas elegido por otra dote de estilo de combate."
+      },
+      {
+        "level": 1,
+        "name": "MAESTRÍA CON ARMAS",
+        "description": "Tu entrenamiento con armas te permite utilizar las\npropiedades de maestría con tres tipos de armas sencillas\no marciales de tu elección. Tras finalizar un descanso\nlargo, puedes llevar a cabo ejercicios con armas y cambiar\nuna de dichas elecciones.\nCuando alcances ciertos niveles de guerrero, adquirirás\nla capacidad de usar las propiedades de maestría con más\ntipos de armas, como se muestra en la columna “Maestría\ncon armas” de la tabla “Rasgos de guerrero”."
+      },
+      {
+        "level": 1,
+        "name": "TOMAR ALIENTO",
+        "description": "Posees una pequeña reserva de resistencia física y mental\na la que puedes recurrir. Como acción adicional, puedes\nusarla para recuperar una cantidad de puntos de golpe\nigual a 1d10 más tu nivel de guerrero.\nPuedes usar este rasgo dos veces. Recuperas uno de los\nusos gastados tras finalizar un descanso corto y todos\ntras finalizar un descanso largo.\nObtienes usos adicionales cuando alcanzas ciertos\nniveles de guerrero, como se muestra en la columna\n“Tomar aliento” de la tabla “Rasgos de guerrero”."
+      },
+      {
+        "level": 2,
+        "name": "ACCIÓN SÚBITA (UN USO)",
+        "description": "En tu turno, puedes llevar a cabo una acción más, salvo la acción de magia. Cuando uses este rasgo, no podrás volver a hacerlo hasta que finalices un descanso corto o largo."
+      },
+      {
+        "level": 2,
+        "name": "MENTE TÁCTICA",
+        "description": "Tienes facilidad para la estrategia dentro y fuera del campo\nde batalla. Cuando falles una prueba de característica,\npodrás gastar un uso de tu rasgo Tomar aliento para\nesforzarte por superarla. En vez de recuperar puntos\nde golpe, tiras 1d10 y sumas el resultado a la prueba de\ncaracterística, lo que podría convertir el fallo en un éxito.\nSi sigues sin superar la prueba, este uso de Tomar aliento\nno se gasta."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE GUERRERO",
+        "description": "Consigues una subclase de guerrero de tu elección.\nLas subclases de caballero arcano, campeón, guerrero\npsiónico y maestro del combate se detallan tras\nla descripción de esta clase. Una subclase es una\nespecialización que te proporciona rasgos cuando\nalcanzas ciertos niveles de guerrero. De aquí en adelante,\nobtienes todos los rasgos de tu subclase que sean de tu\nnivel de guerrero e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 6, 8, 12, 14 y 16 de guerrero."
+      },
+      {
+        "level": 5,
+        "name": "ATAQUE ADICIONAL",
+        "description": "Cuando lleves a cabo la acción de atacar en tu turno,\npodrás hacer dos ataques en lugar de uno."
+      },
+      {
+        "level": 5,
+        "name": "DESPLAZAMIENTO TÁCTICO",
+        "description": "Cuando uses tu rasgo Tomar aliento con una acción\nadicional, podrás moverte hasta la mitad de tu velocidad\nsin provocar ataques de oportunidad."
+      },
+      {
+        "level": 6,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 6, 8, 12, 14 y 16 de guerrero."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 6, 8, 12, 14 y 16 de guerrero."
+      },
+      {
+        "level": 9,
+        "name": "INDÓMITO (UN USO)",
+        "description": "Si fallas una tirada de salvación, puedes repetirla con un bonificador igual a tu nivel de guerrero. Debes quedarte con el nuevo resultado y no podrás volver a utilizar este rasgo hasta que finalices un descanso largo."
+      },
+      {
+        "level": 9,
+        "name": "MAESTRO TÁCTICO",
+        "description": "Cuando ataques usando un arma con la que puedas utilizar\nsu propiedad de maestría, puedes sustituir la propiedad\npara ese ataque por la de debilitar, empujar o ralentizar."
+      },
+      {
+        "level": 11,
+        "name": "DOS ATAQUES ADICIONALES",
+        "description": "Cuando lleves a cabo la acción de atacar en tu turno,\npodrás hacer tres ataques en lugar de uno."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 6, 8, 12, 14 y 16 de guerrero."
+      },
+      {
+        "level": 13,
+        "name": "ATAQUES ESTUDIADOS",
+        "description": "Estudias a tus adversarios y aprendes con cada ataque que\nrealizas. Si haces una tirada de ataque contra una criatura\ny fallas, tendrás ventaja en tu siguiente tirada de ataque\ncontra esa criatura antes del final de tu siguiente turno."
+      },
+      {
+        "level": 13,
+        "name": "INDÓMITO (DOS USOS)",
+        "description": "Puedes utilizar Indómito dos veces entre descansos largos. Si fallas una tirada de salvación, puedes repetirla con un bonificador igual a tu nivel de guerrero y debes quedarte con el nuevo resultado."
+      },
+      {
+        "level": 14,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 6, 8, 12, 14 y 16 de guerrero."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 6, 8, 12, 14 y 16 de guerrero."
+      },
+      {
+        "level": 17,
+        "name": "ACCIÓN SÚBITA (DOS USOS)",
+        "description": "Puedes usar Acción súbita dos veces antes de descansar, pero solo una vez por turno. En tu turno, puedes llevar a cabo una acción más, salvo la acción de magia. Recuperas todos los usos tras finalizar un descanso corto o largo."
+      },
+      {
+        "level": 17,
+        "name": "INDÓMITO (TRES USOS)",
+        "description": "Puedes utilizar Indómito tres veces entre descansos largos. Si fallas una tirada de salvación, puedes repetirla con un bonificador igual a tu nivel de guerrero y debes quedarte con el nuevo resultado."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don de la pericia en combate."
+      },
+      {
+        "level": 20,
+        "name": "TRES ATAQUES ADICIONALES",
+        "description": "Cuando lleves a cabo la acción de atacar en tu turno,\npodrás hacer cuatro ataques en lugar de uno."
+      }
+    ],
+    "Hechicero": [
+      {
+        "level": 1,
+        "name": "HECHICERÍA INNATA",
+        "description": "Un suceso de tu pasado dejó una marca indeleble en ti, llenándote de magia latente. Como acción adicional, puedes desatar esa magia durante 1 minuto, durante el cual obtienes los siguientes beneficios:\n- La CD de salvación de tus conjuros de hechicero aumenta en 1.\n- Tienes ventaja en las tiradas de ataque de los conjuros de hechicero que lances.\nPuedes usar este rasgo dos veces y recuperas todos los usos tras finalizar un descanso largo."
+      },
+      {
+        "level": 1,
+        "name": "LANZAMIENTO DE CONJUROS",
+        "description": "Recurres a tu magia innata, lo que te permite lanzar\nconjuros. Consulta el capítulo 7 para ver las reglas sobre\nel lanzamiento de conjuros. La información presentada\na continuación detalla cómo usar esas reglas con los\nconjuros de hechicero, que encontrarás más adelante\nen la lista de conjuros de hechicero de la descripción\nde la clase.\nTrucos. Conoces cuatro trucos de hechicero de tu\nelección. Se recomiendan agarre electrizante, estallido\nmágico, luz y prestidigitación. Cada vez que subas un nivel\nde hechicero, puedes sustituir uno de tus trucos de este\nrasgo por otro truco de hechicero de tu elección.\nCuando alcanzas los niveles 4 y 10 de hechicero,\naprendes otro truco de hechicero de tu elección, como\nse muestra en la columna “Trucos” de la tabla “Rasgos\nde hechicero”.\nEspacios de conjuro. La tabla “Rasgos de hechicero”\nmuestra cuántos espacios de conjuro tienes para lanzar\ntus conjuros de nivel 1 y superiores. Recuperas todos\nlos espacios utilizados tras finalizar un descanso largo.\nConjuros preparados de nivel 1 y superiores. Preparas\nuna serie de conjuros de nivel 1 y superiores, que son\nlos que podrás lanzar con este rasgo. Para empezar,\nelige dos conjuros de hechicero de nivel 1. Se recomiendan\ndetectar magia y manos ardientes.\nEl número de conjuros de tu lista aumenta conforme\nsubes de nivel de hechicero, como se muestra en la\ncolumna “Conjuros preparados” de la tabla “Rasgos de\nhechicero”. Cuando ese número aumente, elige conjuros\nde hechicero adicionales hasta que el número de conjuros\nde tu lista coincida con el número de la tabla “Rasgos de\nhechicero”. Estos conjuros deben ser de un nivel para\nel que tengas espacios de conjuro. Por ejemplo, si eres\nun hechicero de nivel 3, podrías preparar cualquier\ncombinación de seis conjuros de hechicero de nivel 1 o 2."
+      },
+      {
+        "level": 2,
+        "name": "FUENTE DE MAGIA",
+        "description": "Puedes acceder a una abundante fuente de magia que nace de tu interior. Esta fuente se representa mediante una serie de puntos de hechicería, que te permiten crear una gran variedad de efectos mágicos.\nPosees 2 puntos de hechicería, pero obtendrás más conforme subas de nivel en esta clase, como se muestra en la columna “Puntos de hechicería” de la tabla “Rasgos de hechicero”. No puedes tener más puntos de hechicería que la cantidad indicada en la tabla para tu nivel. Recuperas todos los puntos de hechicería gastados tras finalizar un descanso largo.\n\nPuedes emplear tus puntos de hechicería en las opciones\npresentadas a continuación y en otros rasgos que usan\ndichos puntos, como el de metamagia.\nConvertir espacios de conjuro en puntos de hechicería.\nPuedes gastar un espacio de conjuro para obtener\ntantos puntos de hechicería como el nivel del espacio\n(no requiere acción).\nCrear espacios de conjuro. Como acción adicional,\npuedes transformar puntos de hechicería que no hayas\ngastado aún en un espacio de conjuro. La tabla “Crear\nespacios de conjuro” indica el coste de crear un espacio\nde conjuro de un nivel determinado y el nivel mínimo\nde hechicero que debes tener para crear un espacio.\nPuedes crear espacios de conjuro de nivel 5 como máximo.\nCualquier espacio creado mediante este rasgo se\ndesvanece tras finalizar un descanso largo.\nTABLA: CREAR ESPACIOS DE CONJURO\nCOLUMNAS: Nivel del espacio de conjuro | Coste en puntos de hechicería | Nivel mínimo de hechicero\nFILA: 1 | 2 | 2\nFILA: 2 | 3 | 3\nFILA: 3 | 5 | 5\nFILA: 4 | 6 | 7\nFILA: 5 | 7 | 9\nFIN DE TABLA"
+      },
+      {
+        "level": 2,
+        "name": "METAMAGIA",
+        "description": "Como la magia fluye desde tu interior, puedes alterar tus\nconjuros y adaptarlos a conveniencia. Consigues dos de\nlas opciones de metamagia de tu elección del apartado\n“Opciones de metamagia” que aparece más adelante en\nla descripción de esta clase. Usarás las opciones elegidas\npara modificar temporalmente los conjuros que lances.\nPara usar una, deberás gastar la cantidad de puntos de\nhechicería que cueste.\nSolo puedes usar una opción de metamagia en un\nconjuro cuando lo lanzas, a menos que se especifique\notra cosa en las opciones.\nCada vez que subas un nivel de hechicero, puedes\nsustituir una de las opciones de metamagia por otra que\nno conozcas. Obtienes dos opciones más en el nivel 10\nde hechicero y otras dos más en el nivel 17."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE HECHICERO",
+        "description": "Consigues una subclase de hechicero de tu elección.\nLas subclases de hechicería aberrante, hechicería de magia\nsalvaje, hechicería dracónica y hechicería mecánica se\ndetallan tras la descripción de esta clase. Una subclase\nes una especialización que te proporciona rasgos cuando\nalcanzas ciertos niveles de hechicero. De aquí en adelante,\nobtienes todos los rasgos de tu subclase que sean de tu\nnivel de hechicero e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de hechicero."
+      },
+      {
+        "level": 5,
+        "name": "RECUPERACIÓN MÁGICA",
+        "description": "Tras finalizar un descanso corto, puedes recuperar una\ncantidad de puntos de hechicería igual o inferior a la\nmitad de tu nivel de hechicero (redondeando hacia abajo).\nCuando uses este rasgo, no podrás volver a hacerlo hasta\nque finalices un descanso largo."
+      },
+      {
+        "level": 7,
+        "name": "ENCARNACIÓN MÁGICA",
+        "description": "Si no te quedan usos del rasgo Hechicería innata, puedes\nusarlo si gastas 2 puntos de hechicería cuando empleas\nla acción adicional para activarlo.\nAdemás, mientras tengas activo el rasgo Hechicería\ninnata, puedes usar hasta dos de tus opciones de\nmetamagia en cada conjuro que lances."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de hechicero."
+      },
+      {
+        "level": 10,
+        "name": "Metamagia",
+        "description": "Como la magia fluye desde tu interior, puedes alterar tus\nconjuros y adaptarlos a conveniencia. Consigues dos de\nlas opciones de metamagia de tu elección del apartado\n“Opciones de metamagia” que aparece más adelante en\nla descripción de esta clase. Usarás las opciones elegidas\npara modificar temporalmente los conjuros que lances.\nPara usar una, deberás gastar la cantidad de puntos de\nhechicería que cueste.\nSolo puedes usar una opción de metamagia en un\nconjuro cuando lo lanzas, a menos que se especifique\notra cosa en las opciones.\nCada vez que subas un nivel de hechicero, puedes\nsustituir una de las opciones de metamagia por otra que\nno conozcas. Obtienes dos opciones más en el nivel 10\nde hechicero y otras dos más en el nivel 17."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de hechicero."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de hechicero."
+      },
+      {
+        "level": 17,
+        "name": "Metamagia",
+        "description": "Como la magia fluye desde tu interior, puedes alterar tus\nconjuros y adaptarlos a conveniencia. Consigues dos de\nlas opciones de metamagia de tu elección del apartado\n“Opciones de metamagia” que aparece más adelante en\nla descripción de esta clase. Usarás las opciones elegidas\npara modificar temporalmente los conjuros que lances.\nPara usar una, deberás gastar la cantidad de puntos de\nhechicería que cueste.\nSolo puedes usar una opción de metamagia en un\nconjuro cuando lo lanzas, a menos que se especifique\notra cosa en las opciones.\nCada vez que subas un nivel de hechicero, puedes\nsustituir una de las opciones de metamagia por otra que\nno conozcas. Obtienes dos opciones más en el nivel 10\nde hechicero y otras dos más en el nivel 17."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don del viaje dimensional."
+      },
+      {
+        "level": 20,
+        "name": "APOTEOSIS ARCANA",
+        "description": "Mientras tengas activo el rasgo Hechicería innata, puedes\nusar una opción de metamagia en cada uno de tus turnos\nsin gastar puntos de hechicería."
+      }
+    ],
+    "Mago": [
+      {
+        "level": 1,
+        "name": "ADEPTO EN RITUALES",
+        "description": "Puedes lanzar de forma ritual cualquier conjuro de mago\nque figure en tu libro de conjuros y esté marcado como\n“ritual”. No necesitas tenerlo preparado, pero debes leerlo\ndel libro para lanzarlo de esta forma."
+      },
+      {
+        "level": 1,
+        "name": "LANZAMIENTO DE CONJUROS",
+        "description": "Como estudiante de magia arcana que eres, has aprendido\na lanzar conjuros. Consulta el capítulo 7 para ver las\nreglas sobre el lanzamiento de conjuros. La información\npresentada a continuación detalla cómo usar esas reglas\ncon los conjuros de mago, que encontrarás más adelante\nen la lista de conjuros de mago de la descripción de la clase.\nTrucos. Conoces tres trucos de mago de tu elección.\nSe recomiendan luz, mano de mago y rayo de escarcha.\nTras finalizar un descanso largo, puedes sustituir uno\nde tus trucos de este rasgo por otro truco de mago de tu\nelección.\nCuando alcanzas los niveles 4 y 10 de mago, aprendes\notro truco de mago de tu elección, como se muestra en\nla columna “Trucos” de la tabla “Rasgos de mago”.\nLibro de conjuros. Tu aprendizaje de mago culminó con\nla creación de un libro único: tu libro de conjuros. Es un\nobjeto Diminuto que pesa 1,5 kg, contiene 100 páginas\ny solo podéis leerlo tú o alguien que lance identificar.\nTú decides la apariencia y los materiales del libro; por\nejemplo, puede ser un volumen con los cantos cubiertos\nde pan de oro o páginas de vitela cosidas con bramante.\nEl libro contiene los conjuros de nivel 1 y superiores que\nconoces. Empiezas con seis conjuros de mago de nivel 1\nde tu elección. Se recomiendan armadura de mago, caída\nde pluma, detectar magia, dormir, ola atronadora y proyectil\nmágico.\nSiempre que subas un nivel de mago después del 1, añade\ndos conjuros de mago de tu elección a tu libro de conjuros.\nEstos conjuros deben ser de un nivel para el que tengas\nespacios de conjuro, como se indica en la tabla “Rasgos\nde mago”. Los conjuros son el resultado de la investigación\narcana que llevas a cabo de forma habitual.\nEspacios de conjuro. La tabla “Rasgos de mago” muestra\ncuántos espacios de conjuro tienes para lanzar tus conjuros\nde nivel 1 y superiores. Recuperas todos los espacios\nutilizados tras finalizar un descanso largo.\nConjuros preparados de nivel 1 y superiores. Preparas\nuna serie de conjuros de nivel 1 y superiores, que son los\nque podrás lanzar con este rasgo. Para ello, elige cuatro\nconjuros de tu libro de conjuros. Estos conjuros deben\nser de un nivel para el que tengas espacios de conjuro."
+      },
+      {
+        "level": 1,
+        "name": "RECUPERACIÓN ARCANA",
+        "description": "Puedes recuperar parte de tu energía mágica estudiando\ntu libro de conjuros. Tras finalizar un descanso corto,\npuedes elegir espacios de conjuro gastados y recuperarlos.\nLa suma de niveles de estos espacios de conjuro debe\nser igual o inferior a la mitad de tu nivel de mago\n(redondeando hacia arriba) y ninguno de los espacios\npuede ser de nivel 6 o más. Por ejemplo, si eres une mague\nde nivel 4, podrás recuperar hasta dos niveles en espacios\nde conjuro, ya sea un espacio de conjuro de nivel 2 o dos\nespacios de nivel 1.\nCuando uses este rasgo, no podrás volver a hacerlo\nhasta que finalices un descanso largo."
+      },
+      {
+        "level": 2,
+        "name": "ACADÉMICO",
+        "description": "Mientras estudiabas magia, también te especializaste en\notro campo. Elige una de las siguientes habilidades en la\nque tengas competencia: Conocimiento arcano, Historia,\nInvestigación, Medicina, Naturaleza o Religión. Ganas\npericia en la habilidad elegida."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE MAGO",
+        "description": "Consigues una subclase de mago de tu elección.\nLas subclases de abjurador, adivino, evocador\ne ilusionista se detallan tras la descripción de esta clase.\nUna subclase es una especialización que te proporciona\nrasgos cuando alcanzas ciertos niveles de mago. De aquí\nen adelante, obtienes todos los rasgos de tu subclase que\nsean de tu nivel de mago e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de mago."
+      },
+      {
+        "level": 5,
+        "name": "MEMORIZAR CONJURO",
+        "description": "Tras finalizar un descanso corto, puedes estudiar tu\nlibro de conjuros y sustituir un conjuro de mago de\nnivel 1 o superior que tengas preparado con tu rasgo\nLanzamiento de conjuros por otro de nivel 1 o superior\ndel libro."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de mago."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de mago."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de mago."
+      },
+      {
+        "level": 18,
+        "name": "MAESTRÍA SOBRE CONJUROS",
+        "description": "Has alcanzado tal maestría sobre ciertos conjuros que\npuedes lanzarlos a voluntad. Elige un conjuro de nivel 1\ny otro de nivel 2 de tu libro de conjuros con un tiempo de\nlanzamiento de una acción. Siempre tienes esos conjuros\npreparados y puedes lanzarlos a su nivel más bajo sin\ngastar un espacio de conjuro. Para lanzar cualquiera de ellos\na un nivel superior, deberás gastar un espacio de conjuro.\nTras finalizar un descanso largo, puedes estudiar tu\nlibro de conjuros y sustituir uno de los conjuros por otro\ndel libro del mismo nivel que cumpla los requisitos."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don del recuerdo de conjuros."
+      },
+      {
+        "level": 20,
+        "name": "CONJUROS CARACTERÍSTICOS",
+        "description": "Escoge dos conjuros de nivel 3 que figuren en tu libro de\nconjuros como conjuros característicos. Siempre tienes\nesos conjuros preparados y puedes lanzar cada uno de\nellos una vez a nivel 3 sin gastar un espacio de conjuro.\nUna vez que los lances, no podrás volver a hacerlo de\neste modo hasta que finalices un descanso corto o largo.\nPara lanzar cualquiera de ellos a un nivel superior,\ndeberás gastar un espacio de conjuro."
+      }
+    ],
+    "Monje": [
+      {
+        "level": 1,
+        "name": "ARTES MARCIALES",
+        "description": "La práctica de las artes marciales te ha otorgado un\ndominio de los estilos de combate que emplean ataques\nsin armas y armas de monje, que son las siguientes:\n- armas cuerpo a cuerpo sencillas;\n+ armas cuerpo a cuerpo marciales que tengan la\npropiedad “ligera”.\nObtienes los siguientes beneficios mientras no lleves\narmadura ni portes un escudo y estés desarmado\no empuñes únicamente armas de monje:\nAtaque sin armas adicional. Puedes hacer un ataque\nsin armas como acción adicional.\nDado de Artes marciales. Puedes tirar 1d6 en lugar del\ndaño normal de tus ataques sin armas o tus armas de\nmonje. Este dado cambia según subes niveles como monje,\ncomo se muestra en la columna “Artes marciales” de la\ntabla “Rasgos de monje”.\nAtaques diestros. Puedes usar tu modificador por\nDestreza en lugar de tu modificador por Fuerza para\nlas tiradas de ataque y de daño de tus ataques sin armas\ny tus armas de monje. Además, cuando uses las opciones\nde agarre o empujón de tu ataque sin armas, puedes usar\ntu modificador por Destreza en lugar de tu modificador\npor Fuerza para determinar la CD de salvación."
+      },
+      {
+        "level": 1,
+        "name": "DEFENSA SIN ARMADURA",
+        "description": "Mientras no lleves armadura ni portes un escudo, tu clase\nde armadura base será igual a 10 más tus modificadores\npor Destreza y Sabiduría."
+      },
+      {
+        "level": 2,
+        "name": "CONCENTRACIÓN DE MONJE",
+        "description": "Tu concentración y tu entrenamiento marcial te permiten\nutilizar una reserva interna de energía extraordinaria.\nEsta energía se representa mediante los puntos de\nconcentración. Tu nivel de monje determina cuántos\nde estos puntos posees, como se muestra en la columna\n“Puntos de concentración” de la tabla “Rasgos de monje”."
+      },
+      {
+        "level": 2,
+        "name": "METABOLISMO ASOMBROSO",
+        "description": "Cuando tires iniciativa, puedes recuperar todos los puntos\nde concentración gastados. Cuando lo hagas, tira tu dado\nde Artes marciales y recupera una cantidad de puntos de\ngolpe igual a tu nivel de monje más el resultado obtenido.\nCuando uses este rasgo, no podrás volver a hacerlo\nhasta que finalices un descanso largo."
+      },
+      {
+        "level": 2,
+        "name": "MOVIMIENTO SIN ARMADURA",
+        "description": "Tu velocidad aumenta en 3 m si no llevas armadura ni\nportas un escudo. Esta bonificación aumenta cuando\nalcanzas ciertos niveles de monje, como se muestra\nen la tabla “Rasgos de monje”."
+      },
+      {
+        "level": 3,
+        "name": "DESVIAR ATAQUES",
+        "description": "Cuando una tirada de ataque te acierte y su daño incluya\nlos tipos contundente, cortante o perforante, puedes llevar\na cabo una reacción para reducir el daño total que sufras\ndel ataque. Se reducirá en 1d10 más tu modificador por\nDestreza y nivel de monje.\nSi reduces el daño a 0, puedes gastar 1 punto de\nconcentración para redirigir una parte de la fuerza del\nataque. Si lo haces, elige una criatura que puedas ver\na 1,5 m o menos de ti si el ataque fue cuerpo a cuerpo o una\ncriatura que puedas ver a 18 m o menos de ti que no esté tras\ncobertura completa si el ataque fue a distancia. La criatura\ndeberá superar una tirada de salvación de Destreza o sufrirá\nuna cantidad de daño igual al resultado de dos tiradas de tu\ndado de Artes marciales más tu modificador por Destreza.\nEl daño será del mismo tipo que inflija el ataque."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE MONJE",
+        "description": "Consigues una subclase de monje de tu elección.\nLas subclases de guerrero de la mano abierta, guerrero\nde la misericordia, guerrero de la sombra y guerrero de\nlos elementos se detallan tras la descripción de esta clase.\nUna subclase es una especialización que te proporciona\nrasgos cuando alcanzas ciertos niveles de monje. De aquí\nen adelante, obtienes todos los rasgos de tu subclase que\nsean de tu nivel de monje e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "CAÍDA LENTA",
+        "description": "Puedes llevar a cabo una reacción cuando caigas para\nreducir cualquier daño que sufras de la caída en una\ncantidad igual a cinco veces tu nivel de monje."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de monje."
+      },
+      {
+        "level": 5,
+        "name": "ATAQUE ADICIONAL",
+        "description": "Cuando lleves a cabo la acción de atacar en tu turno,\npodrás hacer dos ataques en lugar de uno."
+      },
+      {
+        "level": 5,
+        "name": "GOLPE ATURDIDOR",
+        "description": "Una vez por turno cuando aciertes a una criatura con\nun arma de monje o un ataque sin armas, puedes gastar\n1 punto de concentración para intentar propinar un golpe\naturdidor. El objetivo deberá hacer una tirada de salvación\nde Constitución. Si la falla, tendrá el estado de aturdido\nhasta el principio de tu siguiente turno. Si la supera, su\nvelocidad se reducirá a la mitad hasta el principio de tu\nsiguiente turno y la siguiente tirada de ataque realizada\ncontra él antes de ese momento tendrá ventaja."
+      },
+      {
+        "level": 6,
+        "name": "GOLPES POTENCIADOS",
+        "description": "Siempre que inflijas daño con tu ataque sin armas, puedes\nelegir entre causar daño de fuerza o su tipo de daño normal."
+      },
+      {
+        "level": 7,
+        "name": "EVASIÓN",
+        "description": "Cuando sufras un efecto que te permita hacer una tirada\nde salvación de Destreza para sufrir solo la mitad de daño,\nno recibes daño alguno si la superas y'solo sufres la mitad\nsi la fallas.\nNo te beneficias de este rasgo si tienes el estado de\nincapacitado."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de monje."
+      },
+      {
+        "level": 9,
+        "name": "MOVIMIENTO ACROBÁTICO",
+        "description": "Mientras no lleves armadura ni portes un escudo, obtienes\nla capacidad de moverte por superficies verticales y sobre\nlíquidos sin caerte."
+      },
+      {
+        "level": 10,
+        "name": "AUTORRESTABLECIMIENTO",
+        "description": "Por pura fuerza de voluntad, puedes eliminar uno de\nlos siguientes estados que te afecten al final de cada\nuno de tus turnos: asustado, envenenado o hechizado.\nAdemás, privarte de comida y bebida no te aplica niveles\nde cansancio."
+      },
+      {
+        "level": 10,
+        "name": "CONCENTRACIÓN AGUDIZADA",
+        "description": "Tus rasgos Defensa paciente, Paso del viento y Ráfaga\nde golpes obtienen los siguientes beneficios:\nDefensa paciente. Cuando gastes un punto de\nconcentración para usar Defensa paciente, obtienes una\ncantidad de puntos de golpe temporales igual al resultado\nde dos tiradas de tu dado de Artes marciales.\nPaso del viento. Cuando gastes un punto de concentración para usar Paso del viento, puedes elegir una criatura\nvoluntaria Grande o más pequeña que esté a 1,5 m o menos\nde ti. Moverás a la criatura contigo hasta el final de tu\nturno. El movimiento de la criatura no provoca ataques\nde oportunidad.\nRáfaga de golpes. Puedes gastar 1 punto de concentración\npara usar Ráfaga de golpes y hacer tres ataques sin armas\nen lugar de dos."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de monje."
+      },
+      {
+        "level": 13,
+        "name": "DESVIAR ENERGÍA",
+        "description": "Ahora puedes usar tu rasgo Desviar ataques contra\nataques que causen cualquier tipo de daño, no solo\ncontundente, cortante o perforante."
+      },
+      {
+        "level": 14,
+        "name": "SUPERVIVIENTE DISCIPLINADO",
+        "description": "Tu disciplina física y mental te otorga competencia en\ntodas las tiradas de salvación.\nAdemás, cuando hagas una tirada de salvación y falles,\npuedes gastar 1 punto de concentración para repetirla,\npero deberás utilizar el nuevo resultado."
+      },
+      {
+        "level": 15,
+        "name": "CONCENTRACIÓN PERFECTA",
+        "description": "Cuando tires iniciativa y no utilices Metabolismo\nasombroso, recuperas los puntos de concentración\ngastados hasta que tengas 4 si te quedan 3 o menos."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de monje."
+      },
+      {
+        "level": 18,
+        "name": "DEFENSA SUPERIOR",
+        "description": "Al principio de tu turno, puedes gastar 3 puntos de\nconcentración para protegerte del daño durante 1 minuto\no hasta que tengas el estado de incapacitado. Durante ese\ntiempo, tendrás resistencia a todo el daño excepto al de\nfuerza."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don del ataque imparable."
+      },
+      {
+        "level": 20,
+        "name": "CUERPO Y MENTE",
+        "description": "Has llevado tu cuerpo y mente a otro nivel. Tus puntuaciones de Destreza y Sabiduría aumentan en 4, hasta un\nmáximo de 25."
+      }
+    ],
+    "Paladín": [
+      {
+        "level": 1,
+        "name": "IMPONER LAS MANOS",
+        "description": "Tu toque bendito puede curar heridas. Tienes una reserva\nde poder de curación que se rellena tras finalizar un\ndescanso largo. Puedes recurrir a esta reserva para\nrestaurar tantos puntos de golpe como cinco veces\ntu nivel de paladín.\nComo acción adicional, puedes tocar a una criatura\n(que puedes ser tú) y extraer energía de la reserva de\ncuración para hacer que esa criatura recupere una\ncantidad de puntos de golpe, que como máximo será\nla cantidad que te quede en dicha reserva.\nTambién puedes gastar 5 puntos de golpe de la reserva\npara eliminar el estado de envenenada de la criatura,\npero esos puntos gastados no restaurarán puntos de golpe."
+      },
+      {
+        "level": 1,
+        "name": "LANZAMIENTO DE CONJUROS",
+        "description": "Has aprendido a lanzar conjuros gracias a la oración y la\nmeditación. Consulta el capítulo 7 para ver las reglas sobre\nel lanzamiento de conjuros. La información presentada\na continuación detalla cómo usar esas reglas con los\nconjuros de paladín, que encontrarás más adelante en la\nlista de conjuros de paladín de la descripción de la clase.\nEspacios de conjuro. La tabla “Rasgos de paladín”\nmuestra cuántos espacios de conjuro tienes para lanzar\ntus conjuros de nivel 1 y superiores. Recuperas todos\nlos espacios utilizados tras finalizar un descanso largo.\nConjuros preparados de nivel 1 y superiores. Preparas\nuna serie de conjuros de nivel 1 y superiores, que son los\nque podrás lanzar con este rasgo. Para empezar, elige dos\nconjuros de paladín de nivel 1. Se recomiendan castigo\nabrasador y heroísmo.\nEl número de conjuros de tu lista aumenta conforme\nsubes de nivel de paladín, como se muestra en la columna\n“Conjuros preparados” de la tabla “Rasgos de paladín”.\nCuando ese número aumente, elige conjuros de paladín\nadicionales hasta que el número de conjuros de tu lista\ncoincida con el número de la tabla “Rasgos de paladín”.\nEstos conjuros deben ser de un nivel para el que tengas\nespacios de conjuro. Por ejemplo, si eres un paladín de\nnivel 5, podrías preparar cualquier combinación de seis\nconjuros de paladín de nivel 1 o 2.\nSi otro rasgo de paladín te proporciona conjuros que\nsiempre tienes preparados, esos conjuros no cuentan\npara el total que puedes preparar con este rasgo, pero\nsí que cuentan como conjuros de paladín para ti."
+      },
+      {
+        "level": 1,
+        "name": "MAESTRÍA CON ARMAS",
+        "description": "Tu entrenamiento con armas te permite utilizar las\npropiedades de maestría con dos tipos de armas de tu\nelección con las que tengas competencia, como espadas\nlargas y jabalinas.\nTras finalizar un descanso largo, puedes cambiar\nlos tipos de armas elegidas. Por ejemplo, podrías pasar\na utilizar las propiedades de maestría con alabardas\ny manguales."
+      },
+      {
+        "level": 2,
+        "name": "CASTIGO DE PALADÍN",
+        "description": "Siempre tienes el conjuro castigo divino preparado.\nAdemás, puedes lanzarlo sin gastar un espacio de conjuro,\npero debes finalizar un descanso largo antes de poder\nvolver a lanzarlo de este modo."
+      },
+      {
+        "level": 2,
+        "name": "ESTILO DE COMBATE",
+        "description": "Obtienes una dote de estilo de combate de tu elección\n(consulta las dotes en el capítulo 5). En lugar de elegir\nuna de esas dotes, puedes elegir la opción presentada\na continuación.\nGuerrero bendito. Aprendes dos trucos de clérigo de tu\nelección (consulta la sección de la clase clérigo para ver la\nlista de conjuros de clérigo). Se recomiendan guía y llama\nsagrada. Los trucos elegidos cuentan como conjuros de\npaladín para ti y el Carisma es tu aptitud mágica para\nlanzarlos. Cada vez que subas un nivel de paladín, puedes\nsustituir uno de estos trucos por otro truco de clérigo."
+      },
+      {
+        "level": 3,
+        "name": "CANALIZAR DIVINIDAD",
+        "description": "Puedes canalizar energía divina directamente de los\nPlanos Exteriores para alimentar varios efectos mágicos.\nEmpiezas con uno de esos efectos: Sentidos divinos, que se\ndescribe a continuación. Otros rasgos de paladín ofrecen\nopciones adicionales como efectos de Canalizar divinidad.\nCada vez que utilices el rasgo Canalizar divinidad de esta\nclase, elige qué efecto de esta clase creas.\nPuedes usar el rasgo Canalizar divinidad dos veces.\nRecuperas uno de los usos gastados tras finalizar un\ndescanso corto y todos tras finalizar un descanso largo.\nObtienes un uso adicional cuando alcances el nivel 11\nde paladín.\n\nSi un efecto de Canalizar divinidad requiere una tirada\nde salvación, la CD será igual a la CD de salvación de\nconjuros del rasgo Lanzamiento de conjuros de esta clase.\nSentidos divinos. Como acción adicional, puedes expandir\ntu percepción para detectar celestiales, infernales y muertos\nvivientes. Durante los siguientes 10 minutos o hasta que\ntengas el estado de incapacitado, conoces la ubicación de\ncualquier criatura de esos tipos que se encuentre a 18 m\no menos de ti y su tipo de criatura. En el mismo radio,\ntambién detectarás la presencia de cualquier lugar u objeto\nque haya sido consagrado o profanado, como con el conjuro\nconsagrar."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE PALADÍN",
+        "description": "Consigues una subclase de paladín de tu elección.\nLas subclases del juramento de entrega, el juramento\nde gloria, el juramento de los antiguos y el juramento\nde venganza se detallan tras la descripción de esta clase.\nUna subclase es una especialización que te proporciona\nrasgos cuando alcanzas ciertos niveles de paladín.\nDe aquí en adelante, obtienes todos los rasgos de tu\nsubclase que sean de tu nivel de paladín e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de paladín."
+      },
+      {
+        "level": 5,
+        "name": "ATAQUE ADICIONAL",
+        "description": "Cuando lleves a cabo la acción de atacar en tu turno,\npodrás hacer dos ataques en lugar de uno."
+      },
+      {
+        "level": 5,
+        "name": "CORCEL FIEL",
+        "description": "Puedes invocar la ayuda de un corcel sobrenatural.\nSiempre tienes el conjuro hallar corcel preparado.\nTambién puedes lanzarlo una vez sin gastar un espacio\nde conjuro y recuperas la capacidad de hacerlo tras\nfinalizar un descanso largo."
+      },
+      {
+        "level": 6,
+        "name": "AURA DE PROTECCIÓN",
+        "description": "Irradias un aura protectora e invisible en una emanación\nde 3 m que se origina de ti. El aura estará inactiva\nmientras tengas el estado de incapacitado.\nTus aliados dentro del aura y tú obtenéis un bonificador\na las tiradas de salvación igual a tu modificador por\nCarisma (mínimo de +1).\nSi hay otro paladín presente, una criatura solo puede\nbeneficiarse de un Aura de protección a la vez; esa criatura\nelegirá cuál de ellas mientras esté dentro de ambas."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de paladín."
+      },
+      {
+        "level": 9,
+        "name": "ABJURAR DE LOS ENEMIGOS",
+        "description": "Como acción de magia, puedes gastar uno de los usos de\nCanalizar divinidad de esta clase para sobrecoger a tus\nenemigos. Mientras muestras tu símbolo sagrado o arma,\npuedes hacer objetivo a una cantidad de criaturas que\npuedas ver a 18 m o menos de ti igual a tu modificador\npor Carisma (mínimo una criatura). Cada objetivo deberá\nsuperar una tirada de salvación de Sabiduría o tendrá el\nestado de asustado durante 1 minuto o hasta recibir daño.\nMientras esté asustado de esta forma, un objetivo solo\npodrá hacer una de estas opciones en sus turnos: moverse,\nrealizar una acción o realizar una acción adicional."
+      },
+      {
+        "level": 10,
+        "name": "AURA DE CORAJE",
+        "description": "Tus aliados y tú tenéis inmunidad al estado de asustados\nmientras estéis dentro de tu Aura de protección. Si un\naliado asustado entra en el aura, ese estado no tendrá\nefecto en él mientras esté dentro."
+      },
+      {
+        "level": 11,
+        "name": "GOLPES RADIANTES",
+        "description": "Ahora, tus golpes tienen un poder sobrenatural. Cuando\naciertes a un objetivo con una tirada de ataque usando un\narma cuerpo a cuerpo o un ataque sin armas, el objetivo\nrecibirá 1d8 de daño radiante adicional."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de paladín."
+      },
+      {
+        "level": 14,
+        "name": "TOQUE REPARADOR",
+        "description": "Cuando uses Imponer las manos sobre una criatura,\ntambién podrás eliminar uno o más de los siguientes\nestados que la afecten: asustado, aturdido, cegado,\nensordecido, hechizado o paralizado. Deberás gastar\n5 puntos de golpe de la reserva de curación de Imponer\nlas manos por cada uno de los estados que elimines,\npero esos puntos gastados no restaurarán puntos de golpe."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 12 y 16 de paladín."
+      },
+      {
+        "level": 18,
+        "name": "EXPANSIÓN DE AURA",
+        "description": "Tu Aura de protección ahora es una emanación de 9 m."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don de la visión verdadera."
+      }
+    ],
+    "Pícaro": [
+      {
+        "level": 1,
+        "name": "ATAQUE FURTIVO",
+        "description": "Sabes cómo atacar sutilmente y aprovecharte de un\nenemigo distraído. Una vez por turno, puedes infligir 1d6\nde daño adicional a una criatura a la que aciertes con una\ntirada de ataque si tienes ventaja en la tirada y si ha sido\nutilizando un arma sutil o a distancia. El daño adicional\nes del mismo tipo que el del arma.\nNo necesitas tener ventaja en la tirada de ataque si al\nmenos uno de tus aliados está a 1,5 m o menos del objetivo,\ndicho aliado no tiene el estado de incapacitado y no sufres\ndesventaja en la tirada de ataque.\nEl daño adicional aumenta conforme subes de nivel de\npícaro, como se muestra en la columna “Ataque furtivo”\nde la tabla “Rasgos de pícaro”."
+      },
+      {
+        "level": 1,
+        "name": "JERGA DE LADRONES",
+        "description": "Has aprendido varios idiomas en las comunidades donde\nempleabas tus talentos de pícaro. Conoces la jerga de\nladrones y otro idioma de tu elección de las tablas de\nidiomas del capítulo 2."
+      },
+      {
+        "level": 1,
+        "name": "MAESTRÍA CON ARMAS",
+        "description": "Tu entrenamiento con armas te permite utilizar las\npropiedades de maestría con dos tipos de armas de tu\nelección con las que tengas competencia, como dagas\ny arcos cortos.\nTras finalizar un descanso largo, puedes cambiar\nlos tipos de armas elegidas. Por ejemplo, podrías pasar\na utilizar las propiedades de maestría con cimitarras\ny espadas cortas."
+      },
+      {
+        "level": 1,
+        "name": "PERICIA",
+        "description": "Ganas pericia en dos de tus competencias en habilidades\nde tu elección. Se recomiendan Juego de manos y Sigilo\nsi eres competente en ellas.\nEn el nivel 6 de pícaro ganas pericia en otras dos\ncompetencias en habilidades de tu elección."
+      },
+      {
+        "level": 2,
+        "name": "ACCIÓN ASTUTA",
+        "description": "Tu agilidad mental y tu rapidez te permiten moverte\ny actuar con presteza. En tu turno, puedes llevar a cabo\nuna de las siguientes acciones como acción adicional:\ncorrer, destrabarse o esconderse."
+      },
+      {
+        "level": 3,
+        "name": "PUNTERÍA CERTERA",
+        "description": "Como acción adicional, te concedes ventaja en tu siguiente\ntirada de ataque del turno actual. Solo puedes usar este\nrasgo si no te has movido durante este turno y, después\nde usarlo, tu velocidad es 0 hasta el final del turno."
+      },
+      {
+        "level": 3,
+        "name": "SUBCLASE DE PÍCARO",
+        "description": "Consigues una subclase de pícaro de tu elección.\nLas subclases de asesino, embaucador arcano, ladrón\ny rebanaalmas se detallan tras la descripción de esta clase.\nUna subclase es una especialización que te proporciona\nrasgos cuando alcanzas ciertos niveles de pícaro. De aquí\nen adelante, obtienes todos los rasgos de tu subclase que\nsean de tu nivel de pícaro e inferiores."
+      },
+      {
+        "level": 4,
+        "name": "MEJORA DE CARACTERÍSTICA",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 10, 12 y 16 de pícaro."
+      },
+      {
+        "level": 5,
+        "name": "ESQUIVA ASOMBROSA",
+        "description": "Cuando un atacante que puedas ver te acierte con una\ntirada de ataque, puedes usar una reacción para reducir\na la mitad el daño que te causa dicho ataque (redondeando\nhacia abajo)."
+      },
+      {
+        "level": 5,
+        "name": "GOLPE ASTUTO",
+        "description": "Has desarrollado formas astutas de usar tu Ataque furtivo.\nCuando infliges daño de Ataque furtivo, puedes añadir\nuno de los siguientes efectos de Golpe astuto. Cada uno\ntiene un coste en dados que es la cantidad de dados de\ndaño de Ataque furtivo a los que debes renunciar para\nañadir el efecto. Retiras la cantidad de dados antes de tirar\ny el efecto se produce inmediatamente después de que se\ncause el daño del ataque. Por ejemplo, si añades el efecto de\nveneno, quita 1d6 del daño de Ataque furtivo antes de tirar.\nSi un efecto de Golpe astuto requiere una tirada de\nsalvación, la CD es igual a 8 más tu modificador por\nDestreza y tu bonificador por competencia.\nRetirada (coste: 1d6). Justo después del ataque, te mueves\nhasta la mitad de tu velocidad sin provocar ataques de\noportunidad.\nTropiezo (coste: 1d6). Si el objetivo es Grande o más\npequeño, deberá superar una tirada de salvación de\nDestreza o tendrá el estado de derribado.\n\nVeneno (coste: 1d6). Añades una toxina a tu golpe, lo\nque obliga al objetivo a hacer una tirada de salvación de\nConstitución. Si la falla, tendrá el estado de envenenado\ndurante 1 minuto. Al final de cada uno de sus turnos, el\nobjetivo envenenado repetirá la tirada de salvación y,\nsi tiene éxito, se librará del efecto.\nPara usar este efecto, debes llevar contigo unos útiles\nde envenenador."
+      },
+      {
+        "level": 6,
+        "name": "Pericia",
+        "description": "Ganas pericia en dos de tus competencias en habilidades\nde tu elección. Se recomiendan Juego de manos y Sigilo\nsi eres competente en ellas.\nEn el nivel 6 de pícaro ganas pericia en otras dos\ncompetencias en habilidades de tu elección."
+      },
+      {
+        "level": 7,
+        "name": "EVASIÓN",
+        "description": "Puedes esquivar con agilidad ciertos peligros. Cuando\nsufras un efecto que te permita hacer una tirada de\nsalvación de Destreza para sufrir solo la mitad de daño,\nno recibes daño alguno si la superas y solo sufres la mitad\nsi la fallas. No puedes usar este rasgo si tienes el estado de\nincapacitado."
+      },
+      {
+        "level": 7,
+        "name": "TALENTOS FIABLES",
+        "description": "Cuando hagas una prueba de característica que utilice una\nde tus competencias en habilidades o con herramientas,\npuedes sustituir un resultado de 9 o menos en el d20 por\nun 10."
+      },
+      {
+        "level": 8,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 10, 12 y 16 de pícaro."
+      },
+      {
+        "level": 10,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 10, 12 y 16 de pícaro."
+      },
+      {
+        "level": 11,
+        "name": "GOLPE ASTUTO MEJORADO",
+        "description": "Puedes usar hasta dos efectos de Golpe astuto cuando\ninflijas daño de Ataque furtivo pagando el coste en dados\npor cada efecto."
+      },
+      {
+        "level": 12,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 10, 12 y 16 de pícaro."
+      },
+      {
+        "level": 14,
+        "name": "GOLPES TAIMADOS",
+        "description": "Has practicado nuevas formas de usar tu Ataque furtivo\nde forma artera. Entre las opciones de Golpe astuto se\nencuentran ahora los siguientes efectos.\nConfundir (coste: 2d6). El objetivo deberá superar una\ntirada de salvación de Constitución. Si no lo hace, en su\npróximo turno solo podrá moverse, realizar una acción\no realizar una acción adicional.\nNoquear (coste: 6d6). El objetivo deberá superar una\ntirada de salvación de Constitución o tendrá el estado\nde inconsciente durante 1 minuto o hasta recibir daño.\nEl objetivo inconsciente repetirá la tirada de salvación al\nfinal de cada uno de sus turnos y, si tiene éxito, se librará\ndel efecto.\nOfuscar (coste: 3d6). El objetivo deberá superar una\ntirada de salvación de Destreza o tendrá el estado de\ncegado hasta el final de su siguiente turno."
+      },
+      {
+        "level": 15,
+        "name": "MENTE ESCURRIDIZA",
+        "description": "Tu mente astuta es excepcionalmente difícil de controlar.\nGanas competencia en las tiradas de salvación de\nSabiduría y Carisma."
+      },
+      {
+        "level": 16,
+        "name": "Mejora de característica",
+        "description": "Obtienes la dote Mejora de característica (consulta el\ncapítulo 5) u otra dote de tu elección para la que cumplas\nlas condiciones. Vuelves a obtener este rasgo en los\nniveles 8, 10, 12 y 16 de pícaro."
+      },
+      {
+        "level": 18,
+        "name": "ELUSIVO",
+        "description": "Eres tan escurridizo que será raro que un atacante\npueda golpearte con facilidad. Ninguna tirada de ataque\ncontra ti tendrá ventaja a menos que tengas el estado\nde incapacitado."
+      },
+      {
+        "level": 19,
+        "name": "DON ÉPICO",
+        "description": "Obtienes una dote de don épico (consulta el capítulo 5)\nu otra dote de tu elección para la que cumplas las\ncondiciones. Se recomienda Don del espíritu de la noche."
+      },
+      {
+        "level": 20,
+        "name": "GOLPE DE SUERTE",
+        "description": "Has desarrollado una capacidad asombrosa para tener\néxito justo cuando lo necesitas. Si fallas una prueba con\nd20, puedes convertir el resultado de la tirada en un 20.\nCuando uses este rasgo, no podrás volver a hacerlo\nhasta que finalices un descanso corto o largo."
+      }
+    ]
+  }
+}
