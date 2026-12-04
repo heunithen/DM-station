@@ -169,7 +169,7 @@ Archivo: characters-html/js/storage.js, métodos list(), get(), save(), remove()
 Evidencia: varios bloques finally están vacíos.
 Impacto: ruido estructural y falsa impresión de limpieza/gestión de recursos. No provocan por sí mismos un fallo.
 Recomendación: eliminarlos si no se añade una acción de limpieza real.
-Estado: CORREGIDO. Se eliminaron los cinco bloques finally vacíos de list/get/save/remove/removeByCampaign; no había ninguna operación de limpieza asociada. La prueba comprueba que no queden finally vacíos ni try sin catch/finally. Commit: e19bbd7; prueba: 6386454.
+Estado: CORREGIDO. Se eliminaron los cinco bloques finally vacíos de list/get/save/remove/removeByCampaign; no había ninguna operación de limpieza asociada. La prueba comprueba que no queden finally vacíos ni try sin catch/finally. Commits: e19bbd7, ec42169; prueba: 6386454.
 
 A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros
 Archivo: src/tools-data/monsters.json.
