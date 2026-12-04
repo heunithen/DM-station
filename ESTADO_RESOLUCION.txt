@@ -74,6 +74,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-010 | BAJA | Las pruebas editoriales no comprueban el resultado visual real — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 
+## HISTORIAL DE TRABAJO
 - 2026-12-04: A-021 y A-056 corregidos en los chequeos de CI/Pages; ambos quedan pendientes de validación por Actions. Commits: 88bf117, 4d8328c.
 - 2026-12-04: A-014 corregido parcialmente en persistencia/limpieza de recursos: el recolector protege referencias de la copia de seguridad y omite la limpieza si no puede validarla. Pendiente prueba de interrupción real. Commits: 10731e8, 36f6a0d.
 - 2026-12-04: A-043 y A-045 corregidos para campañas sin escenas; se añadieron guardas y prueba de regresión. Pendiente validar la interacción en navegador. Commits: 9516914, 887906c, 339932e, 1c85bde.
@@ -85,7 +86,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - 2026-12-04: A-027 resuelto mediante archivo de legado documentado; adaptador conservado sin cargarse en runtime y sin tocar bases de datos locales. Prueba de aislamiento añadida. Pendiente CI/Pages. Commits: 9676842, 743d09e, 41e255b, bb1b9bb, d3122f1, 0a5f0cf.
 - 2026-12-04: A-046 limpiado en el árbol activo; se conservaron los placeholders vacíos del respaldo histórico. Pendiente CI/Pages. Commits: 9c24498, bf67446.
 - 2026-12-04: A-028 corregido; README actualizado para reflejar arquitectura, datos, validación y limitaciones reales del modo offline. Pendiente validar workflows. Commit: d7c42e9.
-## HISTORIAL DE TRABAJO
 - 2026-12-04: se inició la resolución sistemática. Theme-color sincronizado, duplicado del precache eliminado y primera consolidación CSS aplicada; sin cambios deliberados en reglas de juego.
 - 2026-12-04: A-005, commits 39e5a3e, 5d4907c y 9908bdc: retiradas reglas tipográficas duplicadas en 02-design-system.css y declaraciones redundantes de cuadrícula/apilamiento en 01-base.css; continúa en progreso.
 - 2026-12-04: A-034, commit 1d2cd38: corregida la selección de la función en la prueba de contrato; la validación CI del commit terminó con success. La ficha real en workspace sigue pendiente.
