@@ -734,7 +734,7 @@ Archivos: assets/portada.webp, portada.webp, backup/v1.0.0/assets/portada.webp y
 Evidencia: el inventario recursivo de la rama main devuelve tamaño 0 bytes para los cuatro archivos. La búsqueda de referencias literales a «portada.webp» en el código del repositorio no devuelve coincidencias.
 Impacto: estos archivos no pueden mostrarse como imágenes válidas si alguna ruta futura o externa intenta utilizarlos. También generan ruido en el inventario de recursos y pueden confundirse con assets disponibles. No se ha demostrado que formen parte de una ruta activa de la aplicación.
 Recomendación: confirmar si son restos de una portada anterior y, si no tienen uso previsto, retirarlos en una limpieza de recursos separada. No sustituirlos por una imagen inventada durante la auditoría.
-Estado: TAMAÑO CERO Y AUSENCIA DE REFERENCIAS LITERALES CONFIRMADOS; posible recurso legado sin uso.
+Estado: CORREGIDO EN EL ÁRBOL ACTIVO — PENDIENTE DE VERIFICACIÓN. Se eliminaron assets/portada.webp y portada.webp, ambos de 0 bytes y sin referencias literales. Las copias dentro de backup/v1.0.0 se conservan como parte del respaldo histórico y no se incluyen en la aplicación activa. Commits: 9c24498, bf67446.
 
 REVISIÓN DEL ESTADO VACÍO E INVENTARIO DE ARCHIVOS — 2026-12-03
 - Se contrastó el estado sin escenas con las inicializaciones de Iniciativa y Encuentros, además de las acciones para colocar cartas desde Conjuros y Reglas. Se registró A-045 porque estas rutas acceden a la escena activa sin comprobar que exista.
