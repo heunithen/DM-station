@@ -155,7 +155,7 @@ Archivo: src/workspace/workspace-tools.js, función initSpellModule(), rama sin 
 Evidencia: se muestra literalmente “391 conjuros disponibles”, mientras que el JSON actual src/characters/data/spells.json contiene 391 registros.
 Impacto: el valor coincide en la versión revisada, pero quedará desactualizado si cambia el catálogo.
 Recomendación: mostrar DM_TOOL_DATA.spells.length, evitando un dato duplicado manualmente.
-Estado: ABIERTO; defecto de mantenibilidad confirmado, discrepancia actual no detectada.
+Estado: RESUELTO. El contador inicial usa DM_TOOL_DATA.spells.length, derivado del JSON cargado y no un literal fijo Commit: d96d07f.
 
 A-007 | MEDIA | Apertura de base de datos de música sin gestión explícita de bloqueo/cambio de versión
 Archivo: src/workspace/workspace-panels.js, función musicDB() (alrededor de línea 37).
@@ -325,21 +325,21 @@ Archivo: sw.js, arreglo PRECACHE_URLS.
 Evidencia: index.html carga 12 hojas de estilo, hasta 12-editorial-polish.css, pero el service worker precarga solo las hojas 01 a 07. También faltan en PRECACHE_URLS scripts que index.html carga directamente, entre ellos scene-navigation.js, workspace-journal.js, welcome-screen.js y character-color-system.js. El service worker se registra al evento load desde pwa.js, después de que la página inicial ya ha solicitado esos recursos; por ello, la instalación inicial no garantiza que queden guardados en la caché de runtime.
 Impacto: la aplicación puede abrir offline con hojas de estilo y funciones ausentes en una instalación nueva o después de limpiar la caché. Esto contradice la expectativa de disponibilidad offline completa.
 Recomendación: generar la lista de precarga desde las referencias reales de index.html y las dependencias necesarias del creador; incluir CSS, scripts y datos esenciales. Añadir una prueba que compare las dependencias requeridas con PRECACHE_URLS, no solo que compruebe que los elementos ya listados existen.
-Estado: ABIERTO; omisión confirmada por comparación entre index.html y sw.js.
+Estado: RESUELTO. PRECACHE_URLS ahora incluye las cinco hojas CSS restantes y los scripts locales referenciados por index.html Commit: 0259159.
 
 A-019 | MEDIA | La validación actual comprueba que los recursos precargados existan, pero no que estén todos
 Archivo: scripts/validate-source.mjs y .github/workflows/pages.yml.
 Evidencia: validate-source.mjs recorre las URLs que ya están en sw.js y verifica su existencia. El workflow de Pages repite esa validación sobre dist. Ninguno compara las referencias de index.html con PRECACHE_URLS para detectar recursos requeridos que falten en la precarga.
 Impacto: el despliegue puede aprobar aunque el shell offline esté incompleto, como ocurre con los recursos identificados en A-018.
 Recomendación: añadir una validación de cobertura de precache y un test específico que falle si falta una hoja de estilo o script local requerido.
-Estado: ABIERTO.
+Estado: RESUELTO. validate-source.mjs compara scripts/hojas CSS locales de index.html con PRECACHE_URLS y detecta entradas duplicadas Commit: adf86cf, 649468d.
 
 A-020 | BAJA | Recurso CSS duplicado en la lista de precarga
 Archivo: sw.js, arreglo PRECACHE_URLS.
 Evidencia: ./characters-html/css/styles.css aparece dos veces.
 Impacto: trabajo de precarga redundante y lista menos clara. No parece causar fallo funcional.
 Recomendación: eliminar la entrada duplicada y añadir detección de duplicados a la validación.
-Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Consolidado con A-061; eliminada la duplicación de la URL en PRECACHE_URLS. Falta prueba real de instalación. Commit: f29d6a1.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Consolidado con A-061; entrada eliminada y regresión cubierta por el validador. Falta prueba real en navegador Commit: f29d6a1, adf86cf, 649468d.
 
 A-021 | MEDIA | Los chequeos de sintaxis no cubren todos los scripts que se cargan
 Archivos: package.json, .github/workflows/ci.yml y .github/workflows/pages.yml.
@@ -1076,7 +1076,7 @@ Evidencia: PRECACHE_URLS contiene 70 entradas, pero solo 69 URL únicas. La ruta
 Impacto: en navegadores que aplican el comportamiento especificado, la instalación de la nueva versión del Service Worker puede fallar por completo. En una primera instalación, DM Station puede quedarse sin el control del Service Worker; en una actualización, puede conservar la versión anterior y no activar la nueva caché. Esto afecta la instalación PWA y la disponibilidad offline.
 Validación: se contó el contenido real del arreglo y se detectó exactamente una URL duplicada. No se ejecutó una instalación real de navegador en esta pasada.
 Recomendación: eliminar la segunda aparición de './characters-html/css/styles.css' y añadir una validación automatizada que normalice las URLs y falle si PRECACHE_URLS contiene duplicados antes de publicar.
-Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Se eliminó la entrada duplicada de ./characters-html/css/styles.css en PRECACHE_URLS. Falta ejecutar instalación real del Service Worker en navegador. Commit: f29d6a1.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Se eliminó la ruta duplicada y se añadió una comprobación automatizada contra duplicados. Falta instalación real del Service Worker en navegador Commit: f29d6a1, adf86cf, 649468d.
 
 NOTAS ADICIONALES DE CONSISTENCIA DE DATOS
 - Los catálogos espejo items.json, spells.json, classFeatures.json, subclassProgression.json, levelProgression.json y levelUpChoiceDefinitions.json están idénticos entre characters/src/ y src/characters/data/ en la rama revisada.
