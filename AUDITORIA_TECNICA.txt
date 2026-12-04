@@ -943,7 +943,7 @@ Archivo: src/workspace/workspace-panels.js, función renderSceneFiles(), aproxim
 Evidencia: el nombre del archivo se procesa mediante esc(f.name), pero el valor f.type se concatena directamente dentro de un fragmento asignado a box.innerHTML: (f.type||'Archivo'). El tamaño se normaliza numéricamente y el índice procede del recorrido local. El campo type se guarda como metadato del archivo en la escena y no se vuelve a escapar al renderizar.
 Impacto: si el estado local contiene un registro de archivo con un tipo MIME manipulado o corrupto que incluya comillas/marcado HTML, el panel puede interpretar ese contenido como marcado y crear elementos no previstos. El flujo normal de importación recibe File.type del navegador, que suele estar normalizado; no se ha demostrado que una carga ordinaria permita introducir una cadena explotable. Se clasifica como riesgo de inyección de HTML persistente en datos locales, no como vulnerabilidad remota demostrada.
 Recomendación: aplicar esc(f.type||'Archivo') al interpolar el metadato y revisar de forma uniforme cualquier campo almacenado que se incorpore a innerHTML. Preferir textContent para metadatos que no necesitan formato.
-Estado: INSERCIÓN SIN ESCAPE CONFIRMADA; explotabilidad en el flujo normal no demostrada.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. renderSceneFiles escapa el tipo MIME antes de incorporarlo al HTML y se añadió una prueba de regresión. Pendiente resultado de Actions. Commits: aff5ad2, f4953ec.
 
 A-058 | BAJA | El borrado de una pista musical oculta los errores de IndexedDB y puede dejar archivos huérfanos
 Archivo: src/workspace/workspace-panels.js, función renderMusicList(), manejador data-mremove; también loadConnectedMusicFolder().
