@@ -15,6 +15,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-003 — La biblioteca cargaba todos los personajes antes de filtrar: las consultas por campaña ahora usan el índice campaignId; getAll queda para listados globales y para incluir personajes sin asignar. Prueba de índice añadida. Pendiente Actions y medición con datos grandes. Commits: 5ad16fa, 1ac2ee3, 61ce4d1.
 - A-001 — El creador dependía de Google Fonts: se eliminó la petición externa y se usan fuentes locales del sistema; se añadió prueba para bloquear solicitudes remotas. Pendiente comparar tipografía en Kubuntu/Windows. Commits: 17d7cba, 09b5a20.
 - A-026 — Diálogos personalizados sin semántica/teclado: campaña y editor de mapa ahora tienen role=dialog, aria-modal, nombre, foco inicial/restaurado, trampa Tab y cierre Escape; se añadieron pruebas. Pendiente revisión manual con teclado/lector de pantalla. Commits: 7a474f2, 8319b56, e1d8b1c.
 - A-053 — El asistente no anunciaba ni enfocaba el paso: ahora usa región role=status/aria-live y mueve el foco al encabezado al cambiar de paso, sin robarlo en cada render. Pendiente NVDA/lector de pantalla. Commits: 9e4fb84, e44f0bd.
@@ -53,7 +54,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 
 ## PENDIENTES DE RESOLUCIÓN
 - A-002 | ALTA | Persistencia duplicada del workspace en localStorage — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-003 | MEDIA | Biblioteca de personajes recupera todos los registros antes de filtrar por campaña — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-004 | MEDIA | Riesgo de renderizado obsoleto en la biblioteca del creador — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-006 | MEDIA | Contador de conjuros fijado manualmente en el código — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-008 | BAJA | Bloques finally vacíos en la capa de almacenamiento de personajes — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
