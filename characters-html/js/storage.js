@@ -21,8 +21,9 @@ let characterDatabasePromise = null;
 function openDatabase() {
   if(characterDatabasePromise) return characterDatabasePromise;
   characterDatabasePromise = new Promise((resolve, reject) => {
-    if (!('indexedDB' in globalThis)) return reject(new Error('Este navegador no admite IndexedDB.'));
+    if (!('indexedDB' in globalThis)) { characterDatabasePromise = null; return reject(new Error('Este navegador no admite IndexedDB.')); }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
+    let settled = false;
     request.onupgradeneeded = () => {
       const db = request.result;
       const tx = request.transaction;
@@ -40,10 +41,23 @@ function openDatabase() {
     };
     request.onsuccess = () => {
       const db = request.result;
-      db.onversionchange = () => { db.close(); characterDatabasePromise = null; };
+      if (settled) { db.close(); return; }
+      settled = true;
+      db.onversionchange = () => { db.close(); if (characterDatabasePromise) characterDatabasePromise = null; };
       resolve(db);
     };
-    request.onerror = () => { characterDatabasePromise = null; reject(request.error || new Error('No se pudo abrir la biblioteca local.')); };
+    request.onerror = () => {
+      if (settled) return;
+      settled = true;
+      characterDatabasePromise = null;
+      reject(request.error || new Error('No se pudo abrir la biblioteca local.'));
+    };
+    request.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      characterDatabasePromise = null;
+      reject(new Error('La biblioteca de personajes está bloqueada por otra pestaña. Cierra la otra pestaña de DM Station y vuelve a intentarlo.'));
+    };
   });
 }
 
