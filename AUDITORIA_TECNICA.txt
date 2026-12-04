@@ -898,3 +898,25 @@ ACTUALIZACIÓN DE COBERTURA — 2026-12-04
 Progreso estimado: 87%.
 La pasada cubrió de forma cruzada el ciclo de vida de los registros musicales, la eliminación de carpetas y campañas, y la separación entre las bases IndexedDB de música, archivos de escena y personajes. Se añadió A-059, que documenta la persistencia de blobs musicales y handles locales después de eliminar su carpeta o campaña. Se mantuvieron separados los hallazgos ya existentes sobre errores silenciosos de borrado individual (A-058) y bloqueo de apertura de bases (A-007/A-015).
 El 87% representa cobertura estimada por áreas y profundidad de inspección, no porcentaje de líneas ni garantía de ausencia de defectos. Siguen pendientes la auditoría exhaustiva de referencias de assets/rutas, validación de esquemas y recursos, revisión completa de workflows y pruebas reales de navegador, concurrencia, almacenamiento y modo offline.
+
+
+
+REVISIÓN DE REFERENCIAS ESTÁTICAS DE RECURSOS — 2026-12-04
+
+ALCANCE Y RESULTADO
+Se revisaron index.html, characters-html/index.html y las 13 hojas CSS activas (styles.css del creador y 12 hojas de src/workspace/styles). Se extrajeron referencias locales de src, href y url() relativas, se resolvieron rutas relativas y se compararon con el árbol real de la rama main, respetando mayúsculas/minúsculas y decodificando espacios URL.
+Resultado: 50 referencias locales estáticas examinadas; 0 rutas inexistentes o con diferencias de mayúsculas/minúsculas. Se contabilizaron 33 archivos dentro de assets/ y 456 archivos de imagen en el repositorio completo. No se detectó una nueva ruta rota en este conjunto.
+La única referencia externa encontrada en estas páginas/hojas es la importación de Google Fonts en characters-html/css/styles.css, ya documentada en A-001; no se duplica.
+Se verificó también que index.html referencia el icono d20icon.webp y que assets/dice3d.js carga D20 dorado.glb. El workflow de Pages sigue comprobando otro modelo GLB, cuestión ya documentada en A-056.
+A-046 ya documenta las imágenes portada.webp vacías; no se abre otro hallazgo por esos mismos archivos.
+Se detectaron en el inventario de assets nombres potencialmente antiguos o duplicados (por ejemplo, candado abiertgo.png junto a candado abierto.webp), pero no se clasifican como recursos huérfanos: la búsqueda disponible no permitió demostrar que no exista referencia dinámica, histórica o generada en tiempo de ejecución. No se recomienda borrarlos sin una búsqueda completa de consumidores y una prueba de despliegue.
+
+LIMITACIONES
+- Esta comprobación cubre referencias estáticas src/href/url() en los dos HTML y las hojas CSS enumeradas, no cadenas construidas dinámicamente en JavaScript, rutas calculadas desde datos JSON, archivos solicitados por plugins del navegador ni recursos elegidos por el usuario.
+- La inspección del árbol Git confirma existencia y coincidencia exacta de ruta, no que todos los formatos de imagen se decodifiquen correctamente en navegador ni que sus dimensiones sean adecuadas.
+- No se ejecutó un rastreo de red desde navegador ni una prueba offline de primera instalación.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-04
+Progreso estimado: 88%.
+Se completó una pasada sistemática de referencias estáticas de recursos en HTML y CSS: 50 referencias locales contrastadas contra el árbol de GitHub, sin rutas ausentes ni errores de capitalización. Se confirmó la dependencia externa de Google Fonts ya registrada en A-001 y se volvió a comprobar el desajuste de modelo GLB ya registrado en A-056. No se añadieron hallazgos nuevos porque los candidatos de recursos antiguos no pudieron demostrarse como huérfanos.
+El 88% representa cobertura estimada por áreas y profundidad de inspección, no porcentaje de líneas ni garantía de ausencia de defectos. Siguen pendientes referencias dinámicas de JavaScript/datos, pruebas reales de carga de recursos, auditoría final de dependencias y workflows, y validaciones de navegador, almacenamiento, concurrencia y modo offline.
