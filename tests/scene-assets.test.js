@@ -169,3 +169,21 @@ test('scene asset imports enforce a size cap and matching supported MIME/extensi
   const oversized = new Blob([new Uint8Array(25 * 1024 * 1024 + 1)], { type: 'application/pdf' });
   assert.throws(() => assets.validateBlob(oversized, 'manual.pdf'), /25 MB/);
 });
+
+test('scene asset batches enforce a total 100 MB limit before writing', async () => {
+  const source = await readFile(new URL('../src/workspace/scene-assets.js', import.meta.url), 'utf8');
+  const core = fakeWorkspaceCore();
+  vm.runInNewContext(source, {
+    window: core.window, indexedDB: fakeIndexedDB(), Blob, fetch, URL, Date, Math, Promise, Error,
+    globalThis: { crypto: null, navigator: {} }
+  });
+  const assets = core.modules.get('assets');
+  const file = Object.create(Blob.prototype);
+  Object.defineProperties(file, {
+    size: { value: 25 * 1024 * 1024 },
+    type: { value: 'application/pdf' },
+    name: { value: 'manual.pdf' }
+  });
+  assert.equal(assets.validateBatch([file, file, file]), true);
+  assert.throws(() => assets.validateBatch([file, file, file, file, file]), /100 MB/);
+});
