@@ -37,7 +37,7 @@ jobs:
           node --check src/workspace/scene-navigation.js
           node --check src/workspace/welcome-screen.js
           node --check src/workspace/character-color-system.js
-          node --check src/character-storage.js
+          node --check legacy/character-storage.js
           node --check src/tools-data/encounter-rules.js
           node --check assets/dice3d.js
           node --check pwa.js
