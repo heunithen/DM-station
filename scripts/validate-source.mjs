@@ -32,17 +32,21 @@ if (inlineScripts.length) failures.push('index.html still contains inline applic
 for (const match of index.matchAll(/<link\b([^>]*)>/gi)) {
   if (!/rel=["']stylesheet["']/.test(match[1])) continue;
   const href = match[1].match(/href=["']([^"']+)["']/i)?.[1];
-  if (href && !/^https?:/i.test(href)) checkPath(href, 'Stylesheet');
+  if (href && !/^https?:/i.test(href)) { checkPath(href, 'Stylesheet'); requiredShellAssets.add(normalizeAsset(href)); }
 }
 for (const match of index.matchAll(/<script\b([^>]*)>/gi)) {
   const src = match[1].match(/src=["']([^"']+)["']/i)?.[1];
-  if (src && !/^https?:/i.test(src)) checkPath(src, 'Script');
+  if (src && !/^https?:/i.test(src)) { checkPath(src, 'Script'); requiredShellAssets.add(normalizeAsset(src)); }
 }
 const precacheMatch = worker.match(/const PRECACHE_URLS = \[([\s\S]*?)\];/);
 if (!precacheMatch) {
   failures.push('sw.js does not expose a readable PRECACHE_URLS array.');
 } else {
   const precacheUrls = [...precacheMatch[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  const precacheSet = new Set(precacheUrls.map(normalizeAsset));
+  for (const asset of requiredShellAssets) {
+    if (!precacheSet.has(asset)) failures.push('Required index.html asset is missing from PWA precache: ' + asset);
+  }
   const seenPrecacheUrls = new Set();
   for (const url of precacheUrls) {
     if (seenPrecacheUrls.has(url)) failures.push('Duplicate PWA precache URL: ' + url);
