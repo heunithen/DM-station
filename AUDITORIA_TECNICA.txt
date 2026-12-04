@@ -134,7 +134,7 @@ Archivo: characters-html/js/storage.js, líneas aproximadas 70–78.
 Evidencia: list() ejecuta objectStore(STORE).getAll() y luego filterCharactersForCampaign() filtra en memoria. Existe un índice campaignId creado en la base de datos, pero esta consulta no lo utiliza.
 Impacto: el tiempo y memoria de lectura crecen con el total de personajes de todas las campañas, aunque se esté mostrando una sola campaña.
 Recomendación: consultar el índice campaignId cuando se solicita una campaña concreta y mantener una ruta compatible para personajes sin asignar.
-Estado: ABIERTO.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. CharacterStorageHTML.list usa el índice campaignId cuando se solicita una campaña concreta sin incluir personajes no asignados; la ruta getAll se conserva para listados globales y para incluir/no asignados, evitando perder registros legacy sin índice. Se añadió prueba que confirma que una lectura de campaña usa el índice y no getAll. Pendiente Actions y medir con biblioteca grande. Commits: 5ad16fa, 1ac2ee3, 61ce4d1.
 
 A-004 | MEDIA | Riesgo de renderizado obsoleto en la biblioteca del creador
 Archivo: characters-html/js/app.js, función renderLibrary() (comienza alrededor de línea 140).
