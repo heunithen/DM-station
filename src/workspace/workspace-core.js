@@ -205,6 +205,7 @@ async function openCampaign(id){
  $('#campaignName').textContent='⌂  '+item.name+' ▾';render();persist();DMWorkspaceCore.call('panels','activateFolderMusic');
 }
 function showCreateCampaignDialog(){
+ if(campaignRecoveryBlocked){DMWorkspaceCore.notify('No se puede crear una campaña hasta recuperar los datos originales.');return;}
  const overlay=document.createElement('div');
  overlay.id='createCampaignDialog';
  overlay.style.cssText='position:fixed;inset:0;z-index:200;background:#080810bb;display:grid;place-items:center;padding:20px;color:#eeeaf7';
@@ -216,13 +217,14 @@ function showCreateCampaignDialog(){
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
  form.onsubmit=e=>{
   e.preventDefault();
+  if(campaignRecoveryBlocked){DMWorkspaceCore.notify('No se puede crear una campaña hasta recuperar los datos originales.');return;}
   const name=input.value.trim();
   if(!name){input.focus();return}
   const workspace=JSON.parse(JSON.stringify(starter));
   workspace.scenes=workspace.scenes.slice(0,1);
   const item={id:'campaign-'+Date.now(),name,workspace,updatedAt:Date.now()};
   campaigns.push(item);
-  localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns));
+  try{saveCampaignCollection(campaigns)}catch(error){campaigns.pop();DMWorkspaceCore.notify('No se pudo guardar la nueva campaña. '+(error?.message||''));return;}
   close();
   openCampaign(item.id);
  };
