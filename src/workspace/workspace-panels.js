@@ -79,9 +79,9 @@ async function loadConnectedMusicFolder({askPermission=false,silent=false}={}){
   if(permission!=='granted'){const status=$('#musicStatus');if(status)status.textContent='La carpeta está guardada, pero necesita autorización. Pulsa «Conectar carpeta local» para reactivarla.';return false}
   const files=await scanMusicDirectory(handle),tracks=musicList(),previous=new Map(tracks.map(t=>[t.id,t])),fresh=[];
   for(const file of files){const id=f.id+'::'+file.path,old=previous.get(id),t={id,fileName:file.name,relativePath:file.path,displayName:old?.displayName||file.name,size:0,type:'audio/mpeg',source:'directory'};await musicPut({...t,fileHandle:file.handle});fresh.push(t)}
-  const keep=new Set(fresh.map(t=>t.id));for(const old of tracks){if(!keep.has(old.id))await musicDelete(old.id).catch(()=>{})}
+  const keep=new Set(fresh.map(t=>t.id));for(const old of tracks){if(!keep.has(old.id))await musicDelete(old.id)}
   f.musicTracks=fresh;panelsCore.persist();renderMusicList();if(!silent)toast(fresh.length+' archivos MP3 encontrados en la carpeta local.');return true;
- }catch(error){if(!silent)toast('No se pudo leer la carpeta: '+(error?.message||error));return false}
+ }catch(error){console.error('No se pudo actualizar la biblioteca musical de la carpeta:',error);const status=$('#musicStatus');if(status)status.textContent='No se pudo completar la actualización de la biblioteca. No se retiraron las pistas que fallaron.';if(!silent)toast('No se pudo leer la carpeta: '+(error?.message||error));return false}
 }
 async function connectMusicDirectory(){
  if(!globalThis.showDirectoryPicker){toast('Este navegador no permite conectar carpetas directamente. Usa «Importar MP3» como alternativa.');return}
