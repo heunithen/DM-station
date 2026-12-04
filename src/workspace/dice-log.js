@@ -57,7 +57,7 @@ async function show(x){
   const showDifficulty=()=>{
    if(showSequence!==diceShowSequence)return;
    if(x.cd!==null){verdict.textContent='CD '+x.cd;verdict.className='dice-verdict dice-verdict-pending';}
-   setTimeout(revealVerdict,x.cd!==null?1150:650);
+   setTimeout(revealVerdict,reduced?0:x.cd!==null?1150:650);
   };
   const applyBonus=()=>{
    if(showSequence!==diceShowSequence)return;
@@ -72,7 +72,7 @@ async function show(x){
    };
    requestAnimationFrame(countFrame);
   };
-  setTimeout(applyBonus,420);
+  setTimeout(applyBonus,reduced?0:420);
  }
  let rendered=false;const engine=await Promise.race([dice3DReady,new Promise(resolve=>setTimeout(()=>resolve(null),1800))]);
  if(engine){try{rendered=await new Promise(resolve=>{let settled=false;const done=value=>{if(settled)return;settled=true;clearTimeout(watchdog);resolve(value)};const watchdog=setTimeout(()=>{console.warn('La animación 3D excedió el tiempo esperado; se activa el modo alternativo.');done(false);engine.cancelRender?.()},4200);Promise.resolve(engine.render(stage,motions,()=>done(true),error=>{console.error('Falló el render 3D de dados:',error);done(false)})).catch(error=>{console.error('La promesa del render 3D falló:',error);done(false)})})}catch(error){console.error('No se pudo iniciar el render 3D:',error)}}
@@ -81,7 +81,7 @@ async function show(x){
  const fallbackMotions=motions.filter(motion=>motion.sides!==20);
   // Never draw a procedural d20: d20 visuals must come exclusively from the gold GLB renderer.
   stage.innerHTML=fallbackMotions.map(()=>'<div class="dice-canvas-wrap"><canvas width="480" height="480"></canvas></div>').join('');
-  const canvases=[...stage.querySelectorAll('canvas')],start=performance.now(),duration=reduced?1200:2300;
+  const canvases=[...stage.querySelectorAll('canvas')],start=performance.now(),duration=reduced?0:2300;
   function frame(now){const t=duration?Math.min(1,(now-start)/duration):1,idx=Math.min(48,Math.round(t*48));canvases.forEach((canvas,i)=>paint(canvas,fallbackMotions[i].sides,fallbackMotions[i].value,fallbackMotions[i].frames[Math.min(idx,fallbackMotions[i].frames.length-1)],t===1,!fallbackMotions[i].kept,fallbackMotions[i].labelValues));if(t<1)frames.push(requestAnimationFrame(frame));else finish()}
   if(canvases.length)frames.push(requestAnimationFrame(frame));else finish();
 }
