@@ -173,10 +173,10 @@ Estado: CORREGIDO. Se eliminaron los cinco bloques finally vacíos de list/get/s
 
 A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros
 Archivo: src/tools-data/monsters.json.
-Evidencia: el JSON contiene 504 monstruos; 501 no tienen description. Los registros inspeccionados sí contienen statBlock. Se detectó un nombre repetido: “Vampire Familiar” aparece dos veces.
+Evidencia: el JSON contiene 504 monstruos; 500 no tienen description tras eliminar el registro duplicado A-016. Los registros inspeccionados sí contienen statBlock. Se detectó un nombre repetido: “Vampire Familiar” aparece dos veces.
 Impacto: depende de cómo consuman los datos los módulos. Si la interfaz espera description en alguna vista, puede mostrar contenido vacío; si utiliza statBlock, la ausencia puede ser intencional. El nombre duplicado puede producir ambigüedad en búsquedas o selección.
 Recomendación: revisar el renderizador del bestiario, confirmar si description es opcional, inspeccionar los dos registros Vampire Familiar y comprobar si son variantes legítimas o duplicados accidentales. No generar descripciones inventadas.
-Estado: ABIERTO; requiere revisar los consumidores y los dos registros.
+Estado: RESUELTO COMO FALSO POSITIVO. Los consumidores del bestiario muestran description solo cuando existe y siempre renderizan statBlock; los 503 registros actuales tienen statBlock no vacío. El constructor obtiene CA/PG desde statBlock y no depende de description. La duplicación de Vampire Familiar se resolvió separadamente en A-016. Se añadió prueba de contrato que confirma que description es opcional y statBlock es el contenido obligatorio. No se inventaron descripciones. Commit: 878a0af.
 
 A-010 | BAJA | La prueba editorial valida fragmentos de CSS/HTML, no el resultado visual
 Archivo: tests/editorial-polish.test.mjs.
