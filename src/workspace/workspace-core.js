@@ -57,8 +57,10 @@ function recoverLegacyCampaign(){
  }catch(error){console.warn('DM Station: la copia heredada tampoco se pudo leer.',error)}
  return false;
 }
-const primaryRaw=localStorage.getItem(CAMPAIGNS_KEY);
-if(primaryRaw!==null){
+let primaryRaw=null,primaryReadFailed=false;
+try{primaryRaw=localStorage.getItem(CAMPAIGNS_KEY)}catch(error){primaryReadFailed=true;campaignRecoveryBlocked=true;campaignRecoveryNotice='No se pudo leer el almacenamiento local. No se permitirán cambios para proteger los datos existentes.';console.error('DM Station: no se pudo leer la lista de campañas.',error)}
+if(primaryReadFailed){campaigns=[];}
+else if(primaryRaw!==null){
  try{
   const parsed=JSON.parse(primaryRaw);
   if(!validCampaignCollection(parsed))throw new Error('La colección no tiene la estructura esperada.');
