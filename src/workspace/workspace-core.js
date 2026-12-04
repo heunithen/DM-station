@@ -87,7 +87,8 @@ if(primaryRaw!==null){
   campaignRecoveryNotice='No se encontró la lista principal. Se recuperó la colección completa desde la copia de seguridad local.';
   try{localStorage.setItem(CAMPAIGNS_KEY,JSON.stringify(campaigns))}catch(error){campaignRecoveryBlocked=true}
  }catch(error){
-  if(!recoverLegacyCampaign())campaigns=[];
+  const backupRaw=localStorage.getItem(CAMPAIGNS_BACKUP_KEY);
+  if(!recoverLegacyCampaign()){campaigns=[];const preserved=backupRaw!==null?preserveCorruptValue(backupRaw,'backup'):true;campaignRecoveryBlocked=!preserved;if(backupRaw!==null)campaignRecoveryNotice='La copia de seguridad de campañas también está dañada. Se conservó el contenido original y se bloquean las escrituras si no fue posible archivarlo.';}
   else campaignRecoveryNotice='Se recuperó la última campaña desde el formato heredado. La copia completa no estaba disponible.';
  }
 }
@@ -134,6 +135,7 @@ function redoWorkspace(){if(!redoHistory.length)return;const current=makeHistory
 function persist(){
  const targetState=state,targetCampaignId=activeCampaignId;
  captureHistory();
+ if(campaignRecoveryBlocked)return Promise.resolve(false);
  if(!targetCampaignId)return persistQueue;
  persistQueue=persistQueue.then(async()=>{
   const savedWorkspace=await callWorkspaceModule('assets','prepareWorkspace',targetState);
@@ -163,7 +165,7 @@ async function deleteCharactersForCampaign(campaignId){
  return CharacterStorageHTML.removeByCampaign(campaignId);
 }
 
-function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map((x,i)=>{const themes=[['#66627d','#252a3b','✦','FANTASÍA'],['#6b5a50','#29232a','♜','AVENTURA'],['#4d6670','#202a35','◇','MISTERIO'],['#655477','#282337','⚔','CAMPAÑA']];const t=themes[i%themes.length];const desc=x.description||'Una aventura por descubrir. Continúa donde quedó la última sesión.';return '<article class="campaign-card campaign-card-wrap"><button class="campaign-card-open" data-campaign="'+esc(x.id)+'"><div class="campaign-cover" style="background:linear-gradient(135deg,'+t[0]+','+t[1]+')"><span class="cover-tag">'+t[3]+'</span><span class="cover-symbol">'+t[2]+'</span></div><div class="campaign-card-body"><b>'+esc(x.name)+'</b><span class="campaign-description">'+esc(desc)+'</span><div class="campaign-meta"><span>'+(x.workspace?.scenes?.length||0)+' escenas</span><strong>Última sesión · '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</strong></div></div></button><button class="campaign-delete" data-delete-campaign="'+esc(x.id)+'" title="Eliminar campaña" aria-label="Eliminar campaña">Eliminar</button></article>'}).join(''):'<div class="campaign-empty">Todavía no hay campañas guardadas.<br>Crea una campaña para comenzar a preparar tu partida.</div>';box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign));box.querySelectorAll('[data-delete-campaign]').forEach(b=>b.onclick=async e=>{
+function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map((x,i)=>{const themes=[['#66627d','#252a3b','✦','FANTASÍA'],['#6b5a50','#29232a','♜','AVENTURA'],['#4d6670','#202a35','◇','MISTERIO'],['#655477','#282337','⚔','CAMPAÑA']];const t=themes[i%themes.length];const desc=x.description||'Una aventura por descubrir. Continúa donde quedó la última sesión.';return '<article class="campaign-card campaign-card-wrap"><button class="campaign-card-open" data-campaign="'+esc(x.id)+'"><div class="campaign-cover" style="background:linear-gradient(135deg,'+t[0]+','+t[1]+')"><span class="cover-tag">'+t[3]+'</span><span class="cover-symbol">'+t[2]+'</span></div><div class="campaign-card-body"><b>'+esc(x.name)+'</b><span class="campaign-description">'+esc(desc)+'</span><div class="campaign-meta"><span>'+(x.workspace?.scenes?.length||0)+' escenas</span><strong>Última sesión · '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</strong></div></div></button><button class="campaign-delete" data-delete-campaign="'+esc(x.id)+'" title="Eliminar campaña" aria-label="Eliminar campaña">Eliminar</button></article>'}).join(''):'<div class="campaign-empty">Todavía no hay campañas guardadas.<br>Crea una campaña para comenzar a preparar tu partida.</div>';if(campaignRecoveryNotice){const warning=document.createElement('div');warning.className='campaign-recovery-warning';warning.setAttribute('role','alert');warning.style.cssText='grid-column:1/-1;padding:12px 14px;border:1px solid #9b7547;border-radius:7px;background:#30271e;color:#f1d7ae;font-size:12px;line-height:1.5';warning.textContent=campaignRecoveryNotice;box.prepend(warning)}box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign));box.querySelectorAll('[data-delete-campaign]').forEach(b=>b.onclick=async e=>{
  e.stopPropagation();
  const id=b.dataset.deleteCampaign,item=campaigns.find(x=>x.id===id);
  if(!item)return;
