@@ -419,6 +419,23 @@ function builderWizardNext(){
  }
  builderStep=Math.min(11,builderStep+1);message.textContent='';message.classList.remove('error');renderBuilder();saveBuilderDraft();
 }
+let lastAnnouncedBuilderStep = null;
+function announceBuilderStep(){
+ if(lastAnnouncedBuilderStep===builderStep)return;
+ lastAnnouncedBuilderStep=builderStep;
+ let live=document.getElementById('builder-step-live');
+ if(!live){
+  live=document.createElement('div');live.id='builder-step-live';live.setAttribute('role','status');live.setAttribute('aria-live','polite');live.setAttribute('aria-atomic','true');
+  live.style.cssText='position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+  builderContent.parentElement.insertBefore(live,builderContent);
+ }
+ const group=builderContent.querySelector('[data-wizard-group]:not([hidden])');
+ const section=group?.closest('.builder-section');
+ const heading=group?.querySelector('h4,h3')||section?.querySelector('h3');
+ const title=(heading?.textContent||'Creación del personaje').trim();
+ live.textContent='Paso '+(builderStep+1)+' de 12: '+title;
+ if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+}
 function renderBuilder() {
   if(builder.species&&!(SPECIES_RULES[builder.species]?.sizes||[]).includes(builder.speciesSize))builder.speciesSize=(SPECIES_RULES[builder.species]?.sizes||[])[0]||'';
   if(builderStep===1)chooseBuilderBackground(Object.keys(BACKGROUNDS)[backgroundSlideIndex]);
@@ -479,6 +496,7 @@ function renderBuilder() {
     '</div></section>'+backgroundEquipmentMarkup+languagesMarkup+startingItemsMarkup+renderAbilities();
   renderBuilderNavigation();
   setBuilderStepVisibility();
+  announceBuilderStep();
   const actions=document.createElement('div');actions.className='builder-wizard-actions';
   actions.innerHTML=(builderStep>0?'<button type="button" class="secondary" data-wizard-back>Anterior</button>':'<span></span>')+'<button type="button" class="primary" data-wizard-next>'+(builderStep===11?'Crear personaje':'Siguiente')+'</button>';
   builderContent.append(actions);
