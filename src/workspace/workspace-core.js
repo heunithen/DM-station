@@ -41,6 +41,7 @@ function saveCampaignCollection(list){
  const serialized=JSON.stringify(list);
  try{backupCampaignCollection(list)}catch(error){console.warn('DM Station: no se pudo actualizar la copia de seguridad de campañas; se conserva la anterior.',error)}
  localStorage.setItem(CAMPAIGNS_KEY,serialized);
+ try{localStorage.removeItem('dmstation-workspace-v4')}catch(error){console.warn('DM Station: no se pudo retirar la copia heredada del workspace.',error)}
 }
 function parseBackupCollection(raw){
  const record=JSON.parse(raw||'null');
