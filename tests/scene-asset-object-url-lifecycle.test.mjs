@@ -15,6 +15,6 @@ test('imported scene files and maps use the managed asset URL cache', () => {
   assert.ok(!fileImport.includes('URL.createObjectURL(file)'));
   assert.ok(mapImport.includes("call('assets','getUrl',assetId)"));
   assert.ok(!mapImport.includes('URL.createObjectURL(file)'));
-  assert.ok(assets.includes('urlCache.set(id,url)'));
+  assert.ok(/urlCache\.set\(id,\s*url\)/.test(assets));
   assert.ok(assets.includes('URL.revokeObjectURL(url)'));
 });
