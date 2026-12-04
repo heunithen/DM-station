@@ -471,7 +471,7 @@ Archivo: README.md.
 Evidencia: la organización documentada menciona cuatro scripts principales del workspace y describe npm test principalmente como una prueba de aislamiento de campañas. El árbol actual tiene 12 scripts en src/workspace y 15 archivos de prueba con 67 casos. Además, el README afirma que la interfaz y herramientas incluidas en precarga quedan disponibles offline, pero A-018 documenta que la lista de precarga no cubre todos los estilos y scripts cargados por index.html.
 Impacto: la documentación puede llevar a conclusiones equivocadas sobre arquitectura, cobertura de validación y alcance real del modo sin conexión.
 Recomendación: actualizar README al terminar la auditoría, describir los módulos actuales, explicar los límites del offline y listar las categorías reales de pruebas.
-Estado: ABIERTO.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. README.md se actualizó para reflejar los módulos actuales, separación del creador, almacenamiento local/IndexedDB, fuentes de catálogos, validadores y suite de pruebas. Se documentó expresamente que el modo offline no cubre todavía todos los scripts/estilos y que no hay pruebas E2E de navegador. Pendiente revisar el texto final tras los workflows. Commit: d7c42e9.
 
 INVENTARIO DE ESTRUCTURA PRINCIPAL
 - Raíz: 19 entradas principales en el listado consultado, incluyendo manuales de referencia, app, assets, scripts, tests y carpetas de personajes.
