@@ -346,7 +346,7 @@ Archivos: package.json, .github/workflows/ci.yml y .github/workflows/pages.yml.
 Evidencia: check:workspace valida varios módulos, pero no incluye scene-navigation.js, welcome-screen.js ni character-color-system.js. Los workflows tampoco validan explícitamente pwa.js y sw.js con node --check. El script de validación de recursos comprueba presencia de archivos, no sintaxis.
 Impacto: un error sintáctico en esos puntos de entrada podría no ser detectado por las comprobaciones actuales antes de publicar.
 Recomendación: añadir todos los scripts propios cargados por index.html al chequeo de sintaxis, incluyendo los scripts de módulos ES con el modo correspondiente.
-Estado: ABIERTO.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. package.json amplía check:workspace para comprobar scene-navigation.js, welcome-screen.js, character-color-system.js, character-storage.js, encounter-rules.js, dice3d.js, pwa.js y sw.js. El workflow de Pages incorpora los mismos chequeos adicionales. Falta confirmar Actions de CI y despliegue. Commits: 88bf117, 4d8328c.
 
 REVISIÓN DE WORKFLOWS
 - .github/workflows/ci.yml ejecuta npm test, npm run check:workspace, comprobaciones de sintaxis del creador y scripts de validación de recursos.
@@ -916,7 +916,7 @@ Archivo: .github/workflows/pages.yml, paso «Verify deployed catalogs and worksp
 Evidencia: el motor assets/dice3d.js y la página calibracion-d20.html cargan ./assets/D20%20dorado.glb. Sin embargo, el workflow de Pages ejecuta test -s dist/assets/dungeons__dragons_d20_die.glb y no comprueba que dist/assets/D20 dorado.glb exista y tenga tamaño mayor que cero. La validación genérica del precache comprueba existencia, no que el archivo GLB tenga contenido válido/no vacío.
 Impacto: una publicación podría superar el chequeo específico del modelo aunque el GLB realmente usado por los dados falte o esté vacío. La carga fallaría en ejecución; makeD20Die() captura el error y crea un grupo invisible, por lo que la animación podría finalizar sin mostrar el d20.
 Recomendación: cambiar o complementar el test -s para verificar explícitamente dist/assets/D20 dorado.glb y, si es viable, validar que el archivo sea un GLB legible (cabecera/magic y longitud coherentes). Mantener la prueba del otro modelo solo si existe un consumidor real.
-Estado: DEFICIENCIA DE COBERTURA DEL WORKFLOW CONFIRMADA; el archivo correcto sí existe y tiene contenido en la rama inspeccionada, por lo que no se afirma que el despliegue actual esté roto.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. El workflow de Pages ahora comprueba explícitamente test -s "dist/assets/D20 dorado.glb", que es el modelo cargado por assets/dice3d.js, en lugar de validar únicamente dungeons__dragons_d20_die.glb. Falta confirmar ejecución del workflow y que el archivo se copie correctamente a dist. Commit: 4d8328c.
 
 NOTAS DE INVENTARIO Y DEPENDENCIAS DE ESTA PASADA
 - Se recorrió el árbol Git completo de main: 329 archivos activos fuera de backup/ y 328 archivos dentro de backup/v1.0.0/. Los 328 archivos del respaldo tienen exactamente los mismos blobs SHA que sus homólogos activos; no hay diferencias de contenido en las rutas compartidas. Es una copia histórica intencional y no se clasifica como defecto funcional. Git reutiliza objetos con el mismo SHA, aunque el árbol de trabajo contiene ambas rutas.
