@@ -38,6 +38,18 @@ for (const match of index.matchAll(/<script\b([^>]*)>/gi)) {
   const src = match[1].match(/src=["']([^"']+)["']/i)?.[1];
   if (src && !/^https?:/i.test(src)) checkPath(src, 'Script');
 }
+const precacheMatch = worker.match(/const PRECACHE_URLS = \[([\s\S]*?)\];/);
+if (!precacheMatch) {
+  failures.push('sw.js does not expose a readable PRECACHE_URLS array.');
+} else {
+  const precacheUrls = [...precacheMatch[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  const seenPrecacheUrls = new Set();
+  for (const url of precacheUrls) {
+    if (seenPrecacheUrls.has(url)) failures.push('Duplicate PWA precache URL: ' + url);
+    seenPrecacheUrls.add(url);
+  }
+}
+
 for (const match of worker.matchAll(/'(\.\/[^']+)'/g)) {
   checkPath(match[1], 'PWA precache resource', true);
 }
