@@ -25,7 +25,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-002 | ALTA | Persistencia duplicada del workspace en localStorage — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-003 | MEDIA | Biblioteca de personajes recupera todos los registros antes de filtrar por campaña — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-004 | MEDIA | Riesgo de renderizado obsoleto en la biblioteca del creador — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-005 | MEDIA | Capas de estilo acumuladas y uso intensivo de !important — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-006 | MEDIA | Contador de conjuros fijado manualmente en el código — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-007 | MEDIA | Apertura de base de datos de música sin gestión explícita de bloqueo/cambio de versión — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-008 | BAJA | Bloques finally vacíos en la capa de almacenamiento de personajes — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
