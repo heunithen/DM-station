@@ -320,7 +320,7 @@ function miniAbilityModifier(raw,explicitModifier=false){
  if(raw===undefined||raw===null||raw==='')return null;
  const n=Number(String(raw).replace('+',''));
  if(!Number.isFinite(n))return null;
- const signedValue=typeof raw==='string'&&/^[+-]\\d+$/.test(raw);
+ const signedValue=typeof raw==='string'&&/^[+-]\d+$/.test(raw);
  return explicitModifier||signedValue?n:(n>=3&&n<=20?Math.floor((n-10)/2):n);
 }
 function renderCharacterMiniCard(it,ref,pos){
