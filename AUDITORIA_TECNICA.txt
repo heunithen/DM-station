@@ -378,7 +378,7 @@ Archivo: characters-html/js/app.js, persistBuilderDraftNow(), líneas aproximada
 Evidencia: el borrador se serializa en localStorage dentro de un try/catch vacío. Si setItem falla por cuota, almacenamiento deshabilitado o error de serialización, la excepción se descarta y no se informa al usuario. El retrato subido admite hasta 8 MB y se convierte a Data URL Base64, cuyo tamaño codificado supera el tamaño original; localStorage tiene una cuota reducida frente a IndexedDB.
 Impacto: el usuario puede creer que el creador conserva automáticamente el progreso cuando el navegador no ha guardado el borrador. La combinación de retratos grandes y localStorage hace plausible el fallo por cuota.
 Recomendación: mover los borradores a IndexedDB o separar el retrato binario del borrador; exponer el resultado de guardado y mostrar un aviso persistente cuando no se pueda guardar. Mantener una recuperación/migración compatible con borradores existentes.
-Estado: ABIERTO; captura silenciosa de errores confirmada. El fallo por cuota requiere reproducción en navegador.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. El autosave del borrador ya no oculta errores: registra el fallo, informa al usuario en el creador y devuelve un resultado booleano. Falta comprobar el mensaje ante cuota llena/bloqueo de localStorage. Commit: 7a50999.
 
 A-023 | MEDIA | Copias de catálogos de monstruos presentan divergencias de contenido
 Archivos: src/tools-data/monsters.json y characters-html/data/monsters.json.
