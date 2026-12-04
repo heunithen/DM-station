@@ -120,7 +120,7 @@ Archivo: characters-html/css/styles.css, línea 1.
 Evidencia: @import carga Inter y Libre Baskerville desde fonts.googleapis.com.
 Impacto: sin conexión, la aplicación no puede garantizar que se carguen esas fuentes; dependerá de fuentes alternativas del sistema. Esto afecta consistencia visual y autonomía offline, no necesariamente el funcionamiento de la aplicación.
 Recomendación: alojar localmente los archivos de fuente con licencia compatible o definir una pila local coherente y probar el modo sin conexión.
-Estado: ABIERTO.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Se eliminó el @import de Google Fonts y se usan pilas locales system-ui/Liberation Sans y Georgia/Liberation Serif; el creador ya no requiere conexión externa para cargar tipografías. Se añadió prueba que prohíbe fonts.googleapis.com/fonts.gstatic.com. Pendiente comparar visualmente en Kubuntu y Windows. Commits: 17d7cba, 09b5a20.
 
 A-002 | ALTA | Persistencia duplicada del workspace en localStorage
 Archivo: src/workspace/workspace-core.js, aproximadamente líneas 71–82.
