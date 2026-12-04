@@ -40,6 +40,7 @@ async function initRulesModule(){
  const box=$('#moduleBody');
  try{DM_TOOL_DATA.rules ||= await loadToolJson('./src/tools-data/rules.json')}catch(e){box.innerHTML='<p class="tool-count">No se pudo cargar el compendio de reglas.</p>';return}
  const rules=DM_TOOL_DATA.rules;
+ if(!Array.isArray(rules)||!rules.length||rules.some(rule=>!rule||typeof rule.name!=='string'||!rule.name.trim()||typeof rule.category!=='string'||!rule.category.trim()||typeof rule.description!=='string'||!rule.description.trim())){console.error('DM Station: el catálogo de reglas no cumple el esquema requerido.');box.innerHTML='<p class="tool-count">El compendio de reglas tiene datos inválidos y no se puede abrir.</p>';return;}
  const ruleByName=new Map(rules.map(rule=>[String(rule.name).toLocaleLowerCase('es'),rule]));
  const uniqueTraitNames=new Map();
  rules.filter(rule=>rule.category==='Rasgos de clase'||rule.category==='Rasgos de subclase').forEach(rule=>{const shortName=String(rule.name).split(' — ').slice(-1)[0].toLocaleLowerCase('es');if(uniqueTraitNames.has(shortName))uniqueTraitNames.set(shortName,null);else uniqueTraitNames.set(shortName,rule)});
