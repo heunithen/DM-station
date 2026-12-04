@@ -66,7 +66,7 @@ else if(primaryRaw!==null){
   const parsed=JSON.parse(primaryRaw);
   if(!validCampaignCollection(parsed))throw new Error('La colección no tiene la estructura esperada.');
   campaigns=parsed;
-  try{backupCampaignCollection(campaigns)}catch(error){console.warn('DM Station: no se pudo refrescar la copia de seguridad.',error)}
+  try{backupCampaignCollection(campaigns);localStorage.removeItem('dmstation-workspace-v4')}catch(error){console.warn('DM Station: no se pudo refrescar la copia de seguridad; se conserva la copia heredada.',error)}
  }catch(error){
   const preserved=preserveCorruptValue(primaryRaw,'primary');
   try{
