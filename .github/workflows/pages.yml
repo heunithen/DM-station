@@ -45,6 +45,7 @@ jobs:
           npm test
           node scripts/validate-rules-catalog.mjs
           node scripts/validate-source.mjs
+          npm run check:equipment-catalog
       - name: Assemble static site
         run: |
           mkdir -p dist/src/tools-data dist/src/characters/data dist/src/workspace dist/assets dist/characters-html/data dist/characters/public/images
