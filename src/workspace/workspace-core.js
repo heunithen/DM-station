@@ -26,7 +26,7 @@ function ensureFolders(data){
  }
  if(!data.activeFolderId)data.activeFolderId=data.folders[0]?.id||null;
 }
-const CAMPAIGNS_KEY='dmstation-campaigns-v1',CAMPAIGNS_BACKUP_KEY='dmstation-campaigns-backup-v1';
+const CAMPAIGNS_KEY='dmstation-campaigns-v1',CAMPAIGNS_BACKUP_KEY='dmstation-campaigns-backup-v1',CAMPAIGNS_REVISION_KEY='dmstation-campaigns-revision-v1';
 let campaignRecoveryNotice='',campaignRecoveryBlocked=false;
 function validCampaignCollection(value){
  return Array.isArray(value)&&value.every(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.id==='string'&&item.id.length>0&&typeof item.name==='string'&&item.workspace&&typeof item.workspace==='object'&&!Array.isArray(item.workspace)&&Array.isArray(item.workspace.scenes));
@@ -35,7 +35,7 @@ function preserveCorruptValue(raw,label){
  try{localStorage.setItem('dmstation-campaigns-corrupt-'+label+'-'+Date.now(),raw);return true}
  catch(error){console.error('DM Station: no se pudo conservar la lista de campañas dañada.',error);return false}
 }
-function backupCampaignCollection(list){localStorage.setItem(CAMPAIGNS_BACKUP_KEY,JSON.stringify({version:1,savedAt:Date.now(),campaigns:list}))}
+function backupCampaignCollection(list,savedAt=Date.now()){localStorage.setItem(CAMPAIGNS_BACKUP_KEY,JSON.stringify({version:1,savedAt,campaigns:list}))}
 function saveCampaignCollection(list){
  if(campaignRecoveryBlocked)throw new Error('La recuperación de campañas está bloqueada para proteger los datos originales.');
  const serialized=JSON.stringify(list);
@@ -43,11 +43,12 @@ function saveCampaignCollection(list){
  localStorage.setItem(CAMPAIGNS_KEY,serialized);
  try{localStorage.removeItem('dmstation-workspace-v4')}catch(error){console.warn('DM Station: no se pudo retirar la copia heredada del workspace.',error)}
 }
-function parseBackupCollection(raw){
+function parseBackupRecord(raw){
  const record=JSON.parse(raw||'null');
- if(record?.version!==1||!validCampaignCollection(record.campaigns))throw new Error('La copia de seguridad de campañas no es válida.');
- return record.campaigns;
+ if(record?.version!==1||!Number.isFinite(Number(record.savedAt))||!validCampaignCollection(record.campaigns))throw new Error('La copia de seguridad de campañas no es válida.');
+ return record;
 }
+function parseBackupCollection(raw){return parseBackupRecord(raw).campaigns;}
 function recoverLegacyCampaign(){
  try{
   const legacy=JSON.parse(localStorage.getItem('dmstation-workspace-v4')||'null');
@@ -66,13 +67,35 @@ else if(primaryRaw!==null){
   const parsed=JSON.parse(primaryRaw);
   if(!validCampaignCollection(parsed))throw new Error('La colección no tiene la estructura esperada.');
   campaigns=parsed;
-  try{backupCampaignCollection(campaigns);localStorage.removeItem('dmstation-workspace-v4')}catch(error){console.warn('DM Station: no se pudo refrescar la copia de seguridad; se conserva la copia heredada.',error)}
+  const revision=Number(localStorage.getItem(CAMPAIGNS_REVISION_KEY)||0);
+  try{
+   const backupRaw=localStorage.getItem(CAMPAIGNS_BACKUP_KEY);
+   const backup=backupRaw?parseBackupRecord(backupRaw):null;
+   if(backup&&backup.savedAt>revision){
+    if(JSON.stringify(backup.campaigns)!==JSON.stringify(campaigns)){
+     const preserved=preserveCorruptValue(primaryRaw,'superseded-primary');
+     if(!preserved){campaignRecoveryBlocked=true;campaignRecoveryNotice='La copia de seguridad contiene una escritura más reciente, pero no se pudo conservar la lista principal. Se bloquearon las escrituras.';}
+     else{
+      campaigns=backup.campaigns;
+      localStorage.setItem(CAMPAIGNS_KEY,JSON.stringify(campaigns));
+      localStorage.setItem(CAMPAIGNS_REVISION_KEY,String(backup.savedAt));
+      campaignRecoveryNotice='Se recuperó una escritura más reciente desde la copia completa; la lista principal anterior quedó conservada.';
+     }
+    }else localStorage.setItem(CAMPAIGNS_REVISION_KEY,String(backup.savedAt));
+   }else{
+    const savedAt=revision||Date.now();
+    backupCampaignCollection(campaigns,savedAt);
+    localStorage.setItem(CAMPAIGNS_REVISION_KEY,String(savedAt));
+   }
+   localStorage.removeItem('dmstation-workspace-v4');
+  }catch(error){console.warn('DM Station: no se pudo verificar/refrescar la copia de seguridad; se conserva la anterior.',error)}
  }catch(error){
   const preserved=preserveCorruptValue(primaryRaw,'primary');
   try{
-   campaigns=parseBackupCollection(localStorage.getItem(CAMPAIGNS_BACKUP_KEY));
+   const backup=parseBackupRecord(localStorage.getItem(CAMPAIGNS_BACKUP_KEY));
+   campaigns=backup.campaigns;
    campaignRecoveryNotice='La lista principal de campañas estaba dañada. Se restauró la copia de seguridad completa; el contenido original quedó conservado para recuperación.';
-   if(preserved){try{localStorage.setItem(CAMPAIGNS_KEY,JSON.stringify(campaigns))}catch(writeError){campaignRecoveryBlocked=true;console.error('No se pudo restaurar la lista principal.',writeError)}}
+   if(preserved){try{localStorage.setItem(CAMPAIGNS_KEY,JSON.stringify(campaigns));localStorage.setItem(CAMPAIGNS_REVISION_KEY,String(backup.savedAt))}catch(writeError){campaignRecoveryBlocked=true;console.error('No se pudo restaurar la lista principal.',writeError)}}
    else campaignRecoveryBlocked=true;
   }catch(backupError){
    if(recoverLegacyCampaign()&&preserved){
@@ -86,9 +109,10 @@ else if(primaryRaw!==null){
  }
 }else{
  try{
-  campaigns=parseBackupCollection(localStorage.getItem(CAMPAIGNS_BACKUP_KEY));
+  const backup=parseBackupRecord(localStorage.getItem(CAMPAIGNS_BACKUP_KEY));
+  campaigns=backup.campaigns;
   campaignRecoveryNotice='No se encontró la lista principal. Se recuperó la colección completa desde la copia de seguridad local.';
-  try{localStorage.setItem(CAMPAIGNS_KEY,JSON.stringify(campaigns))}catch(error){campaignRecoveryBlocked=true}
+  try{localStorage.setItem(CAMPAIGNS_KEY,JSON.stringify(campaigns));localStorage.setItem(CAMPAIGNS_REVISION_KEY,String(backup.savedAt))}catch(error){campaignRecoveryBlocked=true}
  }catch(error){
   const backupRaw=localStorage.getItem(CAMPAIGNS_BACKUP_KEY);
   if(!recoverLegacyCampaign()){campaigns=[];const preserved=backupRaw!==null?preserveCorruptValue(backupRaw,'backup'):true;campaignRecoveryBlocked=!preserved;if(backupRaw!==null)campaignRecoveryNotice='La copia de seguridad de campañas también está dañada. Se conservó el contenido original y se bloquean las escrituras si no fue posible archivarlo.';}
