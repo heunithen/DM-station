@@ -9,6 +9,7 @@ function fakeCharacterIndexedDB() {
   const store = {
     indexNames: { contains: () => true },
     createIndex() {},
+    openCursor() { const request = {}; setImmediate(() => { request.result = null; request.onsuccess?.(); }); return request; },
     getAll() {
       const request = {};
       setImmediate(() => {
