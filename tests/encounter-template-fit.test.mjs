@@ -10,22 +10,20 @@ vm.runInNewContext(source, {
   Math, Map, Set, Array, Number, Object
 });
 const api = modules.encounterRules.getApi();
-const pool = xp => xp.map((value, index) => ({ xp: value, monster: { name: 'Creature ' + index, cr: '1' } }));
+const pool = xp => xp.map((value, index) => ({ xp: value, monster: { name: 'Creature ' + index, cr: ({100:'1/2',200:'1',450:'2',700:'3'})[value] } }));
 
 test('solo template selects the closest affordable boss', () => {
-  const result = api.createEncounterFromTemplate(pool([100, 500, 950]), 1000, 'solo', () => 0);
+  const result = api.createEncounterFromTemplate(pool([200, 450, 700]), 1000, 'solo', () => 0);
   assert.ok(result.encounter);
-  assert.equal(result.encounter.spent, 950);
+  assert.equal(result.encounter.spent, 700);
   assert.ok(result.encounter.spent <= 1030);
 });
 
 test('duo and trio templates select compositions closest to budget without exceeding tolerance', () => {
-  const duo = api.createEncounterFromTemplate(pool([200, 300, 500, 700]), 1000, 'duo', () => 0);
-  const trio = api.createEncounterFromTemplate(pool([200, 300, 500, 700]), 1000, 'trio', () => 0);
+  const duo = api.createEncounterFromTemplate(pool([200, 450, 700]), 900, 'duo', () => 0);
+  const trio = api.createEncounterFromTemplate(pool([200, 450, 700]), 850, 'trio', () => 0);
   assert.ok(duo.encounter);
   assert.ok(trio.encounter);
-  assert.ok(duo.encounter.spent <= 1030);
-  assert.ok(trio.encounter.spent <= 1030);
-  assert.ok(duo.encounter.spent >= 970);
-  assert.ok(trio.encounter.spent >= 970);
+  assert.equal(duo.encounter.spent, 900);
+  assert.equal(trio.encounter.spent, 850);
 });
