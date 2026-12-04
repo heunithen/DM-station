@@ -183,7 +183,7 @@ Archivo: tests/editorial-polish.test.mjs.
 Evidencia: las pruebas verifican con includes y expresiones regulares que existan selectores y fragmentos de marcado concretos en CSS/JS.
 Impacto: pueden pasar aunque el navegador aplique otra regla posterior, el contenedor tenga un ancho inesperado o el texto se vea comprimido. No sustituyen pruebas de layout ni capturas visuales.
 Recomendación: conservar estas pruebas como regresiones estructurales y añadir pruebas de navegador para ancho, overflow, jerarquía y lectura en paneles/fichas/cartas.
-Estado: ABIERTO.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Se añadió tests/browser-layout.browser.mjs con Chromium/Playwright para comprobar overflow y dimensiones del workspace y panel lateral, jerarquía/overflow de statblock, carta de conjuro y minificha, además del creador en escritorio y móvil. CI instala Playwright/Chromium y ejecuta npm run test:browser. Las pruebas estructurales existentes se conservan. Pendiente confirmar ejecución y realizar revisión manual de accesibilidad, lector de pantalla y flujos E2E/offline. Commits: 7475f9c, 84d530c, 45d1afe, 2d631ad.
 
 VERIFICACIONES DE DATOS REALIZADAS
 - src/characters/data/spells.json: 391 registros; 0 sin description; 0 nombres duplicados detectados.
