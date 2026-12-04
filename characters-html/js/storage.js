@@ -19,9 +19,13 @@ function transactionDone(tx) {
 
 let characterDatabasePromise = null;
 function openDatabase() {
-  if(characterDatabasePromise) return characterDatabasePromise;
-  characterDatabasePromise = new Promise((resolve, reject) => {
-    if (!('indexedDB' in globalThis)) { characterDatabasePromise = null; return reject(new Error('Este navegador no admite IndexedDB.')); }
+  if (characterDatabasePromise) return characterDatabasePromise;
+  let openingPromise;
+  openingPromise = new Promise((resolve, reject) => {
+    if (!('indexedDB' in globalThis)) {
+      reject(new Error('Este navegador no admite IndexedDB.'));
+      return;
+    }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     let settled = false;
     request.onupgradeneeded = () => {
@@ -43,22 +47,27 @@ function openDatabase() {
       const db = request.result;
       if (settled) { db.close(); return; }
       settled = true;
-      db.onversionchange = () => { db.close(); if (characterDatabasePromise) characterDatabasePromise = null; };
+      db.onversionchange = () => {
+        db.close();
+        if (characterDatabasePromise === openingPromise) characterDatabasePromise = null;
+      };
       resolve(db);
     };
     request.onerror = () => {
       if (settled) return;
       settled = true;
-      characterDatabasePromise = null;
+      if (characterDatabasePromise === openingPromise) characterDatabasePromise = null;
       reject(request.error || new Error('No se pudo abrir la biblioteca local.'));
     };
     request.onblocked = () => {
       if (settled) return;
       settled = true;
-      characterDatabasePromise = null;
+      if (characterDatabasePromise === openingPromise) characterDatabasePromise = null;
       reject(new Error('La biblioteca de personajes está bloqueada por otra pestaña. Cierra la otra pestaña de DM Station y vuelve a intentarlo.'));
     };
   });
+  characterDatabasePromise = openingPromise;
+  return openingPromise;
 }
 
 function makeId() {
