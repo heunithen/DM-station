@@ -392,7 +392,7 @@ Archivos: src/workspace/scene-assets.js, putBlob(); src/workspace/workspace-pane
 Evidencia: putBlob() solo verifica que el valor sea Blob y guarda el archivo completo en IndexedDB. El selector general de archivos admite varios formatos y no impone tamaño máximo; el selector de mapas usa accept="image/*", pero ese atributo solo filtra la interfaz del selector y no valida el contenido real. No se observa un límite de bytes antes de almacenar.
 Impacto: un archivo accidentalmente enorme o un formato inesperado puede consumir cuota local, demorar el guardado/hidratación o hacer fallar la persistencia de una campaña completa. La extensión y el MIME tampoco constituyen validación suficiente del contenido.
 Recomendación: definir límites por categoría (mapas/imágenes/documentos/audio), validar MIME y extensión en código, informar el tamaño antes de importar y manejar explícitamente QuotaExceededError sin dejar elementos parcialmente creados.
-Estado: ABIERTO; ausencia de límites en el código revisado confirmada.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. putBlob valida tamaño máximo de 25 MB y una lista de formatos permitidos, comprueba coherencia entre MIME y extensión y rechaza SVG/formatos desconocidos. La importación por lote prevalida todos los archivos antes de escribir. Se añadieron pruebas para tamaño, MIME y extensión. Pendiente Actions y prueba con archivos reales/errores de cuota. Commits: 0e3749f, 154876f, ec63a3d.
 
 A-025 | BAJA | Los datos de equipo existen en dos catálogos con esquemas distintos y una fuente canónica no documentada
 Archivos: src/characters/data/items.json y characters-html/data/equipmentCatalog.json.
