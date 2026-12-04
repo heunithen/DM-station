@@ -61,3 +61,9 @@ test('el bestiario solo ofrece nombre, VD, tamaño y tipo de criatura', () => {
   assert.match(toolsSource,/Error al cargar las criaturas:/);
   assert.match(toolsSource,/Escribe un nombre o aplica un filtro/);
 });
+
+test('description is optional when every monster has a renderable statBlock', () => {
+  assert.ok(monsters.every(item => typeof item.statBlock === 'string' && item.statBlock.trim()));
+  assert.match(toolsSource, /x\.monster\.description\?'<p>'\+esc\(x\.monster\.description\)/);
+  assert.match(toolsSource, /formatMonsterStatBlock\(x\.monster\.statBlock\|\|'No stat block available\.'/);
+});
