@@ -152,6 +152,9 @@ test('la CA se calcula en tiempo real según armadura equipada, escudo y Destrez
   assert.ok(app.includes('data-sheet-derived="Clase de armadura"'));
   assert.ok(app.includes("if(key==='equippedArmor'){character.sheet.equippedArmor=edit.value;continue;}"));
   assert.ok(app.includes("if(key==='equippedShield'){character.sheet.equippedShield=edit.checked;continue;}"));
-  assert.ok(app.includes("character.sheet.armorClass=calculateArmorClass(character,armorBase,armorMaxDex"));
+  assert.ok(app.includes("character.sheet.armorClass=characterArmorProfile(character,inventoryRows,itemByName).armorClass"));
+  assert.ok(app.includes('data-sheet-edit="equippedArmorBase"'));
+  assert.ok(app.includes('data-sheet-edit="shieldBonus"'));
+  assert.ok(app.includes('data-sheet-edit="armorBonus"'));
   assert.ok(app.includes("if(ability==='Destreza')"));
 });
