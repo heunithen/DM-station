@@ -131,7 +131,7 @@ body{background:var(--app);color:var(--ink)}
 .canvas-map .object-grid-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.canvas-map .object-grid-overlay svg{display:block;width:100%;height:100%}
 .map-editor-screen{position:fixed;inset:0;z-index:10000;background:#10121bf5;color:#eee;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:22px;overflow:auto}.map-editor-preview{min-width:0;display:grid;place-items:center;background:#1c1f2b;border:1px solid #424556;border-radius:10px;padding:16px;overflow:auto}.map-editor-image{position:relative;max-width:100%;max-height:100%;line-height:0}.map-editor-image img{display:block;max-width:min(100%,1100px);max-height:calc(100vh - 100px);width:auto;height:auto}.map-editor-image svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.map-editor-panel{background:#242735;border:1px solid #414557;border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:13px;overflow:auto}.map-editor-panel h2{margin:0;font:500 23px Georgia,serif}.map-editor-panel p{margin:0;color:#b4b8c6;font-size:12px;line-height:1.5}.map-editor-panel label{display:grid;gap:5px;font-size:12px;color:#d6d9e4}.map-editor-panel input[type=number],.map-editor-panel input[type=text]{width:100%;padding:8px;border:1px solid #555b70;border-radius:5px;background:#171a24;color:#fff}.map-editor-panel input[type=color]{width:100%;height:36px;border:1px solid #555b70;border-radius:5px;background:#171a24}.map-editor-panel input[type=range]{width:100%}.map-editor-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.map-editor-actions{display:flex;gap:8px;margin-top:auto}.map-editor-actions button{flex:1;padding:11px;border:1px solid #555b70;border-radius:6px;background:#34394b;color:#fff}.map-editor-actions .primary{background:#7655a9;border-color:#9272c2}@media(max-width:760px){.map-editor-screen{grid-template-columns:1fr;padding:10px}.map-editor-preview{min-height:35vh}.map-editor-image img{max-height:40vh}.map-editor-panel{overflow:visible}}
 /* Panel derecho y herramientas ampliados para mejorar legibilidad. */
-.right{width:340px}.right .layer-name,.right .tree-layer,.right .tree-item,.right .tree-node button{font-size:22px!important;line-height:1.25}.right .layer-name small,.right .tree-item small,.right .tree-layer small{font-size:18px!important}.right .layer-actions button{font-size:16px;padding:9px 7px}.right .layers{padding:16px}.right .layer{padding:12px 9px}.right .layer-thumb{width:34px;height:32px}.stage-tools{gap:7px;padding:9px 12px}.stage-tools>button{width:38px;height:36px;font-size:15px}.quick-dice-dock{max-width:min(680px,62vw);gap:8px}.quick-die{min-width:48px}.module{width:min(430px,calc(100% - 90px))}.grid-config-menu{min-width:230px;font-size:13px}
+.right{width:340px}.right .layer-name,.right .tree-layer,.right .tree-item{font-size:22px!important;line-height:1.25}.right .layer-name small,.right .tree-item small,.right .tree-layer small{font-size:18px!important}.right .layer-actions button{font-size:16px;padding:9px 7px}.right .layers{padding:16px}.right .layer{padding:12px 9px}.right .layer-thumb{width:34px;height:32px}.stage-tools{gap:7px;padding:9px 12px}.stage-tools>button{width:38px;height:36px;font-size:15px}.quick-dice-dock{max-width:min(680px,62vw);gap:8px}.quick-die{min-width:48px}.module{width:min(430px,calc(100% - 90px))}.grid-config-menu{min-width:230px;font-size:13px}
 @media(max-width:850px){.right{width:280px}.right .layer-name,.right .tree-layer,.right .tree-item,.right .tree-node button{font-size:19px!important}.right .layer-name small,.right .tree-item small,.right .tree-layer small{font-size:16px!important}}
 @media(max-width:650px){.right{width:230px}.right .layer-name,.right .tree-layer,.right .tree-item,.right .tree-node button{font-size:17px!important}.right .layer-name small,.right .tree-item small,.right .tree-layer small{font-size:14px!important}}
 /* Cuadrícula global fija entre el fondo y los objetos de escena. */
@@ -141,12 +141,12 @@ body{background:var(--app);color:var(--ink)}
 .stage-world .stage-grid{position:absolute;left:0;top:0;right:auto;bottom:auto;width:4000px;height:3000px;z-index:2;background-size:50px 50px;background-position:0 0}
 
 /* Jerarquía real del árbol lateral: selectores usados por las filas renderizadas. */
-.right .folder-name{font-size:17px!important;line-height:1.25!important;padding:4px 2px}
-.right .tree-scene{font-size:15px!important;line-height:1.25!important;padding:6px 7px!important}
-.right .tree-node .tree-layer-name{font-size:12px!important;line-height:1.25!important;padding:4px 5px!important}
-.right .tree-objects .tree-object{font-size:15px!important;line-height:1.3!important;padding:5px 6px!important}
-.right .folder-music-note{font-size:11px!important;line-height:1.3!important}
-.right .tree-toggle,.right .tree-eye{font-size:11px!important}
+.right .folder-name{font-size:17px;line-height:1.25;padding:4px 2px}
+.right .tree-scene{font-size:15px;line-height:1.25;padding:6px 7px}
+.right .tree-node .tree-layer-name{font-size:12px;line-height:1.25;padding:4px 5px}
+.right .tree-objects .tree-object{font-size:15px;line-height:1.3;padding:5px 6px}
+.right .folder-music-note{font-size:11px;line-height:1.3}
+.right .tree-toggle,.right .tree-eye{font-size:11px}
 .right .folder-row{padding:5px 7px}
 .right .tree-node{margin:1px 0}
 .right .tree-objects{padding:1px 0 3px 25px}
