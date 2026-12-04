@@ -88,6 +88,7 @@ test('la hoja guarda automáticamente los cambios sin botón manual', () => {
   assert.ok(app.includes('const snapshot=edits||snapshotCharacterSheetEdits();'));
   assert.ok(app.includes('const character=await CharacterStorageHTML.get(targetId);'));
   assert.ok(app.includes('await CharacterStorageHTML.save(character);'));
+  assert.ok(app.includes('if(htmlCreatorSceneContext.campaignId===campaignId)await publishHtmlCharacters();'));
   assert.ok(app.includes('if(String(activeCharacterId)===String(targetId)&&htmlCreatorSceneContext.campaignId===campaignId)'));
   assert.ok(app.includes("status.textContent='Guardado automáticamente.'"));
 });
