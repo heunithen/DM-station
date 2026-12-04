@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-016 — Vampire Familiar estaba duplicado: queda un único registro canónico con ambas referencias de página en sourceReferences; se añadió prueba de unicidad/procedencia. Pendiente Actions y revisión del manual. Commits: fe6ade5, 447ccb4.
 - A-036 — La mini ficha confundía modificadores positivos con puntuaciones: se publican por separado abilityScores/abilityModifiers y el renderizador respeta el contrato explícito; publicaciones antiguas con signo también se interpretan como modificadores. Pruebas para −1/+2/+3/+5 y puntuación 15. Pendiente Actions y fichas reales. Commits: 465732b, 9744df7, 2531f26, ab60739.
 - A-062 — La recuperación no validaba ni respaldaba la colección completa: se valida cada campaña, se guarda un backup versionado, se conserva la clave dañada y se restaura primero el backup completo; sin recuperación segura se bloquean escrituras y se informa en pantalla. Pendiente Actions y simulación de corrupción/cuota. Commits: 797bce6, 9dcb13c, 7fb6bd8, 7172d3e, 70940df.
 - A-058 — El borrado de pistas ocultaba errores: ahora conserva metadatos si IndexedDB falla y la sincronización tampoco ignora errores al limpiar pistas obsoletas. Pendiente probar con DB bloqueada. Commits: 8f5e7d5, e09f8a0.
@@ -49,7 +50,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-010 | BAJA | La prueba editorial valida fragmentos de CSS/HTML, no el resultado visual — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-014 | MEDIA | El flujo de guardado no ofrece confirmación de persistencia atómica de datos binarios y metadatos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-016 | MEDIA | Registro duplicado de Vampire Familiar en el catálogo del bestiario — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-018 | ALTA | La precarga offline no incluye todos los recursos que necesita la interfaz principal — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-019 | MEDIA | La validación actual comprueba que los recursos precargados existan, pero no que estén todos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-021 | MEDIA | Los chequeos de sintaxis no cubren todos los scripts que se cargan — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
