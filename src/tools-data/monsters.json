@@ -4065,16 +4065,17 @@
     "printedPage": 5,
     "cr": "3 (XP 700; PB +2)",
     "description": "",
-    "statBlock": "VAMPIRE FAMILIAR\nMedium or Small Humanoid, Neutral Evil\nAC 15; Initiative +5 (15)\nHP 65 (10d8 + 20)\nSpeed 30 ft., Climb 30 ft.\nSTR 17 (+3); Save +3\nDEX 16 (+3); Save +5\nCON 15 (+2); Save +2\nINT 10 (+0); Save +0\nWIS 10 (+0); Save +2\nCHA 14 (+2); Save +2\nSkills Perception +4, Persuasion +4, Stealth +7\nResistances Necrotic\nImmunities Charmed (except from its vampire master)\nGear Daggers (10)\nSenses Darkvision 60 ft.; Passive Perception 14\nLanguages Common plus one other language\nCR 3 (XP 700; PB +2)\nTRAITS\nVampiric Connection. While the familiar and its vampire master are on the same plane of existence, the vampire can communicate with the familiar telepathically, and the vampire can perceive through the familiar's senses.\nACTIONS\nMultiattack. The familiar makes two Umbral Dagger attacks.\nUmbral Dagger. Melee or Ranged Attack Roll: +5, reach 5 ft. or range 20/60 ft. Hit: 5 (1d4 + 3) Piercing damage plus 7 (3d4) Necrotic damage. If the target is reduced to 0 Hit Points by this attack, the target becomes Stable but has the Poisoned condition for 1 hour. While it has the Poisoned condition, the target has the Paralyzed condition.\nBONUS ACTIONS\nDeathless Agility. The familiar takes the Dash or Disengage action."
-  },
-  {
-    "name": "Vampire Familiar",
-    "group": "",
-    "pdfPage": 317,
-    "printedPage": 314,
-    "cr": "3 (XP 700; PB +2)",
-    "description": "",
-    "statBlock": "VAMPIRE FAMILIAR\nMedium or Small Humanoid, Neutral Evil\nAC 15 Initiative +5 (15)\nHP 65 (10d8 + 20)\nSpeed 30 ft., Climb 30 ft.\nSTR 17 (+3); Save +3\nDEX 16 (+3); Save +5\nCON 15 (+2); Save +2\nINT 10 (+0); Save +0\nWIS 10 (+0); Save +2\nCHA 14 (+2); Save +2\nSkills Perception +4, Persuasion +4, Stealth +7\nResistances Necrotic\nImmunities Charmed (except from its vampire master)\nGear Daggers (10)\nSenses Darkvision 60 ft.; Passive Perception 14\nLanguages Common plus one other language\nCR 3 (XP 700; PB +2)\nTRAITS\nVampiric Connection. While the familiar and its vampire\nmaster are on the same plane of existence, the vampire\ncan communicate with the familiar telepathically, and\nthe vampire can perceive through the familiar’s senses.\nACTIONS\nMultiattack. The familiar makes two Umbral Dagger attacks.\nUmbral Dagger. Melee or Ranged Attack Roll: +5, reach\n5 ft. or range 20/60 ft. Hit: 5 (1d4 + 3) Piercing damage\nplus 7 (3d4) Necrotic damage. If the target is reduced\nto 0 Hit Points by this attack, the target becomes Stable\nbut has the Poisoned condition for 1 hour. While it has\nthe Poisoned condition, the target has the Paralyzed condition.\nBonus ACTIONS\nDeathless Agility. The familiar takes the Dash or Disengage action."
+    "statBlock": "VAMPIRE FAMILIAR\nMedium or Small Humanoid, Neutral Evil\nAC 15; Initiative +5 (15)\nHP 65 (10d8 + 20)\nSpeed 30 ft., Climb 30 ft.\nSTR 17 (+3); Save +3\nDEX 16 (+3); Save +5\nCON 15 (+2); Save +2\nINT 10 (+0); Save +0\nWIS 10 (+0); Save +2\nCHA 14 (+2); Save +2\nSkills Perception +4, Persuasion +4, Stealth +7\nResistances Necrotic\nImmunities Charmed (except from its vampire master)\nGear Daggers (10)\nSenses Darkvision 60 ft.; Passive Perception 14\nLanguages Common plus one other language\nCR 3 (XP 700; PB +2)\nTRAITS\nVampiric Connection. While the familiar and its vampire master are on the same plane of existence, the vampire can communicate with the familiar telepathically, and the vampire can perceive through the familiar's senses.\nACTIONS\nMultiattack. The familiar makes two Umbral Dagger attacks.\nUmbral Dagger. Melee or Ranged Attack Roll: +5, reach 5 ft. or range 20/60 ft. Hit: 5 (1d4 + 3) Piercing damage plus 7 (3d4) Necrotic damage. If the target is reduced to 0 Hit Points by this attack, the target becomes Stable but has the Poisoned condition for 1 hour. While it has the Poisoned condition, the target has the Paralyzed condition.\nBONUS ACTIONS\nDeathless Agility. The familiar takes the Dash or Disengage action.",
+    "sourceReferences": [
+      {
+        "pdfPage": 8,
+        "printedPage": 5
+      },
+      {
+        "pdfPage": 317,
+        "printedPage": 314
+      }
+    ]
   },
   {
     "name": "Vampire Nightbringer",
