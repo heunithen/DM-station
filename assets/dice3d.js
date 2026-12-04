@@ -174,18 +174,21 @@ async function makeD20Die() {
   return group;
 }
 
-function dispose() {
-  if (!current) return;
-  cancelAnimationFrame(raf);
-  current.environmentTexture?.dispose();
-  current.renderer.dispose();
-  current.scene.traverse(obj => {
+function disposeObject(root) {
+  root?.traverse?.(obj => {
     if (obj.geometry && !obj.userData.sharedGeometry) obj.geometry.dispose();
     if (obj.material) {
       const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
       materials.forEach(mat => { if (mat.map) mat.map.dispose(); if (mat.bumpMap) mat.bumpMap.dispose(); mat.dispose(); });
     }
   });
+}
+function dispose() {
+  if (!current) return;
+  cancelAnimationFrame(raf);
+  current.environmentTexture?.dispose();
+  current.renderer.dispose();
+  disposeObject(current.scene);
   current.renderer.domElement.remove();
   current = null;
 }
@@ -229,6 +232,13 @@ export async function render(container, items, onComplete, onError) {
   const gap = grid ? 2.15 : 3.2;
   const rowGap = 2.15;
   current = { scene, camera, renderer, dice: [], environmentTexture: environmentTarget.texture };
+  let completed = false;
+  const watchdog = setTimeout(() => {
+    if (completed || current?.scene !== scene) return;
+    completed = true;
+    dispose();
+    if (typeof onError === 'function') onError(new Error('La carga o animación 3D superó el tiempo límite.'));
+  }, 3900);
   const dice = await Promise.all(items.map(async (item, index) => {
     let group;
     if (item.sides === 20) {
@@ -244,6 +254,10 @@ export async function render(container, items, onComplete, onError) {
     } else {
       group = makeDie(item);
     }
+    if (completed || sequence !== renderSequence || current?.scene !== scene) {
+      disposeObject(group);
+      return group;
+    }
     const scale = (grid ? 0.52 : items.length > 4 ? 0.68 : items.length > 2 ? 0.82 : 1) * (item.sides === 20 ? 0.5 : 1);
     group.scale.multiplyScalar(scale);
     const column = grid ? index % columns : index;
@@ -255,6 +269,7 @@ export async function render(container, items, onComplete, onError) {
     scene.add(group);
     return group;
   }));
+  if (completed || sequence !== renderSequence || current?.scene !== scene) return;
 
   // Alejar la cámara según la distribución para que los dados separados sigan dentro del encuadre.
   const horizontalSpan = grid
@@ -269,6 +284,7 @@ export async function render(container, items, onComplete, onError) {
   camera.position.z = Math.max(7.4, fitDistance);
 
   if (sequence !== renderSequence || current?.scene !== scene) {
+    completed = true; clearTimeout(watchdog);
     scene.traverse(obj => {
       if (obj.geometry && !obj.userData.sharedGeometry) obj.geometry.dispose();
       if (obj.material) (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(mat => mat.dispose());
@@ -282,13 +298,6 @@ export async function render(container, items, onComplete, onError) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const duration = reduced ? 0 : 2300;
   const start = performance.now();
-  let completed = false;
-  const watchdog = setTimeout(() => {
-    if (completed || current?.scene !== scene) return;
-    completed = true;
-    dispose();
-    if (typeof onError === 'function') onError(new Error('La animación 3D superó el tiempo límite.'));
-  }, 3900);
   const frame = now => {
     if (!current || current.scene !== scene) return;
     try {
