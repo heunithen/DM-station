@@ -34,6 +34,14 @@ jobs:
           node --check src/workspace/dice-log.js
           node --check src/workspace/grid-emphasis.js
           node --check src/workspace/scene-context-menu.js
+          node --check src/workspace/scene-navigation.js
+          node --check src/workspace/welcome-screen.js
+          node --check src/workspace/character-color-system.js
+          node --check src/character-storage.js
+          node --check src/tools-data/encounter-rules.js
+          node --check assets/dice3d.js
+          node --check pwa.js
+          node --check sw.js
           npm test
           node scripts/validate-rules-catalog.mjs
           node scripts/validate-source.mjs
@@ -55,7 +63,7 @@ jobs:
       - name: Verify deployed catalogs and workspace assets
         run: |
           node -e "for (const file of ['dist/characters-html/data/classFeatures.json','dist/characters-html/data/subclassProgression.json','dist/characters-html/data/equipmentCatalog.json','dist/characters-html/data/spells.json']) { const data = require('./' + file); if (!data || (Array.isArray(data) && !data.length)) throw new Error('Invalid or empty data file: ' + file); console.log(file + ': OK'); }"
-          test -s dist/assets/dungeons__dragons_d20_die.glb
+          test -s "dist/assets/D20 dorado.glb"
           test -s dist/assets/dice3d.js
           test -s dist/characters-html/index.html
           test -s dist/src/workspace/workspace-core.js
