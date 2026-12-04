@@ -174,5 +174,5 @@
     return saved;
   }
 
-  window.DMWorkspaceCore.registerModule('assets',{hydrateWorkspace,prepareWorkspace,pruneUnused,get,getUrl,putBlob,putDataUrl,validateBlob});
+  window.DMWorkspaceCore.registerModule('assets',{hydrateWorkspace,prepareWorkspace,pruneUnused,get,getUrl,putBlob,putDataUrl,validateBlob,validateBatch});
 })();
