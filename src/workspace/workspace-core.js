@@ -147,8 +147,6 @@ function persist(){
    const item=campaigns.find(x=>x.id===targetCampaignId);
    if(item){item.workspace=savedWorkspace;item.updatedAt=Date.now();saveCampaignCollection(campaigns)}
   }
-  // Keep the legacy recovery key, but never duplicate binary data into localStorage.
-  localStorage.setItem('dmstation-workspace-v4',JSON.stringify(savedWorkspace));
   await callWorkspaceModule('assets','pruneUnused',[...campaigns.map(entry=>entry.workspace),savedWorkspace,{scenes:[{files:[],layers:[{items:callWorkspaceModule('scene','getClipboard')||[]}]}]}]).catch(error=>console.warn('DM Station: no se pudieron limpiar archivos sin referencias.',error));
   const status=$('.status');if(status)status.innerHTML='<i></i> Guardado local';
   return true;
