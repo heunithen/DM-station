@@ -1132,7 +1132,8 @@ async function publishHtmlCharacters(){
    const level=Math.max(1,Number(c.level)||1),prof=2+Math.floor((level-1)/4);
    const trained=new Set([...(c.backgroundSkills||[]),...(c.classSkills||[]),c.speciesSkill,...(c.skills||[])].filter(Boolean));
    const expert=new Set(c.classExpertise||[]);
-   const abilities=Object.fromEntries(['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'].map(name=>[name,signed(mod(c.abilities?.[name]))]));
+   const abilityScores=Object.fromEntries(['Fuerza','Destreza','Constitución','Inteligencia','Sabiduría','Carisma'].map(name=>[name,Number(c.abilities?.[name]??10)]));
+    const abilities=Object.fromEntries(Object.entries(abilityScores).map(([name,score])=>[name,signed(mod(score))]));
    const skills=[...trained].map(name=>({name,value:signed(mod(c.abilities?.[skillsAbility[name]||'Sabiduría'])+prof+(expert.has(name)?prof:0))}));
    const classFeatures=classes.filter(x=>x.className===c.characterClass&&Number(x.level)<=level).map(x=>({name:x.name,section:x.subclassName||'Clase',value:x.description||''}));
    const originFeats=[...(c.backgroundFeat?[c.backgroundFeat]:[]),...(c.backgroundFeatChoices||[]),...(c.speciesFeatChoices||[])].filter(Boolean);
@@ -1141,7 +1142,7 @@ async function publishHtmlCharacters(){
    const equipment=[...(c.startingEquipment||[]),...(c.manualInventory||[])].map(x=>typeof x==='string'?x:(x.name||x.item||'')).filter(Boolean);
    const attacks=String(sheet.attacks||'').split(/\n|;/).map(x=>x.trim()).filter(Boolean);
    const maxHp=Number(sheet.maxHitPoints||sheet.hitPoints||0);
-   return {id:c.id,name:c.name,className:c.characterClass||'Aventurero',level,portrait:c.portrait||'',species:c.species||'',background:c.background||'',abilities,skills,features,feats:[...new Set(originFeats)],attacks,equipment,proficiencyBonus:signed(Number(sheet.proficiencyBonus)||prof),hp:Number(sheet.hitPoints||0),maxHp, tempHp:Number(sheet.temporaryHitPoints||0),ac:Number(sheet.armorClass||calculateArmorClass(c)),initiative:Number(sheet.initiative??mod(c.abilities?.Destreza)),speed:(Number(sheet.speed)||30)+' pies'};
+   return {id:c.id,name:c.name,className:c.characterClass||'Aventurero',level,portrait:c.portrait||'',species:c.species||'',background:c.background||'',abilities,abilityModifiers:abilities,abilityScores,abilityValueType:'modifier',skills,features,feats:[...new Set(originFeats)],attacks,equipment,proficiencyBonus:signed(Number(sheet.proficiencyBonus)||prof),hp:Number(sheet.hitPoints||0),maxHp, tempHp:Number(sheet.temporaryHitPoints||0),ac:Number(sheet.armorClass||calculateArmorClass(c)),initiative:Number(sheet.initiative??mod(c.abilities?.Destreza)),speed:(Number(sheet.speed)||30)+' pies'};
   });
   window.parent.postMessage({type:'dm-station:characters',characters:simplified},window.location.origin);
  }catch(error){console.error('No se pudieron enviar personajes a DM Station:',error);}
