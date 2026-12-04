@@ -254,7 +254,7 @@ Archivo: src/workspace/scene-assets.js, función openDB(), líneas aproximadas 1
 Evidencia: dbPromise almacena la promesa de apertura. El controlador onblocked la rechaza, pero no restablece dbPromise a null. Las llamadas posteriores pueden reutilizar la promesa rechazada en vez de intentar abrir la base de nuevo.
 Impacto: si otra pestaña bloquea una actualización de la base, la instancia actual puede quedarse sin poder reintentar la apertura durante el resto de su vida.
 Recomendación: limpiar dbPromise al fallar o quedar bloqueada, manejar explícitamente los estados de apertura y probar el escenario con dos pestañas.
-Estado: ABIERTO; comportamiento deducido directamente del ciclo de promesa, falta reproducción.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. onblocked ahora reinicia dbPromise antes de rechazar; se añadió prueba que simula bloqueo y confirma que la operación siguiente abre IndexedDB de nuevo. Pendiente resultado de GitHub Actions. Commits: 494e723, 052433f.
 
 A-013 | BAJA | Color de tema PWA no coincide con la interfaz oscura
 Archivo: index.html, meta theme-color.
