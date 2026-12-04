@@ -162,7 +162,7 @@ Archivo: src/workspace/workspace-panels.js, función musicDB() (alrededor de lí
 Evidencia: la apertura de IndexedDB define onupgradeneeded, onsuccess y onerror, pero no se observa onblocked ni db.onversionchange en el fragmento revisado. En cambio, characters-html/js/storage.js sí gestiona db.onversionchange y scene-assets.js gestiona onblocked.
 Impacto: varias pestañas o una futura actualización del esquema podrían dejar la apertura/upgrade de la biblioteca de música bloqueada o con conexiones antiguas abiertas.
 Recomendación: aplicar el mismo patrón robusto de ciclo de vida de IndexedDB usado en los otros módulos.
-Estado: ABIERTO; falta probar con dos pestañas y cambio de versión.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. musicDB ahora reutiliza la promesa de apertura, limpia el estado ante onblocked/onerror para permitir reintento y cierra la conexión ante onversionchange. Falta prueba con dos pestañas y cambio de versión. Commit: 0cbafc4.
 
 A-008 | BAJA | Bloques finally vacíos en la capa de almacenamiento de personajes
 Archivo: characters-html/js/storage.js, métodos list(), get(), save(), remove() y removeByCampaign().
