@@ -17,6 +17,9 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-061 — URL duplicada en PRECACHE_URLS: eliminada la entrada duplicada; el validador ahora falla ante nuevas duplicaciones. Falta prueba de instalación/actualización del Service Worker en navegador. Commits: f29d6a1, adf86cf, 649468d.
 - A-020 — Registro previo del mismo defecto que A-061: consolidado con A-061; entrada eliminada y regresión cubierta por validador. Pendiente la misma verificación. Commits: f29d6a1, adf86cf, 649468d.
 
+## EN PROGRESO
+- A-005 — Cascada CSS acumulada: primera consolidación en 12-editorial-polish.css. Se eliminaron cuatro anchos de minificha que eran sobrescritos y se conservó el resultado efectivo de escritorio/tablet/móvil (760/700/640 px). El problema global sigue abierto: quedan selectores repetidos y !important por revisar. Commit: b72db5f.
+
 ## PENDIENTES DE RESOLUCIÓN
 - A-001 | MEDIA | Dependencia externa de tipografías en el creador — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-002 | ALTA | Persistencia duplicada del workspace en localStorage — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
