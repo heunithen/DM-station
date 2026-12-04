@@ -997,3 +997,33 @@ ACTUALIZACIÓN DE COBERTURA — 2026-12-04
 Progreso estimado: 90%.
 Esta pasada revisó el contrato y la sincronización de los catálogos de equipo, conjuros, monstruos, clases, subclases y progresión, además del Service Worker. Se confirmó que las copias espejo de datos del creador están sincronizadas y que las tablas de progresión cubren los 20 niveles de las 12 clases. Se registró A-061 como defecto de prioridad alta: la precarga de PWA incluye una ruta duplicada y puede hacer fallar cache.addAll(), bloqueando la instalación o actualización del Service Worker.
 El 90% representa cobertura estimada por áreas y profundidad de inspección, no porcentaje de líneas ni garantía de ausencia de defectos. Quedan pendientes corregir y probar A-061, ampliar la validación automatizada de esquemas y duplicados, comparar semánticamente las fichas de monstruos entre superficies, completar el rastreo de referencias dinámicas y realizar pruebas reales de navegador, almacenamiento, instalación PWA y modo offline.
+
+
+REVISIÓN DE RECUPERACIÓN DE CAMPAÑAS Y ALMACENAMIENTO LOCAL — 2026-12-04
+
+A-062 | MEDIA | La recuperación de campañas no valida ni conserva una copia íntegra de la colección
+Archivo: src/workspace/workspace-core.js, inicialización de campaigns, líneas 29–30.
+Evidencia: la aplicación intenta analizar dmstation-campaigns-v1 con JSON.parse(). Si el contenido no es JSON válido, el catch asigna campaigns=[]. Si la colección queda vacía, intenta recuperar dmstation-workspace-v4 y, si existe, crea una sola campaña heredada con ese workspace. La clave heredada contiene el workspace activo que persist() escribió más recientemente, no una copia de la lista completa de campañas. Tampoco se valida que el valor analizado sea un array ni que cada elemento tenga id, name y workspace.
+Impacto: si la clave principal de campañas queda dañada o contiene una estructura JSON válida pero incompatible, la pantalla puede aparecer sin campañas o comportarse incorrectamente. La recuperación heredada solo puede reconstruir el último workspace activo; las demás campañas no están cubiertas por esa copia. Si después se crea una campaña nueva, el flujo de creación vuelve a escribir dmstation-campaigns-v1 y puede sustituir el contenido anterior que no se pudo interpretar. No se ha reproducido corrupción real; la limitación del mecanismo de recuperación está demostrada por el flujo.
+Recomendación: validar Array.isArray() y la estructura mínima de cada campaña al cargar. Si el contenido falla, conservar el valor original y mostrar un aviso de recuperación en vez de continuar como si no hubiera campañas. Incorporar una copia de seguridad versionada de la colección completa y un procedimiento de restauración verificable.
+Estado: LIMITACIÓN DE RECUPERACIÓN CONFIRMADA EN CÓDIGO; no se ha reproducido pérdida real de datos.
+
+NOTAS DE ESTA PASADA
+- Se revisaron los puntos de entrada y salida de persistencia de src/workspace/workspace-core.js, incluidos el guardado en cola, la creación y apertura de campañas, la lectura inicial de localStorage y la eliminación de campañas.
+- Se confirmó que la lista principal se guarda en dmstation-campaigns-v1 y que dmstation-workspace-v4 es una copia de recuperación de un único workspace, no un respaldo de toda la colección.
+- Se revisó src/workspace/scene-assets.js. La conversión de campos Base64 a blobs ocurre antes de eliminar los campos heredados; prepareWorkspace() elimina assetUrl de la copia serializada, y pruneUnused() elimina registros que no encuentra referenciados en las campañas recibidas. No se encontró en esta lectura una eliminación anticipada de los blobs antes de completar prepareWorkspace().
+- Se confirmó que IndexedDB puede abortar transacciones por cuota, errores de E/S o cierre del navegador. Esto refuerza la necesidad de verificar el evento complete de cada escritura; los almacenes revisados de recursos y personajes ya esperan la finalización de la transacción. Referencia técnica: https://developer.mozilla.org/en-US/docs/Web/API/IDBTransaction/abort_event y https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB
+- Se volvió a confirmar A-012: scene-assets.js conserva dbPromise rechazada cuando se dispara onblocked, por lo que las llamadas posteriores pueden reutilizar el rechazo sin intentar una nueva apertura. No se hizo una prueba real con dos pestañas.
+- Se revisó src/character-storage.js: sus operaciones de escritura esperan transaction.oncomplete y gestionan error/abort; la lectura de personajes todavía usa getAll() y filtrado en memoria, ya documentado en A-003 para la biblioteca HTML.
+- Se revisó characters-html/js/storage.js: las operaciones de escritura también esperan la finalización de la transacción. El controlador onblocked ausente y los finally vacíos permanecen cubiertos por A-015 y A-008.
+- La revisión fue estática sobre main. No se simuló corrupción de localStorage, cuota agotada, cierre abrupto del navegador ni bloqueo de IndexedDB entre pestañas.
+
+VALIDACIÓN DE GITHUB ACTIONS
+- Para el commit e95413973e08de55b2215fa4d2f6b0658465499b, «Validate DM Station» (run 47265841886) terminó con status completed y conclusión success.
+- Para el mismo commit, «Deploy DM Station with HTML character creator» (run 47265841844) terminó con status completed y conclusión success.
+- Esto confirma que las validaciones automatizadas y el despliegue asociados a ese commit terminaron correctamente. No sustituye las pruebas de navegador ni demuestra por sí solo la recuperación frente a corrupción o fallos físicos de almacenamiento.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-04
+Progreso estimado: 91%.
+Se completó una pasada estática adicional sobre la carga y recuperación de campañas, la cola de persistencia, el almacenamiento binario de escenas y las bases IndexedDB de personajes. Se añadió A-062 porque la clave heredada solo permite recuperar un workspace y no la colección completa de campañas si la clave principal queda dañada o tiene una estructura incompatible. También se confirmó que ambos workflows del commit e954139 finalizaron correctamente.
+El 91% es una estimación de cobertura por áreas y profundidad de inspección, no un porcentaje de líneas ni una garantía de ausencia de defectos. Siguen pendientes las pruebas dinámicas de cuota, corrupción y recuperación, los escenarios multi-pestaña, la validación del borrado y restauración de campañas, y las pruebas reales de navegador y modo offline.
