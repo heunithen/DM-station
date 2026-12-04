@@ -247,7 +247,7 @@ Archivo: src/workspace/workspace-core.js, manejador de #saveBtn (zona final del 
 Evidencia: el manejador llama persist() y acto seguido muestra “Campaña guardada en este dispositivo”, sin esperar la promesa devuelta. persist() realiza trabajo asíncrono y captura sus errores internamente.
 Impacto: el usuario puede recibir una confirmación de guardado aunque IndexedDB/localStorage falle después. Esto es especialmente delicado porque la aplicación es local y el usuario depende de ese almacenamiento.
 Recomendación: hacer que persist() exponga un resultado inequívoco de éxito/error y que el botón espere ese resultado antes de notificar. No mostrar confirmación optimista.
-Estado: ABIERTO; problema de flujo confirmado por inspección estática.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. persist() ahora devuelve éxito solo después de completar las escrituras; el botón Guardar espera el resultado y solo entonces confirma, mostrando error si falla. Commit: b237ead.
 
 A-012 | MEDIA | La apertura de IndexedDB de recursos puede quedar envenenada tras un bloqueo
 Archivo: src/workspace/scene-assets.js, función openDB(), líneas aproximadas 10–25.
