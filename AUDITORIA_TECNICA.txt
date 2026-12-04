@@ -141,7 +141,7 @@ Archivo: characters-html/js/app.js, función renderLibrary() (comienza alrededor
 Evidencia: renderLibrary() vacía la lista y espera la lectura asíncrona de personajes; el contexto de campaña se mantiene en htmlCreatorSceneContext. La función puede volver a ejecutarse tras cambios de contexto y operaciones de asignación/eliminación. No se observa en el flujo revisado un identificador de solicitud que invalide una lectura anterior.
 Impacto: una lectura lenta iniciada para un contexto anterior podría terminar después de otra más reciente y pintar resultados de la campaña equivocada. Es un riesgo de concurrencia; falta reproducirlo con dos operaciones solapadas.
 Recomendación: capturar campaignId al inicio, asignar requestId incremental y descartar respuestas que ya no sean la solicitud vigente.
-Estado: ABIERTO; riesgo por verificar en ejecución.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. renderLibrary asigna un requestId incremental y captura campaignId antes de leer; tanto el resultado como el catch verifican que sigan siendo la solicitud y campaña actuales antes de modificar el DOM. Se añadió prueba de concurrencia para respuestas antiguas y cambio de campaña. Pendiente reproducir con latencias reales en navegador. Commits: 0701be8, 307fed6, b778d39.
 
 A-005 | MEDIA | Capas de estilo acumuladas y uso intensivo de !important
 Archivos: src/workspace/styles/01-base.css, 02-design-system.css, 04-campaign-panels.css, 05-content-formatting.css, 07-final-overrides.css, 08-character-color-system.css, 12-editorial-polish.css.
