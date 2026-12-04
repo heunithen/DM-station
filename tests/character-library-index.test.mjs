@@ -3,52 +3,35 @@ import assert from 'node:assert/strict';
 import { CharacterStorageHTML } from '../characters-html/js/storage.js';
 
 function makeIndexedDB(rows) {
-  let indexReads = 0, allReads = 0;
+  let indexReads = 0, allReads = 0, currentTransaction = null;
+  const requestFor = result => {
+    const request = {};
+    setImmediate(() => {
+      request.result = result;
+      request.onsuccess?.();
+      currentTransaction?.oncomplete?.();
+    });
+    return request;
+  };
   const store = {
     indexNames: { contains: name => name === 'campaignId' },
     index(name) {
       assert.equal(name, 'campaignId');
       return { getAll(key) {
         indexReads += 1;
-        const request = {};
-        setImmediate(() => {
-          request.result = rows.filter(row => row.campaignId === key);
-          request.onsuccess?.();
-        });
-        return request;
+        return requestFor(rows.filter(row => row.campaignId === key));
       }};
     },
     getAll() {
       allReads += 1;
-      const request = {};
-      setImmediate(() => { request.result = rows; request.onsuccess?.(); });
-      return request;
+      return requestFor(rows);
     }
   };
   const db = {
     objectStoreNames: { contains: () => true },
     transaction() {
       const tx = { objectStore: () => store };
-      const complete = () => tx.oncomplete?.();
-      const oldIndex = store.index.bind(store);
-      store.index = name => {
-        const index = oldIndex(name);
-        const getAll = index.getAll.bind(index);
-        index.getAll = key => {
-          const request = getAll(key);
-          const success = request.onsuccess;
-          request.onsuccess = () => { success?.(); complete(); };
-          return request;
-        };
-        return index;
-      };
-      const oldGetAll = store.getAll.bind(store);
-      store.getAll = () => {
-        const request = oldGetAll();
-        const success = request.onsuccess;
-        request.onsuccess = () => { success?.(); complete(); };
-        return request;
-      };
+      currentTransaction = tx;
       return tx;
     },
     close() {}
