@@ -78,35 +78,35 @@
 
 /* Resumen de personaje: menos microtexto y mejor separación de secciones. */
 #sceneElements .character-mini-card.character-summary-card{
-  border-color:#a78bfa;
+  width:760px;min-width:760px;max-width:760px;border-color:#a78bfa;
 }
 #sceneElements .character-summary-card .summary-card-header{
-  min-height:82px;padding:10px 13px;gap:12px;
+  min-height:74px;padding:9px 12px;gap:12px;border-bottom:2px solid #a78bfa;
 }
 #sceneElements .character-summary-card .summary-card-header img,
 #sceneElements .character-summary-card .summary-card-header .mini-card-placeholder{
   width:62px;height:62px;
 }
-#sceneElements .character-summary-card .summary-card-header>div:nth-child(2)>b{font-size:19px}
+#sceneElements .character-summary-card .summary-card-header>div:nth-child(2)>b{font-size:20px;line-height:1.12;letter-spacing:.015em}
 #sceneElements .character-summary-card .summary-card-header small{font-size:11px}
 #sceneElements .character-summary-card .summary-card-header em{font-size:10px}
-#sceneElements .character-summary-card h4{font-size:10px;letter-spacing:.07em;margin-bottom:7px}
+#sceneElements .character-summary-card h4{font-size:10px;line-height:1.25;font-weight:800;color:#795d3c;letter-spacing:.07em;padding-bottom:4px;margin-bottom:7px;border-bottom:1px solid #c9b99d}
 #sceneElements .character-summary-card .summary-card-main{
   grid-template-columns:1fr .95fr 1.2fr;
   gap:10px;padding:11px 12px;
 }
 #sceneElements .character-summary-card .summary-abilities>span,
-#sceneElements .character-summary-card .summary-combat-grid>span{padding:4px 6px;font-size:10px}
+#sceneElements .character-summary-card .summary-combat-grid>span{padding:4px 6px;font-size:10px;border:1px solid #d7c9b0;border-radius:4px;background:#f8f1e4}
 #sceneElements .character-summary-card .summary-abilities>span b,
-#sceneElements .character-summary-card .summary-combat-grid>span b{font-size:9px}
+#sceneElements .character-summary-card .summary-combat-grid>span b{font-size:9px;font-weight:800;letter-spacing:.035em}
 #sceneElements .character-summary-card .summary-abilities>span strong,
-#sceneElements .character-summary-card .summary-combat-grid>span strong{font-size:11px}
+#sceneElements .character-summary-card .summary-combat-grid>span strong{font-size:12px;font-weight:800}
 #sceneElements .character-summary-card .summary-attacks>div,
 #sceneElements .character-summary-card .summary-card-bottom section>div>div{
   padding:4px 5px;font-size:10px;line-height:1.35;
 }
 #sceneElements .character-summary-card .summary-skills>span{font-size:9px;padding:3px 4px}
-#sceneElements .character-summary-card .summary-card-bottom{gap:12px;padding:10px 12px}
+#sceneElements .character-summary-card .summary-card-bottom{gap:12px;padding:10px 12px;border-top:1px solid #c9b99d}
 #sceneElements .character-summary-card footer{padding:7px 12px;font-size:9px;line-height:1.4}
 
 /* Texto de consulta en las herramientas: legible sin convertirlo todo en titulares. */
@@ -231,50 +231,7 @@
 
 
 
-/* Tercera pasada: diferenciar mejor las fichas de consulta y compactar la minificha. */
-#sceneElements .character-mini-card.character-summary-card{
-  width:760px;
-  min-width:760px;
-  max-width:760px;
-}
-#sceneElements .character-summary-card .summary-card-header{
-  min-height:74px;
-  padding:9px 12px;
-  border-bottom:2px solid #a78bfa;
-}
-#sceneElements .character-summary-card .summary-card-header>div:nth-child(2)>b{
-  font-size:20px;
-  line-height:1.12;
-  letter-spacing:.015em;
-}
-#sceneElements .character-summary-card h4{
-  font-size:10px;
-  line-height:1.25;
-  font-weight:800;
-  color:#795d3c;
-  padding-bottom:4px;
-  border-bottom:1px solid #c9b99d;
-}
-#sceneElements .character-summary-card .summary-abilities>span,
-#sceneElements .character-summary-card .summary-combat-grid>span{
-  border:1px solid #d7c9b0;
-  border-radius:4px;
-  background:#f8f1e4;
-}
-#sceneElements .character-summary-card .summary-abilities>span b,
-#sceneElements .character-summary-card .summary-combat-grid>span b{
-  font-size:9px;
-  font-weight:800;
-  letter-spacing:.035em;
-}
-#sceneElements .character-summary-card .summary-abilities>span strong,
-#sceneElements .character-summary-card .summary-combat-grid>span strong{
-  font-size:12px;
-  font-weight:800;
-}
-#sceneElements .character-summary-card .summary-card-bottom{
-  border-top:1px solid #c9b99d;
-}
+/* Los estilos finales de la minificha están consolidados en su bloque base; los breakpoints permanecen al final. */
 
 /* Statblock: separar con claridad perfil, defensas, rasgos y acciones. */
 #sceneElements .scene-statblock .monster-statblock-profile{
