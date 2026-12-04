@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-042 — Ordenación de plantillas solo/dúo/trío: la rama actual de main ya ordena por distancia ascendente y elige composiciones cercanas al presupuesto; se añadieron pruebas deterministas de las tres plantillas y límite máximo. No requirió cambio de algoritmo. Pendiente Actions y prueba real. Commit de pruebas: 375fdee.
 - A-035 — Tres nombres de habilidades no coincidían: se normaliza “Conocimiento arcano” como “Arcanos”, y se unifican tildes/mayúsculas. Se añadió prueba para las 18 habilidades. Pendiente Actions y publicación real. Commits: 5596c78, 04d4282.
 - A-016 — Vampire Familiar estaba duplicado: queda un único registro canónico con ambas referencias de página en sourceReferences; se añadió prueba de unicidad/procedencia. Pendiente Actions y revisión del manual. Commits: fe6ade5, 447ccb4.
 - A-036 — La mini ficha confundía modificadores positivos con puntuaciones: se publican por separado abilityScores/abilityModifiers y el renderizador respeta el contrato explícito; publicaciones antiguas con signo también se interpretan como modificadores. Pruebas para −1/+2/+3/+5 y puntuación 15. Pendiente Actions y fichas reales. Commits: 465732b, 9744df7, 2531f26, ab60739.
@@ -67,7 +68,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-038 | MEDIA | El SVG de cuadrícula guardado en la escena se inserta directamente como HTML sin validar su contenido — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-039 | MEDIA | Cargar un encuentro guardado comparte las referencias de sus criaturas con el constructor editable — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-041 | MEDIA | Quitar un participante puede desplazar incorrectamente el turno activo de iniciativa — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-042 | ALTA | Las plantillas Jefe individual, Dúo y Trío priorizan composiciones más alejadas del presupuesto — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-043 | BAJA | El menú contextual del tablero falla cuando la campaña no tiene escenas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-045 | MEDIA | Varias herramientas no toleran una campaña que todavía no tiene escenas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-046 | BAJA | El repositorio contiene cuatro imágenes de portada vacías y sin referencias encontradas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
