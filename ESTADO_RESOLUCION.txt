@@ -7,7 +7,7 @@ Actualizado: 2026-12-04
 Este archivo conserva los identificadores de la auditoría. Una corrección aplicada no se considera verificada hasta contar con pruebas suficientes. Los elementos pendientes de verificación no detienen la resolución de otros problemas.
 
 ## RESUELTOS
-- A-008 — Se eliminaron los cinco bloques finally vacíos del almacenamiento de personajes; no realizaban limpieza. Prueba para evitar que vuelvan a aparecer. Commits: e19bbd7, 6386454.
+- A-008 — Se eliminaron los cinco bloques finally vacíos del almacenamiento de personajes; no realizaban limpieza. Prueba para evitar que vuelvan a aparecer. Commits: e19bbd7, ec42169, 6386454.
 - A-042 — Plantillas de encuentro solo/dúo/trío: la ordenación actual ya elige la composición más cercana al presupuesto; pruebas deterministas de las tres plantillas y límite máximo pasaron en Actions. No requirió cambio de algoritmo. Commit de pruebas: 375fdee; validación: 7cb6c37.
 - A-006 — Contador de conjuros fijado manualmente: ahora se calcula desde DM_TOOL_DATA.spells.length. Commit: d96d07f.
 - A-018 — Precarga offline incompleta: añadidos a PRECACHE_URLS los estilos 08–12 y scripts locales faltantes del shell principal. Commit: 0259159.
