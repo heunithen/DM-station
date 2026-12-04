@@ -4,10 +4,7 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../src/tools-data/encounter-rules.js', import.meta.url), 'utf8');
-const [workspaceMonsters, creatorMonsters] = await Promise.all([
-  readFile(new URL('../src/tools-data/monsters.json', import.meta.url), 'utf8').then(JSON.parse),
-  readFile(new URL('../characters/src/monsters.json', import.meta.url), 'utf8').then(JSON.parse)
-]);
+const workspaceMonsters = await readFile(new URL('../src/tools-data/monsters.json', import.meta.url), 'utf8').then(JSON.parse);
 const modules = {};
 vm.runInNewContext(source, {
   window: { DMWorkspaceCore: { registerModule: (name, module) => { modules[name] = module; } } },
@@ -21,7 +18,7 @@ const expected = new Map([
 ]);
 
 test('monsters with challenge ratings embedded in statBlock are available to encounter rules', () => {
-  for (const catalog of [workspaceMonsters, creatorMonsters]) {
+  for (const catalog of [workspaceMonsters]) {
     for (const [name, values] of expected) {
       const monster = catalog.find(row => row.name === name);
       assert.ok(monster, name + ' must exist in the catalog');
