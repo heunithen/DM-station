@@ -269,7 +269,7 @@ export async function render(container, items, onComplete, onError) {
     scene.add(group);
     return group;
   }));
-  if (completed || sequence !== renderSequence || current?.scene !== scene) return;
+  if (completed || sequence !== renderSequence || current?.scene !== scene) { clearTimeout(watchdog); return; }
 
   // Alejar la cámara según la distribución para que los dados separados sigan dentro del encuadre.
   const horizontalSpan = grid
