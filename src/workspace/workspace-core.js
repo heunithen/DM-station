@@ -26,8 +26,71 @@ function ensureFolders(data){
  }
  if(!data.activeFolderId)data.activeFolderId=data.folders[0]?.id||null;
 }
-try{campaigns=JSON.parse(localStorage.getItem('dmstation-campaigns-v1'))||[]}catch(e){campaigns=[]}
-if(!campaigns.length){try{const legacy=JSON.parse(localStorage.getItem('dmstation-workspace-v4'));if(legacy?.scenes?.length)campaigns=[{id:'legacy-'+Date.now(),name:'Confines de Valdoria',workspace:legacy,updatedAt:Date.now()}]}catch(e){}}
+const CAMPAIGNS_KEY='dmstation-campaigns-v1',CAMPAIGNS_BACKUP_KEY='dmstation-campaigns-backup-v1';
+let campaignRecoveryNotice='',campaignRecoveryBlocked=false;
+function validCampaignCollection(value){
+ return Array.isArray(value)&&value.every(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.id==='string'&&item.id.length>0&&typeof item.name==='string'&&item.workspace&&typeof item.workspace==='object'&&!Array.isArray(item.workspace)&&Array.isArray(item.workspace.scenes));
+}
+function preserveCorruptValue(raw,label){
+ try{localStorage.setItem('dmstation-campaigns-corrupt-'+label+'-'+Date.now(),raw);return true}
+ catch(error){console.error('DM Station: no se pudo conservar la lista de campañas dañada.',error);return false}
+}
+function backupCampaignCollection(list){localStorage.setItem(CAMPAIGNS_BACKUP_KEY,JSON.stringify({version:1,savedAt:Date.now(),campaigns:list}))}
+function saveCampaignCollection(list){
+ if(campaignRecoveryBlocked)throw new Error('La recuperación de campañas está bloqueada para proteger los datos originales.');
+ const serialized=JSON.stringify(list);
+ try{backupCampaignCollection(list)}catch(error){console.warn('DM Station: no se pudo actualizar la copia de seguridad de campañas; se conserva la anterior.',error)}
+ localStorage.setItem(CAMPAIGNS_KEY,serialized);
+}
+function parseBackupCollection(raw){
+ const record=JSON.parse(raw||'null');
+ if(record?.version!==1||!validCampaignCollection(record.campaigns))throw new Error('La copia de seguridad de campañas no es válida.');
+ return record.campaigns;
+}
+function recoverLegacyCampaign(){
+ try{
+  const legacy=JSON.parse(localStorage.getItem('dmstation-workspace-v4')||'null');
+  if(legacy&&Array.isArray(legacy.scenes)&&legacy.scenes.length){
+   campaigns=[{id:'legacy-'+Date.now(),name:'Confines de Valdoria',workspace:legacy,updatedAt:Date.now()}];
+   return true;
+  }
+ }catch(error){console.warn('DM Station: la copia heredada tampoco se pudo leer.',error)}
+ return false;
+}
+const primaryRaw=localStorage.getItem(CAMPAIGNS_KEY);
+if(primaryRaw!==null){
+ try{
+  const parsed=JSON.parse(primaryRaw);
+  if(!validCampaignCollection(parsed))throw new Error('La colección no tiene la estructura esperada.');
+  campaigns=parsed;
+  try{backupCampaignCollection(campaigns)}catch(error){console.warn('DM Station: no se pudo refrescar la copia de seguridad.',error)}
+ }catch(error){
+  const preserved=preserveCorruptValue(primaryRaw,'primary');
+  try{
+   campaigns=parseBackupCollection(localStorage.getItem(CAMPAIGNS_BACKUP_KEY));
+   campaignRecoveryNotice='La lista principal de campañas estaba dañada. Se restauró la copia de seguridad completa; el contenido original quedó conservado para recuperación.';
+   if(preserved){try{localStorage.setItem(CAMPAIGNS_KEY,JSON.stringify(campaigns))}catch(writeError){campaignRecoveryBlocked=true;console.error('No se pudo restaurar la lista principal.',writeError)}}
+   else campaignRecoveryBlocked=true;
+  }catch(backupError){
+   if(recoverLegacyCampaign()&&preserved){
+    campaignRecoveryNotice='La lista principal y su copia completa no pudieron recuperarse. Se restauró solo la última campaña desde la copia heredada; el contenido dañado se conservó.';
+    try{saveCampaignCollection(campaigns)}catch(writeError){campaignRecoveryBlocked=true}
+   }else{
+    campaigns=[];campaignRecoveryBlocked=true;
+    campaignRecoveryNotice='No se pudo validar la lista de campañas ni encontrar una copia íntegra. El contenido original se conservó y las escrituras están bloqueadas para evitar sobrescribirlo.';
+   }
+  }
+ }
+}else{
+ try{
+  campaigns=parseBackupCollection(localStorage.getItem(CAMPAIGNS_BACKUP_KEY));
+  campaignRecoveryNotice='No se encontró la lista principal. Se recuperó la colección completa desde la copia de seguridad local.';
+  try{localStorage.setItem(CAMPAIGNS_KEY,JSON.stringify(campaigns))}catch(error){campaignRecoveryBlocked=true}
+ }catch(error){
+  if(!recoverLegacyCampaign())campaigns=[];
+  else campaignRecoveryNotice='Se recuperó la última campaña desde el formato heredado. La copia completa no estaba disponible.';
+ }
+}
 let selectedLayer=0,selectedItem=null,selectedObjects=new Set(),zoom=100,grid=true,campaignOpenRequest=0;
 let persistQueue=Promise.resolve();const deletingCampaignIds=new Set();
 const workspaceModules=new Map();
@@ -77,7 +140,7 @@ function persist(){
   if(deletingCampaignIds.has(targetCampaignId)||!campaigns.some(item=>item.id===targetCampaignId))return;
   if(targetCampaignId){
    const item=campaigns.find(x=>x.id===targetCampaignId);
-   if(item){item.workspace=savedWorkspace;item.updatedAt=Date.now();localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns))}
+   if(item){item.workspace=savedWorkspace;item.updatedAt=Date.now();saveCampaignCollection(campaigns)}
   }
   // Keep the legacy recovery key, but never duplicate binary data into localStorage.
   localStorage.setItem('dmstation-workspace-v4',JSON.stringify(savedWorkspace));
@@ -111,7 +174,7 @@ function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.
   await persistQueue;
   await deleteCharactersForCampaign(id,item);
   const nextCampaigns=campaigns.filter(x=>x.id!==id);
-  localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(nextCampaigns));
+  saveCampaignCollection(nextCampaigns);
   campaigns=nextCampaigns;
   try{await callWorkspaceModule('panels','deleteMusicFolders',item.workspace?.folders||[])}catch(error){console.warn('DM Station: la campaña se eliminó, pero no se pudieron limpiar todos sus registros musicales.',error);DMWorkspaceCore.notify('Campaña eliminada, pero no se pudo limpiar toda la música local. Revisa la biblioteca.');}
   if(activeCampaignId===id){
