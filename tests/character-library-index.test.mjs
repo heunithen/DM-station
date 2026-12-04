@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CharacterStorageHTML } from '../characters-html/js/storage.js';
+import { readFile } from 'node:fs/promises';
 
 function makeIndexedDB(rows) {
   let indexReads = 0, allReads = 0, currentTransaction = null;
@@ -62,4 +63,14 @@ test('campaign-specific library reads use the campaignId index', async () => {
     if (previous === undefined) delete globalThis.indexedDB;
     else globalThis.indexedDB = previous;
   }
+});
+
+test('database upgrade indexes legacy unassigned characters explicitly', async () => {
+  const source = await readFile(new URL('../characters-html/js/storage.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('const DB_VERSION = 3'));
+  assert.ok(source.includes("const UNASSIGNED_CAMPAIGN_KEY = '__dmstation_unassigned__'"));
+  assert.ok(source.includes("store.createIndex('campaignKey', 'campaignKey')"));
+  assert.ok(source.includes('const migration = store.openCursor()'));
+  assert.ok(source.includes('record.campaignId = null'));
+  assert.ok(source.includes('record.campaignKey = UNASSIGNED_CAMPAIGN_KEY'));
 });
