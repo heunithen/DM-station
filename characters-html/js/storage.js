@@ -131,9 +131,7 @@ export const CharacterStorageHTML = Object.freeze({
       const row = await requestResult(tx.objectStore(STORE).get(id));
       await done;
       return row || null;
-    } finally {
 
-    }
   },
 
   async save(character) {
@@ -159,9 +157,7 @@ export const CharacterStorageHTML = Object.freeze({
       tx.objectStore(STORE).put(record);
       await done;
       return record;
-    } finally {
 
-    }
   },
 
   async assignToCampaign(id, campaignId) {
@@ -178,9 +174,7 @@ export const CharacterStorageHTML = Object.freeze({
       tx.objectStore(STORE).delete(id);
       await done;
       return true;
-    } finally {
 
-    }
   },
 
   async removeByCampaign(campaignId) {
@@ -193,8 +187,6 @@ export const CharacterStorageHTML = Object.freeze({
       ids.forEach(id => store.delete(id));
       await done;
       return ids.length;
-    } finally {
 
-    }
   }
 });
