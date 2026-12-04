@@ -146,9 +146,11 @@ function openCharacterSheet(id) {
 let libraryRenderRequestId=0;
 function isCurrentLibraryResult(requestId,campaignId,latestRequestId,currentCampaignId){return requestId===latestRequestId&&campaignId===currentCampaignId;}
 async function renderLibrary() {
+  const requestId=++libraryRenderRequestId,campaignId=htmlCreatorSceneContext.campaignId;
   list.replaceChildren();
   try {
-    const characters = await readCharacters({includeUnassigned:Boolean(htmlCreatorSceneContext.campaignId)});
+    const characters = await readCharacters({includeUnassigned:Boolean(campaignId)});
+    if(!isCurrentLibraryResult(requestId,campaignId,libraryRenderRequestId,htmlCreatorSceneContext.campaignId))return;
     const campaignCharacters = htmlCreatorSceneContext.campaignId
       ? characters.filter(character => character.campaignId === htmlCreatorSceneContext.campaignId)
       : characters.filter(character => character.campaignId == null);
@@ -207,6 +209,7 @@ async function renderLibrary() {
       unassignedCharacters.forEach(character=>appendCard(character,true));
     }
   } catch(error) {
+    if(!isCurrentLibraryResult(requestId,campaignId,libraryRenderRequestId,htmlCreatorSceneContext.campaignId))return;
     const box=document.createElement('div');box.className='empty-state';box.textContent='Error al abrir la biblioteca: '+error.message;list.replaceChildren(box);
   }
 }
