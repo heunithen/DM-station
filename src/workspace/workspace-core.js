@@ -311,6 +311,7 @@ function ensureSceneLayer(kind){
 }
 function addSceneItem(kind,item){
  const target=scene();
+ if(!target){DMWorkspaceCore.notify('Crea una escena primero para colocar elementos.');return false;}
  const layer=ensureSceneLayer(kind);
  if(!item||typeof item!=='object')throw new Error('El elemento que se intenta colocar no es válido.');
  layer.items.push(item);
