@@ -42,12 +42,16 @@ test('el tamaño y el tipo se leen aunque la ficha comience con el nombre de la 
   assert.equal(dragon.type,'Dragon (Chromatic)');
 });
 
-test('los tres valores de desafío ausentes en el campo principal se recuperan del statblock', () => {
-  const missing=monsters.filter(item=>!String(item.cr||'').trim());
-  assert.deepEqual(missing.map(item=>item.name).sort(),['Arch-hag','Centaur Warden','Violet Fungus Necrohulk'].sort());
-  const parsed=missing.map(item=>parseMonsterCatalogEntry(item,rules));
-  assert.deepEqual(parsed.map(item=>item.cr).sort(),['21','7','7']);
-  assert.ok(parsed.every(item=>item.xp>0));
+test('las tres criaturas antes excluidas tienen VD y PX válidos en el catálogo principal', () => {
+  const names=['Arch-hag','Centaur Warden','Violet Fungus Necrohulk'];
+  const repaired=names.map(name=>monsters.find(item=>item.name===name));
+  assert.ok(repaired.every(Boolean));
+  assert.deepEqual(repaired.map(item=>rules.crValue(item)),['21','7','7']);
+  assert.deepEqual(repaired.map(item=>rules.monsterXp(item)),[33000,2900,2900]);
+  const parsed=repaired.map(item=>parseMonsterCatalogEntry(item,rules));
+  assert.deepEqual(parsed.map(item=>item.cr),['21','7','7']);
+  assert.deepEqual(parsed.map(item=>item.xp),[33000,2900,2900]);
+  assert.ok(monsters.every(item=>String(item.cr||'').trim()),'El catálogo no debe conservar VD vacíos.');
 });
 
 test('el bestiario solo ofrece nombre, VD, tamaño y tipo de criatura', () => {
