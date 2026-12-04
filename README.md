@@ -76,6 +76,7 @@ Las actualizaciones del programa no deben borrar los datos guardados en IndexedD
 Requisitos para ejecutar las comprobaciones: Node.js y npm.
 
 - `npm test`: ejecuta la suite de pruebas automatizadas con Node.js.
+- `npm run test:browser`: ejecuta pruebas de layout y overflow con Chromium/Playwright; requiere `npm install` y `npx playwright install chromium`.
 - `npm run check:workspace`: comprueba sintaxis de los scripts del workspace y consistencia del catálogo de equipo.
 - `npm run check:equipment-catalog`: valida que los campos comunes de los catálogos de equipo estén sincronizados.
 - `npm run sync:equipment-catalog`: actualiza los campos comunes del catálogo enriquecido desde la fuente canónica, preservando sus metadatos adicionales.
@@ -84,7 +85,7 @@ Requisitos para ejecutar las comprobaciones: Node.js y npm.
 
 Los workflows de GitHub Actions ejecutan validaciones y construyen el sitio estático para GitHub Pages desde `main`.
 
-Las pruebas actuales son principalmente pruebas de lógica, contratos, datos y estructura de código. **Todavía no sustituyen una batería de navegador real:** layout y responsive, accesibilidad con lector de pantalla, recorridos completos de creación/edición, actualización del Service Worker y funcionamiento offline deben validarse en navegador.
+Las pruebas cubren lógica, contratos, datos, estructura y un primer conjunto de comprobaciones reales de layout/responsive en Chromium para workspace, panel lateral, statblocks, cartas, minifichas y creador. **Todavía no sustituyen una batería E2E completa:** accesibilidad con lector de pantalla, recorridos completos de creación/edición, actualización del Service Worker y funcionamiento offline deben validarse aparte.
 
 ## Archivos de seguimiento
 
