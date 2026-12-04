@@ -65,6 +65,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-025 — Catálogos de equipo: src/characters/data/items.json es la fuente canónica de los seis campos comunes; characters-html/data/equipmentCatalog.json conserva seis metadatos adicionales. Los 567 registros coinciden en nombre, tipo, precio, peso, fuente y descripción. Se documentó el proceso y se añadió un script check/sync que preserva los metadatos; integrado en CI y Pages. Pendiente confirmar ejecuciones y probar --sync. Commits: bf9e425, ee14f04, aa6e097, 200e45d, 67f127b.
 - A-047 — Tres criaturas omitidas de Encuentros: se completó cr con los VD/PX que ya constaban en statBlock: Arch-hag 21/33.000 PX; Centaur Warden 7/2.900 PX; Violet Fungus Necrohulk 7/2.900 PX. Actualizados src/tools-data y characters/src. Prueba nueva valida ambos catálogos mediante encounter-rules.js. Pendiente CI/Pages y prueba del constructor. Commits: 181b3cc, d0308b1, 20a9491.
 - A-027 — Adaptador de almacenamiento heredado: movido a legacy/character-storage.js y documentado; no se carga desde los puntos de entrada activos. Se conserva el código para referencia/migración y no se modifican bases IndexedDB existentes. CI/Pages y prueba de aislamiento actualizados. Pendiente workflows. Commits: 9676842, 743d09e, 41e255b, bb1b9bb, d3122f1, 0a5f0cf.
+- A-046 — Imágenes de portada vacías: eliminadas las dos copias activas de 0 bytes (assets/portada.webp y portada.webp), sin referencias. Las dos copias de backup/v1.0.0 se conservan como respaldo histórico. Pendiente confirmar build. Commits: 9c24498, bf67446.
 ## EN PROGRESO
 - A-005 — Cascada CSS acumulada: 02-design-system.css perdió 19 líneas tipográficas duplicadas (46→40 !important). En 01-base.css se consolidó el z-index de .stage-world, se retiró la repetición de visibilidad de cuadrícula y se limpiaron selectores de carpeta/escena que quedaban anulados por reglas posteriores. Sigue en progreso: quedan reglas heredadas y selectores repetidos por revisar, además de pruebas visuales. Commits: 39e5a3e, 5d4907c, 9908bdc, 2aa4c15, db071c9.
 
@@ -72,7 +73,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-010 | BAJA | Las pruebas editoriales no comprueban el resultado visual real — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-028 | BAJA | README no refleja el estado actual de la arquitectura ni la suite de pruebas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-046 | BAJA | El repositorio contiene cuatro imágenes de portada vacías y sin referencias encontradas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 
 - 2026-12-04: A-021 y A-056 corregidos en los chequeos de CI/Pages; ambos quedan pendientes de validación por Actions. Commits: 88bf117, 4d8328c.
 - 2026-12-04: A-014 corregido parcialmente en persistencia/limpieza de recursos: el recolector protege referencias de la copia de seguridad y omite la limpieza si no puede validarla. Pendiente prueba de interrupción real. Commits: 10731e8, 36f6a0d.
@@ -83,6 +83,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - 2026-12-04: A-025 corregido documental y preventivamente; fuente canónica y catálogo enriquecido definidos, sincronización validable/ejecutable y chequeos integrados en CI/Pages. Pendiente validar workflows. Commits: bf9e425, ee14f04, aa6e097, 200e45d, 67f127b.
 - 2026-12-04: A-047 corregido con metadatos VD/PX tomados de los statBlock y prueba de regresión en ambos catálogos. Pendiente validar CI/Pages y el constructor. Commits: 181b3cc, d0308b1, 20a9491.
 - 2026-12-04: A-027 resuelto mediante archivo de legado documentado; adaptador conservado sin cargarse en runtime y sin tocar bases de datos locales. Prueba de aislamiento añadida. Pendiente CI/Pages. Commits: 9676842, 743d09e, 41e255b, bb1b9bb, d3122f1, 0a5f0cf.
+- 2026-12-04: A-046 limpiado en el árbol activo; se conservaron los placeholders vacíos del respaldo histórico. Pendiente CI/Pages. Commits: 9c24498, bf67446.
 ## HISTORIAL DE TRABAJO
 - 2026-12-04: se inició la resolución sistemática. Theme-color sincronizado, duplicado del precache eliminado y primera consolidación CSS aplicada; sin cambios deliberados en reglas de juego.
 - 2026-12-04: A-005, commits 39e5a3e, 5d4907c y 9908bdc: retiradas reglas tipográficas duplicadas en 02-design-system.css y declaraciones redundantes de cuadrícula/apilamiento en 01-base.css; continúa en progreso.
