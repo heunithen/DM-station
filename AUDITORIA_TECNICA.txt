@@ -866,7 +866,7 @@ Archivo: characters-html/js/app.js, funciones renderBuilder(), renderBuilderNavi
 Evidencia: al avanzar, retroceder o volver a un paso anterior, renderBuilder() reemplaza builderContent.innerHTML y vuelve a crear los controles de navegación. No se observa una llamada que coloque el foco en el título o primer control del paso nuevo, ni una región viva que anuncie el cambio de paso. El indicador «Paso N de 12» se vuelve a insertar como contenido normal, no como anuncio accesible.
 Impacto: el control que tenía el foco se elimina del DOM. El usuario de teclado o lector de pantalla puede perder la posición y no recibir indicación de que el contenido cambió, dificultando completar el asistente de 12 pasos sin depender de la vista.
 Recomendación: tras renderizar, mover el foco a un encabezado del paso con tabindex="-1" o al primer control pertinente; anunciar «Paso N de 12: nombre del paso» mediante una región aria-live persistente y marcar el paso actual con aria-current="step". Evitar anuncios duplicados y comprobar el flujo completo con teclado y lector de pantalla.
-Estado: COMPORTAMIENTO CONFIRMADO POR INSPECCIÓN ESTÁTICA; falta prueba manual de teclado/lector de pantalla.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Cada cambio de paso del creador actualiza una región persistente role=status/aria-live=polite y mueve el foco al encabezado del grupo visible; no roba el foco al volver a renderizar dentro del mismo paso. Se añadió prueba estática. Pendiente prueba con NVDA/lector de pantalla. Commits: 9e4fb84, e44f0bd.
 
 NOTAS DE ESTA PASADA
 - Se revisó la validación de las elecciones de especie, clase, trasfondo, dotes, habilidades, herramientas, idiomas, maestrías, equipo, magia inicial y métodos de asignación de características.
