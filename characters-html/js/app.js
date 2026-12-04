@@ -143,6 +143,8 @@ function openCharacterSheet(id) {
   activeCharacterId=id;
   showView('sheet');
 }
+let libraryRenderRequestId=0;
+function isCurrentLibraryResult(requestId,campaignId,latestRequestId,currentCampaignId){return requestId===latestRequestId&&campaignId===currentCampaignId;}
 async function renderLibrary() {
   list.replaceChildren();
   try {
