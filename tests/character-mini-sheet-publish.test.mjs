@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../characters-html/js/app.js', import.meta.url), 'utf8');
-const start = source.indexOf('async function publishHtmlCharacters()');
+const start = source.indexOf('function publishHtmlCharacters()');
 const end = source.indexOf('\nwindow.addEventListener', start);
 const publish = source.slice(start, end);
 
