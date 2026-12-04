@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-058 — El borrado de pistas ocultaba errores de IndexedDB: ahora conserva el registro en la lista si falla la eliminación, muestra aviso y registra la excepción. Pendiente probar con DB bloqueada. Commit: 8f5e7d5.
 - A-024 — Los archivos de escena no tenían límites ni validación: se fija un máximo de 25 MB, lista de MIME/extensiones admitidas, verificación de coincidencia y prevalidación de lotes; se añadieron pruebas. Pendiente Actions y prueba con archivos reales/cuota. Commits: 0e3749f, 154876f, ec63a3d.
 - A-055 — El watchdog de dados 3D no cubría carga GLB: ahora inicia antes de Promise.all, limita carga y animación y libera modelos tardíos/superados; se añadió prueba de orden. Pendiente Actions y prueba con carga GLB bloqueada. Commits: 597d43a, 72dfd58, 18954bf.
 - A-057 — El tipo MIME de archivos de escena se insertaba sin escapar: renderSceneFiles ahora aplica esc() y se añadió prueba de regresión. Pendiente Actions. Commits: aff5ad2, f4953ec.
@@ -73,7 +74,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-052 | MEDIA | Los controles para asignar puntuaciones de característica no tienen etiquetas accesibles asociadas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-053 | MEDIA | El asistente de creación reemplaza el contenido del paso sin trasladar el foco ni anunciar el nuevo paso — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-056 | BAJA | La validación de despliegue comprueba un modelo GLB distinto del que utiliza el motor de dados — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-058 | BAJA | El borrado de una pista musical oculta los errores de IndexedDB y puede dejar archivos huérfanos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-059 | MEDIA | Eliminar carpetas o campañas no elimina los registros musicales de IndexedDB — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-060 | MEDIA | El catálogo de reglas no tiene una validación de estructura en el workflow de publicación — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-062 | MEDIA | La recuperación de campañas no valida ni conserva una copia íntegra de la colección — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
