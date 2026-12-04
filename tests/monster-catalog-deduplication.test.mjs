@@ -17,3 +17,8 @@ test('the character creator no longer registers a second monster catalog', async
   const catalogModule = await readFile(new URL('../characters-html/js/data-catalog.js', import.meta.url), 'utf8');
   assert.ok(!catalogModule.includes("monsters: new URL('monsters.json'"));
 });
+
+test('no quedan copias de monstruos no utilizadas en las rutas del creador', async () => {
+  await assert.rejects(readFile(new URL('../characters/src/monsters.json', import.meta.url)), { code: 'ENOENT' });
+  await assert.rejects(readFile(new URL('../characters-html/data/monsters.json', import.meta.url)), { code: 'ENOENT' });
+});
