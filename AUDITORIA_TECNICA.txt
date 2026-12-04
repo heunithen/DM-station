@@ -586,7 +586,7 @@ Archivos: characters-html/js/app.js, publishHtmlCharacters() (tabla skillsAbilit
 Evidencia: el creador publica “Conocimiento arcano”, “Juego de manos” y “Trato con animales”. La mini ficha define las mismas habilidades como “Arcanos”, “Juego de Manos” y “Trato con Animales”. La función normalizeSkill() elimina tildes y convierte a minúsculas, pero no unifica sinónimos ni diferencias de denominación. Por ello, esas entradas no encuentran coincidencia en skillEntries y se representan como no entrenadas/sin bonificador explícito en las filas con esos nombres.
 Impacto: las competencias y bonificadores de esas habilidades pueden desaparecer o mostrarse como “—” en la mini ficha, aunque el creador sí los haya publicado.
 Recomendación: compartir un catálogo único de identificadores estables para habilidades y usar etiquetas localizadas solo para presentación. Como corrección mínima, normalizar los tres nombres a una misma denominación antes de comparar. Añadir una prueba para las 18 habilidades.
-Estado: DISCREPANCIA DE IDENTIFICADORES CONFIRMADA POR INSPECCIÓN ESTÁTICA.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Se extrajo normalizeSkillName y se añadió alias canónico para “Conocimiento arcano” → “Arcanos”; las diferencias de mayúsculas/minúsculas y tildes ya se normalizan. Se añadió prueba de las 18 habilidades comparando etiquetas del creador y la mini ficha. Pendiente Actions y prueba de publicación real. Commits: 5596c78, 04d4282.
 
 A-036 | ALTA | La mini ficha puede interpretar modificadores positivos como puntuaciones de característica
 Archivo: src/workspace/workspace-core.js, renderCharacterMiniCard(), función abilityModifier() (línea aproximada 223); characters-html/js/app.js, publishHtmlCharacters() (líneas aproximadas 1072–1074).
