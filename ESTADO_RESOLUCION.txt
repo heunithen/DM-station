@@ -57,7 +57,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-021 — Cobertura de sintaxis incompleta: package.json amplía check:workspace para incluir scene-navigation.js, welcome-screen.js, character-color-system.js, character-storage.js, encounter-rules.js, dice3d.js, pwa.js y sw.js; Pages repite los chequeos. Pendiente Actions. Commits: 88bf117, 4d8328c.
 - A-056 — El workflow de Pages validaba un GLB distinto: ahora comprueba explícitamente dist/assets/D20 dorado.glb, el modelo usado por el motor de dados. Pendiente Actions y confirmación de copia a dist. Commit: 4d8328c.
 ## EN PROGRESO
-- A-005 — Cascada CSS acumulada: se eliminaron 19 líneas tipográficas duplicadas en 02-design-system.css (46→40 !important), declaraciones repetidas de visibilidad de cuadrícula y dos declaraciones redundantes de z-index de .stage-world en 01-base.css. Se mantienen valores finales y breakpoints. Sigue en progreso: revisión de reglas heredadas/selectores repetidos restantes y pruebas visuales. Commits: 39e5a3e, 5d4907c, 9908bdc, 2aa4c15.
+- A-005 — Cascada CSS acumulada: 02-design-system.css perdió 19 líneas tipográficas duplicadas (46→40 !important). En 01-base.css se consolidó el z-index de .stage-world, se retiró la repetición de visibilidad de cuadrícula y se limpiaron selectores de carpeta/escena que quedaban anulados por reglas posteriores. Sigue en progreso: quedan reglas heredadas y selectores repetidos por revisar, además de pruebas visuales. Commits: 39e5a3e, 5d4907c, 9908bdc, 2aa4c15, db071c9.
 
 ## PENDIENTES DE RESOLUCIÓN
 - A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
