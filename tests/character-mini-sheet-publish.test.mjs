@@ -12,10 +12,10 @@ test('published mini sheets include the proficiency, language, spell and combat 
     'skillExpertise','savingThrowProficiencies','languages','speciesTraits',
     'backgroundFeatChoices','speciesFeatChoices','speciesExtraFeat','hitDice',
     'inspiration','spellChoices','classCantrips','classSpells','wizardSpellbook',
-    'backgroundMagic','speciesMagic','spellcastingAbility','spellSaveDc,',
-    'spellAttackBonus,','toolProficiencies','armorProficiencies',
+    'backgroundMagic','speciesMagic','spellcastingAbility','spellSaveDc',
+    'spellAttackBonus','toolProficiencies','armorProficiencies',
     'weaponProficiencies','weaponMasteries','gold'
-  ]) assert.ok(publish.includes(field + ':'), field);
+  ]) assert.ok(publish.includes(field + ':') || (['spellSaveDc','spellAttackBonus'].includes(field) && publish.includes(field + ',')), field);
   assert.ok(publish.includes('loadCatalog(\'items\')'));
   assert.ok(publish.includes('characterArmorProfile(c,buildCharacterInventoryRows(c),itemByName)'));
 });
