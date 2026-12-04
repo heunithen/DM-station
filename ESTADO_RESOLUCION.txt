@@ -16,6 +16,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-060 — El catálogo de reglas no se validaba: se añade validación runtime de array/campos, script de CI/Pages y prueba de esquema para los 1174 registros actuales. Pendiente Actions y probar JSON inválido. Commits: e3e07dd, 417f25f, 86676b4, 7a0b67c, 8c5acb8.
 - A-002 — El workspace activo se guardaba duplicado en localStorage: ya no se escribe dmstation-workspace-v4; la copia completa de campañas queda como respaldo y se retira la clave heredada tras guardar correctamente. Se conserva solo como ruta de migración. Pendiente cuota/migración real. Commits: 7fdb90f, c8a3881, f4ca75f, 9b3bb73.
 - A-004 — La biblioteca podía pintar una respuesta vieja: renderLibrary ahora valida un requestId y el campaignId capturado antes de renderizar o mostrar errores; se añadieron pruebas de concurrencia. Pendiente prueba con latencias reales. Commits: 0701be8, 307fed6, b778d39.
 - A-003 — La biblioteca cargaba todos los personajes antes de filtrar: DB v3 agrega campaignKey e indexa también los no asignados mediante sentinel; campañas y no asignados se consultan por índice y removeByCampaign también usa índice. Los registros antiguos se migran. Pruebas de consulta indexada/migración añadidas. Pendiente Actions y medición con datos grandes. Commits: 5ad16fa, e8953cd, 0d095bb, 1f83760.
@@ -81,7 +82,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-051 | MEDIA | Los campos numéricos de la hoja no imponen límites coherentes antes de guardar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-056 | BAJA | La validación de despliegue comprueba un modelo GLB distinto del que utiliza el motor de dados — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-059 | MEDIA | Eliminar carpetas o campañas no elimina los registros musicales de IndexedDB — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-060 | MEDIA | El catálogo de reglas no tiene una validación de estructura en el workflow de publicación — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 
 ## HISTORIAL DE TRABAJO
 - 2026-12-04: primera tanda en main. Theme-color sincronizado y duplicado del precache eliminado; sin cambios en reglas de juego.
