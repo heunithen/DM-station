@@ -1,5 +1,6 @@
 const DB_NAME = 'dm-station-characters-html-preview';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
+const UNASSIGNED_CAMPAIGN_KEY = '__dmstation_unassigned__';
 const STORE = 'characters';
 
 function requestResult(request) {
@@ -42,6 +43,21 @@ function openDatabase() {
       if (!store.indexNames.contains('updatedAt')) store.createIndex('updatedAt', 'updatedAt');
       if (!store.indexNames.contains('name')) store.createIndex('name', 'name');
       if (!store.indexNames.contains('campaignId')) store.createIndex('campaignId', 'campaignId');
+      if (!store.indexNames.contains('campaignKey')) store.createIndex('campaignKey', 'campaignKey');
+      const migration = store.openCursor();
+      migration.onsuccess = () => {
+        const cursor = migration.result;
+        if (!cursor) return;
+        const record = cursor.value;
+        if (record.campaignId == null) {
+          record.campaignId = null;
+          record.campaignKey = UNASSIGNED_CAMPAIGN_KEY;
+        } else {
+          record.campaignKey = String(record.campaignId);
+        }
+        cursor.update(record);
+        cursor.continue();
+      };
     };
     request.onsuccess = () => {
       const db = request.result;
@@ -96,9 +112,15 @@ export const CharacterStorageHTML = Object.freeze({
       const tx = db.transaction(STORE, 'readonly');
       const done = transactionDone(tx);
       const store = tx.objectStore(STORE);
-      const canUseCampaignIndex = campaignId !== undefined && campaignId !== null && !includeUnassigned && store.indexNames?.contains?.('campaignId');
-      const request = canUseCampaignIndex ? store.index('campaignId').getAll(campaignId) : store.getAll();
-      const rows = await requestResult(request);
+      const canUseCampaignIndex = campaignId !== undefined && store.indexNames?.contains?.('campaignKey');
+      let rows;
+      if (canUseCampaignIndex) {
+        const keys = campaignId == null ? [UNASSIGNED_CAMPAIGN_KEY] : includeUnassigned ? [String(campaignId), UNASSIGNED_CAMPAIGN_KEY] : [String(campaignId)];
+        const results = await Promise.all(keys.map(key => requestResult(store.index('campaignKey').getAll(key))));
+        rows = results.flat();
+      } else {
+        rows = await requestResult(store.getAll());
+      }
       await done;
       return filterCharactersForCampaign(rows, { campaignId, includeUnassigned });
     } finally {
@@ -132,6 +154,8 @@ export const CharacterStorageHTML = Object.freeze({
       const now = Date.now();
       const record = {
         ...character,
+        campaignId: character.campaignId ?? null,
+        campaignKey: character.campaignId == null ? UNASSIGNED_CAMPAIGN_KEY : String(character.campaignId),
         id,
         name: String(character.name || 'Personaje sin nombre').trim(),
         createdAt: previous?.createdAt || character.createdAt || now,
@@ -172,18 +196,10 @@ export const CharacterStorageHTML = Object.freeze({
       const tx = db.transaction(STORE, 'readwrite');
       const done = transactionDone(tx);
       const store = tx.objectStore(STORE);
-      const request = store.getAll();
-      let removed = 0;
-      request.onsuccess = () => {
-        for (const character of request.result || []) {
-          if (character.campaignId === campaignId) {
-            store.delete(character.id);
-            removed++;
-          }
-        }
-      };
+      const ids = await requestResult(store.index('campaignKey').getAllKeys(String(campaignId)));
+      ids.forEach(id => store.delete(id));
       await done;
-      return removed;
+      return ids.length;
     } finally {
 
     }
