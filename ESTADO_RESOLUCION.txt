@@ -1,0 +1,83 @@
+# ESTADO DE RESOLUCIÓN — DM STATION
+Repositorio: heunithen/DM-station
+Rama: main
+Fuente de hallazgos: AUDITORIA_TECNICA.txt
+Actualizado: 2026-12-04
+
+Este archivo conserva los identificadores de la auditoría. Una corrección aplicada no se considera verificada hasta contar con pruebas suficientes. Los elementos pendientes de verificación no detienen la resolución de otros problemas.
+
+## RESUELTOS
+- A-013 — Theme-color claro en interfaz oscura: corregido en index.html y manifest.webmanifest; ambos usan #171821. Commits: 3e4a654, ec2b51b.
+- A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
+
+## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-061 — URL duplicada en PRECACHE_URLS: eliminada la entrada duplicada de ./characters-html/css/styles.css en sw.js. Falta prueba de instalación/actualización del Service Worker en navegador. Commit: f29d6a1.
+- A-020 — Registro previo del mismo defecto que A-061: consolidado con A-061; la entrada duplicada fue eliminada. Pendiente la misma verificación. Commit: f29d6a1.
+
+## PENDIENTES DE RESOLUCIÓN
+- A-001 | MEDIA | Dependencia externa de tipografías en el creador — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-002 | ALTA | Persistencia duplicada del workspace en localStorage — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-003 | MEDIA | Biblioteca de personajes recupera todos los registros antes de filtrar por campaña — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-004 | MEDIA | Riesgo de renderizado obsoleto en la biblioteca del creador — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-005 | MEDIA | Capas de estilo acumuladas y uso intensivo de !important — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-006 | MEDIA | Contador de conjuros fijado manualmente en el código — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-007 | MEDIA | Apertura de base de datos de música sin gestión explícita de bloqueo/cambio de versión — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-008 | BAJA | Bloques finally vacíos en la capa de almacenamiento de personajes — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-010 | BAJA | La prueba editorial valida fragmentos de CSS/HTML, no el resultado visual — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-011 | ALTA | El botón Guardar anuncia éxito antes de terminar el guardado — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-012 | MEDIA | La apertura de IndexedDB de recursos puede quedar envenenada tras un bloqueo — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-014 | MEDIA | El flujo de guardado no ofrece confirmación de persistencia atómica de datos binarios y metadatos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-015 | BAJA | Falta un controlador onblocked en la base de datos de personajes — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-016 | MEDIA | Registro duplicado de Vampire Familiar en el catálogo del bestiario — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-018 | ALTA | La precarga offline no incluye todos los recursos que necesita la interfaz principal — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-019 | MEDIA | La validación actual comprueba que los recursos precargados existan, pero no que estén todos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-021 | MEDIA | Los chequeos de sintaxis no cubren todos los scripts que se cargan — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-022 | ALTA | El guardado automático de borradores del creador oculta los errores de almacenamiento — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-023 | MEDIA | Copias de catálogos de monstruos presentan divergencias de contenido — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-024 | MEDIA | Los archivos importados a escenas no tienen límite de tamaño ni validación de tipo efectiva — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-025 | BAJA | Los datos de equipo existen en dos catálogos con esquemas distintos y una fuente canónica no documentada — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-026 | BAJA | Algunos diálogos personalizados no exponen semántica de diálogo ni cierre accesible consistente — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-027 | BAJA | Módulo de almacenamiento de personajes aparentemente heredado y sin consumidores activos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-028 | BAJA | README no refleja el estado actual de la arquitectura ni la suite de pruebas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-029 | ALTA | Una escritura pendiente puede restaurar una campaña después de eliminarla — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-030 | ALTA | El autosave de la ficha puede guardar cambios en el personaje equivocado al cambiar de ficha rápidamente — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-031 | MEDIA | El cálculo de CA trata armaduras mágicas sin base definida como si fueran armadura sin equipar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-032 | MEDIA | El control de escudo solo modela un bono fijo de +2 y no representa bonificaciones mágicas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-033 | MEDIA | La CA publicada al workspace ignora la armadura y el escudo equipados en la ficha — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-034 | MEDIA | La publicación de personajes omite campos que el renderizador de mini fichas intenta presentar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-035 | MEDIA | Tres nombres de habilidades no coinciden entre el creador y la mini ficha — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-036 | ALTA | La mini ficha puede interpretar modificadores positivos como puntuaciones de característica — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-037 | MEDIA | Se crean URL de objetos para archivos importados sin registrar su ciclo de revocación — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-038 | MEDIA | El SVG de cuadrícula guardado en la escena se inserta directamente como HTML sin validar su contenido — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-039 | MEDIA | Cargar un encuentro guardado comparte las referencias de sus criaturas con el constructor editable — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-040 | MEDIA | El historial de dados reconstruye HTML con valores de localStorage sin escapar ni validar el esquema — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-041 | MEDIA | Quitar un participante puede desplazar incorrectamente el turno activo de iniciativa — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-042 | ALTA | Las plantillas Jefe individual, Dúo y Trío priorizan composiciones más alejadas del presupuesto — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-043 | BAJA | El menú contextual del tablero falla cuando la campaña no tiene escenas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-044 | MEDIA | La Bitácora puede indicar que guardó automáticamente aunque la persistencia haya fallado — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-045 | MEDIA | Varias herramientas no toleran una campaña que todavía no tiene escenas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-046 | BAJA | El repositorio contiene cuatro imágenes de portada vacías y sin referencias encontradas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-047 | MEDIA | Tres criaturas válidas del bestiario quedan excluidas del constructor de encuentros por metadatos de VD vacíos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-050 | MEDIA | La tabla de progresión de la ficha mezcla rasgos de todas las subclases — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-051 | MEDIA | Los campos numéricos de la hoja no imponen límites coherentes antes de guardar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-052 | MEDIA | Los controles para asignar puntuaciones de característica no tienen etiquetas accesibles asociadas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-053 | MEDIA | El asistente de creación reemplaza el contenido del paso sin trasladar el foco ni anunciar el nuevo paso — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-054 | BAJA | Las animaciones de resultado de dados no respetan completamente la preferencia de movimiento reducido — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-055 | ALTA | El watchdog de los dados 3D no cubre la carga asíncrona del modelo — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-056 | BAJA | La validación de despliegue comprueba un modelo GLB distinto del que utiliza el motor de dados — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-057 | BAJA | El tipo MIME de los archivos de escena se inserta en HTML sin escape — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-058 | BAJA | El borrado de una pista musical oculta los errores de IndexedDB y puede dejar archivos huérfanos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-059 | MEDIA | Eliminar carpetas o campañas no elimina los registros musicales de IndexedDB — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-060 | MEDIA | El catálogo de reglas no tiene una validación de estructura en el workflow de publicación — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-062 | MEDIA | La recuperación de campañas no valida ni conserva una copia íntegra de la colección — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+
+## HISTORIAL DE TRABAJO
+- 2026-12-04: primera tanda en main. Theme-color sincronizado y duplicado del precache eliminado; sin cambios en reglas de juego.
+- Los workflows de validación y despliegue del commit 9105231 terminaron con success. Los cambios de esta tanda requieren sus propias ejecuciones.
+
+## REGLA DE ACTUALIZACIÓN
+- Cada hallazgo corregido se registra con identificador, solución, commit y estado de verificación.
+- Si falta una prueba real, permanece en CORREGIDOS — PENDIENTES DE VERIFICACIÓN.
+- Los hallazgos no resueltos permanecen en PENDIENTES DE RESOLUCIÓN.
+- No se elimina el historial ni se marca como resuelto un problema solo por modificar código.
