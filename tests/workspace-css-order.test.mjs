@@ -8,7 +8,7 @@ const stylesheets = [...html.matchAll(/<link[^>]+href=["']([^"']+\.css(?:\?[^"']
   .filter(path => path.includes('/workspace/styles/'));
 
 test('workspace stylesheets load once in the documented numeric cascade order', async () => {
-  const expected = Array.from({ length: 12 }, (_, index) => './src/workspace/styles/' + String(index + 1).padStart(2, '0'));
+  const expected = ['01-base','02-design-system','03-dice-controls','04-campaign-panels','05-content-formatting','06-dice-character','07-final-overrides','08-character-color-system','09-journal','10-scene-navigation','11-welcome-screen','12-editorial-polish'].map(name => './src/workspace/styles/' + name);
   const actual = stylesheets.map(path => path.replace(/\.css(?:\?.*)?$/, ''));
   assert.deepEqual(actual, expected);
   assert.equal(new Set(stylesheets).size, stylesheets.length, 'No se deben cargar hojas duplicadas.');
