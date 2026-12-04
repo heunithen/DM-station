@@ -323,6 +323,7 @@ function miniAbilityModifier(raw,explicitModifier=false){
  const signedValue=typeof raw==='string'&&/^[+-]\d+$/.test(raw);
  return explicitModifier||signedValue?n:(n>=3&&n<=20?Math.floor((n-10)/2):n);
 }
+function normalizeSkillName(value){const normalized=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return normalized==='conocimiento arcano'?'arcanos':normalized;}
 function renderCharacterMiniCard(it,ref,pos){
  const sheet=it.sheet&&typeof it.sheet==='object'?it.sheet:{};
  const pick=(...values)=>values.find(v=>v!==undefined&&v!==null&&String(v).trim()!=='');
@@ -331,7 +332,7 @@ function renderCharacterMiniCard(it,ref,pos){
  const abilityModifier=name=>{const key=({'Fuerza':'strength','Destreza':'dexterity','Constitución':'constitution','Inteligencia':'intelligence','Sabiduría':'wisdom','Carisma':'charisma'})[name],explicit=it.abilityModifiers?.[name]??it.abilityModifiers?.[key],raw=explicit??abilities[name]??abilities[key];return miniAbilityModifier(raw,explicit!==undefined||it.abilityValueType==='modifier')};
  const abilityRows=names.map(([short,name])=>'<span data-ability-color="'+abilityColorKey[name]+'"><b>'+short+'</b><strong>'+miniCardValue(abilities[name]??abilities[({'Fuerza':'strength','Destreza':'dexterity','Constitución':'constitution','Inteligencia':'intelligence','Sabiduría':'wisdom','Carisma':'charisma'})[name]],'—')+'</strong></span>').join('');
  const skillDefinitions=[['Acrobacias','Destreza'],['Arcanos','Inteligencia'],['Atletismo','Fuerza'],['Engaño','Carisma'],['Historia','Inteligencia'],['Interpretación','Carisma'],['Intimidación','Carisma'],['Investigación','Inteligencia'],['Juego de Manos','Destreza'],['Medicina','Sabiduría'],['Naturaleza','Inteligencia'],['Percepción','Sabiduría'],['Perspicacia','Sabiduría'],['Persuasión','Carisma'],['Religión','Inteligencia'],['Sigilo','Destreza'],['Supervivencia','Sabiduría'],['Trato con Animales','Sabiduría']];
- const skillEntries=miniList(it.skills),normalizeSkill=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const skillEntries=miniList(it.skills),normalizeSkill=normalizeSkillName;
  const proficiency=Number(String(pick(it.proficiencyBonus,sheet.proficiencyBonus,'0')).replace('+',''))||0;
  const skillValue=(name,ability)=>{const entry=skillEntries.find(x=>normalizeSkill(typeof x==='string'?x:x?.name)===normalizeSkill(name));const trained=!!entry,expertise=!!(entry&&typeof entry==='object'&&(entry.expertise||entry.expert||entry.proficiency==='expertise'||entry.rank==='expertise'))||miniList(it.skillExpertise).some(x=>normalizeSkill(x)===normalizeSkill(name));const explicit=entry&&typeof entry==='object'&&entry.value!==undefined&&entry.value!==null&&String(entry.value).trim()!==''?String(entry.value):null;const base=abilityModifier(ability);return {trained,expertise,total:explicit??(base===null?'—':miniSigned(base+(trained?proficiency*(expertise?2:1):0)))}};
  const skills=skillDefinitions.map(([name,ability])=>{const v=skillValue(name,ability);return '<div class="cyber-skill-row'+(v.trained?' is-proficient':'')+'"><b>'+esc(name)+' <small>'+esc(ability.slice(0,3).toUpperCase())+'</small></b><strong>'+esc(v.total)+'</strong><em>'+(v.expertise?'●●':v.trained?'●':'—')+'</em></div>';}).join('');
