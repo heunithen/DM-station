@@ -83,7 +83,7 @@ Las correcciones están implementadas y registradas. Se mantienen aquí hasta co
 
 ## EN PROGRESO
 
-- A-005 | MEDIA | Capas de estilo acumuladas y uso intensivo de !important: EN PROGRESO. Continúan pendientes la revisión de reglas heredadas/repetidas de 01-base.css, la consolidación de selectores duplicados restantes y las pruebas visuales en navegador. La limpieza de 02-design-system.css redujo sus !important de 46 a 40 y eliminó 19 líneas redundantes sin cambiar el bloque final de valores. Commits: 39e5a3e, 5d4907c, 9908bdc, 2aa4c15, db071c9, 173c35e, d45c3a4, fad6ee1, 5236ab7, 0167eb3, d23f5aa.
+- A-005 | MEDIA | Capas de estilo acumuladas y uso intensivo de !important: 12 hojas ordenadas 01–12; 151 !important restantes, concentradas en reglas de estado, foco, contraste y color semántico. Se consolidaron bloques redundantes de base, tokens, minificha y statblock; se retiraron selectores anulados y reglas móviles repetidas. Se añadió prueba de orden/duplicados de CSS. En progreso hasta confirmar CI y revisión visual manual. Commits: 39e5a3e, 5d4907c, 9908bdc, 2aa4c15, db071c9, 173c35e, d45c3a4, fad6ee1, 5236ab7, 0167eb3, d23f5aa, 0c27d5c.
 
 ## PENDIENTES DE RESOLUCIÓN
 
