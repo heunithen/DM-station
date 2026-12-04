@@ -49,6 +49,28 @@ function parseBackupRecord(raw){
  return record;
 }
 function parseBackupCollection(raw){return parseBackupRecord(raw).campaigns;}
+function backupWorkspaceListForAssetCleanup(){
+ try{
+  const raw=localStorage.getItem(CAMPAIGNS_BACKUP_KEY);
+  if(raw===null)return [];
+  return parseBackupRecord(raw).campaigns.map(entry=>entry.workspace);
+ }catch(error){
+  console.warn('DM Station: no se pudo validar la copia de campañas; se omite la limpieza de archivos para proteger la recuperación.',error);
+  return null;
+ }
+}
+async function pruneUnusedWorkspaceAssets(workspaces){
+ const backupWorkspaces=backupWorkspaceListForAssetCleanup();
+ if(!backupWorkspaces)return false;
+ const clipboard=callWorkspaceModule('scene','getClipboard')||[];
+ try{
+  await callWorkspaceModule('assets','pruneUnused',[...workspaces,...backupWorkspaces,{scenes:[{files:[],layers:[{items:clipboard}]}]}]);
+  return true;
+ }catch(error){
+  console.warn('DM Station: no se pudieron limpiar archivos sin referencias.',error);
+  return false;
+ }
+}
 function recoverLegacyCampaign(){
  try{
   const legacy=JSON.parse(localStorage.getItem('dmstation-workspace-v4')||'null');
@@ -171,7 +193,7 @@ function persist(){
    const item=campaigns.find(x=>x.id===targetCampaignId);
    if(item){item.workspace=savedWorkspace;item.updatedAt=Date.now();saveCampaignCollection(campaigns)}
   }
-  await callWorkspaceModule('assets','pruneUnused',[...campaigns.map(entry=>entry.workspace),savedWorkspace,{scenes:[{files:[],layers:[{items:callWorkspaceModule('scene','getClipboard')||[]}]}]}]).catch(error=>console.warn('DM Station: no se pudieron limpiar archivos sin referencias.',error));
+  await pruneUnusedWorkspaceAssets([...campaigns.map(entry=>entry.workspace),savedWorkspace]);
   const status=$('.status');if(status)status.innerHTML='<i></i> Guardado local';
   return true;
  }).catch(error=>{
@@ -210,7 +232,7 @@ function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.
    resetHistory();
    localStorage.removeItem('dmstation-workspace-v4');
   }
-  await callWorkspaceModule('assets','pruneUnused',[...campaigns.map(entry=>entry.workspace),state,{scenes:[{files:[],layers:[{items:callWorkspaceModule('scene','getClipboard')||[]}]}]}]).catch(error=>console.warn('DM Station: no se pudieron limpiar archivos de la campaña eliminada.',error));
+  await pruneUnusedWorkspaceAssets([...campaigns.map(entry=>entry.workspace),state]);
   renderCampaigns();
  }catch(error){
   b.disabled=false;
