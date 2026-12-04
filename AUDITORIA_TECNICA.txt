@@ -295,7 +295,7 @@ Archivo: src/tools-data/monsters.json.
 Evidencia: hay dos registros con nombre exacto “Vampire Familiar”, ambos VD 3 / 700 PX, con el mismo perfil, CA, PG, características, rasgo, acciones y reacción/acción adicional. Uno está asociado a pdfPage 8 / printedPage 5 y el otro a pdfPage 317 / printedPage 314. El segundo presenta diferencias de saltos de línea y puntuación, pero no una variante mecánica identificable.
 Impacto: el bestiario muestra dos resultados con el mismo nombre y el constructor de encuentros puede tratar ambos como la misma criatura por nombre, seleccionando indistintamente el registro. La duplicación también afecta la integridad del catálogo.
 Recomendación: contrastar las páginas fuente y confirmar si el segundo registro es una repetición editorial o una variante. Si es la misma criatura, conservar un registro canónico y documentar la procedencia alternativa sin duplicar la criatura en los resultados.
-Estado: ABIERTO; duplicación del registro confirmada, legitimidad editorial pendiente.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Se conservó un único registro canónico de Vampire Familiar y se integraron las dos referencias de procedencia (páginas PDF 8/317; impresas 5/314) en sourceReferences. Se añadió prueba de unicidad y procedencia. Pendiente Actions y revisión de referencias del manual. Commits: fe6ade5, 447ccb4.
 
 A-017 | BAJA | El color de tema de la página principal está definido como claro mientras el espacio de trabajo es oscuro
 Archivo: index.html, meta name="theme-color".
