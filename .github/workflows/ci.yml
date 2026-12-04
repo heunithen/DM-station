@@ -19,6 +19,8 @@ jobs:
         run: npm test
       - name: Check workspace scripts
         run: npm run check:workspace
+      - name: Validate rules catalog
+        run: node scripts/validate-rules-catalog.mjs
       - name: Check character creator modules
         run: |
           node --input-type=module --check < characters-html/js/app.js
