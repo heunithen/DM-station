@@ -177,17 +177,27 @@
   padding-bottom:8px;
   font-size:13px;
   line-height:1.4;
+  color:#70404a;
+  font-weight:700;
+  border-bottom:1px solid #c6a7a0;
 }
 #sceneElements .scene-statblock .monster-statblock-line{
   padding:5px 8px;
   font-size:12px;
   line-height:1.5;
+  border-left:2px solid #c6a36b;
+  background:rgba(191,164,119,.13);
 }
 #sceneElements .scene-statblock .monster-statblock-section{
   margin:10px 0 3px;
   padding:7px 8px;
   font-size:11px;
   line-height:1.35;
+  color:#7b3944;
+  font-weight:800;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  border-bottom:1px solid #c7a77a;
 }
 #sceneElements .scene-statblock .monster-statblock-action,
 #sceneElements .scene-statblock .monster-statblock-text{
@@ -195,7 +205,7 @@
   font-size:12px;
   line-height:1.58;
 }
-#sceneElements .scene-statblock .monster-statblock-action strong{font-weight:800}
+#sceneElements .scene-statblock .monster-statblock-action strong{font-weight:800;color:#603d32}
 
 
 
@@ -211,9 +221,9 @@
   padding:12px 14px;
   font:12px/1.58 Georgia,serif;
 }
-#module .bestiary-description .monster-statblock-profile{font-size:13px}
+#module .bestiary-description .monster-statblock-profile{font-size:13px;color:#70404a;font-weight:700;border-bottom:1px solid #c6a7a0}
 #module .bestiary-description .monster-statblock-line{font-size:12px;line-height:1.5}
-#module .bestiary-description .monster-statblock-section{font-size:11px;line-height:1.35}
+#module .bestiary-description .monster-statblock-section{font-size:11px;line-height:1.35;color:#7b3944;font-weight:800;letter-spacing:.075em;text-transform:uppercase;border-bottom:1px solid #c7a77a}
 #module .bestiary-description .monster-statblock-action,
 #module .bestiary-description .monster-statblock-text{font-size:12px;line-height:1.58}
 #module .spell-description{font-size:13px;line-height:1.65}
@@ -233,41 +243,10 @@
 
 /* Los estilos finales de la minificha están consolidados en su bloque base; los breakpoints permanecen al final. */
 
-/* Statblock: separar con claridad perfil, defensas, rasgos y acciones. */
-#sceneElements .scene-statblock .monster-statblock-profile{
-  color:#70404a;
-  font-weight:700;
-  border-bottom:1px solid #c6a7a0;
-}
-#sceneElements .scene-statblock .monster-statblock-line{
-  border-left:2px solid #c6a36b;
-  background:rgba(191,164,119,.13);
-}
-#sceneElements .scene-statblock .monster-statblock-section{
-  color:#7b3944;
-  font-weight:800;
-  letter-spacing:.075em;
-  text-transform:uppercase;
-  border-bottom:1px solid #c7a77a;
-}
-#sceneElements .scene-statblock .monster-statblock-action strong{
-  color:#603d32;
-}
+/* El formato final del statblock está consolidado en sus reglas base. */
 #sceneElements .scene-statblock .monster-statblock-action + .monster-statblock-action{
   border-top:1px dotted #d4c5ad;
   padding-top:6px;
-}
-#module .bestiary-description .monster-statblock-profile{
-  color:#70404a;
-  font-weight:700;
-  border-bottom:1px solid #c6a7a0;
-}
-#module .bestiary-description .monster-statblock-section{
-  color:#7b3944;
-  font-weight:800;
-  letter-spacing:.075em;
-  text-transform:uppercase;
-  border-bottom:1px solid #c7a77a;
 }
 #module .bestiary-description .monster-statblock-action strong{
   color:#603d32;
