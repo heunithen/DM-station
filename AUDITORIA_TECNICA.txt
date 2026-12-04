@@ -874,3 +874,27 @@ ACTUALIZACIÓN DE COBERTURA — 2026-12-03
 Progreso estimado: 86%.
 La pasada amplió la revisión de inserciones HTML, metadatos persistidos, URL de recursos, mensajería entre ventanas y errores de la biblioteca musical. Se añadieron A-057 (metadato MIME interpolado sin escape en la lista de archivos) y A-058 (fallo de borrado IndexedDB ocultado, con posible residuo huérfano). Se revisaron además las rutas de escape de nombres, notas, reglas, bestiario y bitácora; los riesgos ya registrados A-038 y A-040 no se duplicaron.
 El porcentaje sigue siendo una estimación de cobertura por áreas, no un porcentaje de código libre de errores. Quedan pendientes revisión de todos los recursos y rutas dinámicas, análisis integral de almacenamiento y recuperación, y pruebas de navegador reales: seguridad de entradas, errores IndexedDB, renderizado responsive, interacción y modo offline.
+
+
+
+REVISIÓN DE CICLO DE VIDA DE RECURSOS MUSICALES Y BORRADO DE CAMPAÑAS — 2026-12-04
+
+A-059 | MEDIA | Eliminar carpetas o campañas no elimina los registros musicales de IndexedDB
+Archivos: src/workspace/workspace-panels.js, funciones musicPut(), saveMusicFolderHandle(), importMusic() y loadConnectedMusicFolder(); src/workspace/workspace-scene.js, función handleSceneContextAction() al eliminar carpetas; src/workspace/workspace-core.js, manejador data-delete-campaign.
+Evidencia: la biblioteca musical usa una base IndexedDB independiente, dmstation-music-library-v1, con object store tracks. Las pistas importadas se guardan como registros que contienen blob y usan IDs con el formato folderId::ruta; las carpetas conectadas guardan además un FileSystemDirectoryHandle con ID __music_folder__<folderId>. Al eliminar una carpeta, handleSceneContextAction() elimina la carpeta y sus escenas del estado y persiste, pero no recorre sus musicTracks ni llama musicDelete() para sus IDs, ni elimina el registro del handle. Al eliminar una campaña, el manejador borra personajes, actualiza las campañas y ejecuta pruneUnused() de scene-assets; esa limpieza opera sobre dmstation-scene-assets-v1, no sobre la base musical. No se encontró una rutina de limpieza musical invocada por ninguno de los dos flujos.
+Impacto: las pistas importadas pueden conservar blobs de audio completos en IndexedDB aunque ya no exista la carpeta/campaña que las mostraba. También pueden permanecer referencias a directorios locales. Los registros quedan fuera de la interfaz normal y consumen almacenamiento del navegador; el usuario no dispone de una vía evidente para recuperarlos o eliminarlos.
+Recomendación: antes de eliminar una carpeta/campaña, recopilar los IDs musicales y el ID del handle asociado; confirmar el borrado de los registros de forma segura y solo después retirar el estado de campaña. Para robustez, añadir una reconciliación que compare todos los registros de la biblioteca musical con las referencias de carpetas existentes, sin borrar registros mientras haya una operación de guardado pendiente. Cubrir también los fallos parciales de importación.
+Estado: OMISIÓN DE LIMPIEZA CONFIRMADA POR INSPECCIÓN ESTÁTICA; no se ha medido el tamaño residual ni reproducido en navegador.
+
+NOTAS DE ESTA PASADA
+- Se revisaron conjuntamente el guardado en cola del workspace, la apertura e hidratación de campañas, la eliminación de campañas y carpetas, la biblioteca de personajes, el almacenamiento de archivos de escena y los flujos de importación/reescaneo/reproducción de música.
+- Se confirmó que scene-assets realiza limpieza independiente de recursos binarios de escenas, pero esa rutina no incluye ni puede eliminar registros de la base musical.
+- Se confirmó que los registros musicales incluyen Blob de audio o FileSystemFileHandle y que los IDs dependen del identificador de carpeta; los flujos de borrado de carpeta y campaña no los recorren.
+- A-007 y A-015 siguen siendo los hallazgos existentes sobre bloqueo/ciclo de vida de apertura de IndexedDB. A-058 sigue cubriendo el error silencioso al borrar una pista individual. A-059 cubre un caso distinto: ausencia total de limpieza al eliminar el contenedor propietario.
+- Se revisó el uso de transacciones de la biblioteca de personajes: save(), remove() y removeByCampaign() esperan la finalización de sus transacciones; no se añadió un hallazgo por ausencia de onabort porque transactionDone() sí lo gestiona.
+- No se modificó código, catálogos ni estilos. No se ejecutaron pruebas dinámicas de IndexedDB ni navegador.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-04
+Progreso estimado: 87%.
+La pasada cubrió de forma cruzada el ciclo de vida de los registros musicales, la eliminación de carpetas y campañas, y la separación entre las bases IndexedDB de música, archivos de escena y personajes. Se añadió A-059, que documenta la persistencia de blobs musicales y handles locales después de eliminar su carpeta o campaña. Se mantuvieron separados los hallazgos ya existentes sobre errores silenciosos de borrado individual (A-058) y bloqueo de apertura de bases (A-007/A-015).
+El 87% representa cobertura estimada por áreas y profundidad de inspección, no porcentaje de líneas ni garantía de ausencia de defectos. Siguen pendientes la auditoría exhaustiva de referencias de assets/rutas, validación de esquemas y recursos, revisión completa de workflows y pruebas reales de navegador, concurrencia, almacenamiento y modo offline.
