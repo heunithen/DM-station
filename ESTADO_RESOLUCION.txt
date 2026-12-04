@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-030 — Autosave podía guardar cambios en otra ficha: ahora captura ID/campaña/valores antes de encolar, lee y guarda por ID capturado, y vacía el temporizador al cambiar de ficha/vista/campaña. Pendiente prueba determinista A→B. Commit: e98f585.
 - A-029 — Escritura pendiente podía restaurar una campaña borrada: añadida barrera de borrado, guardado serializado antes de eliminar y bloqueo de escrituras para campañas eliminadas; se evita escribir la clave heredada sin campaña activa. Pendiente reproducir la carrera en navegador. Commit: 05fb659.
 - A-054 — Movimiento reducido en dados: se elimina el giro y el conteo animado cuando el sistema solicita movimiento reducido; se presenta directamente la orientación final y el resultado. Pendiente comprobar en navegador con la preferencia activada. Commits: e13d1d2, 558cc0a.
 - A-061 — URL duplicada en PRECACHE_URLS: eliminada la entrada duplicada; el validador ahora falla ante nuevas duplicaciones. Falta prueba de instalación/actualización del Service Worker en navegador. Commits: f29d6a1, adf86cf, 649468d.
@@ -47,7 +48,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-026 | BAJA | Algunos diálogos personalizados no exponen semántica de diálogo ni cierre accesible consistente — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-027 | BAJA | Módulo de almacenamiento de personajes aparentemente heredado y sin consumidores activos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-028 | BAJA | README no refleja el estado actual de la arquitectura ni la suite de pruebas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-030 | ALTA | El autosave de la ficha puede guardar cambios en el personaje equivocado al cambiar de ficha rápidamente — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-031 | MEDIA | El cálculo de CA trata armaduras mágicas sin base definida como si fueran armadura sin equipar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-032 | MEDIA | El control de escudo solo modela un bono fijo de +2 y no representa bonificaciones mágicas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-033 | MEDIA | La CA publicada al workspace ignora la armadura y el escudo equipados en la ficha — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
