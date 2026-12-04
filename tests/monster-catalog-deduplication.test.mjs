@@ -12,3 +12,8 @@ test('Vampire Familiar appears once and retains both source references', async (
   ]);
   assert.equal(matches[0].cr, '3 (XP 700; PB +2)');
 });
+
+test('the character creator no longer registers a second monster catalog', async () => {
+  const catalogModule = await readFile(new URL('../characters-html/js/data-catalog.js', import.meta.url), 'utf8');
+  assert.ok(!catalogModule.includes("monsters: new URL('monsters.json'"));
+});
