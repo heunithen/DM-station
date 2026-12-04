@@ -926,7 +926,7 @@ function characterArmorProfile(character,inventoryRows,itemByName){
  const shieldAvailable=inventoryRows.some(row=>itemByName.get(row.name.toLocaleLowerCase('es'))?.type==='Escudo');
  const hasShield=Boolean(character.sheet?.equippedShield)&&shieldAvailable;
  const shieldBonus=Number(character.sheet?.shieldBonus??2);
- const armorBonus=Number(character.sheet?.armorBonus??0);
+ const armorBonus=selected&&!hasSelectedBase&&hasBaseItem?Number(character.sheet?.armorBonus??0):Number(selected?.armorBonus??0);
  return {armorNames,equipped,selected,needsBase:Boolean(selected&&!hasSelectedBase),baseName,armorBase,armorMaxDex,shieldAvailable,hasShield,shieldBonus,armorBonus,armorClass:calculateArmorClass(character,armorBase,armorMaxDex,hasShield,shieldBonus,armorBonus)};
 }
 function sheetArmorControls(character,inventoryRows,itemByName){
@@ -1061,7 +1061,7 @@ function snapshotCharacterSheetEdits(root=document.querySelector('#character-she
  if(!root)return [];
  return [...root.querySelectorAll('[data-sheet-edit]')].map(input=>{
   const key=input.dataset.sheetEdit;
-  const option=key==='equippedArmor'?input.selectedOptions?.[0]:null;
+  const option=key==='equippedArmor'||key==='equippedArmorBase'?input.selectedOptions?.[0]:null;
   return {
    key,
    value:input.value,
@@ -1084,9 +1084,12 @@ async function persistCharacterSheetEdits(characterId=activeCharacterId,edits=nu
   for(const edit of snapshot){
    const key=edit.key;
    if(key==='equippedArmor'){character.sheet.equippedArmor=edit.value;continue;}
+   if(key==='equippedArmorBase'){character.sheet.equippedArmorBase=edit.value;continue;}
    if(key==='equippedShield'){character.sheet.equippedShield=edit.checked;continue;}
    const value=Number(edit.value);
    if(!Number.isFinite(value))continue;
+   if(key==='shieldBonus'){character.sheet.shieldBonus=Math.max(0,Math.min(10,Math.floor(value)));continue;}
+   if(key==='armorBonus'){character.sheet.armorBonus=Math.max(0,Math.min(10,Math.floor(value)));continue;}
    if(key.startsWith('ability:')){
     const ability=key.slice(8);
     character.abilities[ability]=value;
@@ -1103,12 +1106,10 @@ async function persistCharacterSheetEdits(characterId=activeCharacterId,edits=nu
    character.sheet.maxHitPoints=Math.max(1,previousMax+(nextConstitution-previousConstitution)*level);
   }
   character.sheet.initiative=effectiveAbilityMod(character,'Destreza');
-  const armorEdit=snapshot.find(edit=>edit.key==='equippedArmor');
-  const shieldEdit=snapshot.find(edit=>edit.key==='equippedShield');
-  const armorBase=armorEdit?armorEdit.armorBase:10;
-  const armorMaxDex=armorEdit?armorEdit.armorMaxDex:99;
-  const shield=shieldEdit?shieldEdit.checked:Boolean(character.sheet.equippedShield);
-  character.sheet.armorClass=calculateArmorClass(character,armorBase,armorMaxDex,shield);
+  const inventoryRows=buildCharacterInventoryRows(character);
+  const equipmentCatalog=await loadCatalog('items');
+  const itemByName=new Map(equipmentCatalog.map(item=>[String(item.name).toLocaleLowerCase('es'),item]));
+  character.sheet.armorClass=characterArmorProfile(character,inventoryRows,itemByName).armorClass;
   await CharacterStorageHTML.save(character);
   if(htmlCreatorSceneContext.campaignId===campaignId)await publishHtmlCharacters();
   if(String(activeCharacterId)===String(targetId)&&htmlCreatorSceneContext.campaignId===campaignId){
