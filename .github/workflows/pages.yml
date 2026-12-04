@@ -35,6 +35,7 @@ jobs:
           node --check src/workspace/grid-emphasis.js
           node --check src/workspace/scene-context-menu.js
           npm test
+          node scripts/validate-rules-catalog.mjs
           node scripts/validate-source.mjs
       - name: Assemble static site
         run: |
