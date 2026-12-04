@@ -29,7 +29,7 @@ function ensureFolders(data){
 try{campaigns=JSON.parse(localStorage.getItem('dmstation-campaigns-v1'))||[]}catch(e){campaigns=[]}
 if(!campaigns.length){try{const legacy=JSON.parse(localStorage.getItem('dmstation-workspace-v4'));if(legacy?.scenes?.length)campaigns=[{id:'legacy-'+Date.now(),name:'Confines de Valdoria',workspace:legacy,updatedAt:Date.now()}]}catch(e){}}
 let selectedLayer=0,selectedItem=null,selectedObjects=new Set(),zoom=100,grid=true,campaignOpenRequest=0;
-let persistQueue=Promise.resolve();
+let persistQueue=Promise.resolve();const deletingCampaignIds=new Set();
 const workspaceModules=new Map();
 function registerWorkspaceModule(name,handlers){workspaceModules.set(name,Object.freeze({...handlers}));}
 function callWorkspaceModule(name,method,...args){const handler=workspaceModules.get(name)?.[method];if(typeof handler!=='function'){console.warn('DM Station: servicio no disponible',name+'.'+method);return undefined;}return handler(...args);}
@@ -71,8 +71,10 @@ function redoWorkspace(){if(!redoHistory.length)return;const current=makeHistory
 function persist(){
  const targetState=state,targetCampaignId=activeCampaignId;
  captureHistory();
+ if(!targetCampaignId)return persistQueue;
  persistQueue=persistQueue.then(async()=>{
   const savedWorkspace=await callWorkspaceModule('assets','prepareWorkspace',targetState);
+  if(deletingCampaignIds.has(targetCampaignId)||!campaigns.some(item=>item.id===targetCampaignId))return;
   if(targetCampaignId){
    const item=campaigns.find(x=>x.id===targetCampaignId);
    if(item){item.workspace=savedWorkspace;item.updatedAt=Date.now();localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns))}
@@ -96,7 +98,34 @@ async function deleteCharactersForCampaign(campaignId){
  return CharacterStorageHTML.removeByCampaign(campaignId);
 }
 
-function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map((x,i)=>{const themes=[['#66627d','#252a3b','✦','FANTASÍA'],['#6b5a50','#29232a','♜','AVENTURA'],['#4d6670','#202a35','◇','MISTERIO'],['#655477','#282337','⚔','CAMPAÑA']];const t=themes[i%themes.length];const desc=x.description||'Una aventura por descubrir. Continúa donde quedó la última sesión.';return '<article class="campaign-card campaign-card-wrap"><button class="campaign-card-open" data-campaign="'+esc(x.id)+'"><div class="campaign-cover" style="background:linear-gradient(135deg,'+t[0]+','+t[1]+')"><span class="cover-tag">'+t[3]+'</span><span class="cover-symbol">'+t[2]+'</span></div><div class="campaign-card-body"><b>'+esc(x.name)+'</b><span class="campaign-description">'+esc(desc)+'</span><div class="campaign-meta"><span>'+(x.workspace?.scenes?.length||0)+' escenas</span><strong>Última sesión · '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</strong></div></div></button><button class="campaign-delete" data-delete-campaign="'+esc(x.id)+'" title="Eliminar campaña" aria-label="Eliminar campaña">Eliminar</button></article>'}).join(''):'<div class="campaign-empty">Todavía no hay campañas guardadas.<br>Crea una campaña para comenzar a preparar tu partida.</div>';box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign));box.querySelectorAll('[data-delete-campaign]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=b.dataset.deleteCampaign,item=campaigns.find(x=>x.id===id);if(!item)return;if(!confirm('¿Eliminar la campaña «'+item.name+'», sus escenas y todos los personajes vinculados? Esta acción no se puede deshacer.'))return;b.disabled=true;try{await deleteCharactersForCampaign(id,item);campaigns=campaigns.filter(x=>x.id!==id);if(activeCampaignId===id)activeCampaignId=null;localStorage.removeItem('dmstation-workspace-v4');localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(campaigns));await callWorkspaceModule('assets','pruneUnused',[...campaigns.map(entry=>entry.workspace),state,{scenes:[{files:[],layers:[{items:callWorkspaceModule('scene','getClipboard')||[]}]}]}]).catch(error=>console.warn('DM Station: no se pudieron limpiar archivos de la campaña eliminada.',error));renderCampaigns()}catch(error){b.disabled=false;alert('No se pudo eliminar la campaña y sus personajes. No se eliminó la campaña. '+(error?.message||''))}})}
+function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.length?campaigns.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map((x,i)=>{const themes=[['#66627d','#252a3b','✦','FANTASÍA'],['#6b5a50','#29232a','♜','AVENTURA'],['#4d6670','#202a35','◇','MISTERIO'],['#655477','#282337','⚔','CAMPAÑA']];const t=themes[i%themes.length];const desc=x.description||'Una aventura por descubrir. Continúa donde quedó la última sesión.';return '<article class="campaign-card campaign-card-wrap"><button class="campaign-card-open" data-campaign="'+esc(x.id)+'"><div class="campaign-cover" style="background:linear-gradient(135deg,'+t[0]+','+t[1]+')"><span class="cover-tag">'+t[3]+'</span><span class="cover-symbol">'+t[2]+'</span></div><div class="campaign-card-body"><b>'+esc(x.name)+'</b><span class="campaign-description">'+esc(desc)+'</span><div class="campaign-meta"><span>'+(x.workspace?.scenes?.length||0)+' escenas</span><strong>Última sesión · '+new Date(x.updatedAt||Date.now()).toLocaleDateString('es-CL')+'</strong></div></div></button><button class="campaign-delete" data-delete-campaign="'+esc(x.id)+'" title="Eliminar campaña" aria-label="Eliminar campaña">Eliminar</button></article>'}).join(''):'<div class="campaign-empty">Todavía no hay campañas guardadas.<br>Crea una campaña para comenzar a preparar tu partida.</div>';box.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>openCampaign(b.dataset.campaign));box.querySelectorAll('[data-delete-campaign]').forEach(b=>b.onclick=async e=>{
+ e.stopPropagation();
+ const id=b.dataset.deleteCampaign,item=campaigns.find(x=>x.id===id);
+ if(!item)return;
+ if(!confirm('¿Eliminar la campaña «'+item.name+'», sus escenas y todos los personajes vinculados? Esta acción no se puede deshacer.'))return;
+ b.disabled=true;
+ deletingCampaignIds.add(id);
+ try{
+  await persistQueue;
+  await deleteCharactersForCampaign(id,item);
+  const nextCampaigns=campaigns.filter(x=>x.id!==id);
+  localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(nextCampaigns));
+  campaigns=nextCampaigns;
+  if(activeCampaignId===id){
+   activeCampaignId=null;
+   state=JSON.parse(JSON.stringify(starter));
+   resetHistory();
+   localStorage.removeItem('dmstation-workspace-v4');
+  }
+  await callWorkspaceModule('assets','pruneUnused',[...campaigns.map(entry=>entry.workspace),state,{scenes:[{files:[],layers:[{items:callWorkspaceModule('scene','getClipboard')||[]}]}]}]).catch(error=>console.warn('DM Station: no se pudieron limpiar archivos de la campaña eliminada.',error));
+  renderCampaigns();
+ }catch(error){
+  b.disabled=false;
+  alert('No se pudo eliminar la campaña y sus personajes. No se eliminó la campaña. '+(error?.message||''));
+ }finally{
+  deletingCampaignIds.delete(id);
+ }
+});}
 async function openCampaign(id){
  const request=++campaignOpenRequest,item=campaigns.find(x=>x.id===id);if(!item)return;
  const nextState=item.workspace||JSON.parse(JSON.stringify(starter));
