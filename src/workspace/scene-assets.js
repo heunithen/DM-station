@@ -21,7 +21,7 @@
         if (globalThis.navigator?.storage?.persist) globalThis.navigator.storage.persist().catch(() => {});
       }
       request.onerror = () => { dbPromise = null; reject(request.error || new Error('No se pudo abrir IndexedDB.')); };
-      request.onblocked = () => reject(new Error('IndexedDB está bloqueado por otra pestaña de DM Station.'));
+      request.onblocked = () => { dbPromise = null; reject(new Error('IndexedDB está bloqueado por otra pestaña de DM Station.')); };
     });
     return dbPromise;
   }
