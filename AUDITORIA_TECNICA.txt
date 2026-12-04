@@ -40,7 +40,7 @@ CRITERIO DE ORDEN
 11) A-059 — Eliminar carpetas o campañas no elimina sus registros musicales de IndexedDB.
 
 2.2 Disponibilidad de la aplicación, carga y funcionamiento de módulos
-12) A-061 — La ruta duplicada en PRECACHE_URLS puede abortar la instalación del Service Worker y bloquear la actualización de la caché offline.
+12) A-061 y A-020 — La ruta duplicada en PRECACHE_URLS puede abortar la instalación del Service Worker y bloquear la actualización de la caché offline. A-020 es el registro inicial del mismo defecto, ampliado y confirmado en A-061.
 13) A-018 — La precarga offline no incluye todos los recursos que necesita la interfaz; algunas funciones pueden faltar al abrir sin conexión.
 14) A-055 — El watchdog de los dados 3D no cubre la carga asíncrona del modelo; una tirada puede quedar pendiente indefinidamente.
 15) A-045 — Varias herramientas no toleran una campaña sin escenas.
@@ -89,7 +89,6 @@ Estos tres hallazgos requieren corrección defensiva. La explotabilidad en el fl
 9) A-027 — Módulo de almacenamiento de personajes aparentemente heredado y sin consumidores activos.
 10) A-028 — README desactualizado respecto de arquitectura y pruebas.
 11) A-046 — Imágenes de portada vacías sin referencias encontradas.
-12) A-020 — Entrada CSS duplicada en PRECACHE_URLS. Este registro es el mismo defecto técnico ampliado y confirmado en A-061; no debe tratarse como un problema menor independiente.
 
 NOTAS DE CONSOLIDACIÓN
 - A-020 queda subordinado a A-061: la duplicación no es solo limpieza, porque cache.addAll() puede rechazar el lote duplicado y fallar la instalación del Service Worker. La descripción antigua de A-020 como “no parece causar fallo funcional” queda superada por la evidencia posterior de A-061.
