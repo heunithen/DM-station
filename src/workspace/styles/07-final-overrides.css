@@ -20,7 +20,7 @@
 .rail-edit-tools .workspace-tool{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:9px;background:transparent;color:#73766d;font-size:20px;cursor:pointer}
 .rail-edit-tools .workspace-tool span{font-size:21px;line-height:1}
 .rail-edit-tools .workspace-tool:hover{background:#373044;color:#eee8ff}
-.rail-edit-tools .workspace-tool.active{background:#493765!important;color:#f3eaff!important;box-shadow:inset 0 0 0 1px #72549a!important;filter:brightness(1.08)}
+.rail-edit-tools .workspace-tool.active{background:#493765;color:#f3eaff;box-shadow:inset 0 0 0 1px #72549a;filter:brightness(1.08)}
 .rail-tool-separator{width:30px;height:1px;flex:none;margin:3px 0 5px;background:var(--line)}
 
 .rail-edit-tools .workspace-tool-icon{display:block;width:26px;height:26px;object-fit:contain;pointer-events:none}
@@ -111,7 +111,7 @@
 
 
 /* Panel derecho con pestañas Elementos / Propiedades. */
-.right-tabs{display:flex;align-items:center;gap:5px;padding:7px 9px!important}
+.right-tabs{display:flex;align-items:center;gap:5px;padding:7px 9px}
 .right-tabs .right-tab{flex:0 1 auto;padding:7px 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:#aaa5b8;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer}
 .right-tabs .right-tab:hover{background:#302a3b;color:#f2ecff}
 .right-tabs .right-tab.active{background:#493765;border-color:#72549a;color:#fff}
