@@ -4,7 +4,6 @@ const DATA_ROOT = new URL('../data/', import.meta.url);
 const DATA_FILES = {
   items: new URL('equipmentCatalog.json', DATA_ROOT),
   spells: new URL('spells.json', DATA_ROOT),
-  monsters: new URL('monsters.json', DATA_ROOT),
   classes: new URL('classFeatures.json', DATA_ROOT),
   subclasses: new URL('subclassProgression.json', DATA_ROOT)
 };
