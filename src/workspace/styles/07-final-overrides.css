@@ -43,18 +43,18 @@
 #sceneElements .token .token-bubble span{position:static;top:auto;left:auto;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:9px;line-height:1}
 #sceneElements .token .token-bubble input{
  box-sizing:border-box;width:19px;min-width:0;height:14px;min-height:14px!important;max-height:14px;padding:0 1px;border:0;border-radius:3px;
- background:#11121b;color:#fff;text-align:center;font:700 9px/1 system-ui,sans-serif;
+ background:transparent;color:#fff;text-align:center;font:700 9px/1 system-ui,sans-serif;
  appearance:textfield;-moz-appearance:textfield;outline:none;
 }
 #sceneElements .token .token-bubble input::-webkit-inner-spin-button,
 #sceneElements .token .token-bubble input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#sceneElements .token .token-hp-bubble{top:-20px;left:50%;transform:translateX(-50%)}
+#sceneElements .token .token-hp-bubble{top:-20px;left:50%;transform:translateX(-50%);background:#c62836;border:1px solid #fff;box-sizing:border-box}
 #sceneElements .token .token-temp-bubble,
 #sceneElements .token .token-ac-bubble{
  top:10px;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;
 }
-#sceneElements .token .token-temp-bubble{left:-30px;background:#203e59}
-#sceneElements .token .token-ac-bubble{right:-30px;background:#40345b}
+#sceneElements .token .token-temp-bubble{left:-30px;background:#259b61;border:1px solid #fff;box-sizing:border-box}
+#sceneElements .token .token-ac-bubble{right:-30px;background:#42bfe8;border:1px solid #fff;box-sizing:border-box}
 #sceneElements .token .token-name-input{
  position:absolute;z-index:4;top:82px;left:50%;transform:translateX(-50%);
  box-sizing:border-box;width:112px;height:22px;padding:2px 5px;border:1px solid #74618f;
@@ -87,22 +87,6 @@
 
 
 /* Indicadores de token: PG rojo, CA celeste y Temp. verde. */
-#sceneElements .token .token-hp-bubble,
-#sceneElements .token .token-temp-bubble,
-#sceneElements .token .token-ac-bubble{
- border:1px solid #fff;
- box-sizing:border-box;
-}
-#sceneElements .token .token-hp-bubble{background:#c62836}
-#sceneElements .token .token-temp-bubble{background:#259b61}
-#sceneElements .token .token-ac-bubble{background:#42bfe8}
-#sceneElements .token .token-bubble input{
- background:transparent;
- border:0;
-}
-#sceneElements .token .token-hp-bubble input{color:#fff}
-#sceneElements .token .token-temp-bubble input{color:#fff}
-#sceneElements .token .token-ac-bubble input{color:#fff}
 #sceneElements .token .token-label-hp{color:#e33443}
 #sceneElements .token .token-label-temp{color:#36c77d}
 #sceneElements .token .token-label-ac{color:#58d2f5}
