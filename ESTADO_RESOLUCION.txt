@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-039 — Cargar un encuentro compartía referencias con el original: ahora se clona profundamente el contenido antes de editar y se añadió prueba de aislamiento. Pendiente Actions y prueba en interfaz. Commits: 3f78da9, d0e22a4.
 - A-041 — Eliminar participantes desplazaba el turno activo: ahora conserva el ID activo; si se elimina, selecciona el siguiente o el anterior cuando era el último. Pruebas para los casos de borde. Pendiente Actions y prueba interactiva. Commits: 44ee34b, e850155.
 - A-042 — Ordenación de plantillas solo/dúo/trío: la rama actual de main ya ordena por distancia ascendente y elige composiciones cercanas al presupuesto; se añadieron pruebas deterministas de las tres plantillas y límite máximo. No requirió cambio de algoritmo. Pendiente Actions y prueba real. Commit de pruebas: 375fdee.
 - A-035 — Tres nombres de habilidades no coincidían: se normaliza “Conocimiento arcano” como “Arcanos”, y se unifican tildes/mayúsculas. Se añadió prueba para las 18 habilidades. Pendiente Actions y publicación real. Commits: 5596c78, 04d4282.
@@ -67,7 +68,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-034 | MEDIA | La publicación de personajes omite campos que el renderizador de mini fichas intenta presentar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-037 | MEDIA | Se crean URL de objetos para archivos importados sin registrar su ciclo de revocación — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-038 | MEDIA | El SVG de cuadrícula guardado en la escena se inserta directamente como HTML sin validar su contenido — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-039 | MEDIA | Cargar un encuentro guardado comparte las referencias de sus criaturas con el constructor editable — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-043 | BAJA | El menú contextual del tablero falla cuando la campaña no tiene escenas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-045 | MEDIA | Varias herramientas no toleran una campaña que todavía no tiene escenas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-046 | BAJA | El repositorio contiene cuatro imágenes de portada vacías y sin referencias encontradas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
