@@ -960,7 +960,18 @@ function sheetArmorControls(character,inventoryRows,itemByName){
  const shieldControls=profile.shieldAvailable?'<div class="sheet-stat sheet-armor-equipment"><span>Escudo equipado</span><input type="checkbox" data-sheet-edit="equippedShield" aria-label="Escudo equipado"'+(profile.hasShield?' checked':'')+'></div><div class="sheet-stat sheet-armor-equipment"><span>Bonificador total del escudo</span><input type="number" min="0" max="10" step="1" data-sheet-edit="shieldBonus" value="'+esc(character.sheet?.shieldBonus??2)+'"></div>':'';
  return '<div class="sheet-stat sheet-armor-equipment"><span>Armadura equipada</span><select data-sheet-edit="equippedArmor" aria-label="Armadura equipada"><option value="" data-armor-base="10" data-armor-max-dex="99"'+(profile.equipped===''?' selected':'')+'>Sin armadura</option>'+profile.armorNames.map(name=>{const item=itemByName.get(name.toLocaleLowerCase('es'));return '<option value="'+esc(name)+'" data-armor-base="'+esc(item.armorBase??'')+'" data-armor-max-dex="'+esc(item.armorMaxDex??99)+'"'+(name===profile.equipped?' selected':'')+'>'+esc(name)+'</option>';}).join('')+'</select></div>'+baseSelect+shieldControls+'<div class="sheet-stat dm-stat-ac"><span>Clase de armadura</span><strong data-sheet-derived="Clase de armadura">'+profile.armorClass+'</strong></div>';
 }
-function sheetInput(key,value,label=''){return '<input class="sheet-value-input" type="number" step="1" data-sheet-edit="'+esc(key)+'"'+(label==='PG máximos'?' data-sheet-derived="PG máximos"':'')+' value="'+esc(value)+'" aria-label="'+esc(label||key)+'">';}
+function sheetNumericLimits(key){
+ if(String(key).startsWith('ability:'))return {min:1,max:30};
+ return ({hitDiceCount:{min:1,max:20},proficiencyBonus:{min:0,max:10},speed:{min:0,max:300},hitPoints:{min:0,max:9999},maxHitPoints:{min:1,max:9999}})[key]||null;
+}
+function normalizeSheetNumericValue(key,value){
+ const limits=sheetNumericLimits(key);
+ return limits?Math.min(limits.max,Math.max(limits.min,Math.round(value))):Math.round(value);
+}
+function sheetInput(key,value,label=''){
+ const limits=sheetNumericLimits(key);
+ return '<input class="sheet-value-input" type="number" step="1"'+(limits?' min="'+limits.min+'" max="'+limits.max+'"':'')+' data-sheet-edit="'+esc(key)+'"'+(label==='PG máximos'?' data-sheet-derived="PG máximos"':'')+' value="'+esc(value)+'" aria-label="'+esc(label||key)+'">';
+}
 function sheetStat(label,value,key){const derived=['Percepción pasiva','PG máximos','Iniciativa'].includes(label);const color=label==='PG actuales'||label==='PG máximos'?'hp':label==='PG temporales'?'temp':label==='Clase de armadura'?'ac':'';return '<div class="sheet-stat '+(color?'dm-stat-'+color:'')+'"><span>'+label+'</span>'+(key?sheetInput(key,value,label):'<strong'+(derived?' data-sheet-derived="'+esc(label)+'"':'')+'>'+esc(value)+'</strong>')+'</div>';}
 function sheetHitDiceInput(value){const match=String(value||'1d8').match(/^(\d+)d(\d+)$/i);return '<div class="sheet-stat"><span>Dado(s) de golpe · d'+(match?.[2]||8)+'</span>'+sheetInput('hitDiceCount',Number(match?.[1]||1),'Cantidad de dados de golpe')+'</div>';}
 function sheetTraitCard(name,origin,description=''){return '<details class="sheet-feature-row"><summary><strong>'+esc(name)+'</strong><span class="sheet-origin">'+esc(origin)+'</span></summary><p>'+esc(description||'No hay descripción registrada en el catálogo.')+'</p></details>';}
@@ -1105,6 +1116,7 @@ async function persistCharacterSheetEdits(characterId=activeCharacterId,edits=nu
   character.sheet=character.sheet||{};
   character.abilities=character.abilities||{};
   const previousConstitution=effectiveAbilityMod(character,'Constitución');
+  const adjustedFields=[];
   for(const edit of snapshot){
    const key=edit.key;
    if(key==='equippedArmor'){character.sheet.equippedArmor=edit.value;continue;}
@@ -1112,16 +1124,18 @@ async function persistCharacterSheetEdits(characterId=activeCharacterId,edits=nu
    if(key==='equippedShield'){character.sheet.equippedShield=edit.checked;continue;}
    const value=Number(edit.value);
    if(!Number.isFinite(value))continue;
+   const limits=sheetNumericLimits(key),safeValue=limits?normalizeSheetNumericValue(key,value):value;
+   if(limits&&safeValue!==value){adjustedFields.push(key);edit.value=String(safeValue);document.querySelectorAll('[data-sheet-edit]').forEach(input=>{if(input.dataset.sheetEdit===key)input.value=String(safeValue)});}
    if(key==='shieldBonus'){character.sheet.shieldBonus=Math.max(0,Math.min(10,Math.floor(value)));continue;}
    if(key==='armorBonus'){character.sheet.armorBonus=Math.max(0,Math.min(10,Math.floor(value)));continue;}
    if(key.startsWith('ability:')){
     const ability=key.slice(8);
-    character.abilities[ability]=value;
+    character.abilities[ability]=safeValue;
     if(character.sheet.manualAbilityModifiers)delete character.sheet.manualAbilityModifiers[ability];
    }else if(key==='hitDiceCount'){
     const die=Number(String(character.sheet.hitDice||'1d8').split('d')[1]||8);
-    character.sheet.hitDice=Math.max(1,Math.min(20,Math.floor(value)))+'d'+die;
-   }else if(['proficiencyBonus','speed','hitPoints','maxHitPoints'].includes(key))character.sheet[key]=value;
+    character.sheet.hitDice=Math.max(1,Math.min(20,Math.floor(safeValue)))+'d'+die;
+   }else if(['proficiencyBonus','speed','hitPoints','maxHitPoints'].includes(key))character.sheet[key]=safeValue;
   }
   const nextConstitution=effectiveAbilityMod(character,'Constitución');
   if(nextConstitution!==previousConstitution){
@@ -1138,7 +1152,7 @@ async function persistCharacterSheetEdits(characterId=activeCharacterId,edits=nu
   if(htmlCreatorSceneContext.campaignId===campaignId)await publishHtmlCharacters();
   if(String(activeCharacterId)===String(targetId)&&htmlCreatorSceneContext.campaignId===campaignId){
    const status=document.querySelector('#character-sheet-content #sheet-value-save-status');
-   if(status)status.textContent='Guardado automáticamente.';
+   if(status)status.textContent=adjustedFields.length?'Se ajustaron y guardaron los valores fuera de rango: '+[...new Set(adjustedFields)].join(', ')+'.':'Guardado automáticamente.';
   }
  }).catch(error=>{
   if(String(activeCharacterId)===String(targetId)){
