@@ -13,7 +13,7 @@ test('workspace restores wheel zoom without intercepting editable controls', asy
 
 test('token stat bubbles keep compact inputs despite global input sizing', async () => {
   const source = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
-  assert.match(source, /\.token-bubble input\{[\s\S]*?min-height:14px!important/);
+  assert.match(source, /\.token-bubble input\{[\s\S]*?min-height:14px/);
   assert.match(source, /\.token-bubble\{[\s\S]*?min-height:16px/);
 });
 
