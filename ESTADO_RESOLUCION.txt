@@ -60,6 +60,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-043 — Menú contextual en campaña vacía: el cálculo de coordenadas tolera que no haya escena y el menú contextual se cierra sin acceder a capas. Prueba de regresión añadida. Pendiente prueba interactiva. Commits: 9516914, 1c85bde.
 - A-045 — Herramientas en campaña vacía: Iniciativa muestra un aviso; Encuentros permite preparar pero exige escena para guardar/colocar; cartas de conjuro/regla y addSceneItem verifican la escena. Prueba de regresión añadida. Pendiente prueba interactiva. Commits: 887906c, 339932e, 1c85bde.
 - A-050 — Progresión de subclases: la tabla separa rasgos comunes de clase y opciones de subclase, agrupadas por subclase y rotuladas como alternativas, no como rasgos adquiridos. No se infiere una subclase. Prueba de regresión añadida. Pendiente validar presentación en navegador. Commits: 61c1a43, 786b055.
+- A-051 — Límites numéricos de la hoja: características 1–30; competencia 0–10; velocidad 0–300 pies; PG actuales 0–9999; PG máximos 1–9999; dados de golpe 1–20. Los inputs muestran min/max y el autosave normaliza antes de guardar y avisa si ajusta valores. Pruebas de rangos y normalización añadidas. Pendiente validar en navegador. Commits: d9a56b5, b454d00.
 ## EN PROGRESO
 - A-005 — Cascada CSS acumulada: 02-design-system.css perdió 19 líneas tipográficas duplicadas (46→40 !important). En 01-base.css se consolidó el z-index de .stage-world, se retiró la repetición de visibilidad de cuadrícula y se limpiaron selectores de carpeta/escena que quedaban anulados por reglas posteriores. Sigue en progreso: quedan reglas heredadas y selectores repetidos por revisar, además de pruebas visuales. Commits: 39e5a3e, 5d4907c, 9908bdc, 2aa4c15, db071c9.
 
@@ -72,12 +73,12 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-028 | BAJA | README no refleja el estado actual de la arquitectura ni la suite de pruebas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-046 | BAJA | El repositorio contiene cuatro imágenes de portada vacías y sin referencias encontradas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-047 | MEDIA | Tres criaturas válidas del bestiario quedan excluidas del constructor de encuentros por metadatos de VD vacíos — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-051 | MEDIA | Los campos numéricos de la hoja no imponen límites coherentes antes de guardar — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 
 - 2026-12-04: A-021 y A-056 corregidos en los chequeos de CI/Pages; ambos quedan pendientes de validación por Actions. Commits: 88bf117, 4d8328c.
 - 2026-12-04: A-014 corregido parcialmente en persistencia/limpieza de recursos: el recolector protege referencias de la copia de seguridad y omite la limpieza si no puede validarla. Pendiente prueba de interrupción real. Commits: 10731e8, 36f6a0d.
 - 2026-12-04: A-043 y A-045 corregidos para campañas sin escenas; se añadieron guardas y prueba de regresión. Pendiente validar la interacción en navegador. Commits: 9516914, 887906c, 339932e, 1c85bde.
 - 2026-12-04: A-050 corregido; la progresión separa rasgos de clase y opciones alternativas de cada subclase. Prueba añadida. Pendiente validación visual. Commits: 61c1a43, 786b055.
+- 2026-12-04: A-051 corregido con rangos por tipo de dato, normalización en autosave y mensaje al usuario; pruebas añadidas. Pendiente validación visual/funcional en navegador. Commits: d9a56b5, b454d00.
 ## HISTORIAL DE TRABAJO
 - 2026-12-04: se inició la resolución sistemática. Theme-color sincronizado, duplicado del precache eliminado y primera consolidación CSS aplicada; sin cambios deliberados en reglas de juego.
 - 2026-12-04: A-005, commits 39e5a3e, 5d4907c y 9908bdc: retiradas reglas tipográficas duplicadas en 02-design-system.css y declaraciones redundantes de cuadrícula/apilamiento en 01-base.css; continúa en progreso.
