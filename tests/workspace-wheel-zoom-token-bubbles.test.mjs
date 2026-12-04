@@ -22,7 +22,7 @@ test('temporary HP and AC bubbles are circular, vertically centered, and overlap
   assert.match(source, /\.token-temp-bubble,\s*#sceneElements \.token \.token-ac-bubble\{\s*top:10px;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%/);
   assert.match(source, /\.token-temp-bubble\{left:-30px/);
   assert.match(source, /\.token-ac-bubble\{right:-30px/);
-  assert.match(source, /\.token-hp-bubble\{top:-20px;left:50%;transform:translateX\(-50%\)\}/);
+  assert.match(source, /\.token-hp-bubble\{top:-20px;left:50%;transform:translateX\(-50%\);background:#c62836/);
   assert.match(source, /\.token-name-input\{[\s\S]*?top:82px;left:50%/);
 });
 
