@@ -90,7 +90,8 @@ test('la hoja guarda automáticamente los cambios sin botón manual', () => {
   assert.ok(app.includes('await CharacterStorageHTML.save(character);'));
   assert.ok(app.includes('if(htmlCreatorSceneContext.campaignId===campaignId)await publishHtmlCharacters();'));
   assert.ok(app.includes('if(String(activeCharacterId)===String(targetId)&&htmlCreatorSceneContext.campaignId===campaignId)'));
-  assert.ok(app.includes("status.textContent='Guardado automáticamente.'"));
+  assert.ok(app.includes("status.textContent=adjustedFields.length?"));
+  assert.ok(app.includes("'Guardado automáticamente.'"));
 });
 
 test('las seis puntuaciones de característica son la única fuente de sus bonificadores y habilidades derivadas', () => {
@@ -130,7 +131,7 @@ test('las habilidades y bonificadores derivados no se pueden editar de forma ind
   assert.ok(app.includes("sheetStepper('abilityMod:'+n")===false);
   assert.ok(app.includes("sheetStepper('skillBonus:'+n")===false);
   assert.ok(app.includes("if(key.startsWith('ability:')){"));
-  assert.ok(app.includes('character.abilities[ability]=value'));
+  assert.ok(app.includes('character.abilities[ability]=safeValue'));
   assert.ok(app.includes("character.sheet.initiative=effectiveAbilityMod(character,'Destreza')"));
   assert.ok(app.includes('character.sheet.maxHitPoints=Math.max(1,previousMax+(nextConstitution-previousConstitution)*level)'));
   assert.ok(app.includes('function calculatedSkillBonus(character,skill,ability,prof,trained,expert){return effectiveAbilityMod(character,ability)'));
