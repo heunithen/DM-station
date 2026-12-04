@@ -14,12 +14,12 @@ function makeIndexedDB(rows) {
     return request;
   };
   const store = {
-    indexNames: { contains: name => name === 'campaignId' },
+    indexNames: { contains: name => name === 'campaignKey' },
     index(name) {
-      assert.equal(name, 'campaignId');
+      assert.equal(name, 'campaignKey');
       return { getAll(key) {
         indexReads += 1;
-        return requestFor(rows.filter(row => row.campaignId === key));
+        return requestFor(rows.filter(row => row.campaignKey === key));
       }};
     },
     getAll() {
@@ -49,15 +49,15 @@ function makeIndexedDB(rows) {
 test('campaign-specific library reads use the campaignId index', async () => {
   const previous = globalThis.indexedDB;
   const indexedDB = makeIndexedDB([
-    { id: 'a', campaignId: 'campaign-A' },
-    { id: 'b', campaignId: 'campaign-B' },
-    { id: 'c', campaignId: null }
+    { id: 'a', campaignId: 'campaign-A', campaignKey: 'campaign-A' },
+    { id: 'b', campaignId: 'campaign-B', campaignKey: 'campaign-B' },
+    { id: 'c', campaignId: null, campaignKey: '__dmstation_unassigned__' }
   ]);
   globalThis.indexedDB = indexedDB;
   try {
-    const rows = await CharacterStorageHTML.list({ campaignId: 'campaign-A' });
-    assert.deepEqual(rows.map(row => row.id), ['a']);
-    assert.deepEqual(indexedDB.counts, { indexReads: 1, allReads: 0 });
+    const rows = await CharacterStorageHTML.list({ campaignId: 'campaign-A', includeUnassigned: true });
+    assert.deepEqual(rows.map(row => row.id), ['a','c']);
+    assert.deepEqual(indexedDB.counts, { indexReads: 2, allReads: 0 });
   } finally {
     if (previous === undefined) delete globalThis.indexedDB;
     else globalThis.indexedDB = previous;
