@@ -32,8 +32,8 @@ function saveSoon(){
  const status=$('#journalSaveStatus');if(status)status.textContent='Guardando…';
  clearTimeout(saveTimer);
  saveTimer=setTimeout(async()=>{
-  try{await core.persist();const live=$('#journalSaveStatus');if(live)live.textContent='Guardado automáticamente'}
-  catch(error){const live=$('#journalSaveStatus');if(live)live.textContent='No se pudo guardar'}
+  try{const saved=await core.persist();const live=$('#journalSaveStatus');if(live)live.textContent=saved?'Guardado automáticamente':'No se pudo guardar'}
+  catch(error){const live=$('#journalSaveStatus');if(live)live.textContent='No se pudo guardar';console.error('DM Station: no se pudo guardar la bitácora.',error)}
  },350);
 }
 function updateLinkedNotes(page){
