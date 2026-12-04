@@ -464,7 +464,7 @@ Archivo: src/character-storage.js.
 Evidencia: el módulo define CharacterStorage sobre una base IndexedDB distinta (dm-station-characters), mientras que el creador actual importa CharacterStorageHTML desde characters-html/js/storage.js y usa otra base (dm-station-characters-html-preview). No aparece incluido como script en index.html ni characters-html/index.html, ni en los imports de los módulos activos revisados ni en las pruebas enumeradas.
 Impacto: mantener un segundo sistema de almacenamiento sin consumidores claros aumenta la confusión sobre cuál es la biblioteca oficial y puede inducir futuras modificaciones en el módulo equivocado. No se ha demostrado que el archivo sea cargado en producción.
 Recomendación: confirmar referencias en todo el árbol e historial; si no hay consumidores, moverlo a una carpeta legacy o eliminarlo en una tarea de limpieza separada, tras comprobar que no contiene una migración de datos necesaria.
-Estado: CANDIDATO A CÓDIGO HEREDADO; falta búsqueda exhaustiva en todas las referencias históricas/dinámicas.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. La búsqueda de consumidores en los puntos de entrada confirma que el adaptador antiguo no forma parte de la aplicación activa. Se movió a legacy/character-storage.js, se documentó su función y se actualizó CI/Pages para revisar la sintaxis en su nueva ubicación. No se borraron ni modificaron bases IndexedDB de los usuarios; el código se conserva como referencia de migración. Se añadió prueba de aislamiento de los puntos de entrada. Pendiente confirmar workflows. Commits: 9676842, 743d09e, 41e255b, bb1b9bb, d3122f1, 0a5f0cf.
 
 A-028 | BAJA | README no refleja el estado actual de la arquitectura ni la suite de pruebas
 Archivo: README.md.
