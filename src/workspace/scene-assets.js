@@ -6,6 +6,34 @@
   const STORE = 'assets';
   let dbPromise;
   const urlCache = new Map();
+  const MAX_SCENE_ASSET_BYTES = 25 * 1024 * 1024;
+  const MIME_BY_EXTENSION = {
+    png:['image/png'],jpg:['image/jpeg'],jpeg:['image/jpeg'],webp:['image/webp'],gif:['image/gif'],
+    bmp:['image/bmp','image/x-ms-bmp'],avif:['image/avif'],
+    pdf:['application/pdf'],txt:['text/plain'],doc:['application/msword'],
+    docx:['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+    mp3:['audio/mpeg'],ogg:['audio/ogg','application/ogg','audio/vorbis'],
+    wav:['audio/wav','audio/x-wav','audio/wave','audio/vnd.wave']
+  };
+  const ALLOWED_SCENE_MIMES = new Set(Object.values(MIME_BY_EXTENSION).flat());
+  function validateBlob(blob, name = 'Archivo') {
+    if (!(blob instanceof Blob)) throw new Error('El archivo seleccionado no es válido.');
+    if (!Number.isFinite(blob.size) || blob.size <= 0) throw new Error('El archivo está vacío o tiene un tamaño inválido.');
+    if (blob.size > MAX_SCENE_ASSET_BYTES) throw new Error('El archivo supera el límite de 25 MB.');
+    const extension = String(name).split('.').pop().toLowerCase();
+    const expected = MIME_BY_EXTENSION[extension] || null;
+    const type = String(blob.type || '').toLowerCase().split(';')[0].trim();
+    if (type && type !== 'application/octet-stream' && !ALLOWED_SCENE_MIMES.has(type)) {
+      throw new Error('El formato del archivo no está admitido por DM Station.');
+    }
+    if (expected && type && type !== 'application/octet-stream' && !expected.includes(type)) {
+      throw new Error('La extensión y el tipo MIME del archivo no coinciden.');
+    }
+    if (!expected && !ALLOWED_SCENE_MIMES.has(type)) {
+      throw new Error('No se reconoce el formato del archivo. Usa una imagen, PDF, TXT, DOC/DOCX o audio MP3/OGG/WAV.');
+    }
+    return true;
+  }
 
   function openDB() {
     if (dbPromise) return dbPromise;
@@ -31,7 +59,7 @@
   }
 
   async function putBlob(blob, name = 'Archivo') {
-    if (!(blob instanceof Blob)) throw new Error('El archivo seleccionado no es válido.');
+    validateBlob(blob, name);
     const id = makeId();
     const db = await openDB();
     await new Promise((resolve, reject) => {
@@ -135,5 +163,5 @@
     return saved;
   }
 
-  window.DMWorkspaceCore.registerModule('assets',{hydrateWorkspace,prepareWorkspace,pruneUnused,get,getUrl,putBlob,putDataUrl});
+  window.DMWorkspaceCore.registerModule('assets',{hydrateWorkspace,prepareWorkspace,pruneUnused,get,getUrl,putBlob,putDataUrl,validateBlob});
 })();
