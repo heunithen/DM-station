@@ -1191,8 +1191,8 @@ document.querySelector('#back-to-library')?.addEventListener('click',()=>showVie
 
 async function publishHtmlCharacters(){
  try{
-  const rows=await readCharacters();
-  const classes=await loadCatalog('classes');
+  const [rows,classes,items]=await Promise.all([readCharacters(),loadCatalog('classes'),loadCatalog('items')]);
+  const itemByName=new Map(items.map(item=>[String(item.name).toLocaleLowerCase('es'),item]));
   const skillsAbility={'Acrobacias':'Destreza','Atletismo':'Fuerza','Conocimiento arcano':'Inteligencia','Engaño':'Carisma','Historia':'Inteligencia','Interpretación':'Carisma','Intimidación':'Carisma','Investigación':'Inteligencia','Juego de manos':'Destreza','Medicina':'Sabiduría','Naturaleza':'Inteligencia','Percepción':'Sabiduría','Perspicacia':'Sabiduría','Persuasión':'Carisma','Religión':'Inteligencia','Sigilo':'Destreza','Supervivencia':'Sabiduría','Trato con animales':'Sabiduría'};
   const mod=value=>Math.floor((Number(value??10)-10)/2);
   const signed=value=>(Number(value)>=0?'+':'')+Number(value);
@@ -1208,10 +1208,16 @@ async function publishHtmlCharacters(){
    const features=[...classFeatures,...(c.manualClassTraits||[]).map(x=>({name:x.name,section:x.origin||'Clase',value:x.description||''}))];
    const sheet=c.sheet||{};
    const armorClass=characterArmorProfile(c,buildCharacterInventoryRows(c),itemByName).armorClass;
+   const classSpellAbility=({Bardo:'Carisma',Clérigo:'Sabiduría',Druida:'Sabiduría',Paladín:'Carisma',Explorador:'Sabiduría',Hechicero:'Carisma',Brujo:'Carisma',Mago:'Inteligencia'})[c.characterClass]||'';
+   const spellcastingAbilities=[...new Set([classSpellAbility,c.backgroundMagic?.ability,c.speciesMagic?.ability].filter(Boolean))];
+   const primarySpellAbility=classSpellAbility||c.backgroundMagic?.ability||c.speciesMagic?.ability||'';
+   const hasSpells=(c.spellChoices||[]).length>0;
+   const spellSaveDc=hasSpells&&primarySpellAbility?8+prof+mod(c.abilities?.[primarySpellAbility]??10):undefined;
+   const spellAttackBonus=hasSpells&&primarySpellAbility?signed(prof+mod(c.abilities?.[primarySpellAbility]??10)):undefined;
    const equipment=[...(c.startingEquipment||[]),...(c.manualInventory||[])].map(x=>typeof x==='string'?x:(x.name||x.item||'')).filter(Boolean);
    const attacks=String(sheet.attacks||'').split(/\n|;/).map(x=>x.trim()).filter(Boolean);
    const maxHp=Number(sheet.maxHitPoints||sheet.hitPoints||0);
-   return {id:c.id,name:c.name,className:c.characterClass||'Aventurero',level,portrait:c.portrait||'',species:c.species||'',background:c.background||'',abilities,abilityModifiers:abilities,abilityScores,abilityValueType:'modifier',skills,features,feats:[...new Set(originFeats)],attacks,equipment,proficiencyBonus:signed(Number(sheet.proficiencyBonus)||prof),hp:Number(sheet.hitPoints||0),maxHp, tempHp:Number(sheet.temporaryHitPoints||0),ac:armorClass,initiative:Number(sheet.initiative??mod(c.abilities?.Destreza)),speed:(Number(sheet.speed)||30)+' pies'};
+   return {id:c.id,name:c.name,className:c.characterClass||'Aventurero',level,portrait:c.portrait||'',species:c.species||'',background:c.background||'',abilities,abilityModifiers:abilities,abilityScores,abilityValueType:'modifier',skills,skillExpertise:c.skillExpertise||[],savingThrowProficiencies:c.savingThrowProficiencies||[],languages:c.languages||[],speciesTraits:c.speciesTraits||'',speciesSenses:c.speciesSenses||'',senses:c.senses||'',features,feats:[...new Set(originFeats)],backgroundFeat:c.backgroundFeat||'',backgroundFeatChoices:c.backgroundFeatChoices||[],speciesFeatChoices:c.speciesFeatChoices||[],speciesExtraFeat:c.speciesExtraFeat||'',attacks,equipment,toolProficiencies:c.toolProficiencies||[],armorProficiencies:c.armorProficiencies||'',weaponProficiencies:c.weaponProficiencies||'',weaponMasteries:c.weaponMasteries||[],hitDice:sheet.hitDice||'',inspiration:Boolean(sheet.inspiration),spellChoices:c.spellChoices||[],classCantrips:c.classCantrips||[],classSpells:c.classSpells||[],wizardSpellbook:c.wizardSpellbook||[],backgroundMagic:c.backgroundMagic||null,speciesMagic:c.speciesMagic||null,spellcastingAbility:spellcastingAbilities.join(' / '),spellSaveDc,spellDC:spellSaveDc,spellAttackBonus,gold:c.startingCurrencyGold,proficiencyBonus:signed(Number(sheet.proficiencyBonus)||prof),hp:Number(sheet.hitPoints||0),maxHp, tempHp:Number(sheet.temporaryHitPoints||0),ac:armorClass,initiative:Number(sheet.initiative??mod(c.abilities?.Destreza)),speed:(Number(sheet.speed)||30)+' pies'};
   });
   window.parent.postMessage({type:'dm-station:characters',characters:simplified},window.location.origin);
  }catch(error){console.error('No se pudieron enviar personajes a DM Station:',error);}
