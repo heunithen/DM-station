@@ -257,17 +257,18 @@ function renderAbilities() {
   const allowed=BACKGROUNDS[builder.background].abilities;
   let scores='';
   for(const ability of ABILITIES) {
+    const abilityIndex=ABILITIES.indexOf(ability),controlId='ability-score-'+abilityIndex,labelId='ability-name-'+abilityIndex;
     let control='';
     if(builder.abilityMethod==='standard') {
-      control='<select data-ability="'+ability+'">'+options(STANDARD,builder.abilities[ability])+'</select>';
+      control='<select id="'+controlId+'" aria-label="Puntuación de '+ability+'" data-ability="'+ability+'">'+options(STANDARD,builder.abilities[ability])+'</select>';
     } else if(builder.abilityMethod==='free') {
-      control='<input type="number" min="1" max="20" step="1" data-ability="'+ability+'" value="'+builder.abilities[ability]+'">';
+      control='<input id="'+controlId+'" type="number" min="1" max="20" step="1" aria-label="Puntuación de '+ability+'" data-ability="'+ability+'" value="'+builder.abilities[ability]+'">';
     } else if(builder.abilityMethod==='pointBuy') {
-      control='<div class="score-stepper"><button type="button" data-adjust="'+ability+'" data-delta="-1">−</button><strong>'+builder.abilities[ability]+'</strong><button type="button" data-adjust="'+ability+'" data-delta="1">+</button></div>';
+      control='<div class="score-stepper" role="group" aria-labelledby="'+labelId+'"><button type="button" aria-label="Restar 1 a '+ability+'" data-adjust="'+ability+'" data-delta="-1">−</button><strong>'+builder.abilities[ability]+'</strong><button type="button" aria-label="Sumar 1 a '+ability+'" data-adjust="'+ability+'" data-delta="1">+</button></div>';
     } else {
-      control='<div class="score-stepper"><strong>'+ (builder.abilities[ability]||'—') +'</strong><button type="button" data-roll="'+ability+'">Tirar 4d6</button></div>';
+      control='<div class="score-stepper" role="group" aria-labelledby="'+labelId+'"><strong>'+ (builder.abilities[ability]||'—') +'</strong><button type="button" aria-label="Tirar 4d6 para '+ability+'" data-roll="'+ability+'">Tirar 4d6</button></div>';
     }
-    scores+='<div class="ability-row" data-ability-color="'+abilityColorKey(ability)+'"><span>'+ability+'</span>'+control+'</div>';
+    scores+='<div class="ability-row" data-ability-color="'+abilityColorKey(ability)+'"><span id="'+labelId+'">'+ability+'</span>'+control+'</div>';
   }
   const increases='<div class="choice-grid">'+selectField('Modo de aumentos','increaseMode',['two','three'],builder.increaseMode).replace('>two</option>','>Dos características: +2 y +1</option>').replace('>three</option>','>Tres características: +1 cada una</option>')+
     selectField('Primer aumento','increaseA',allowed,builder.increaseA)+
