@@ -5,6 +5,7 @@ import { CharacterStorageHTML } from '../characters-html/js/storage.js';
 function fakeCharacterIndexedDB() {
   let opens = 0;
   const names = new Set();
+  let currentTransaction = null;
   const store = {
     indexNames: { contains: () => true },
     createIndex() {},
@@ -13,7 +14,7 @@ function fakeCharacterIndexedDB() {
       setImmediate(() => {
         request.result = [];
         request.onsuccess?.();
-        request.transaction?.oncomplete?.();
+        currentTransaction?.oncomplete?.();
       });
       return request;
     }
@@ -23,6 +24,7 @@ function fakeCharacterIndexedDB() {
     createObjectStore(name) { names.add(name); return store; },
     transaction() {
       const tx = { objectStore: () => store };
+      currentTransaction = tx;
       return tx;
     },
     close() {}
