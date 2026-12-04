@@ -16,7 +16,10 @@ test('campaign collection writes keep a versioned full backup before the primary
   const save = source.slice(start, end);
   assert.match(save, /backupCampaignCollection\(list\)/);
   assert.ok(save.indexOf('backupCampaignCollection(list)') < save.indexOf('localStorage.setItem(CAMPAIGNS_KEY,serialized)'));
-  assert.match(source, /version:1,savedAt:Date\.now\(\),campaigns:list/);
+  assert.match(source, /version:1,savedAt,campaigns:list/);
+  assert.ok(source.includes('CAMPAIGNS_REVISION_KEY'));
+  assert.ok(source.includes('backup.savedAt>revision'));
+  assert.ok(source.includes('localStorage.setItem(CAMPAIGNS_REVISION_KEY,String(savedAt))'));
 });
 
 test('corrupt campaign data is preserved and unsafe writes are blocked', () => {
