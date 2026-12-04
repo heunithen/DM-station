@@ -53,7 +53,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-020 — Registro previo del mismo defecto que A-061: consolidado con A-061; entrada eliminada y regresión cubierta por validador. Pendiente la misma verificación. Commits: f29d6a1, adf86cf, 649468d.
 
 ## EN PROGRESO
-- A-005 — Cascada CSS acumulada: consolidaciones en 12-editorial-polish.css (anchos/tipografía de minifichas y tarjetas), 07-final-overrides.css (burbujas PG/Temp./CA, bloqueo y árbol), 04-campaign-panels.css (bloque duplicado de minificha) y 05-content-formatting.css (pseudo-elemento resize). Se conservaron valores efectivos y breakpoints. Quedan capas 01 y 02 y !important por revisar individualmente. Commits: b72db5f, 2fa4285, 32175e6, f8fc959, 4762872, 6c4574d, b16ecd2, 99cc12f.
+- A-005 — Cascada CSS acumulada: consolidaciones en 12-editorial-polish.css (anchos/tipografía de minifichas y tarjetas), 07-final-overrides.css (burbujas PG/Temp./CA, bloqueo y árbol), 04-campaign-panels.css (bloque duplicado de minificha) y 05-content-formatting.css (pseudo-elemento resize). Se conservaron valores efectivos y breakpoints. Se consolidó además 02-design-system.css (body, controles, tipografía de dados, foco visible y campos) manteniendo los breakpoints responsive. Quedan revisar !important restantes y capas 01/07 con pruebas visuales. Commits: b72db5f, 2fa4285, 32175e6, f8fc959, 4762872, 6c4574d, b16ecd2, 99cc12f, 4243fb5.
 
 ## PENDIENTES DE RESOLUCIÓN
 - A-006 | MEDIA | Contador de conjuros fijado manualmente en el código — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
