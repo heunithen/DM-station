@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-024 — Los archivos de escena no tenían límites ni validación: se fija un máximo de 25 MB, lista de MIME/extensiones admitidas, verificación de coincidencia y prevalidación de lotes; se añadieron pruebas. Pendiente Actions y prueba con archivos reales/cuota. Commits: 0e3749f, 154876f, ec63a3d.
 - A-055 — El watchdog de dados 3D no cubría carga GLB: ahora inicia antes de Promise.all, limita carga y animación y libera modelos tardíos/superados; se añadió prueba de orden. Pendiente Actions y prueba con carga GLB bloqueada. Commits: 597d43a, 72dfd58, 18954bf.
 - A-057 — El tipo MIME de archivos de escena se insertaba sin escapar: renderSceneFiles ahora aplica esc() y se añadió prueba de regresión. Pendiente Actions. Commits: aff5ad2, f4953ec.
 - A-040 — El historial de dados insertaba HTML desde localStorage: ahora valida registros y construye el historial con nodos/textContent; se añadió prueba de regresión. Pendiente Actions y prueba con datos manipulados. Commits: 608237f, 89348f7.
@@ -48,7 +49,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-019 | MEDIA | La validación actual comprueba que los recursos precargados existan, pero no que estén todos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-021 | MEDIA | Los chequeos de sintaxis no cubren todos los scripts que se cargan — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-023 | MEDIA | Copias de catálogos de monstruos presentan divergencias de contenido — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-024 | MEDIA | Los archivos importados a escenas no tienen límite de tamaño ni validación de tipo efectiva — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-025 | BAJA | Los datos de equipo existen en dos catálogos con esquemas distintos y una fuente canónica no documentada — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-026 | BAJA | Algunos diálogos personalizados no exponen semántica de diálogo ni cierre accesible consistente — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-027 | BAJA | Módulo de almacenamiento de personajes aparentemente heredado y sin consumidores activos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
