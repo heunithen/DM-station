@@ -84,8 +84,11 @@ test('la hoja guarda automáticamente los cambios sin botón manual', () => {
   assert.ok(app.includes("addEventListener('input',event=>{\n if(event.target.closest('[data-sheet-edit]'))scheduleSheetAutosave(false);"));
   assert.ok(app.includes("document.querySelector('#character-sheet-content')?.addEventListener('change',event=>{"));
   assert.ok(app.includes("if(event.target.closest('[data-sheet-edit]'))scheduleSheetAutosave(true);"));
-  assert.ok(app.includes('async function persistCharacterSheetEdits()'));
-  assert.ok(app.includes('await CharacterStorageHTML.save(character);await publishHtmlCharacters();'));
+  assert.ok(app.includes('async function persistCharacterSheetEdits(characterId=activeCharacterId,edits=null,campaignId=htmlCreatorSceneContext.campaignId)'));
+  assert.ok(app.includes('const snapshot=edits||snapshotCharacterSheetEdits();'));
+  assert.ok(app.includes('const character=await CharacterStorageHTML.get(targetId);'));
+  assert.ok(app.includes('await CharacterStorageHTML.save(character);'));
+  assert.ok(app.includes('if(String(activeCharacterId)===String(targetId)&&htmlCreatorSceneContext.campaignId===campaignId)'));
   assert.ok(app.includes("status.textContent='Guardado automáticamente.'"));
 });
 
@@ -125,7 +128,8 @@ test('el emblema de clase ya no tiene el círculo ni el anillo de selección', (
 test('las habilidades y bonificadores derivados no se pueden editar de forma independiente', () => {
   assert.ok(app.includes("sheetStepper('abilityMod:'+n")===false);
   assert.ok(app.includes("sheetStepper('skillBonus:'+n")===false);
-  assert.ok(app.includes("if(key.startsWith('ability:')){const ability=key.slice(8);character.abilities[ability]=value"));
+  assert.ok(app.includes("if(key.startsWith('ability:')){"));
+  assert.ok(app.includes('character.abilities[ability]=value'));
   assert.ok(app.includes("character.sheet.initiative=effectiveAbilityMod(character,'Destreza')"));
   assert.ok(app.includes('character.sheet.maxHitPoints=Math.max(1,previousMax+(nextConstitution-previousConstitution)*level)'));
   assert.ok(app.includes('function calculatedSkillBonus(character,skill,ability,prof,trained,expert){return effectiveAbilityMod(character,ability)'));
@@ -145,8 +149,8 @@ test('la CA se calcula en tiempo real según armadura equipada, escudo y Destrez
   assert.ok(app.includes('data-sheet-edit="equippedArmor"'));
   assert.ok(app.includes('data-sheet-edit="equippedShield"'));
   assert.ok(app.includes('data-sheet-derived="Clase de armadura"'));
-  assert.ok(app.includes("if(key==='equippedArmor'){character.sheet.equippedArmor=input.value;return;}"));
-  assert.ok(app.includes("if(key==='equippedShield'){character.sheet.equippedShield=Boolean(input.checked);return;}"));
+  assert.ok(app.includes("if(key==='equippedArmor'){character.sheet.equippedArmor=edit.value;continue;}"));
+  assert.ok(app.includes("if(key==='equippedShield'){character.sheet.equippedShield=edit.checked;continue;}"));
   assert.ok(app.includes("character.sheet.armorClass=calculateArmorClass(character,armorBase,armorMaxDex"));
   assert.ok(app.includes("if(ability==='Destreza')"));
 });
