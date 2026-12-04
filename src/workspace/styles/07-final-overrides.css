@@ -43,7 +43,7 @@
 #sceneElements .token .token-bubble span{position:static;top:auto;left:auto;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:9px;line-height:1}
 #sceneElements .token .token-bubble input{
  box-sizing:border-box;width:19px;min-width:0;height:14px;min-height:14px!important;max-height:14px;padding:0 1px;border:0;border-radius:3px;
- background:#11121b;color:#fff;text-align:center;font:700 9px/1 system-ui,sans-serif;font-size:9px;
+ background:#11121b;color:#fff;text-align:center;font:700 9px/1 system-ui,sans-serif;
  appearance:textfield;-moz-appearance:textfield;outline:none;
 }
 #sceneElements .token .token-bubble input::-webkit-inner-spin-button,
