@@ -1,7 +1,7 @@
 /* DM Station · normalización editorial del espacio de trabajo */
 :root{
   --ink:#30352f;
-  --muted:#666d63;
+  --muted:#62675f;
   --line:#d4d1c7;
   --accent:#80633e;
   --accent-soft:#eee5d5;
@@ -30,7 +30,6 @@ p{line-height:1.55}
 :where(.panel,.module,.folder-block,.scene-card,.campaign-card,.initiative-entry,.bestiary-entry,.spell-entry){border-radius:var(--ds-radius)}
 :where(input,select,textarea){border-radius:7px;font-size:13px;min-height:36px}
 @media(max-width:650px){
-  body{font-size:14px}
   :where(.module-body h1){font-size:22px!important}
   :where(.module-body h2){font-size:18px!important}
   :where(.module-body h3){font-size:15px!important}
@@ -40,7 +39,6 @@ p{line-height:1.55}
 }
 
 
-:root{--muted:#62675f;--accent:#80633e;--green:#526d55}
 .topbtn,.iconbtn,.workspace-actions button,.righthead,.scene-title{font-size:12px!important}
 .status,.crumb,.scene-title small,.canvas-note small,.canvas-note .pin,.token span,.token-stat-bubble,.token-temp-bubble,.token-ac-bubble{font-size:11px!important;line-height:1.4}
 .stage-caption span,.stage-caption p{font-size:12px!important;line-height:1.5}
