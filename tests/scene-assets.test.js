@@ -154,3 +154,18 @@ test('a blocked IndexedDB open can be retried on the next operation', async () =
   assert.equal(await assets.get('missing'), null);
   assert.equal(opens, 2, 'the second operation must open a fresh IndexedDB request');
 });
+
+test('scene asset imports enforce a size cap and matching supported MIME/extension', async () => {
+  const source = await readFile(new URL('../src/workspace/scene-assets.js', import.meta.url), 'utf8');
+  const core = fakeWorkspaceCore();
+  vm.runInNewContext(source, {
+    window: core.window, indexedDB: fakeIndexedDB(), Blob, fetch, URL, Date, Math, Promise, Error,
+    globalThis: { crypto: null, navigator: {} }
+  });
+  const assets = core.modules.get('assets');
+  assert.equal(assets.validateBlob(new Blob(['image'], { type: 'image/png' }), 'mapa.png'), true);
+  assert.throws(() => assets.validateBlob(new Blob(['pdf'], { type: 'application/pdf' }), 'mapa.png'), /no coinciden/);
+  assert.throws(() => assets.validateBlob(new Blob(['svg'], { type: 'image/svg+xml' }), 'vector.svg'), /no está admitido/);
+  const oversized = new Blob([new Uint8Array(25 * 1024 * 1024 + 1)], { type: 'application/pdf' });
+  assert.throws(() => assets.validateBlob(oversized, 'manual.pdf'), /25 MB/);
+});
