@@ -113,6 +113,7 @@ function renderCampaigns(){const box=$('#campaignList');box.innerHTML=campaigns.
   const nextCampaigns=campaigns.filter(x=>x.id!==id);
   localStorage.setItem('dmstation-campaigns-v1',JSON.stringify(nextCampaigns));
   campaigns=nextCampaigns;
+  try{await callWorkspaceModule('panels','deleteMusicFolders',item.workspace?.folders||[])}catch(error){console.warn('DM Station: la campaña se eliminó, pero no se pudieron limpiar todos sus registros musicales.',error);DMWorkspaceCore.notify('Campaña eliminada, pero no se pudo limpiar toda la música local. Revisa la biblioteca.');}
   if(activeCampaignId===id){
    activeCampaignId=null;
    state=JSON.parse(JSON.stringify(starter));
