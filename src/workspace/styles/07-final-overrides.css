@@ -43,7 +43,7 @@
 #sceneElements .token .token-bubble span{position:static;top:auto;left:auto;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:9px;line-height:1}
 #sceneElements .token .token-bubble input{
  box-sizing:border-box;width:19px;min-width:0;height:14px;min-height:14px!important;max-height:14px;padding:0 1px;border:0;border-radius:3px;
- background:#11121b;color:#fff;text-align:center;font:700 9px/1 system-ui,sans-serif;
+ background:#11121b;color:#fff;text-align:center;font:700 9px/1 system-ui,sans-serif;font-size:9px;
  appearance:textfield;-moz-appearance:textfield;outline:none;
 }
 #sceneElements .token .token-bubble input::-webkit-inner-spin-button,
@@ -64,8 +64,9 @@
 #sceneElements .token.token-used{filter:grayscale(1);opacity:.72}
 #sceneElements .object-locked{cursor:not-allowed!important}
 #sceneElements .scene-lock-badge{
- position:absolute;z-index:30;top:-13px;right:-13px;padding:2px 4px;
- border:1px solid #9a83c2;border-radius:4px;background:#211a30;color:#eee5ff;
+ position:absolute;z-index:30;top:-13px;right:-13px;
+ width:15px;height:15px;display:grid;place-items:center;padding:1px;
+ border:1px solid #a58bcf;border-radius:50%;background:#211a30;color:#eee5ff;
  font:800 8px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;
 }
 
@@ -79,11 +80,6 @@
 #sceneElements .token .token-label-hp{top:-30px;left:50%;transform:translateX(-50%)}
 #sceneElements .token .token-label-temp{top:47px;left:-30px;width:34px}
 #sceneElements .token .token-label-ac{top:47px;right:-30px;width:34px}
-#sceneElements .token .token-bubble input{font-size:9px}
-#sceneElements .scene-lock-badge{
- width:15px;height:15px;display:grid;place-items:center;padding:1px;
- border-radius:50%;background:#211a30;border:1px solid #a58bcf;
-}
 #sceneElements .scene-lock-badge svg{display:block;width:10px;height:10px;fill:none;stroke:#eee5ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #sceneElements .scene-lock-feedback{background:#31503c;border-color:#8dc59c}
 #sceneElements .scene-lock-feedback svg{stroke:#d8ffe1}
@@ -267,7 +263,7 @@
 .tree-scene-row{display:flex;align-items:center;gap:3px}
 .tree-scene-toggle{flex:none}
 .tree-scene-branch{min-width:0}
-.tree-object-row{display:flex;align-items:center;gap:2px;padding-left:16px}
+.tree-object-row{display:flex;align-items:center;gap:4px;padding-left:16px}
 .tree-object-row .tree-object{flex:1;min-width:0;text-align:left}
 .workspace-empty-scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#c9c1d8;text-align:center;pointer-events:none}
 .workspace-empty-scene b{font:600 20px Georgia,serif;color:#eee8f8}
@@ -276,7 +272,5 @@
 /* Direct delete controls in the right-hand scene tree */
 .tree-delete{flex:0 0 24px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #72505a;border-radius:5px;background:#30232b;color:#f0a4a9;font-size:18px;line-height:1;cursor:pointer;opacity:.82}
 .tree-delete:hover,.tree-delete:focus-visible{background:#6d303b;color:#fff;opacity:1;outline:1px solid #e6a1a7}
-.tree-object-row{display:flex;align-items:center;gap:4px}
-.tree-object-row .tree-object{flex:1;min-width:0;text-align:left}
-.folder-row,.tree-scene-row{display:flex;align-items:center;gap:3px}
+.folder-row{display:flex;align-items:center;gap:3px}
 .tree-scene-row .tree-scene{flex:1;min-width:0;text-align:left}
