@@ -76,7 +76,6 @@ Estos tres hallazgos requieren corrección defensiva. La explotabilidad en el fl
 16) A-006 — Contador de conjuros fijado manualmente; coincide hoy con el catálogo, pero puede quedar desactualizado.
 17) A-019 — La validación comprueba recursos precargados existentes, pero no que estén todos.
 18) A-056 — El workflow comprueba un modelo GLB distinto del utilizado por el motor de dados.
-19) A-037 — Se crean URL de objetos para archivos importados sin registrar su ciclo de revocación.
 
 4. MANTENIMIENTO, RENDIMIENTO, ACCESIBILIDAD Y DOCUMENTACIÓN
 1) A-003 — La biblioteca de personajes recupera todos los registros antes de filtrar por campaña.
