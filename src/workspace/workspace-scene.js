@@ -5,7 +5,7 @@ const sceneCore = window.DMWorkspaceCore;
 if (!sceneCore) throw new Error('DM Station: falta la API del núcleo del workspace.');
 let sceneClipboard=[];
 let contextMenuObject=null,contextMenuWorld={x:2000,y:1500},contextMenuPanelTarget=null;
-function sceneWorldPoint(clientX,clientY){const st=$('#stage'),v=sceneCore.getScene().viewport||{x:2000,y:1500,zoom:1},r=st.getBoundingClientRect(),z=v.zoom||1;return{x:Math.round((v.x+(clientX-r.left-st.clientWidth/2)/z)/50)*50,y:Math.round((v.y+(clientY-r.top-st.clientHeight/2)/z)/50)*50}}
+function sceneWorldPoint(clientX,clientY){const st=$('#stage'),v=sceneCore.getScene()?.viewport||{x:2000,y:1500,zoom:1},r=st.getBoundingClientRect(),z=v.zoom||1;return{x:Math.round((v.x+(clientX-r.left-st.clientWidth/2)/z)/50)*50,y:Math.round((v.y+(clientY-r.top-st.clientHeight/2)/z)/50)*50}}
 function closeSceneContextMenu(){const m=$('#sceneContextMenu');if(m)m.style.display='none';contextMenuObject=null;contextMenuPanelTarget=null}
 
 function showPanelContextMenu(e){
@@ -35,7 +35,7 @@ function showPanelContextMenu(e){
 }
 
 function showSceneContextMenu(e){
- e.preventDefault();const stage=$('#stage'),m=$('#sceneContextMenu');if(!m)return;
+ e.preventDefault();const activeScene=sceneCore.getScene();if(!activeScene){closeSceneContextMenu();return;}const stage=$('#stage'),m=$('#sceneContextMenu');if(!m)return;
  // Resolver el objeto directamente bajo el puntero: el evento puede llegar desde una capa/fondo contenedor.
  const hit=document.elementFromPoint(e.clientX,e.clientY),target=hit?.closest('[data-object]')||[...($('#sceneElements')?.querySelectorAll('[data-object]')||[])].filter(el=>{const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}).sort((a,b)=>a.getBoundingClientRect().width*a.getBoundingClientRect().height-b.getBoundingClientRect().width*b.getBoundingClientRect().height)[0],background=(hit?.closest('[data-background]')||e.target.closest('[data-background]'))&&getComputedStyle($('#stageBackground')).backgroundImage!=='none'?$('#stageBackground'):null;
  contextMenuObject=target?.dataset.object||(background?'background':null);if(background&&!target)background.classList.add('background-selected');contextMenuWorld=sceneWorldPoint(e.clientX,e.clientY);
