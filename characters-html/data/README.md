@@ -2,7 +2,7 @@
 
 La fuente canónica de los campos comunes del equipo es `src/characters/data/items.json`.
 
-`equipmentCatalog.json` es la proyección enriquecida que consume el creador de personajes. Conserva los campos comunes (`name`, `type`, `price`, `weight`, `source`, `description`) y añade metadatos propios del creador: `rarity`, `priceCopper`, `priceLabel`, `magical`, `armorBase` y `armorMaxDex`.
+`equipmentCatalog.json` es la proyección enriquecida que consume el creador de personajes. Conserva los campos comunes (`name`, `type`, `price`, `weight`, `source`, `description`) y puede añadir metadatos propios del creador (opcionales según el tipo de objeto): `rarity`, `priceCopper`, `priceLabel`, `magical`, `armorBase` y `armorMaxDex`.
 
 No reemplazar `equipmentCatalog.json` por el catálogo base: se perderían datos de rareza, precio normalizado y reglas de armadura. Para sincronizar los campos comunes desde la fuente canónica sin perder esos metadatos:
 
