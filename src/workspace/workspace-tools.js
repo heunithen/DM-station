@@ -246,6 +246,15 @@ function formatMonsterStatBlock(raw,monsterName=''){
  })();
 }
 
+function removeInitiativeParticipant(participants,turnIndex,removedId){
+ const activeId=participants[turnIndex]?.id;
+ const removedIndex=participants.findIndex(participant=>participant.id===removedId);
+ const nextParticipants=participants.filter(participant=>participant.id!==removedId);
+ if(!nextParticipants.length)return {participants:nextParticipants,turn:0};
+ if(activeId===removedId)return {participants:nextParticipants,turn:Math.min(Math.max(0,removedIndex),nextParticipants.length-1)};
+ const preservedIndex=nextParticipants.findIndex(participant=>participant.id===activeId);
+ return {participants:nextParticipants,turn:preservedIndex>=0?preservedIndex:Math.min(Math.max(0,turnIndex),nextParticipants.length-1)};
+}
 function initInitiativeModule(){
  const data=toolsCore.getScene();data.initiativeParticipants ||= [];data.initiativeRound ||= 1;data.initiativeTurn ||= 0;const activeInitiativeId=data.initiativeParticipants[data.initiativeTurn]?.id;data.initiativeParticipants.sort((a,b)=>(Number(b.initiative)||0)-(Number(a.initiative)||0));data.initiativeTurn=Math.max(0,data.initiativeParticipants.findIndex(p=>p.id===activeInitiativeId));
  const source=$('#initiativeSource'),list=$('#initiativeList');
@@ -264,7 +273,7 @@ function initInitiativeModule(){
   $('#initiativeRound').textContent='Ronda '+data.initiativeRound;
   list.innerHTML=participants.length?participants.map((p,i)=>'<div class="initiative-entry '+(i===data.initiativeTurn?'initiative-active':'')+'"><span class="initiative-position">'+(i+1)+'</span><span class="initiative-name">'+esc(p.name)+'<small>'+(p.kind==='character'?'Personaje':'Token')+'</small></span><label class="initiative-score">Iniciativa<input type="number" step="1" value="'+Number(p.initiative||0)+'" data-initiative-value="'+esc(p.id)+'"></label><button class="module-btn initiative-remove" type="button" data-initiative-remove="'+esc(p.id)+'" aria-label="Quitar '+esc(p.name)+'">×</button></div>').join(''):'<p>Aún no hay participantes. Selecciona un personaje o token para añadirlo.</p>';
   list.querySelectorAll('[data-initiative-value]').forEach(input=>input.onchange=()=>{const p=participants.find(x=>x.id===input.dataset.initiativeValue);if(p){const activeId=participants[data.initiativeTurn]?.id;p.initiative=Number(input.value)||0;participants.sort((a,b)=>(Number(b.initiative)||0)-(Number(a.initiative)||0));data.initiativeTurn=Math.max(0,participants.findIndex(x=>x.id===activeId));toolsCore.persist();renderInitiative()}});
-  list.querySelectorAll('[data-initiative-remove]').forEach(button=>button.onclick=()=>{data.initiativeParticipants=data.initiativeParticipants.filter(p=>p.id!==button.dataset.initiativeRemove);data.initiativeTurn=Math.min(data.initiativeTurn,Math.max(0,data.initiativeParticipants.length-1));toolsCore.persist();renderInitiative();refreshSources()});
+  list.querySelectorAll('[data-initiative-remove]').forEach(button=>button.onclick=()=>{const result=removeInitiativeParticipant(data.initiativeParticipants,data.initiativeTurn,button.dataset.initiativeRemove);data.initiativeParticipants=result.participants;data.initiativeTurn=result.turn;toolsCore.persist();renderInitiative();refreshSources()});
  };
  const refreshSources=()=>{
   const current=source.value;
