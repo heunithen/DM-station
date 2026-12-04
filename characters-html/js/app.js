@@ -892,7 +892,50 @@ function calculatedSkillBonus(character,skill,ability,prof,trained,expert){retur
 function skillAbility(skill){return ({'Acrobacias':'Destreza','Atletismo':'Fuerza','Conocimiento arcano':'Inteligencia','Engaño':'Carisma','Historia':'Inteligencia','Interpretación':'Carisma','Intimidación':'Carisma','Investigación':'Inteligencia','Juego de manos':'Destreza','Medicina':'Sabiduría','Naturaleza':'Inteligencia','Percepción':'Sabiduría','Perspicacia':'Sabiduría','Persuasión':'Carisma','Religión':'Inteligencia','Sigilo':'Destreza','Supervivencia':'Sabiduría','Trato con animales':'Sabiduría'})[skill]||'Sabiduría';}
 function sheetStepper(key,value,label){return '<div class="sheet-stepper" role="group" aria-label="'+esc(label)+'"><button type="button" data-sheet-step="-1" data-step-key="'+esc(key)+'" aria-label="Restar 1 a '+esc(label)+'">−</button><strong data-step-value>'+signed(value)+'</strong><button type="button" data-sheet-step="1" data-step-key="'+esc(key)+'" aria-label="Sumar 1 a '+esc(label)+'">+</button></div>';}
 function calculateMaxHitPoints(character,constitutionModifier=effectiveAbilityMod(character,'Constitución')){const die=Number(String(character?.sheet?.hitDice||'1d8').split('d')[1]||8);const level=Math.max(1,Number(character?.level)||1);const perLevel=Math.floor(die/2)+1;const speciesBonus=character?.species==='Enano'?level:0;return Math.max(1,die+constitutionModifier+(level-1)*(perLevel+constitutionModifier)+speciesBonus);}
-function calculateArmorClass(character,armorBase=null,armorMaxDex=99,hasShield=false){const dexterity=effectiveAbilityMod(character,'Destreza');const armor=Number.isFinite(Number(armorBase))&&armorBase!==null?Number(armorBase):10;const dexterityLimit=Number.isFinite(Number(armorMaxDex))?Number(armorMaxDex):99;const dexterityBonus=armor===10?dexterity:dexterityLimit===0?0:Math.min(dexterity,dexterityLimit);return armor+dexterityBonus+(hasShield?2:0);}
+function calculateArmorClass(character,armorBase=null,armorMaxDex=99,hasShield=false,shieldBonus=2,armorBonus=0){
+ const dexterity=effectiveAbilityMod(character,'Destreza');
+ const armor=Number.isFinite(Number(armorBase))&&armorBase!==null?Number(armorBase):10;
+ const dexterityLimit=Number.isFinite(Number(armorMaxDex))?Number(armorMaxDex):99;
+ const dexterityBonus=armor===10?dexterity:dexterityLimit===0?0:Math.min(dexterity,dexterityLimit);
+ return armor+dexterityBonus+(hasShield?Math.max(0,Math.min(10,Number(shieldBonus)||0)):0)+Math.max(0,Math.min(10,Number(armorBonus)||0));
+}
+function buildCharacterInventoryRows(character){
+ const starting=Array.isArray(character.startingEquipment)?character.startingEquipment:[];
+ return [...starting,...(character.manualInventory||[])].reduce((rows,item)=>{
+  const name=typeof item==='string'?item:(item?.name||item?.item||'');
+  if(!name)return rows;
+  let row=rows.find(entry=>entry.name===name);
+  if(!row){row={name,quantity:0,sources:[],fallback:item};rows.push(row);}
+  row.quantity+=Math.max(1,Number(item?.quantity)||1);
+  const source=item?.source||(character.manualInventory?.includes(item)?'Añadido manualmente':'Equipo inicial');
+  if(!row.sources.includes(source))row.sources.push(source);
+  return rows;
+ },[]).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+}
+function characterArmorProfile(character,inventoryRows,itemByName){
+ const armorNames=inventoryRows.map(row=>row.name).filter(name=>itemByName.get(name.toLocaleLowerCase('es'))?.type==='Armadura');
+ const hasSavedArmor=Object.prototype.hasOwnProperty.call(character.sheet||{},'equippedArmor');
+ const equipped=hasSavedArmor?character.sheet.equippedArmor:(armorNames[0]||'');
+ const selected=itemByName.get(String(equipped||'').toLocaleLowerCase('es'));
+ const hasSelectedBase=selected?.armorBase!==null&&selected?.armorBase!==undefined&&Number.isFinite(Number(selected?.armorBase));
+ const baseName=character.sheet?.equippedArmorBase||'';
+ const baseItem=itemByName.get(String(baseName).toLocaleLowerCase('es'));
+ const hasBaseItem=baseItem?.type==='Armadura'&&baseItem.armorBase!==null&&baseItem.armorBase!==undefined&&Number.isFinite(Number(baseItem.armorBase));
+ const armorBase=hasSelectedBase?Number(selected.armorBase):hasBaseItem?Number(baseItem.armorBase):null;
+ const armorMaxDex=hasSelectedBase?Number(selected.armorMaxDex??99):hasBaseItem?Number(baseItem.armorMaxDex??99):99;
+ const shieldAvailable=inventoryRows.some(row=>itemByName.get(row.name.toLocaleLowerCase('es'))?.type==='Escudo');
+ const hasShield=Boolean(character.sheet?.equippedShield)&&shieldAvailable;
+ const shieldBonus=Number(character.sheet?.shieldBonus??2);
+ const armorBonus=Number(character.sheet?.armorBonus??0);
+ return {armorNames,equipped,selected,needsBase:Boolean(selected&&!hasSelectedBase),baseName,armorBase,armorMaxDex,shieldAvailable,hasShield,shieldBonus,armorBonus,armorClass:calculateArmorClass(character,armorBase,armorMaxDex,hasShield,shieldBonus,armorBonus)};
+}
+function sheetArmorControls(character,inventoryRows,itemByName){
+ const profile=characterArmorProfile(character,inventoryRows,itemByName);
+ const baseArmorNames=[...itemByName.values()].filter(item=>item.type==='Armadura'&&item.armorBase!==null&&item.armorBase!==undefined&&Number.isFinite(Number(item.armorBase)));
+ const baseSelect=profile.needsBase?'<div class="sheet-stat sheet-armor-equipment"><span>Tipo de armadura base</span><select data-sheet-edit="equippedArmorBase" aria-label="Tipo de armadura base"><option value="">Seleccionar base…</option>'+baseArmorNames.map(item=>'<option value="'+esc(item.name)+'" data-armor-base="'+esc(item.armorBase)+'" data-armor-max-dex="'+esc(item.armorMaxDex??99)+'"'+(item.name===profile.baseName?' selected':'')+'>'+esc(item.name)+'</option>').join('')+'</select></div><div class="sheet-stat sheet-armor-equipment"><span>Bonificador mágico de armadura</span><input type="number" min="0" max="10" step="1" data-sheet-edit="armorBonus" value="'+esc(character.sheet?.armorBonus??0)+'"></div>':'';
+ const shieldControls=profile.shieldAvailable?'<div class="sheet-stat sheet-armor-equipment"><span>Escudo equipado</span><input type="checkbox" data-sheet-edit="equippedShield" aria-label="Escudo equipado"'+(profile.hasShield?' checked':'')+'></div><div class="sheet-stat sheet-armor-equipment"><span>Bonificador total del escudo</span><input type="number" min="0" max="10" step="1" data-sheet-edit="shieldBonus" value="'+esc(character.sheet?.shieldBonus??2)+'"></div>':'';
+ return '<div class="sheet-stat sheet-armor-equipment"><span>Armadura equipada</span><select data-sheet-edit="equippedArmor" aria-label="Armadura equipada"><option value="" data-armor-base="10" data-armor-max-dex="99"'+(profile.equipped===''?' selected':'')+'>Sin armadura</option>'+profile.armorNames.map(name=>{const item=itemByName.get(name.toLocaleLowerCase('es'));return '<option value="'+esc(name)+'" data-armor-base="'+esc(item.armorBase??'')+'" data-armor-max-dex="'+esc(item.armorMaxDex??99)+'"'+(name===profile.equipped?' selected':'')+'>'+esc(name)+'</option>';}).join('')+'</select></div>'+baseSelect+shieldControls+'<div class="sheet-stat dm-stat-ac"><span>Clase de armadura</span><strong data-sheet-derived="Clase de armadura">'+profile.armorClass+'</strong></div>';
+}
 function sheetArmorControls(character,inventoryRows,itemByName){const armorNames=inventoryRows.map(row=>row.name).filter(name=>itemByName.get(name.toLocaleLowerCase('es'))?.type==='Armadura');const equipped=character.sheet?.equippedArmor||armorNames[0]||'';const shieldAvailable=inventoryRows.some(row=>itemByName.get(row.name.toLocaleLowerCase('es'))?.type==='Escudo');const selected=itemByName.get(equipped.toLocaleLowerCase('es'));const base=selected?.armorBase??'';const maxDex=selected?.armorMaxDex??99;const shield=Boolean(character.sheet?.equippedShield)&&shieldAvailable;return '<div class="sheet-stat sheet-armor-equipment"><span>Armadura equipada</span><select data-sheet-edit="equippedArmor" aria-label="Armadura equipada"><option value="" data-armor-base="10" data-armor-max-dex="99">Sin armadura</option>'+armorNames.map(name=>{const item=itemByName.get(name.toLocaleLowerCase('es'));return '<option value="'+esc(name)+'" data-armor-base="'+esc(item.armorBase??10)+'" data-armor-max-dex="'+esc(item.armorMaxDex??99)+'"'+(name===equipped?' selected':'')+'>'+esc(name)+'</option>';}).join('')+'</select></div>'+(shieldAvailable?'<div class="sheet-stat sheet-armor-equipment"><span>Escudo equipado</span><input type="checkbox" data-sheet-edit="equippedShield" aria-label="Escudo equipado"'+(shield?' checked':'')+'></div>':'')+'<div class="sheet-stat dm-stat-ac"><span>Clase de armadura</span><strong data-sheet-derived="Clase de armadura">'+calculateArmorClass(character,base===''?null:Number(base),maxDex,shield)+'</strong></div>';}
 function sheetInput(key,value,label=''){return '<input class="sheet-value-input" type="number" step="1" data-sheet-edit="'+esc(key)+'"'+(label==='PG máximos'?' data-sheet-derived="PG máximos"':'')+' value="'+esc(value)+'" aria-label="'+esc(label||key)+'">';}
 function sheetStat(label,value,key){const derived=['Percepción pasiva','PG máximos','Iniciativa'].includes(label);const color=label==='PG actuales'||label==='PG máximos'?'hp':label==='PG temporales'?'temp':label==='Clase de armadura'?'ac':'';return '<div class="sheet-stat '+(color?'dm-stat-'+color:'')+'"><span>'+label+'</span>'+(key?sheetInput(key,value,label):'<strong'+(derived?' data-sheet-derived="'+esc(label)+'"':'')+'>'+esc(value)+'</strong>')+'</div>';}
