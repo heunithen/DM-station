@@ -57,6 +57,8 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-021 — Cobertura de sintaxis incompleta: package.json amplía check:workspace para incluir scene-navigation.js, welcome-screen.js, character-color-system.js, character-storage.js, encounter-rules.js, dice3d.js, pwa.js y sw.js; Pages repite los chequeos. Pendiente Actions. Commits: 88bf117, 4d8328c.
 - A-056 — El workflow de Pages validaba un GLB distinto: ahora comprueba explícitamente dist/assets/D20 dorado.glb, el modelo usado por el motor de dados. Pendiente Actions y confirmación de copia a dist. Commit: 4d8328c.
 - A-014 — Persistencia de archivos binarios y metadatos: la limpieza de IndexedDB ahora conserva también los archivos referenciados por la última copia de seguridad válida; si la copia no se puede validar, no se eliminan archivos. Prueba de regresión añadida. Pendiente simular interrupciones/corrupción y recuperación real. Commits: 10731e8, 36f6a0d.
+- A-043 — Menú contextual en campaña vacía: el cálculo de coordenadas tolera que no haya escena y el menú contextual se cierra sin acceder a capas. Prueba de regresión añadida. Pendiente prueba interactiva. Commits: 9516914, 1c85bde.
+- A-045 — Herramientas en campaña vacía: Iniciativa muestra un aviso; Encuentros permite preparar pero exige escena para guardar/colocar; cartas de conjuro/regla y addSceneItem verifican la escena. Prueba de regresión añadida. Pendiente prueba interactiva. Commits: 887906c, 339932e, 1c85bde.
 ## EN PROGRESO
 - A-005 — Cascada CSS acumulada: 02-design-system.css perdió 19 líneas tipográficas duplicadas (46→40 !important). En 01-base.css se consolidó el z-index de .stage-world, se retiró la repetición de visibilidad de cuadrícula y se limpiaron selectores de carpeta/escena que quedaban anulados por reglas posteriores. Sigue en progreso: quedan reglas heredadas y selectores repetidos por revisar, además de pruebas visuales. Commits: 39e5a3e, 5d4907c, 9908bdc, 2aa4c15, db071c9.
 
@@ -67,8 +69,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-025 | BAJA | Los datos de equipo existen en dos catálogos con esquemas distintos y una fuente canónica no documentada — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-027 | BAJA | Módulo de almacenamiento de personajes aparentemente heredado y sin consumidores activos — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-028 | BAJA | README no refleja el estado actual de la arquitectura ni la suite de pruebas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-043 | BAJA | El menú contextual del tablero falla cuando la campaña no tiene escenas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-045 | MEDIA | Varias herramientas no toleran una campaña que todavía no tiene escenas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-046 | BAJA | El repositorio contiene cuatro imágenes de portada vacías y sin referencias encontradas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-047 | MEDIA | Tres criaturas válidas del bestiario quedan excluidas del constructor de encuentros por metadatos de VD vacíos — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-050 | MEDIA | La tabla de progresión de la ficha mezcla rasgos de todas las subclases — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
@@ -76,6 +76,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 
 - 2026-12-04: A-021 y A-056 corregidos en los chequeos de CI/Pages; ambos quedan pendientes de validación por Actions. Commits: 88bf117, 4d8328c.
 - 2026-12-04: A-014 corregido parcialmente en persistencia/limpieza de recursos: el recolector protege referencias de la copia de seguridad y omite la limpieza si no puede validarla. Pendiente prueba de interrupción real. Commits: 10731e8, 36f6a0d.
+- 2026-12-04: A-043 y A-045 corregidos para campañas sin escenas; se añadieron guardas y prueba de regresión. Pendiente validar la interacción en navegador. Commits: 9516914, 887906c, 339932e, 1c85bde.
 ## HISTORIAL DE TRABAJO
 - 2026-12-04: se inició la resolución sistemática. Theme-color sincronizado, duplicado del precache eliminado y primera consolidación CSS aplicada; sin cambios deliberados en reglas de juego.
 - 2026-12-04: A-005, commits 39e5a3e, 5d4907c y 9908bdc: retiradas reglas tipográficas duplicadas en 02-design-system.css y declaraciones redundantes de cuadrícula/apilamiento en 01-base.css; continúa en progreso.
