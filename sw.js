@@ -78,7 +78,6 @@ const PRECACHE_URLS = [
   './characters-html/data/classFeatures.json',
   './characters-html/data/equipmentCatalog.json',
   './characters-html/data/items.json',
-  './characters-html/data/monsters.json',
   './characters-html/data/spells.json',
   './characters-html/data/subclassProgression.json'
 ];
