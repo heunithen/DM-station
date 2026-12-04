@@ -10,9 +10,9 @@
 @media(max-width:650px){.stage-tools .quick-die-roll{width:38px;height:38px;min-height:38px;padding:3px}.stage-tools .quick-die-roll-icon{width:30px;height:30px;flex-basis:30px}}
 
 /* Usar el icono de assets directamente en el botón flotante; no sustituirlo por un dado 3D. */
-#quickDiceDock .quick-die-roll{display:flex!important;align-items:center!important;justify-content:center!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:3px!important;gap:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;overflow:hidden!important}
-#quickDiceDock .quick-die-roll>.quick-die-roll-icon{display:block!important;visibility:visible!important;opacity:1!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:none!important;max-height:none!important;flex:0 0 32px!important;object-fit:contain!important}
-@media(max-width:650px){#quickDiceDock .quick-die-roll{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}#quickDiceDock .quick-die-roll>.quick-die-roll-icon{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;flex-basis:30px!important}}
+#quickDiceDock .quick-die-roll{display:flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:3px;gap:0;border-radius:50%;font-size:0;line-height:0;overflow:hidden}
+#quickDiceDock .quick-die-roll>.quick-die-roll-icon{display:block;visibility:visible;opacity:1;width:32px;height:32px;min-width:32px;min-height:32px;max-width:none;max-height:none;flex:0 0 32px;object-fit:contain}
+@media(max-width:650px){#quickDiceDock .quick-die-roll{width:38px;height:38px;min-width:38px;min-height:38px}#quickDiceDock .quick-die-roll>.quick-die-roll-icon{width:30px;height:30px;min-width:30px;min-height:30px;flex-basis:30px}}
 
 
 /* Herramientas de edición integradas en la barra principal, separadas de los módulos. */
@@ -42,7 +42,7 @@
 #sceneElements .token .token-bubble label{font-size:8px;color:#e5d5ae;font-weight:800}
 #sceneElements .token .token-bubble span{position:static;top:auto;left:auto;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:9px;line-height:1}
 #sceneElements .token .token-bubble input{
- box-sizing:border-box;width:19px;min-width:0;height:14px;min-height:14px!important;max-height:14px;padding:0 1px;border:0;border-radius:3px;
+ box-sizing:border-box;width:19px;min-width:0;height:14px;min-height:14px;max-height:14px;padding:0 1px;border:0;border-radius:3px;
  background:transparent;color:#fff;text-align:center;font:700 9px/1 system-ui,sans-serif;
  appearance:textfield;-moz-appearance:textfield;outline:none;
 }
@@ -77,7 +77,7 @@
  position:absolute;z-index:6;color:#e5d5ae;font:800 8px/1 system-ui,sans-serif;
  letter-spacing:.02em;white-space:nowrap;text-align:center;pointer-events:none;
 }
-#sceneElements .token .token-label-hp{top:-30px;left:50%;transform:translateX(-50%)}
+
 #sceneElements .token .token-label-temp{top:47px;left:-30px;width:34px}
 #sceneElements .token .token-label-ac{top:47px;right:-30px;width:34px}
 #sceneElements .scene-lock-badge svg{display:block;width:10px;height:10px;fill:none;stroke:#eee5ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -87,37 +87,26 @@
 
 
 /* Indicadores de token: PG rojo, CA celeste y Temp. verde. */
-#sceneElements .token .token-label-hp{color:#e33443}
 #sceneElements .token .token-label-temp{color:#36c77d}
 #sceneElements .token .token-label-ac{color:#58d2f5}
 
 /* Ajuste efectivo de la etiqueta PG: separarla visualmente del indicador. */
 #sceneElements .token .token-label-hp{
-  position:absolute!important;
-  z-index:10!important;
-  top:-41px!important;
-  left:50%!important;
-  right:auto!important;
-  bottom:auto!important;
-  transform:translateX(-50%)!important;
-  display:block!important;
-  visibility:visible!important;
-  opacity:1!important;
-  line-height:1!important;
-  white-space:nowrap!important;
-  pointer-events:none!important;
+  position:absolute;z-index:10;top:-41px;left:50%;right:auto;bottom:auto;
+  transform:translateX(-50%);display:block;visibility:visible;opacity:1;
+  line-height:1;white-space:nowrap;pointer-events:none;color:#e33443;
 }
 /* Mantener los valores laterales blancos y legibles en todos los navegadores. */
 #sceneElements .token .token-temp-bubble input,
 #sceneElements .token .token-ac-bubble input{
-  color:#fff!important;
-  -webkit-text-fill-color:#fff!important;
-  opacity:1!important;
-  visibility:visible!important;
-  font-size:11px!important;
-  font-weight:800!important;
-  line-height:1!important;
-  text-shadow:0 1px 2px #0008!important;
+  color:#fff;
+  -webkit-text-fill-color:#fff;
+  opacity:1;
+  visibility:visible;
+  font-size:11px;
+  font-weight:800;
+  line-height:1;
+  text-shadow:0 1px 2px #0008;
 }
 
 
