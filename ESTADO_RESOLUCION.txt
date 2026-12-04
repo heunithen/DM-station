@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-055 — El watchdog de dados 3D no cubría carga GLB: ahora inicia antes de Promise.all, limita carga y animación y libera modelos tardíos/superados; se añadió prueba de orden. Pendiente Actions y prueba con carga GLB bloqueada. Commits: 597d43a, 72dfd58, 18954bf.
 - A-057 — El tipo MIME de archivos de escena se insertaba sin escapar: renderSceneFiles ahora aplica esc() y se añadió prueba de regresión. Pendiente Actions. Commits: aff5ad2, f4953ec.
 - A-040 — El historial de dados insertaba HTML desde localStorage: ahora valida registros y construye el historial con nodos/textContent; se añadió prueba de regresión. Pendiente Actions y prueba con datos manipulados. Commits: 608237f, 89348f7.
 - A-038 — SVG de cuadrícula persistido se insertaba sin validar: el renderizador ahora regenera el SVG desde gridSettings y los mapas nuevos ya no guardan markup. Pendiente prueba con datos heredados manipulados. Commits: 62f01e7, e11b9fb.
@@ -71,7 +72,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-051 | MEDIA | Los campos numéricos de la hoja no imponen límites coherentes antes de guardar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-052 | MEDIA | Los controles para asignar puntuaciones de característica no tienen etiquetas accesibles asociadas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-053 | MEDIA | El asistente de creación reemplaza el contenido del paso sin trasladar el foco ni anunciar el nuevo paso — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-055 | ALTA | El watchdog de los dados 3D no cubre la carga asíncrona del modelo — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-056 | BAJA | La validación de despliegue comprueba un modelo GLB distinto del que utiliza el motor de dados — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-058 | BAJA | El borrado de una pista musical oculta los errores de IndexedDB y puede dejar archivos huérfanos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-059 | MEDIA | Eliminar carpetas o campañas no elimina los registros musicales de IndexedDB — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
