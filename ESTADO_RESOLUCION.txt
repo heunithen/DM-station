@@ -7,6 +7,7 @@ Actualizado: 2026-12-04
 Este archivo conserva los identificadores de la auditoría. Una corrección aplicada no se considera verificada hasta contar con pruebas suficientes. Los elementos pendientes de verificación no detienen la resolución de otros problemas.
 
 ## RESUELTOS
+- A-042 — Plantillas de encuentro solo/dúo/trío: la ordenación actual ya elige la composición más cercana al presupuesto; pruebas deterministas de las tres plantillas y límite máximo pasaron en Actions. No requirió cambio de algoritmo. Commit de pruebas: 375fdee; validación: 7cb6c37.
 - A-006 — Contador de conjuros fijado manualmente: ahora se calcula desde DM_TOOL_DATA.spells.length. Commit: d96d07f.
 - A-018 — Precarga offline incompleta: añadidos a PRECACHE_URLS los estilos 08–12 y scripts locales faltantes del shell principal. Commit: 0259159.
 - A-019 — Validación no comprobaba cobertura del precache: el validador ahora compara recursos locales de index.html y detecta duplicados. Commits: adf86cf, 649468d.
@@ -19,7 +20,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-033 — CA publicada ignoraba equipo actual: publicación calcula desde armadura/base/bonificadores/escudo con el mismo perfil que la ficha. Pendiente prueba de publicación al workspace. Commits: d2a2542, f5e2b17, 9669ce2.
 - A-039 — Cargar un encuentro compartía referencias con el original: ahora se clona profundamente el contenido antes de editar y se añadió prueba de aislamiento. Pendiente Actions y prueba en interfaz. Commits: 3f78da9, d0e22a4.
 - A-041 — Eliminar participantes desplazaba el turno activo: ahora conserva el ID activo; si se elimina, selecciona el siguiente o el anterior cuando era el último. Pruebas para los casos de borde. Pendiente Actions y prueba interactiva. Commits: 44ee34b, e850155.
-- A-042 — Ordenación de plantillas solo/dúo/trío: la rama actual de main ya ordena por distancia ascendente y elige composiciones cercanas al presupuesto; se añadieron pruebas deterministas de las tres plantillas y límite máximo. No requirió cambio de algoritmo. Pendiente Actions y prueba real. Commit de pruebas: 375fdee.
 - A-035 — Tres nombres de habilidades no coincidían: se normaliza “Conocimiento arcano” como “Arcanos”, y se unifican tildes/mayúsculas. Se añadió prueba para las 18 habilidades. Pendiente Actions y publicación real. Commits: 5596c78, 04d4282.
 - A-016 — Vampire Familiar estaba duplicado: queda un único registro canónico con ambas referencias de página en sourceReferences; se añadió prueba de unicidad/procedencia. Pendiente Actions y revisión del manual. Commits: fe6ade5, 447ccb4.
 - A-036 — La mini ficha confundía modificadores positivos con puntuaciones: se publican por separado abilityScores/abilityModifiers y el renderizador respeta el contrato explícito; publicaciones antiguas con signo también se interpretan como modificadores. Pruebas para −1/+2/+3/+5 y puntuación 15. Pendiente Actions y fichas reales. Commits: 465732b, 9744df7, 2531f26, ab60739.
@@ -38,14 +38,14 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-044 — La Bitácora anunciaba guardado aunque fallara: ahora interpreta el resultado real de persist() y muestra error si la escritura no se completa. Pendiente comprobar con fallo de almacenamiento. Commit: 15c704a.
 - A-022 — El autosave de borradores ocultaba errores: ahora registra el fallo y muestra un mensaje visible en el creador cuando no puede guardar. Pendiente probar cuota de almacenamiento agotada. Commit: 7a50999.
 - A-011 — El botón Guardar confirmaba antes de terminar: persist() ahora devuelve el resultado real y el botón espera antes de anunciar éxito; los fallos muestran error. Pendiente validar en ejecución. Commit: b237ead.
-- A-030 — Autosave podía guardar cambios en otra ficha: ahora captura ID/campaña/valores antes de encolar, lee y guarda por ID capturado, y vacía el temporizador al cambiar de ficha/vista/campaña. Pendiente prueba determinista A→B. Commit: e98f585.
+- A-030 — Autosave podía guardar cambios en otra ficha: ahora captura ID/campaña/valores antes de encolar, lee y guarda por ID capturado, y vacía el temporizador al cambiar de ficha/vista/campaña. Pendiente prueba determinista A→B y navegador. Commits: e98f585, 88a0ddec, cbfd9f8.
 - A-029 — Escritura pendiente podía restaurar una campaña borrada: añadida barrera de borrado, guardado serializado antes de eliminar y bloqueo de escrituras para campañas eliminadas; se evita escribir la clave heredada sin campaña activa. Pendiente reproducir la carrera en navegador. Commit: 05fb659.
 - A-054 — Movimiento reducido en dados: se elimina el giro y el conteo animado cuando el sistema solicita movimiento reducido; se presenta directamente la orientación final y el resultado. Pendiente comprobar en navegador con la preferencia activada. Commits: e13d1d2, 558cc0a.
 - A-061 — URL duplicada en PRECACHE_URLS: eliminada la entrada duplicada; el validador ahora falla ante nuevas duplicaciones. Falta prueba de instalación/actualización del Service Worker en navegador. Commits: f29d6a1, adf86cf, 649468d.
 - A-020 — Registro previo del mismo defecto que A-061: consolidado con A-061; entrada eliminada y regresión cubierta por validador. Pendiente la misma verificación. Commits: f29d6a1, adf86cf, 649468d.
 
 ## EN PROGRESO
-- A-005 — Cascada CSS acumulada: consolidaciones en 12-editorial-polish.css (anchos y tipografía/espaciado de minifichas, reglas, statblocks y conjuros) y 07-final-overrides.css (burbujas PG/Temp./CA, indicador de bloqueo y filas del árbol). Se eliminaron reglas repetidas preservando los valores efectivos. Quedan capas 01, 02, 04 y 05, además de !important por revisar individualmente. Commits: b72db5f, 2fa4285, 32175e6, f8fc959, 4762872, 6c4574d.
+- A-005 — Cascada CSS acumulada: consolidaciones en 12-editorial-polish.css (anchos/tipografía de minifichas y tarjetas), 07-final-overrides.css (burbujas PG/Temp./CA, bloqueo y árbol), 04-campaign-panels.css (bloque duplicado de minificha) y 05-content-formatting.css (pseudo-elemento resize). Se conservaron valores efectivos y breakpoints. Quedan capas 01 y 02 y !important por revisar individualmente. Commits: b72db5f, 2fa4285, 32175e6, f8fc959, 4762872, 6c4574d, b16ecd2, 99cc12f.
 
 ## PENDIENTES DE RESOLUCIÓN
 - A-001 | MEDIA | Dependencia externa de tipografías en el creador — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
