@@ -268,7 +268,7 @@ Archivo: src/workspace/workspace-core.js, persist(); src/workspace/scene-assets.
 Evidencia: la persistencia de recursos binarios en IndexedDB y la persistencia del documento de campaña en localStorage se realizan en almacenes distintos y en pasos separados. No existe una transacción común entre ambos sistemas.
 Impacto: un cierre inesperado o fallo entre pasos puede dejar referencias sin archivo o archivos sin referencias. pruneUnused() ayuda a limpiar huérfanos, pero no convierte ambas escrituras en una operación atómica.
 Recomendación: añadir una estrategia de recuperación/verificación al abrir campañas: detectar referencias de archivos faltantes, no eliminar datos si la reparación no es segura y limpiar huérfanos solo después de confirmar el documento guardado.
-Estado: ABIERTO; riesgo arquitectónico confirmado, falta probar interrupciones reales.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. La limpieza de archivos sin referencias ahora protege también los assetId de la última copia de seguridad válida de campañas. Si la copia no se puede leer o validar, se omite la limpieza para no destruir archivos potencialmente recuperables. La protección se aplica después de guardar y también al eliminar campañas. Se añadió una prueba de regresión. Pendiente simular fallo de escritura/corrupción y recuperación en navegador. Commits: 10731e8, 36f6a0d.
 
 A-015 | BAJA | Falta un controlador onblocked en la base de datos de personajes
 Archivo: characters-html/js/storage.js, openDatabase().
