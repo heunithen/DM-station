@@ -434,7 +434,7 @@ Archivos: src/workspace/workspace-core.js, showCreateCampaignDialog(); src/works
 Evidencia: el diálogo “Nueva campaña” crea un overlay y un formulario, pero el contenedor no declara role="dialog" ni aria-modal, no tiene nombre accesible asociado, no implementa cierre con Escape y no mantiene un ciclo de foco dentro del diálogo. El editor de mapa crea una section visual sin role de diálogo ni aria-modal, y su cierre se limita a los botones visibles.
 Impacto: lectores de pantalla pueden no identificar el contexto modal; usuarios de teclado pueden perder el foco detrás del overlay o no disponer del mismo patrón de cierre que en los demás diálogos. La aplicación tiene otros diálogos que sí declaran role="dialog" o role="alertdialog", por lo que la experiencia queda inconsistente.
 Recomendación: unificar los diálogos en un componente accesible con nombre, aria-modal, foco inicial, contención/restauración de foco, Escape y comportamiento de pantalla completa probado.
-Estado: ABIERTO; diferencias de implementación confirmadas por inspección.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Nueva campaña y editor de mapa declaran role=dialog, aria-modal y nombre accesible; ambos guardan/restauran foco, enfocan el primer control, atrapan Tab/Shift+Tab y cierran con Escape. Se añadió prueba estática. Pendiente revisión manual de teclado/lector de pantalla y fullscreen. Commits: 7a474f2, 8319b56, e1d8b1c.
 
 INVENTARIO REAL DE PRUEBAS
 El directorio tests contiene 15 archivos y 67 casos test() con aproximadamente 315 aserciones estáticas/funcionales ligeras.
