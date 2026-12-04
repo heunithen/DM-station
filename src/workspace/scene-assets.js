@@ -34,6 +34,17 @@
     }
     return true;
   }
+  function validateBatch(files) {
+    if (!Array.isArray(files)) throw new Error('La selección de archivos no es válida.');
+    let totalBytes = 0;
+    for (const file of files) {
+      validateBlob(file, file?.name || 'Archivo');
+      totalBytes += file.size;
+    }
+    if (totalBytes > 100 * 1024 * 1024) throw new Error('El lote supera el límite total de 100 MB.');
+    return true;
+  }
+
 
   function openDB() {
     if (dbPromise) return dbPromise;
