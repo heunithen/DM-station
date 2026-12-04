@@ -53,9 +53,7 @@ p{line-height:1.55}
 input,select,textarea{font-size:13px!important;min-height:36px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px}
 @media(max-width:650px){
- .topbtn,.iconbtn,.workspace-actions button{font-size:12px!important}
  .stage-caption span,.stage-caption p{font-size:11px!important}
- .token span,.canvas-note small{font-size:11px!important}
  .quick-die-roll{font-size:10px!important}
 }
 
