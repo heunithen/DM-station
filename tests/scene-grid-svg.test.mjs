@@ -4,8 +4,10 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../src/workspace/workspace-core.js', import.meta.url), 'utf8');
-const helper = source.match(/function buildMapGridSvg\(width,height,cfg=\{\}\)\{[\s\S]*?\n\}/)?.[0];
-if (!helper) throw new Error('buildMapGridSvg helper not found');
+const helperStart = source.indexOf('function buildMapGridSvg(');
+const helperEnd = source.indexOf('function renderSceneGridOverlays', helperStart);
+const helper = source.slice(helperStart, helperEnd).trim();
+if (helperStart < 0 || helperEnd < 0 || !helper) throw new Error('buildMapGridSvg helper not found');
 const buildMapGridSvg = vm.runInNewContext('(' + helper + ')');
 
 test('grid SVG is regenerated from validated settings, never trusted from stored markup', () => {
