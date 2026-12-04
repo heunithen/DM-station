@@ -71,6 +71,27 @@ try {
   }));
   assert.ok(desktop.stage > 500, 'El tablero debe conservar un ancho útil en escritorio.');
   assert.ok(desktop.rightPanel >= 200, 'El panel lateral debe conservar un ancho legible en escritorio.');
+  const treeSizes = await workspace.evaluate(() => {
+    const panel = document.querySelector('.right');
+    const add = (className, parent = panel) => {
+      const node = document.createElement('div');
+      node.className = className;
+      node.textContent = 'Elemento de prueba';
+      parent.append(node);
+      return node;
+    };
+    const folder = add('folder-name');
+    const scene = add('tree-scene');
+    const layerWrap = add('tree-node');
+    const layer = add('tree-layer-name', layerWrap);
+    const objects = add('tree-objects');
+    const object = add('tree-object', objects);
+    const music = add('folder-music-note');
+    const toggle = add('tree-toggle');
+    const size = node => parseFloat(getComputedStyle(node).fontSize);
+    return { folder:size(folder), scene:size(scene), layer:size(layer), object:size(object), music:size(music), toggle:size(toggle) };
+  });
+  assert.deepEqual(treeSizes, {folder:17,scene:15,layer:12,object:15,music:11,toggle:11}, 'La jerarquía tipográfica del árbol lateral debe conservar sus tamaños diferenciados.');
   await measureOverflow(workspace, 'Workspace escritorio');
 
   const cards = await workspace.evaluate(() => {
