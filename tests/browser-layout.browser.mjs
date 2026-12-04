@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const mime = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.woff2': 'font/woff2',
+  '.glb': 'model/gltf-binary'
+};
+
+const server = createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+    const file = path.resolve(root, relative);
+    if (!file.startsWith(root + path.sep) && file !== path.join(root, 'index.html')) {
+      response.writeHead(403).end('Forbidden');
+      return;
+    }
+    const body = await readFile(file);
+    response.writeHead(200, { 'content-type': mime[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+    response.end(body);
+  } catch {
+    response.writeHead(404).end('Not found');
+  }
+});
+
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const address = server.address();
+const baseUrl = 'http://127.0.0.1:' + address.port;
+let browser;
+
+async function measureOverflow(page, label) {
+  const metrics = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth
+  }));
+  assert.ok(metrics.document <= metrics.viewport + 1, label + ': documento desborda horizontalmente: ' + JSON.stringify(metrics));
+  assert.ok(metrics.body <= metrics.viewport + 1, label + ': body desborda horizontalmente: ' + JSON.stringify(metrics));
+}
+
+try {
+  browser = await chromium.launch({ headless: true });
+
+  const workspace = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  await workspace.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  await workspace.locator('#welcomeEnter').click();
+  await workspace.locator('#createCampaign').click();
+  await workspace.locator('#newCampaignName').fill('Prueba visual automatizada');
+  await workspace.locator('#newCampaignName').press('Enter');
+  await workspace.locator('#stage').waitFor({ state: 'visible' });
+
+  const desktop = await workspace.evaluate(() => ({
+    viewport: window.innerWidth,
+    stage: document.querySelector('#stage').getBoundingClientRect().width,
+    rightPanel: document.querySelector('.right').getBoundingClientRect().width
+  }));
+  assert.ok(desktop.stage > 500, 'El tablero debe conservar un ancho útil en escritorio.');
+  assert.ok(desktop.rightPanel >= 200, 'El panel lateral debe conservar un ancho legible en escritorio.');
+  await measureOverflow(workspace, 'Workspace escritorio');
+
+  const cards = await workspace.evaluate(() => {
+    const root = document.querySelector('#sceneElements');
+    const stat = document.createElement('article');
+    stat.className = 'scene-statblock';
+    stat.innerHTML = '<header><b>Dragón antiguo</b><small>Dragón enorme</small></header><div class="monster-statblock"><div class="monster-statblock-profile">CA 22 · PG 300</div><div class="monster-statblock-section">Acciones</div><p class="monster-statblock-action"><strong>Aliento</strong> Daño de fuego.</p></div>';
+    const spell = document.createElement('article');
+    spell.className = 'scene-spell-card';
+    spell.innerHTML = '<header><b>Rayo abrasador</b><span>Nivel 2 · Evocación</span></header><p>Creas tres rayos de fuego y eliges sus objetivos.</p><footer>Tiempo de lanzamiento: acción</footer>';
+    const mini = document.createElement('article');
+    mini.className = 'character-mini-card character-summary-card';
+    mini.innerHTML = '<header class="summary-card-header"><img alt="" src=""><div><b>Aventurero de prueba</b><small>Humano · Guerrero</small></div></header><div class="summary-card-main"><div class="summary-abilities"><span><b>FUE</b><strong>16 (+3)</strong></span></div></div>';
+    root.append(stat, spell, mini);
+    const read = node => {
+      const rect = node.getBoundingClientRect();
+      return { width: rect.width, scrollWidth: node.scrollWidth, clientWidth: node.clientWidth };
+    };
+    return {
+      stat: read(stat),
+      spell: read(spell),
+      mini: read(mini),
+      spellTitleSize: parseFloat(getComputedStyle(spell.querySelector('header b')).fontSize),
+      spellBodySize: parseFloat(getComputedStyle(spell.querySelector('p')).fontSize),
+      miniTitleSize: parseFloat(getComputedStyle(mini.querySelector('b')).fontSize)
+    };
+  });
+  assert.ok(cards.stat.width > 250 && cards.stat.scrollWidth <= cards.stat.clientWidth + 1, 'El statblock debe tener ancho legible y sin overflow interno.');
+  assert.ok(cards.spell.width > 250 && cards.spell.scrollWidth <= cards.spell.clientWidth + 1, 'La carta de conjuro debe tener ancho legible y sin overflow interno.');
+  assert.ok(cards.spellTitleSize > cards.spellBodySize, 'El título de la carta de conjuro debe destacar sobre su descripción.');
+  assert.ok(cards.mini.width >= 600 && cards.miniTitleSize >= 18, 'La minificha debe conservar jerarquía y ancho de lectura.');
+
+  await workspace.setViewportSize({ width: 390, height: 844 });
+  await workspace.waitForTimeout(100);
+  await measureOverflow(workspace, 'Workspace móvil');
+  const mobileStage = await workspace.locator('#stage').evaluate(node => node.getBoundingClientRect().width);
+  assert.ok(mobileStage > 80, 'El tablero debe seguir siendo utilizable en móvil.');
+
+  const creator = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  await creator.goto(baseUrl + '/characters-html/index.html', { waitUntil: 'domcontentloaded' });
+  await creator.locator('.app-shell').waitFor({ state: 'visible' });
+  await measureOverflow(creator, 'Creador escritorio');
+  await creator.locator('[data-go="builder"]').first().click();
+  await creator.locator('#builder.active').waitFor({ state: 'visible' });
+  await measureOverflow(creator, 'Creador constructor');
+
+  await creator.setViewportSize({ width: 390, height: 844 });
+  await creator.waitForTimeout(100);
+  await measureOverflow(creator, 'Creador móvil');
+
+  process.stdout.write('Pruebas de navegador correctas: workspace, panel lateral, statblock, carta de conjuro, minificha, constructor y overflow en escritorio/móvil.\n');
+} finally {
+  if (browser) await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}
