@@ -83,10 +83,12 @@ function persist(){
   localStorage.setItem('dmstation-workspace-v4',JSON.stringify(savedWorkspace));
   await callWorkspaceModule('assets','pruneUnused',[...campaigns.map(entry=>entry.workspace),savedWorkspace,{scenes:[{files:[],layers:[{items:callWorkspaceModule('scene','getClipboard')||[]}]}]}]).catch(error=>console.warn('DM Station: no se pudieron limpiar archivos sin referencias.',error));
   const status=$('.status');if(status)status.innerHTML='<i></i> Guardado local';
+  return true;
  }).catch(error=>{
   const status=$('.status');if(status)status.textContent='Error al guardar archivos';
   console.error('DM Station: no se pudo completar el guardado seguro de archivos.',error);
   DMWorkspaceCore.notify('No se pudo guardar un archivo. Los datos antiguos se han conservado.');
+  return false;
  });
  return persistQueue;
 }
@@ -528,7 +530,7 @@ $('#stage').addEventListener('pointerup',e=>{if(selectionDrag&&selectionDrag.id=
 $('#stage').addEventListener('pointercancel',()=>{cameraDrag=null;if(selectionDrag){selectionDrag.box.remove();selectionDrag=null;}});
 window.addEventListener('resize',applySceneCamera);
 document.querySelectorAll('.app-logo,.brand-logo,.character-app-logo').forEach(logo=>{logo.setAttribute('role','button');logo.setAttribute('tabindex','0');logo.style.cursor='pointer';logo.setAttribute('title','Volver a campañas');logo.setAttribute('aria-label','Volver a la pantalla de campañas');const goCampaigns=()=>{$('#characterAppOverlay')?.classList.add('hidden');$('#campaignScreen').classList.remove('hidden');$('.app').classList.add('hidden');renderCampaigns();};logo.addEventListener('click',goCampaigns);logo.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goCampaigns();}})});
- $('#saveBtn').onclick=()=>{persist();DMWorkspaceCore.notify('Campaña guardada en este dispositivo.')};
+ $('#saveBtn').onclick=async()=>{const button=$('#saveBtn');button.disabled=true;try{const saved=await persist();if(saved)DMWorkspaceCore.notify('Campaña guardada en este dispositivo.');else DMWorkspaceCore.notify('No se pudo completar el guardado de la campaña.');}finally{button.disabled=false;}};
 document.querySelectorAll('[data-canvas]').forEach(b=>b.onclick=()=>{if(b.dataset.canvas==='note'){DMWorkspaceCore.call('panels','addSceneNote')}else if(b.dataset.canvas==='token'){let name=prompt('Nombre del token');if(!name)return;DMWorkspaceCore.addSceneItem('Tokens',{type:'token',name,foe:confirm('¿Es una criatura adversaria?'),x:2000,y:1500});}else{DMWorkspaceCore.notify(({select:'Herramienta de selección activa.',move:'Puedes arrastrar los elementos de la escena.',draw:'Herramienta de dibujo: próxima etapa.',measure:'Herramienta de medición: próxima etapa.'})[b.dataset.canvas]||'');return}});
 
 
