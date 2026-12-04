@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-062 — La recuperación no validaba ni respaldaba la colección completa: se valida cada campaña, se guarda un backup versionado, se conserva la clave dañada y se restaura primero el backup completo; sin recuperación segura se bloquean escrituras y se informa en pantalla. Pendiente Actions y simulación de corrupción/cuota. Commits: 797bce6, 9dcb13c, 7fb6bd8, 7172d3e, 70940df.
 - A-058 — El borrado de pistas ocultaba errores: ahora conserva metadatos si IndexedDB falla y la sincronización tampoco ignora errores al limpiar pistas obsoletas. Pendiente probar con DB bloqueada. Commits: 8f5e7d5, e09f8a0.
 - A-059 — Eliminar carpetas/campañas dejaba registros musicales: se añadió limpieza transaccional de pistas y handles; el borrado de carpeta aborta si falla y el de campaña avisa si la limpieza falla. Pendiente prueba real. Commits: e429027, e682fad, 671ee57, 8ea0908.
 - A-058 — El borrado de pistas ocultaba errores de IndexedDB: ahora conserva el registro en la lista si falla la eliminación, muestra aviso y registra la excepción. Pendiente probar con DB bloqueada. Commit: 8f5e7d5.
@@ -78,7 +79,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-056 | BAJA | La validación de despliegue comprueba un modelo GLB distinto del que utiliza el motor de dados — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-059 | MEDIA | Eliminar carpetas o campañas no elimina los registros musicales de IndexedDB — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-060 | MEDIA | El catálogo de reglas no tiene una validación de estructura en el workflow de publicación — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-062 | MEDIA | La recuperación de campañas no valida ni conserva una copia íntegra de la colección — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 
 ## HISTORIAL DE TRABAJO
 - 2026-12-04: primera tanda en main. Theme-color sincronizado y duplicado del precache eliminado; sin cambios en reglas de juego.
