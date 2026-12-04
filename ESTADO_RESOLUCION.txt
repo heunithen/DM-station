@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-038 — SVG de cuadrícula persistido se insertaba sin validar: el renderizador ahora regenera el SVG desde gridSettings y los mapas nuevos ya no guardan markup. Pendiente prueba con datos heredados manipulados. Commits: 62f01e7, e11b9fb.
 - A-015 — IndexedDB de personajes sin onblocked: se gestiona bloqueo/error, se cierra ante cambio de versión y se corrige la primera apertura para devolver la promesa recién creada. Se añadió prueba de la primera lectura. Pendiente Actions y navegador. Commits: 8ca3baa, 928b77c, 4d1b806, a69475c.
 - A-007 — IndexedDB de música sin gestión de bloqueo/cambio de versión: se comparte la promesa de apertura, se permite reintentar tras onblocked/onerror y se cierra la conexión ante onversionchange. Pendiente prueba real con dos pestañas. Commit: 0cbafc4.
 - A-012 — IndexedDB de recursos quedaba envenenada tras bloqueo: onblocked ahora reinicia dbPromise y permite reintentar; se añadió prueba determinista de bloqueo y segunda apertura. Pendiente resultado de Actions. Commits: 494e723, 052433f.
@@ -27,7 +28,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-020 — Registro previo del mismo defecto que A-061: consolidado con A-061; entrada eliminada y regresión cubierta por validador. Pendiente la misma verificación. Commits: f29d6a1, adf86cf, 649468d.
 
 ## EN PROGRESO
-- A-005 — Cascada CSS acumulada: consolidaciones en 12-editorial-polish.css para los anchos de minificha y reglas tipográficas/espaciado de tarjetas de reglas, statblocks y conjuros. Se retiraron overrides repetidos conservando valores efectivos y breakpoints. Siguen pendientes las capas 01, 02, 04, 05 y 07. Commits: b72db5f, 2fa4285, 32175e6.
+- A-005 — Cascada CSS acumulada: consolidaciones en 12-editorial-polish.css (anchos y tipografía/espaciado de minifichas, reglas, statblocks y conjuros) y 07-final-overrides.css (burbujas PG/Temp./CA, indicador de bloqueo y filas del árbol). Se eliminaron reglas repetidas preservando los valores efectivos. Quedan capas 01, 02, 04 y 05, además de !important por revisar individualmente. Commits: b72db5f, 2fa4285, 32175e6, f8fc959, 4762872, 6c4574d.
 
 ## PENDIENTES DE RESOLUCIÓN
 - A-001 | MEDIA | Dependencia externa de tipografías en el creador — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
