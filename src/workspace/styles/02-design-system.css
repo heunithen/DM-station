@@ -12,8 +12,8 @@
   --ds-small:12px;
   --ds-radius:10px;
 }
-body{font-family:var(--ds-font-ui);font-size:var(--ds-body);line-height:1.5;-webkit-font-smoothing:antialiased}
-button,input,select,textarea{font-family:var(--ds-font-ui);font-size:13px;line-height:1.35}
+body{font-family:var(--ds-font-ui);font-size:14px!important;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:var(--ds-font-ui);font-size:13px;line-height:1.4}
 button{min-height:34px}
 p{line-height:1.55}
 :where(.module-head>b,.module-head>h2){font-family:var(--ds-font-display);font-size:16px!important;line-height:1.25!important;letter-spacing:0!important}
@@ -25,12 +25,10 @@ p{line-height:1.55}
 :where(.status,.scene-title small,.canvas-note small,.layer-name,.layer-name small,.layer-help,.scene-card b,.scene-card small,.module-row small,.module-btn,.initiative-add-row label,.initiative-entry .initiative-name small,.initiative-score,.bestiary-filters label,.bestiary-entry summary small,.bestiary-description,.spell-filter-grid label,.encounter-config-grid label,.tool-count,.spell-entry summary small,.spell-summary-meta,.spell-description small,.spell-description,.encounter-budget small,.enc-monster-row small,.enc-selected-row small,.enc-generated-card small,.enc-generated-card p,.notes-create-row label,.music-now small,.music-progress,.music-volume,.music-list-head span,.music-track-copy b,.music-track-copy small,.music-track .module-btn,.rules-tool>p,.rules-toolbar>label,.rules-toolbar-actions,.rules-navigation,.rule-category,.rule-page,.rule-description,.rule-related,.rule-source,.rule-abbreviation,.tree-toggle,.tree-eye,.tree-layer-name,.tree-object,.dice-label,.dice-builder label,.dice-modes,.dice-animation-toggle,.dice-log-entry small,.dice-empty,.dice-breakdown,.dice-overlay-subtitle,.tree-scene,.folder-music-note,.right-music-now,.right-music-controls label){font-size:11px!important;line-height:1.45!important}
 :where(.token span,.token-stat-bubble,.token-temp-bubble,.token-ac-bubble,.quick-d20-mode,.quick-die-quantity output,.bottomlabel,.canvas-note .pin,.character-token>span small,.scene-rule-card header small,.scene-rule-card footer,.scene-spell-card header span,.spell-card-tags i,.spell-card-meta span,.spell-card-meta b,.scene-spell-card>p,.scene-spell-card footer){font-size:10px!important;line-height:1.3!important}
 :where(.dice-verdict){font-size:clamp(15px,1.8vw,20px)!important}
-:where(.dice-breakdown,.dice-overlay-subtitle,.dice-empty){font-size:12px!important}
 :where(.tree-object,.right .tree-objects .tree-object){font-size:12px!important}
 :where(.module-btn,.layer-actions button,.right .tree-toggle,.right .tree-eye){min-height:30px}
 :where(.panel,.module,.folder-block,.scene-card,.campaign-card,.initiative-entry,.bestiary-entry,.spell-entry){border-radius:var(--ds-radius)}
-:where(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible){outline:2px solid var(--accent)!important;outline-offset:2px}
-:where(input,select,textarea){border-radius:7px}
+:where(input,select,textarea){border-radius:7px;font-size:13px;min-height:36px}
 @media(max-width:650px){
   body{font-size:14px}
   :where(.module-body h1){font-size:22px!important}
@@ -42,8 +40,6 @@ p{line-height:1.55}
 }
 
 /* Ajustes de legibilidad para etiquetas y controles densos del tablero. */
-body{font-size:14px;line-height:1.5}
-button,input,select,textarea{font-size:13px;line-height:1.4}
 :where(.topbtn,.iconbtn,.workspace-actions button,.righthead,.scene-title){font-size:12px}
 :where(.status,.crumb,.scene-title small,.canvas-note small,.canvas-note .pin,.token span,.token-stat-bubble,.token-temp-bubble,.token-ac-bubble){font-size:11px!important;line-height:1.4}
 :where(.stage-caption span,.stage-caption p){font-size:12px;line-height:1.5}
@@ -55,7 +51,6 @@ button,input,select,textarea{font-size:13px;line-height:1.4}
 :where(.quick-die-roll,.quick-d20-mode,.quick-die-quantity output){font-size:11px}
 :where(.quick-die-quantity button,.stage-tools>button){min-width:30px;min-height:32px}
 :where(.righthead,.layer-actions button,.module-btn){line-height:1.4}
-:where(input,select,textarea){font-size:13px;min-height:36px}
 :where(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible){outline:2px solid var(--accent)!important;outline-offset:3px}
 @media(max-width:650px){
   :where(.topbtn,.iconbtn,.workspace-actions button){font-size:12px}
@@ -65,7 +60,6 @@ button,input,select,textarea{font-size:13px;line-height:1.4}
 }
 
 :root{--muted:#62675f;--accent:#80633e;--green:#526d55}
-body{font-size:14px!important;line-height:1.5}
 .topbtn,.iconbtn,.workspace-actions button,.righthead,.scene-title{font-size:12px!important}
 .status,.crumb,.scene-title small,.canvas-note small,.canvas-note .pin,.token span,.token-stat-bubble,.token-temp-bubble,.token-ac-bubble{font-size:11px!important;line-height:1.4}
 .stage-caption span,.stage-caption p{font-size:12px!important;line-height:1.5}
