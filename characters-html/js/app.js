@@ -1068,8 +1068,8 @@ async function persistCharacterSheetEdits(characterId=activeCharacterId,edits=nu
   const shield=shieldEdit?shieldEdit.checked:Boolean(character.sheet.equippedShield);
   character.sheet.armorClass=calculateArmorClass(character,armorBase,armorMaxDex,shield);
   await CharacterStorageHTML.save(character);
+  if(htmlCreatorSceneContext.campaignId===campaignId)await publishHtmlCharacters();
   if(String(activeCharacterId)===String(targetId)&&htmlCreatorSceneContext.campaignId===campaignId){
-   await publishHtmlCharacters();
    const status=document.querySelector('#character-sheet-content #sheet-value-save-status');
    if(status)status.textContent='Guardado automáticamente.';
   }
