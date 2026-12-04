@@ -280,7 +280,7 @@ export async function render(container, items, onComplete, onError) {
   }
   current.dice = dice;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = reduced ? 1200 : 2300;
+  const duration = reduced ? 0 : 2300;
   const start = performance.now();
   let completed = false;
   const watchdog = setTimeout(() => {
