@@ -111,3 +111,46 @@ test('direct Blob imports are persisted without converting files to Base64', asy
   assert.equal(stored.type, 'application/pdf');
   assert.equal(stored.blob.size, blob.size);
 });
+
+test('a blocked IndexedDB open can be retried on the next operation', async () => {
+  const source = await readFile(new URL('../src/workspace/scene-assets.js', import.meta.url), 'utf8');
+  let opens = 0;
+  const names = new Set();
+  const db = {
+    objectStoreNames: { contains: name => names.has(name) },
+    createObjectStore(name) { names.add(name); },
+    transaction() {
+      return { objectStore: () => ({
+        get() {
+          const request = {};
+          setImmediate(() => { request.result = undefined; request.onsuccess?.(); });
+          return request;
+        }
+      }) };
+    }
+  };
+  const indexedDB = {
+    open() {
+      const request = {};
+      opens += 1;
+      setImmediate(() => {
+        if (opens === 1) request.onblocked?.();
+        else {
+          request.result = db;
+          request.onupgradeneeded?.();
+          request.onsuccess?.();
+        }
+      });
+      return request;
+    }
+  };
+  const core = fakeWorkspaceCore();
+  vm.runInNewContext(source, {
+    window: core.window, indexedDB, Blob, fetch, URL, Date, Math, Promise, Error,
+    globalThis: { crypto: null, navigator: {} }
+  });
+  const assets = core.modules.get('assets');
+  await assert.rejects(assets.get('missing'), /bloqueado/);
+  assert.equal(await assets.get('missing'), null);
+  assert.equal(opens, 2, 'the second operation must open a fresh IndexedDB request');
+});
