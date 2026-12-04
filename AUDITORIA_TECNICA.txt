@@ -5,6 +5,101 @@ Fecha de inicio: 2026-12-03
 Estado: EN CURSO — primera pasada estructural y de datos
 Alcance de esta entrega: inspección estática de archivos fuente accesibles en GitHub. No se han modificado módulos de la aplicación ni se ha declarado aprobada una prueba de ejecución visual.
 
+
+ORDEN GENERAL DE PROBLEMAS — PRIORIZACIÓN POR IMPACTO
+Actualizado: 2026-12-04
+
+Este índice establece el orden de lectura y corrección del informe. La prioridad se decide por el daño que el problema puede causar, no solo por la etiqueta ALTA/MEDIA/BAJA que tenía cuando se detectó. Los hallazgos detallados y sus evidencias se conservan más adelante en el registro histórico.
+
+CRITERIO DE ORDEN
+1. VISUALES: primero los problemas de cascada CSS, overrides acumulados, reglas que se pisan y defectos de presentación/legibilidad.
+2. CRÍTICOS: después los que pueden provocar pérdida o corrupción de datos, guardados falsamente confirmados, bloqueo de funciones principales, fallo de carga/instalación, errores de seguridad o recuperación insuficiente.
+3. FUNCIONALES: luego errores de reglas, cálculos, herramientas, encuentros, fichas y consistencia de catálogos.
+4. MANTENIMIENTO Y CALIDAD: finalmente rendimiento, accesibilidad, documentación, limpieza y cobertura de pruebas.
+
+1. PROBLEMAS VISUALES Y DE PRESENTACIÓN — REVISAR PRIMERO
+1) A-005 — Capas de estilo acumuladas y uso intensivo de !important. Es el problema estructural visual principal: varias hojas CSS compiten y se sobreescriben, haciendo difícil determinar qué regla controla cada componente.
+2) A-001 — Dependencia externa de tipografías en el creador; sin conexión no se garantiza la tipografía prevista.
+3) A-013 y A-017 — Color de tema claro en una interfaz oscura. Son el mismo problema de presentación en la página principal/PWA; mantenerlos vinculados para no corregirlos por separado.
+4) A-010 — Las pruebas editoriales no comprueban el resultado visual real ni detectan necesariamente reglas posteriores, compresión u overflow.
+5) A-054 — Las animaciones de dados no respetan completamente la preferencia de movimiento reducido.
+
+2. PROBLEMAS CRÍTICOS — POSIBLE PÉRDIDA DE DATOS O FALLO IMPORTANTE DE LA APP
+
+2.1 Integridad, guardado, borrado y recuperación
+1) A-029 — Una escritura pendiente puede restaurar una campaña después de eliminarla.
+2) A-030 — El autosave de la ficha puede guardar cambios en el personaje equivocado al cambiar de ficha rápidamente.
+3) A-011 — El botón Guardar anuncia éxito antes de terminar el guardado.
+4) A-022 — El guardado automático de borradores del creador oculta errores de almacenamiento.
+5) A-014 — Los archivos binarios y metadatos se guardan en almacenes distintos sin atomicidad común.
+6) A-062 — La recuperación no valida ni conserva una copia íntegra de toda la colección de campañas.
+7) A-002 — La duplicación del workspace en localStorage aumenta el consumo de cuota y puede provocar fallos de guardado.
+8) A-024 — La importación de archivos carece de límites de tamaño y validación efectiva del contenido; puede agotar cuota o interrumpir la persistencia.
+9) A-044 — La Bitácora puede indicar que guardó automáticamente aunque la persistencia haya fallado.
+10) A-058 — El borrado de una pista musical oculta errores de IndexedDB y puede dejar registros inaccesibles.
+11) A-059 — Eliminar carpetas o campañas no elimina sus registros musicales de IndexedDB.
+
+2.2 Disponibilidad de la aplicación, carga y funcionamiento de módulos
+12) A-061 — La ruta duplicada en PRECACHE_URLS puede abortar la instalación del Service Worker y bloquear la actualización de la caché offline.
+13) A-018 — La precarga offline no incluye todos los recursos que necesita la interfaz; algunas funciones pueden faltar al abrir sin conexión.
+14) A-055 — El watchdog de los dados 3D no cubre la carga asíncrona del modelo; una tirada puede quedar pendiente indefinidamente.
+15) A-045 — Varias herramientas no toleran una campaña sin escenas.
+16) A-043 — El menú contextual del tablero falla cuando la campaña no tiene escenas.
+17) A-012 — Un bloqueo al abrir IndexedDB de recursos puede dejar la promesa de apertura fallida y sin reintento.
+18) A-007 — La base IndexedDB de música no gestiona explícitamente bloqueo/cambio de versión.
+19) A-015 — La base IndexedDB de personajes no gestiona el evento onblocked.
+20) A-060 — El catálogo de reglas carece de validación estructural; una estructura incompatible puede hacer fallar la herramienta Reglas.
+21) A-021 — Los chequeos de sintaxis no cubren todos los scripts cargados.
+
+2.3 Seguridad e integridad de contenido renderizado
+22) A-038 — El SVG de cuadrícula guardado en la escena se inserta como HTML sin validar.
+23) A-040 — El historial de dados reconstruye HTML con valores de localStorage sin escapar ni validar el esquema.
+24) A-057 — El tipo MIME de archivos de escena se inserta en HTML sin escape.
+Estos tres hallazgos requieren corrección defensiva. La explotabilidad en el flujo normal no está demostrada en todos los casos; se mantienen como riesgos de inyección desde datos locales, no como ataques remotos confirmados.
+
+3. PROBLEMAS FUNCIONALES Y DE REGLAS — DESPUÉS DE LOS CRÍTICOS
+1) A-036 — La mini ficha puede interpretar modificadores positivos como puntuaciones de característica.
+2) A-033 — La CA publicada al workspace ignora la armadura y el escudo equipados.
+3) A-031 — El cálculo de CA interpreta ciertas armaduras mágicas sin base como armadura sin equipar.
+4) A-032 — El control de escudo solo modela un bono fijo de +2 y no representa bonificaciones mágicas.
+5) A-034 — La publicación de personajes omite campos que el renderizador de mini fichas intenta presentar.
+6) A-035 — Tres nombres de habilidades no coinciden entre creador y mini ficha.
+7) A-050 — La tabla de progresión de la ficha mezcla rasgos de todas las subclases.
+8) A-051 — Los campos numéricos de la hoja no imponen límites coherentes antes de guardar.
+9) A-042 — Las plantillas Jefe individual, Dúo y Trío priorizan composiciones alejadas del presupuesto.
+10) A-047 — Tres criaturas válidas del bestiario quedan excluidas del constructor de encuentros por metadatos de VD vacíos.
+11) A-041 — Quitar un participante puede desplazar incorrectamente el turno activo de iniciativa.
+12) A-039 — Cargar un encuentro guardado comparte referencias de criaturas con el constructor editable.
+13) A-023 — Los catálogos de monstruos presentan divergencias de statBlock entre superficies.
+14) A-016 — Registro duplicado de Vampire Familiar en el catálogo del bestiario.
+15) A-009 — La mayoría de monstruos no tiene campo description; los consumidores revisados usan statBlock, por lo que no se considera por sí solo un fallo de ficha. A-016 documenta el duplicado concreto.
+16) A-006 — Contador de conjuros fijado manualmente; coincide hoy con el catálogo, pero puede quedar desactualizado.
+17) A-019 — La validación comprueba recursos precargados existentes, pero no que estén todos.
+18) A-056 — El workflow comprueba un modelo GLB distinto del utilizado por el motor de dados.
+19) A-037 — Se crean URL de objetos para archivos importados sin registrar su ciclo de revocación.
+
+4. MANTENIMIENTO, RENDIMIENTO, ACCESIBILIDAD Y DOCUMENTACIÓN
+1) A-003 — La biblioteca de personajes recupera todos los registros antes de filtrar por campaña.
+2) A-004 — Riesgo de renderizado obsoleto en la biblioteca del creador; requiere reproducción.
+3) A-037 — Ciclo de vida de URL de objetos; también afecta limpieza de memoria.
+4) A-052 — Controles de puntuaciones de característica sin etiquetas accesibles asociadas.
+5) A-053 — El asistente de creación no traslada el foco ni anuncia el paso nuevo.
+6) A-026 — Diálogos personalizados sin semántica modal y cierre accesible consistente.
+7) A-008 — Bloques finally vacíos en almacenamiento de personajes.
+8) A-025 — Dos catálogos de equipo con esquemas distintos y fuente canónica no documentada.
+9) A-027 — Módulo de almacenamiento de personajes aparentemente heredado y sin consumidores activos.
+10) A-028 — README desactualizado respecto de arquitectura y pruebas.
+11) A-046 — Imágenes de portada vacías sin referencias encontradas.
+12) A-020 — Entrada CSS duplicada en PRECACHE_URLS. Este registro es el mismo defecto técnico ampliado y confirmado en A-061; no debe tratarse como un problema menor independiente.
+
+NOTAS DE CONSOLIDACIÓN
+- A-020 queda subordinado a A-061: la duplicación no es solo limpieza, porque cache.addAll() puede rechazar el lote duplicado y fallar la instalación del Service Worker. La descripción antigua de A-020 como “no parece causar fallo funcional” queda superada por la evidencia posterior de A-061.
+- A-013 y A-017 describen la misma discrepancia del theme-color y deben corregirse como una sola tarea.
+- A-009 y A-016 comparten el catálogo de monstruos, pero son problemas distintos: campo description ausente (no necesariamente defectuoso porque se usa statBlock) y registro duplicado confirmado.
+- A-037 se menciona una sola vez en el orden de mantenimiento; no duplicar su prioridad por el hecho de que también afecte memoria.
+- Los hallazgos que dicen “riesgo”, “pendiente de reproducir” o “impacto pendiente” no deben presentarse como fallos reproducidos. El orden expresa prioridad de revisión/corrección, no certificación experimental.
+
+
 OBJETIVO Y CRITERIO
 Revisar el código completo por áreas: arquitectura y dependencias, persistencia y recuperación de datos, lógica de campañas/escenas, herramientas, creador y fichas, datos JSON, estilos, seguridad, accesibilidad, rendimiento, pruebas y despliegue.
 Cada hallazgo se clasifica como confirmado, riesgo por verificar o mejora. No se debe convertir una sospecha en error confirmado sin reproducirla o demostrarla en el código.
