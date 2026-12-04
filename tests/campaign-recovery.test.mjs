@@ -29,3 +29,12 @@ test('corrupt campaign data is preserved and unsafe writes are blocked', () => {
   assert.match(source, /campaign-recovery-warning/);
   assert.match(source, /No se puede crear una campaña hasta recuperar los datos originales/);
 });
+
+test('asset cleanup protects the last valid campaign backup and skips pruning if it cannot be validated', () => {
+  assert.match(source, /function backupWorkspaceListForAssetCleanup\(\)/);
+  assert.match(source, /parseBackupRecord\(raw\)\.campaigns\.map\(entry=>entry\.workspace\)/);
+  assert.match(source, /if\(!backupWorkspaces\)return false/);
+  assert.match(source, /await callWorkspaceModule\('assets','pruneUnused',\[\.\.\.workspaces,\.\.\.backupWorkspaces/);
+  assert.match(source, /await pruneUnusedWorkspaceAssets\(\[\.\.\.campaigns\.map\(entry=>entry\.workspace\),savedWorkspace\]\)/);
+  assert.match(source, /await pruneUnusedWorkspaceAssets\(\[\.\.\.campaigns\.map\(entry=>entry\.workspace\),state\]\)/);
+});
