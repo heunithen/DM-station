@@ -920,3 +920,33 @@ ACTUALIZACIÓN DE COBERTURA — 2026-12-04
 Progreso estimado: 88%.
 Se completó una pasada sistemática de referencias estáticas de recursos en HTML y CSS: 50 referencias locales contrastadas contra el árbol de GitHub, sin rutas ausentes ni errores de capitalización. Se confirmó la dependencia externa de Google Fonts ya registrada en A-001 y se volvió a comprobar el desajuste de modelo GLB ya registrado en A-056. No se añadieron hallazgos nuevos porque los candidatos de recursos antiguos no pudieron demostrarse como huérfanos.
 El 88% representa cobertura estimada por áreas y profundidad de inspección, no porcentaje de líneas ni garantía de ausencia de defectos. Siguen pendientes referencias dinámicas de JavaScript/datos, pruebas reales de carga de recursos, auditoría final de dependencias y workflows, y validaciones de navegador, almacenamiento, concurrencia y modo offline.
+
+
+
+REVISIÓN DE REFERENCIAS DINÁMICAS Y CARGA DE CATÁLOGOS — 2026-12-04
+
+ALCANCE Y RESULTADOS
+- Se rastrearon las rutas de recursos construidas desde JavaScript en el workspace, el motor 3D y el creador de personajes, prestando atención a URL relativas al módulo, rutas calculadas y catálogos cargados mediante fetch().
+- En characters-html/js/app.js se identificaron 176 retratos declarados en BUILDER_PORTRAITS_HTML y 10 ilustraciones de especie declaradas en SPECIES_ART_HTML. Se resolvieron las rutas respecto de characters-html/ y se compararon contra el árbol completo de main: 186 referencias únicas, 0 rutas inexistentes y 0 diferencias de mayúsculas/minúsculas.
+- Las ilustraciones de especie resuelven a characters/public/images/character-creation/; los retratos resuelven a characters/public/images/character-creation/portraits/. El workflow de Pages copia characters/public/images/character-creation al directorio publicado, por lo que la ruta de ensamblaje coincide con la ruta solicitada por el creador.
+- Se revisó characters-html/js/data-catalog.js. Los cinco tipos declarados (items, spells, monsters, classes y subclasses) resuelven respecto de import.meta.url hacia los JSON de characters-html/data/. Los cinco archivos existen. El catálogo items usa equipmentCatalog.json y dispone de fallback a items.json si la primera petición no responde correctamente. Los catálogos de clases y subclases se normalizan desde sus objetos raíz a arreglos de registros.
+- Se revisó loadToolJson() en src/workspace/workspace-tools.js. La URL base se obtiene desde la ubicación del propio script, y las rutas de spells.json, rules.json y monsters.json resuelven desde la raíz del proyecto. Los tres archivos están presentes en las rutas referenciadas.
+- Se contrastó la carga con el ensamblaje de .github/workflows/pages.yml: los JSON de characters/src/ se copian al directorio publicado characters-html/data/ y los datos del workspace se copian desde src/. No se detectó una ruta dinámica rota ni una discrepancia de nombre en los recursos revisados.
+- La hoja characters-html/css/character-colors.css sí existe y está referenciada por characters-html/index.html. No aparece en PRECACHE_URLS. Tampoco aparecen las 186 imágenes del creador. El service worker puede almacenarlas en la caché runtime después de solicitarlas con conexión, pero no garantiza que estén disponibles en una primera apertura sin conexión. Esta evidencia amplía A-018 y A-019; no se crea un hallazgo duplicado.
+- Se observó que characters-html/css/styles.css aparece dos veces en PRECACHE_URLS. Es una entrada redundante; no se ha demostrado que provoque un fallo de instalación, por lo que queda como limpieza menor y no como defecto confirmado.
+
+VALIDACIÓN DE WORKFLOWS
+- Para el commit 850f4c45be519e0c04779dd0390d3be707ad1354, el workflow «Validate DM Station» terminó con conclusión success (run 47262263994). Sus pasos de aislamiento de personajes, comprobación de scripts del workspace, validación de módulos del creador y validación de recursos/offline terminaron correctamente.
+- El workflow «Deploy DM Station with HTML character creator» terminó con conclusión success (run 47262264076). Esto confirma que el despliegue asociado al commit 850f4c4 finalizó correctamente.
+- El éxito de estos workflows no demuestra disponibilidad offline de recursos omitidos de PRECACHE_URLS: los chequeos actuales validan los recursos enumerados, pero no detectan todas las dependencias dinámicas que faltan en la lista. Esto sigue cubierto por A-019.
+- No se ejecutó una sesión real de navegador sin conexión ni una instalación limpia de PWA. La comprobación de referencias se hizo contra el árbol Git y el código fuente.
+
+NOTAS DE ESTA PASADA
+- No se encontraron rutas dinámicas inexistentes en los retratos, ilustraciones de especie ni catálogos examinados.
+- La omisión de imágenes del creador y de character-colors.css en la precarga no es un problema de existencia de archivos; es un problema de cobertura de caché offline ya descrito en A-018/A-019.
+- No se modificó código de la aplicación, catálogos, imágenes, estilos ni workflows. Solo se actualiza este informe.
+
+ACTUALIZACIÓN DE COBERTURA — 2026-12-04
+Progreso estimado: 89%.
+Se completó una pasada de referencias dinámicas del creador y del workspace, con 186 imágenes verificadas y sin rutas ausentes, además de la revisión de los resolutores de catálogos y de su ensamblaje para Pages. Se confirmó que los workflows de validación y despliegue del commit 850f4c4 terminaron correctamente. Se amplió la evidencia de A-018/A-019: 186 imágenes del creador y la hoja character-colors.css no forman parte de la precarga inicial, aunque sí existen en el repositorio. El 89% sigue siendo una estimación de cobertura por áreas y profundidad de inspección, no un porcentaje de líneas ni una garantía de ausencia de errores.
+Quedan pendientes pruebas de navegador reales (incluida instalación PWA limpia y modo offline), revisión de todos los flujos de persistencia y concurrencia, validación integral de seguridad/entradas, y contraste final de reglas y datos con sus fuentes.
