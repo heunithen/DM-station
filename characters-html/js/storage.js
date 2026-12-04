@@ -108,7 +108,6 @@ export function filterCharactersForCampaign(rows, { campaignId, includeUnassigne
 export const CharacterStorageHTML = Object.freeze({
   async list({ campaignId, includeUnassigned = false } = {}) {
     const db = await openDatabase();
-    try {
       const tx = db.transaction(STORE, 'readonly');
       const done = transactionDone(tx);
       const store = tx.objectStore(STORE);
@@ -123,13 +122,10 @@ export const CharacterStorageHTML = Object.freeze({
       }
       await done;
       return filterCharactersForCampaign(rows, { campaignId, includeUnassigned });
-    } finally {
-    }
   },
 
   async get(id) {
     const db = await openDatabase();
-    try {
       const tx = db.transaction(STORE, 'readonly');
       const done = transactionDone(tx);
       const row = await requestResult(tx.objectStore(STORE).get(id));
@@ -143,7 +139,6 @@ export const CharacterStorageHTML = Object.freeze({
   async save(character) {
     if (!character || typeof character !== 'object') throw new TypeError('El personaje no es válido.');
     const db = await openDatabase();
-    try {
       const id = character.id || makeId();
       const read = db.transaction(STORE, 'readonly');
       const readDone = transactionDone(read);
@@ -178,7 +173,6 @@ export const CharacterStorageHTML = Object.freeze({
 
   async remove(id) {
     const db = await openDatabase();
-    try {
       const tx = db.transaction(STORE, 'readwrite');
       const done = transactionDone(tx);
       tx.objectStore(STORE).delete(id);
@@ -192,7 +186,6 @@ export const CharacterStorageHTML = Object.freeze({
   async removeByCampaign(campaignId) {
     if (!campaignId) return 0;
     const db = await openDatabase();
-    try {
       const tx = db.transaction(STORE, 'readwrite');
       const done = transactionDone(tx);
       const store = tx.objectStore(STORE);
