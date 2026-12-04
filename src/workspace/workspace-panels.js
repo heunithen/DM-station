@@ -38,6 +38,27 @@ function musicDB(){if(dmMusicDb)return Promise.resolve(dmMusicDb);if(dmMusicDbPr
 async function musicPut(v){const db=await musicDB();return new Promise((ok,no)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put(v);tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}
 async function musicGet(id){const db=await musicDB();return new Promise((ok,no)=>{const q=db.transaction('tracks').objectStore('tracks').get(id);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
 async function musicDelete(id){const db=await musicDB();return new Promise((ok,no)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').delete(id);tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}
+async function deleteMusicFolders(folders){
+ const list=Array.isArray(folders)?folders:[];
+ const folderIds=new Set(list.map(folder=>String(folder?.id||'')).filter(Boolean));
+ const ids=[...new Set(list.flatMap(folder=>[...(folder?.musicTracks||[]).map(track=>track.id),'__music_folder__'+folder.id]))];
+ if(!ids.length)return true;
+ if(ids.includes(dmMusicCurrentId)){
+  const audio=$('#folderAudio');audio?.pause();audio?.removeAttribute('src');audio?.load();
+  if(dmMusicUrl)URL.revokeObjectURL(dmMusicUrl);
+  dmMusicUrl=null;dmMusicCurrentId=null;dmMusicPlaylist=null;dmMusicPlaylistScope=null;dmMusicSceneId=null;
+ }
+ if(folderIds.has(activeAudioFolder))activeAudioFolder=null;
+ const db=await musicDB();
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction('tracks','readwrite'),store=tx.objectStore('tracks');
+  ids.forEach(id=>store.delete(id));
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error||new Error('No se pudieron eliminar los registros de música.'));
+  tx.onabort=()=>reject(tx.error||new Error('Se canceló la limpieza de la música.'));
+ });
+ return true;
+}
 function musicList(){const f=panelsCore.getFolder();if(!f)return [];f.musicTracks ||= [];return f.musicTracks}
 let dmMusicPlaylist=null,dmMusicPlaylistScope=null;
 function currentMusicPlaylist(){return dmMusicPlaylist||musicList()}
@@ -178,5 +199,5 @@ function filterModule(q){document.querySelectorAll('#moduleResults .module-row')
 function roll(d){let max=Number(d.slice(1));let n=Math.floor(Math.random()*max)+1;$('#rollResult').textContent=n+' ('+d+')'}
 function toast(msg){let e=document.createElement('div');e.className='toast';e.textContent=msg;document.body.append(e);setTimeout(()=>e.remove(),2200)}
 panelsCore.ensureFolders(panelsCore.getState());panelsCore.renderCampaigns();
-panelsCore.registerModule('panels',{openModule,closeModule,addSceneNote,editSceneNote,selectSceneMusic,playSceneMusic,activateFolderMusic,getCharacters:()=>sceneCharacters,toast});
+panelsCore.registerModule('panels',{openModule,closeModule,addSceneNote,editSceneNote,selectSceneMusic,playSceneMusic,activateFolderMusic,deleteMusicFolders,getCharacters:()=>sceneCharacters,toast});
 })();
