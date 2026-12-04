@@ -68,9 +68,14 @@ function persistBuilderDraftNow(){
   clearTimeout(draftSaveTimer);
   try{
     localStorage.setItem(draftKeyForCampaign(htmlCreatorSceneContext.campaignId),JSON.stringify({version:1,data:builder,rolled,step:builderStep,classSlide:classSlideIndex,classChosen,speciesSlide:speciesSlideIndex,speciesSetup,speciesChosen,backgroundSlide:backgroundSlideIndex,backgroundSetup,backgroundChosen}));
-  }catch{}
+    return true;
+  }catch(error){
+    console.error('No se pudo guardar el borrador del creador:',error);
+    if(message){message.textContent='No se pudo guardar el borrador en este dispositivo. Comprueba el espacio disponible y vuelve a intentarlo.';message.classList.add('error');}
+    return false;
+  }
 }
-function saveBuilderDraft(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(persistBuilderDraftNow,250);}
+function saveBuilderDraft(){clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(()=>{draftSaveTimer=null;persistBuilderDraftNow();},250);}
 function normalizeEquipmentName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
 function resolveStartingItem(rawName,selectedTools=[]){
  const raw=String(rawName||'').trim();
