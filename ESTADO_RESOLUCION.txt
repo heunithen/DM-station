@@ -15,6 +15,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-053 — El asistente no anunciaba ni enfocaba el paso: ahora usa región role=status/aria-live y mueve el foco al encabezado al cambiar de paso, sin robarlo en cada render. Pendiente NVDA/lector de pantalla. Commits: 9e4fb84, e44f0bd.
 - A-052 — Controles de puntuaciones sin etiquetas accesibles: ahora tienen IDs/aria-labels y los steppers se agrupan con aria-labelledby; se añadió prueba. Pendiente lector de pantalla. Commits: 61cc472, 92f06f6, db63f12.
 - A-031 — Armaduras mágicas sin base se calculaban como desarmado: se añadió selector de armadura base y bonificador mágico configurable. Pendiente prueba visual con inventarios reales. Commits: cf87a28, dafaa20, f5e2b17, 9669ce2.
 - A-032 — Escudo solo sumaba +2 fijo: ahora se puede definir el bonificador total del escudo, con +2 como valor estándar. Pendiente prueba con escudos mágicos. Commits: cf87a28, f5e2b17, 9669ce2.
@@ -78,7 +79,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-047 | MEDIA | Tres criaturas válidas del bestiario quedan excluidas del constructor de encuentros por metadatos de VD vacíos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-050 | MEDIA | La tabla de progresión de la ficha mezcla rasgos de todas las subclases — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-051 | MEDIA | Los campos numéricos de la hoja no imponen límites coherentes antes de guardar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-053 | MEDIA | El asistente de creación reemplaza el contenido del paso sin trasladar el foco ni anunciar el nuevo paso — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-056 | BAJA | La validación de despliegue comprueba un modelo GLB distinto del que utiliza el motor de dados — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-059 | MEDIA | Eliminar carpetas o campañas no elimina los registros musicales de IndexedDB — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-060 | MEDIA | El catálogo de reglas no tiene una validación de estructura en el workflow de publicación — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
