@@ -21,17 +21,17 @@
   padding:11px 13px 9px;
   border-bottom:2px solid #b08a4e;
 }
-#sceneElements .scene-rule-card header b{font-size:16px;line-height:1.2}
-#sceneElements .scene-rule-card header small{font-size:9px;letter-spacing:.07em}
+#sceneElements .scene-rule-card header b{font-size:18px;line-height:1.2}
+#sceneElements .scene-rule-card header small{font-size:10px;line-height:1.4;letter-spacing:.07em}
 #sceneElements .scene-rule-card>div{
-  padding:12px 14px;
-  font-size:12px;
-  line-height:1.58;
+  padding:13px 15px;
+  font-size:13px;
+  line-height:1.65;
   overflow-wrap:anywhere;
 }
-#sceneElements .scene-rule-card>div p{margin:0 0 9px}
+#sceneElements .scene-rule-card>div p{margin:0 0 11px}
 #sceneElements .scene-rule-card>div p:last-child{margin-bottom:0}
-#sceneElements .scene-rule-card footer{padding:6px 12px;font-size:9px}
+#sceneElements .scene-rule-card footer{padding:6px 12px;font-size:9px;line-height:1.45}
 
 #sceneElements .scene-statblock{
   width:360px;
@@ -46,8 +46,6 @@
   padding:10px 12px 8px;
   border-bottom:2px solid #b08a55;
 }
-#sceneElements .scene-statblock header b{font-size:16px;line-height:1.2}
-#sceneElements .scene-statblock header small{font-size:10px;line-height:1.35}
 #sceneElements .scene-statblock pre{
   padding:11px 13px;
   font:11px/1.52 Georgia,serif;
@@ -64,19 +62,19 @@
   box-shadow:0 8px 22px #000a;
 }
 #sceneElements .scene-spell-card header{padding:11px 13px 8px}
-#sceneElements .scene-spell-card header b{font-size:16px;line-height:1.2}
-#sceneElements .scene-spell-card header span{font-size:9px;letter-spacing:.08em}
+#sceneElements .scene-spell-card header b{font-size:18px;line-height:1.2}
+#sceneElements .scene-spell-card header span{font-size:10px;line-height:1.35;letter-spacing:.08em}
 #sceneElements .spell-card-tags{gap:5px;padding:7px 10px;flex-wrap:wrap}
-#sceneElements .spell-card-tags i{font-size:9px;padding:4px 6px}
-#sceneElements .spell-card-meta{gap:6px;padding:8px 10px}
-#sceneElements .spell-card-meta span{font-size:10px;line-height:1.35}
-#sceneElements .spell-card-meta b{font-size:8px;letter-spacing:.04em;margin-bottom:2px}
+#sceneElements .spell-card-tags i{font-size:10px;line-height:1.3;padding:4px 6px}
+#sceneElements .spell-card-meta{gap:8px;padding:9px 11px}
+#sceneElements .spell-card-meta span{font-size:11px;line-height:1.4}
+#sceneElements .spell-card-meta b{font-size:9px;line-height:1.3;letter-spacing:.04em;margin-bottom:2px}
 #sceneElements .scene-spell-card>p{
-  padding:11px 12px;
-  font:11px/1.55 Georgia,serif;
+  padding:13px 14px;
+  font:12px/1.62 Georgia,serif;
   overflow-wrap:anywhere;
 }
-#sceneElements .scene-spell-card footer{padding:7px 10px;font-size:8px;line-height:1.4}
+#sceneElements .scene-spell-card footer{padding:8px 11px;font-size:9px;line-height:1.45}
 
 /* Resumen de personaje: menos microtexto y mejor separación de secciones. */
 #sceneElements .character-mini-card.character-summary-card{
@@ -164,9 +162,6 @@
   #sceneElements .character-summary-card .summary-attacks{grid-column:1/-1}
 }
 @media(max-width:650px){
-  #sceneElements .scene-rule-card{width:300px}
-  #sceneElements .scene-statblock{width:290px}
-  #sceneElements .scene-spell-card{width:280px}
   #moduleBody{font-size:12px}
 }
 
@@ -202,21 +197,7 @@
 }
 #sceneElements .scene-statblock .monster-statblock-action strong{font-weight:800}
 
-#sceneElements .scene-spell-card header b{font-size:18px;line-height:1.2}
-#sceneElements .scene-spell-card header span{font-size:10px;line-height:1.35}
-#sceneElements .scene-spell-card .spell-card-tags i{font-size:10px;line-height:1.3}
-#sceneElements .scene-spell-card .spell-card-meta{gap:8px;padding:9px 11px}
-#sceneElements .scene-spell-card .spell-card-meta span{font-size:11px;line-height:1.4}
-#sceneElements .scene-spell-card .spell-card-meta b{font-size:9px;line-height:1.3}
-#sceneElements .scene-spell-card>p{padding:13px 14px;font:12px/1.62 Georgia,serif}
-#sceneElements .scene-spell-card footer{padding:8px 11px;font-size:9px;line-height:1.45}
 
-#sceneElements .scene-rule-card header b{font-size:18px;line-height:1.2}
-#sceneElements .scene-rule-card header small{font-size:10px;line-height:1.4}
-#sceneElements .scene-rule-card>div{padding:13px 15px;font-size:13px;line-height:1.65}
-#sceneElements .scene-rule-card>div p{margin:0 0 11px}
-#sceneElements .scene-rule-card>div p:last-child{margin-bottom:0}
-#sceneElements .scene-rule-card footer{font-size:9px;line-height:1.45}
 
 #module.module:not(.module-wide){
   width:min(440px,calc(100vw - 100px));
