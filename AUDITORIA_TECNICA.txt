@@ -127,7 +127,7 @@ Archivo: src/workspace/workspace-core.js, aproximadamente líneas 71–82.
 Evidencia: persist() actualiza dmstation-campaigns-v1 con las campañas y también escribe el workspace activo completo en dmstation-workspace-v4 como clave de recuperación heredada.
 Impacto: duplica el contenido serializado del workspace activo. En campañas con muchos elementos/metadatos puede aumentar el consumo de cuota de localStorage y provocar errores de guardado aunque los archivos binarios se hayan externalizado. La clave heredada también puede quedar desfasada respecto de la campaña activa.
 Recomendación: medir tamaños reales y diseñar una estrategia de migración/recuperación que no duplique permanentemente el documento completo. No retirar la clave hasta definir y probar recuperación compatible.
-Estado: ABIERTO; falta medir tamaño y reproducir cuota.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. El guardado ya no vuelve a escribir el workspace activo en dmstation-workspace-v4; la colección completa se respalda en dmstation-campaigns-backup-v1 y, tras un guardado correcto, se elimina la copia heredada. La clave antigua se conserva solo como ruta de migración/recuperación. Se añadió prueba estática. Pendiente medir cuota y comprobar migración de instalaciones antiguas. Commits: 7fdb90f, c8a3881, f4ca75f, 9b3bb73.
 
 A-003 | MEDIA | Biblioteca de personajes recupera todos los registros antes de filtrar por campaña
 Archivo: characters-html/js/storage.js, líneas aproximadas 70–78.
