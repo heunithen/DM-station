@@ -71,7 +71,6 @@
 
 /* Resumen de personaje: menos microtexto y mejor separación de secciones. */
 #sceneElements .character-mini-card.character-summary-card{
-  width:600px;min-width:600px;max-width:600px;
   border-color:#a78bfa;
 }
 #sceneElements .character-summary-card .summary-card-header{
@@ -150,9 +149,6 @@
 
 /* En ventanas estrechas, las tarjetas conservan su ancho sin forzar desbordes horizontales. */
 @media(max-width:900px){
-  #sceneElements .character-mini-card.character-summary-card{
-    width:540px;min-width:540px;max-width:540px;
-  }
   #sceneElements .character-summary-card .summary-card-main{
     grid-template-columns:1fr 1fr;
   }
@@ -162,9 +158,6 @@
   #sceneElements .scene-rule-card{width:300px}
   #sceneElements .scene-statblock{width:290px}
   #sceneElements .scene-spell-card{width:280px}
-  #sceneElements .character-mini-card.character-summary-card{
-    width:480px;min-width:480px;max-width:480px;
-  }
   #moduleBody{font-size:12px}
 }
 
@@ -352,20 +345,6 @@
 }
 
 /* Mantener tarjetas completas al cambiar de ancho de pantalla. */
-@media(max-width:900px){
-  #sceneElements .character-mini-card.character-summary-card{
-    width:500px;
-    min-width:500px;
-    max-width:500px;
-  }
-}
-@media(max-width:650px){
-  #sceneElements .character-mini-card.character-summary-card{
-    width:460px;
-    min-width:460px;
-    max-width:460px;
-  }
-}
 
 
 /* Rasgos y dotes: nombre destacado y descripción legible en bloque propio. */
