@@ -29,6 +29,8 @@ const inlineScripts = [...index.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/
   .filter(match => !/\bsrc\s*=/.test(match[1]) && !/type=["']importmap["']/.test(match[1]) && match[2].trim());
 if (inlineScripts.length) failures.push('index.html still contains inline application scripts.');
 
+const requiredShellAssets = new Set();
+const normalizeAsset = raw => decodeURIComponent(raw.split(/[?#]/, 1)[0]).replace(/^\.\//, '');
 for (const match of index.matchAll(/<link\b([^>]*)>/gi)) {
   if (!/rel=["']stylesheet["']/.test(match[1])) continue;
   const href = match[1].match(/href=["']([^"']+)["']/i)?.[1];
