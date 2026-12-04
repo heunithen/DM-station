@@ -139,7 +139,7 @@ body{background:var(--app);color:var(--ink)}
 .stage-grid{z-index:2;background-size:50px 50px;background-position:0 0}.stage #sceneElements{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:3;transform-origin:0 0;will-change:transform}
 .stage #sceneElements .canvas-note,.stage #sceneElements .token,.stage #sceneElements .character-mini-card,.stage #sceneElements .canvas-image,.stage #sceneElements .scene-statblock,.stage #sceneElements .scene-spell-card,.stage #sceneElements .scene-rule-card{position:absolute}
 /* La cuadrícula global comparte la escala del mundo, nunca la del fondo ni una doble escala por zoom. */
-.stage-world{z-index:1}.stage-world .stage-grid{position:absolute;left:0;top:0;right:auto;bottom:auto;width:4000px;height:3000px;z-index:2;background-size:50px 50px;background-position:0 0}
+.stage-world .stage-grid{position:absolute;left:0;top:0;right:auto;bottom:auto;width:4000px;height:3000px;z-index:2;background-size:50px 50px;background-position:0 0}
 
 /* Jerarquía real del árbol lateral: selectores usados por las filas renderizadas. */
 .right .folder-name{font-size:17px!important;line-height:1.25!important;padding:4px 2px}
