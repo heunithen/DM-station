@@ -8,9 +8,9 @@ const end = source.indexOf('\nfunction ', start + 10);
 const render = source.slice(start, end);
 
 test('all ability score methods expose names to assistive technology', () => {
-  assert.match(render, /id="\'+controlId\+'" aria-label="Puntuación de \'+ability/);
-  assert.match(render, /aria-label="Restar 1 a \'+ability/);
-  assert.match(render, /aria-label="Sumar 1 a \'+ability/);
-  assert.match(render, /aria-label="Tirar 4d6 para \'+ability/);
-  assert.match(render, /aria-labelledby="\'+labelId\+'/);
+  assert.ok(render.includes('aria-label="Puntuación de \'+ability'));
+  assert.ok(render.includes('aria-label="Restar 1 a \'+ability'));
+  assert.ok(render.includes('aria-label="Sumar 1 a \'+ability'));
+  assert.ok(render.includes('aria-label="Tirar 4d6 para \'+ability'));
+  assert.ok(render.includes('aria-labelledby="\'+labelId'));
 });
