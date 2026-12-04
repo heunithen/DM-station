@@ -316,12 +316,19 @@ function folder(){return state.folders.find(f=>f.id===state.activeFolderId)||sta
 function miniCardValue(value,fallback='—'){if(value===null||value===undefined||String(value).trim()==='')return esc(fallback);return esc(String(value).trim())}
 function miniSigned(value){const n=Number(value);return Number.isFinite(n)?(n>=0?'+':'')+n:'—'}
 function miniList(value){return Array.isArray(value)?value.filter(Boolean):value?[value]:[]}
+function miniAbilityModifier(raw,explicitModifier=false){
+ if(raw===undefined||raw===null||raw==='')return null;
+ const n=Number(String(raw).replace('+',''));
+ if(!Number.isFinite(n))return null;
+ const signedValue=typeof raw==='string'&&/^[+-]\\d+$/.test(raw);
+ return explicitModifier||signedValue?n:(n>=3&&n<=20?Math.floor((n-10)/2):n);
+}
 function renderCharacterMiniCard(it,ref,pos){
  const sheet=it.sheet&&typeof it.sheet==='object'?it.sheet:{};
  const pick=(...values)=>values.find(v=>v!==undefined&&v!==null&&String(v).trim()!=='');
  const abilities=pick(it.abilities,sheet.abilities,{})||{},names=[['FUE','Fuerza'],['DES','Destreza'],['CON','Constitución'],['INT','Inteligencia'],['SAB','Sabiduría'],['CAR','Carisma']];
  const abilityColorKey={'Fuerza':'strength','Destreza':'dexterity','Constitución':'constitution','Inteligencia':'intelligence','Sabiduría':'wisdom','Carisma':'charisma'};
- const abilityModifier=name=>{const raw=abilities[name]??abilities[({'Fuerza':'strength','Destreza':'dexterity','Constitución':'constitution','Inteligencia':'intelligence','Sabiduría':'wisdom','Carisma':'charisma'})[name]];if(raw===undefined||raw===null||raw==='')return null;const n=Number(String(raw).replace('+',''));return Number.isFinite(n)?(n>=3&&n<=20?Math.floor((n-10)/2):n):null};
+ const abilityModifier=name=>{const key=({'Fuerza':'strength','Destreza':'dexterity','Constitución':'constitution','Inteligencia':'intelligence','Sabiduría':'wisdom','Carisma':'charisma'})[name],explicit=it.abilityModifiers?.[name]??it.abilityModifiers?.[key],raw=explicit??abilities[name]??abilities[key];return miniAbilityModifier(raw,explicit!==undefined||it.abilityValueType==='modifier')};
  const abilityRows=names.map(([short,name])=>'<span data-ability-color="'+abilityColorKey[name]+'"><b>'+short+'</b><strong>'+miniCardValue(abilities[name]??abilities[({'Fuerza':'strength','Destreza':'dexterity','Constitución':'constitution','Inteligencia':'intelligence','Sabiduría':'wisdom','Carisma':'charisma'})[name]],'—')+'</strong></span>').join('');
  const skillDefinitions=[['Acrobacias','Destreza'],['Arcanos','Inteligencia'],['Atletismo','Fuerza'],['Engaño','Carisma'],['Historia','Inteligencia'],['Interpretación','Carisma'],['Intimidación','Carisma'],['Investigación','Inteligencia'],['Juego de Manos','Destreza'],['Medicina','Sabiduría'],['Naturaleza','Inteligencia'],['Percepción','Sabiduría'],['Perspicacia','Sabiduría'],['Persuasión','Carisma'],['Religión','Inteligencia'],['Sigilo','Destreza'],['Supervivencia','Sabiduría'],['Trato con Animales','Sabiduría']];
  const skillEntries=miniList(it.skills),normalizeSkill=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
