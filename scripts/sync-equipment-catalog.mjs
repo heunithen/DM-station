@@ -34,8 +34,7 @@ const synced = source.map(item => {
   const current = enrichedByName.get(item.name);
   const extraData = {};
   for (const field of enrichedFields) {
-    if (!(field in current)) throw new Error('Falta el campo enriquecido "' + field + '" en ' + item.name + '.');
-    extraData[field] = current[field];
+    if (field in current) extraData[field] = current[field];
   }
   return {
     name: item.name,
