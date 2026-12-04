@@ -275,7 +275,7 @@ Archivo: characters-html/js/storage.js, openDatabase().
 Evidencia: la apertura de dm-station-characters-html-preview define onupgradeneeded, onsuccess y onerror, pero no onblocked.
 Impacto: si otra pestaña mantiene abierta una versión anterior y bloquea una actualización, la interfaz puede quedar esperando sin explicar al usuario qué ocurre.
 Recomendación: manejar onblocked con un mensaje recuperable y permitir reintentar una vez que se cierre la otra pestaña.
-Estado: ABIERTO; escenario por reproducir.
+Estado: CORREGIDO — PENDIENTE DE VERIFICACIÓN. openDatabase ahora gestiona onblocked/onerror con reinicio de la promesa y cierre ante onversionchange; además devuelve la promesa también en la primera llamada. Se añadió prueba de primera lectura con IndexedDB simulado. Pendiente resultado de Actions y prueba en navegador. Commits: 8ca3baa, 928b77c, 4d1b806, a69475c.
 
 CORRECCIÓN DE PRECISIÓN SOBRE A-004
 El flujo de renderLibrary() usa readCharacters() y vuelve a filtrar con el contexto vigente después del await. Por ello, la hipótesis de que una lectura antigua pinte necesariamente la campaña equivocada no está demostrada. Se conserva como riesgo de concurrencia/duplicación de renders, pero debe verificarse con pruebas de contexto solapado antes de clasificarla como defecto. La consulta getAll() y el filtrado en memoria sí están confirmados en A-003.
