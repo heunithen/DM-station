@@ -134,6 +134,7 @@ async function readCharacters(options={}) {
   return CharacterStorageHTML.list({campaignId:htmlCreatorSceneContext.campaignId,...options});
 }
 function openCharacterSheet(id) {
+  flushSheetAutosave();
   activeCharacterId=id;
   showView('sheet');
 }
@@ -224,6 +225,7 @@ function creatorDialogStyles(){
 creatorDialogStyles();
 
 function showView(name) {
+  if(name!=='sheet'&&document.querySelector('#sheet')?.classList.contains('active'))flushSheetAutosave();
   for(const view of views) document.querySelector('#'+view).classList.toggle('active',view===name);
   document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
   if(name==='builder') renderBuilder();
@@ -1008,35 +1010,90 @@ document.querySelector('#character-sheet-content')?.addEventListener('input',eve
 });
 let sheetAutosaveTimer=null;
 let sheetAutosaveQueue=Promise.resolve();
-async function persistCharacterSheetEdits(){
- const root=document.querySelector('#character-sheet-content');if(!root||!activeCharacterId)return;
- const status=root.querySelector('#sheet-value-save-status');
+function snapshotCharacterSheetEdits(root=document.querySelector('#character-sheet-content')){
+ if(!root)return [];
+ return [...root.querySelectorAll('[data-sheet-edit]')].map(input=>{
+  const key=input.dataset.sheetEdit;
+  const option=key==='equippedArmor'?input.selectedOptions?.[0]:null;
+  return {
+   key,
+   value:input.value,
+   checked:Boolean(input.checked),
+   armorBase:option?(option.dataset.armorBase===''?null:Number(option.dataset.armorBase??10)):undefined,
+   armorMaxDex:option?Number(option.dataset.armorMaxDex??99):undefined
+  };
+ });
+}
+async function persistCharacterSheetEdits(characterId=activeCharacterId,edits=null,campaignId=htmlCreatorSceneContext.campaignId){
+ const targetId=characterId;
+ if(!targetId)return sheetAutosaveQueue;
+ const snapshot=edits||snapshotCharacterSheetEdits();
  sheetAutosaveQueue=sheetAutosaveQueue.then(async()=>{
-  const rows=await readCharacters();const character=rows.find(x=>String(x.id)===String(activeCharacterId));if(!character)throw new Error('No se encontró el personaje.');
-  character.sheet=character.sheet||{};character.abilities=character.abilities||{};const previousConstitution=effectiveAbilityMod(character,'Constitución');
-  root.querySelectorAll('[data-sheet-edit]').forEach(input=>{
-   const key=input.dataset.sheetEdit;
-   if(key==='equippedArmor'){character.sheet.equippedArmor=input.value;return;}
-   if(key==='equippedShield'){character.sheet.equippedShield=Boolean(input.checked);return;}
-   const value=Number(input.value);if(!Number.isFinite(value))return;
-   if(key.startsWith('ability:')){const ability=key.slice(8);character.abilities[ability]=value;if(character.sheet.manualAbilityModifiers)delete character.sheet.manualAbilityModifiers[ability];}
-   else if(key==='hitDiceCount'){const die=Number(String(character.sheet.hitDice||'1d8').split('d')[1]||8);character.sheet.hitDice=Math.max(1,Math.min(20,Math.floor(value)))+'d'+die;}
-   else if(['proficiencyBonus','speed','hitPoints','maxHitPoints'].includes(key))character.sheet[key]=value;
-  });
+  const character=await CharacterStorageHTML.get(targetId);
+  if(!character)throw new Error('No se encontró el personaje.');
+  character.sheet=character.sheet||{};
+  character.abilities=character.abilities||{};
+  const previousConstitution=effectiveAbilityMod(character,'Constitución');
+  for(const edit of snapshot){
+   const key=edit.key;
+   if(key==='equippedArmor'){character.sheet.equippedArmor=edit.value;continue;}
+   if(key==='equippedShield'){character.sheet.equippedShield=edit.checked;continue;}
+   const value=Number(edit.value);
+   if(!Number.isFinite(value))continue;
+   if(key.startsWith('ability:')){
+    const ability=key.slice(8);
+    character.abilities[ability]=value;
+    if(character.sheet.manualAbilityModifiers)delete character.sheet.manualAbilityModifiers[ability];
+   }else if(key==='hitDiceCount'){
+    const die=Number(String(character.sheet.hitDice||'1d8').split('d')[1]||8);
+    character.sheet.hitDice=Math.max(1,Math.min(20,Math.floor(value)))+'d'+die;
+   }else if(['proficiencyBonus','speed','hitPoints','maxHitPoints'].includes(key))character.sheet[key]=value;
+  }
   const nextConstitution=effectiveAbilityMod(character,'Constitución');
-  if(nextConstitution!==previousConstitution){const level=Math.max(1,Number(character.level)||1);const previousMax=Number(character.sheet.maxHitPoints)>0?Number(character.sheet.maxHitPoints):calculateMaxHitPoints(character,previousConstitution);character.sheet.maxHitPoints=Math.max(1,previousMax+(nextConstitution-previousConstitution)*level);const hpInput=root.querySelector('[data-sheet-edit="maxHitPoints"]');if(hpInput)hpInput.value=character.sheet.maxHitPoints;}
+  if(nextConstitution!==previousConstitution){
+   const level=Math.max(1,Number(character.level)||1);
+   const previousMax=Number(character.sheet.maxHitPoints)>0?Number(character.sheet.maxHitPoints):calculateMaxHitPoints(character,previousConstitution);
+   character.sheet.maxHitPoints=Math.max(1,previousMax+(nextConstitution-previousConstitution)*level);
+  }
   character.sheet.initiative=effectiveAbilityMod(character,'Destreza');
-  const armorSelect=root.querySelector('[data-sheet-edit="equippedArmor"]');const armorOption=armorSelect?.selectedOptions?.[0];const armorBase=armorOption?.dataset.armorBase===''?null:Number(armorOption?.dataset.armorBase??10);const armorMaxDex=Number(armorOption?.dataset.armorMaxDex??99);character.sheet.armorClass=calculateArmorClass(character,armorBase,armorMaxDex,Boolean(root.querySelector('[data-sheet-edit="equippedShield"]')?.checked));
-  await CharacterStorageHTML.save(character);await publishHtmlCharacters();
-  if(status)status.textContent='Guardado automáticamente.';
- }).catch(error=>{if(status)status.textContent='Error al guardar: '+error.message;console.error('Error al guardar la hoja automáticamente:',error);});
+  const armorEdit=snapshot.find(edit=>edit.key==='equippedArmor');
+  const shieldEdit=snapshot.find(edit=>edit.key==='equippedShield');
+  const armorBase=armorEdit?armorEdit.armorBase:10;
+  const armorMaxDex=armorEdit?armorEdit.armorMaxDex:99;
+  const shield=shieldEdit?shieldEdit.checked:Boolean(character.sheet.equippedShield);
+  character.sheet.armorClass=calculateArmorClass(character,armorBase,armorMaxDex,shield);
+  await CharacterStorageHTML.save(character);
+  if(String(activeCharacterId)===String(targetId)&&htmlCreatorSceneContext.campaignId===campaignId){
+   await publishHtmlCharacters();
+   const status=document.querySelector('#character-sheet-content #sheet-value-save-status');
+   if(status)status.textContent='Guardado automáticamente.';
+  }
+ }).catch(error=>{
+  if(String(activeCharacterId)===String(targetId)){
+   const status=document.querySelector('#character-sheet-content #sheet-value-save-status');
+   if(status)status.textContent='Error al guardar: '+error.message;
+  }
+  console.error('Error al guardar la hoja automáticamente:',error);
+ });
+ return sheetAutosaveQueue;
+}
+function flushSheetAutosave(){
+ if(sheetAutosaveTimer){
+  clearTimeout(sheetAutosaveTimer);
+  sheetAutosaveTimer=null;
+  return persistCharacterSheetEdits(activeCharacterId,snapshotCharacterSheetEdits(),htmlCreatorSceneContext.campaignId);
+ }
  return sheetAutosaveQueue;
 }
 function scheduleSheetAutosave(immediate=false){
  clearTimeout(sheetAutosaveTimer);
- if(immediate){persistCharacterSheetEdits();return;}
+ sheetAutosaveTimer=null;
+ if(immediate){persistCharacterSheetEdits(activeCharacterId,snapshotCharacterSheetEdits(),htmlCreatorSceneContext.campaignId);return;}
  const status=document.querySelector('#sheet-value-save-status');if(status)status.textContent='Guardando…';
- sheetAutosaveTimer=setTimeout(()=>persistCharacterSheetEdits(),450);
+ sheetAutosaveTimer=setTimeout(()=>{
+  sheetAutosaveTimer=null;
+  persistCharacterSheetEdits(activeCharacterId,snapshotCharacterSheetEdits(),htmlCreatorSceneContext.campaignId);
+ },450);
 }
 document.querySelector('#character-sheet-content')?.addEventListener('input',event=>{
  if(event.target.closest('[data-sheet-edit]'))scheduleSheetAutosave(false);
@@ -1055,7 +1112,7 @@ document.querySelector('#character-sheet-content')?.addEventListener('click',asy
   if(type==='spell'){const name=document.querySelector('#sheet-spell-search')?.value?.trim();if(!name)return;const catalog=await loadCatalog('spells');const item=catalog.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));if(!item){await showCreatorDialog('Elige un conjuro existente en el catálogo.',{title:'Conjuro no encontrado'});return;}c.manualSpells=Array.isArray(c.manualSpells)?c.manualSpells:[];const current=[...(c.classCantrips||[]),...(c.classSpells||[]),...(c.wizardSpellbook||[]),...(c.manualSpells||[])];if(!current.some(x=>String(x).toLocaleLowerCase('es')===item.name.toLocaleLowerCase('es')))c.manualSpells.push(item.name);}
   if(type==='item'){const name=document.querySelector('#sheet-item-search')?.value?.trim();if(!name)return;const catalog=await loadCatalog('items');const item=catalog.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));if(!item){await showCreatorDialog('Elige un objeto existente en el catálogo.',{title:'Objeto no encontrado'});return;}c.manualInventory=Array.isArray(c.manualInventory)?c.manualInventory:[];const existing=c.manualInventory.find(x=>x.name===item.name);if(existing)existing.quantity=Number(existing.quantity||1)+1;else c.manualInventory.push({name:item.name,quantity:1});}
   await CharacterStorageHTML.save(c);await renderCharacterSheet();await publishHtmlCharacters();return;}
- if(event.target.closest('#delete-character-sheet')){const c=(await readCharacters()).find(x=>x.id===activeCharacterId);if(!c)return;if(!await showCreatorDialog('¿Eliminar a '+(c.name||'este personaje')+'?',{kind:'confirm',title:'Eliminar personaje'}))return;await CharacterStorageHTML.remove(activeCharacterId);activeCharacterId=null;await renderLibrary();await publishHtmlCharacters();showView('library');}
+ if(event.target.closest('#delete-character-sheet')){const c=(await readCharacters()).find(x=>x.id===activeCharacterId);if(!c)return;if(!await showCreatorDialog('¿Eliminar a '+(c.name||'este personaje')+'?',{kind:'confirm',title:'Eliminar personaje'}))return;await flushSheetAutosave();await CharacterStorageHTML.remove(activeCharacterId);activeCharacterId=null;await renderLibrary();await publishHtmlCharacters();showView('library');}
 });
 document.querySelector('#back-to-library')?.addEventListener('click',()=>showView('library'));
 
@@ -1106,7 +1163,7 @@ window.addEventListener('message',async event=>{
  }
  if(data.type==='dm-station:open-character'&&data.id){
   const rows=await readCharacters();
-  if(rows.some(x=>String(x.id)===String(data.id))){activeCharacterId=data.id;showView('sheet');}
+  if(rows.some(x=>String(x.id)===String(data.id))){await flushSheetAutosave();activeCharacterId=data.id;showView('sheet');}
  }
 });
 
