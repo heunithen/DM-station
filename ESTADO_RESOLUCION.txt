@@ -69,13 +69,14 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-027 — Adaptador de almacenamiento heredado: movido a legacy/character-storage.js y documentado; no se carga desde los puntos de entrada activos. Se conserva el código para referencia/migración y no se modifican bases IndexedDB existentes. CI/Pages y prueba de aislamiento actualizados. Pendiente workflows. Commits: 9676842, 743d09e, 41e255b, bb1b9bb, d3122f1, 0a5f0cf.
 - A-046 — Imágenes de portada vacías: eliminadas las dos copias activas de 0 bytes (assets/portada.webp y portada.webp), sin referencias. Las dos copias de backup/v1.0.0 se conservan como respaldo histórico. Pendiente confirmar build. Commits: 9c24498, bf67446.
 - A-028 — README desactualizado: reescrito con arquitectura actual, almacenamiento local, catálogos canónicos/enriquecidos, comandos de validación, límites offline y ausencia de E2E de navegador. Pendiente revisar tras CI/Pages. Commit: d7c42e9.
+- A-010 — Pruebas visuales sin navegador: añadida suite Playwright/Chromium para overflow y dimensiones de workspace/panel, jerarquía de statblock/conjuros/minificha y creador en escritorio/móvil. CI instala Chromium y ejecuta npm run test:browser. Pendiente CI y revisión manual de accesibilidad/lector de pantalla/E2E offline. Commits: 7475f9c, 84d530c, 45d1afe, 2d631ad.
 ## EN PROGRESO
 - A-005 — Cascada CSS acumulada: 02-design-system.css perdió 19 líneas tipográficas duplicadas, fusionó tokens :root y retiró una regla móvil body inefectiva. En 01-base.css se eliminó el :root claro sobrescrito, se consolidaron .stage-art y #sceneElements, y se limpiaron reglas duplicadas/anuladas de cuadrícula, apilamiento y árbol lateral. En 12-editorial-polish.css se consolidaron en un solo bloque los estilos globales de la minificha y se conservaron breakpoints. Sigue en progreso: quedan capas/selectores repetidos en 07-final-overrides.css y otros bloques editoriales, además de pruebas visuales reales. Commits: 39e5a3e, 5d4907c, 9908bdc, 2aa4c15, db071c9, 173c35e, d45c3a4, fad6ee1.
 
 ## PENDIENTES DE RESOLUCIÓN
-- A-010 | BAJA | Las pruebas editoriales no comprueban el resultado visual real — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 
 - 2026-12-04: A-009 cerrado como falso positivo tras verificar los 503 statBlock y añadir prueba de contrato; no se añadieron descripciones artificiales. Commit: 878a0af.
+- 2026-12-04: A-010 pasa a corregido pendiente de verificación: se incorporó Playwright/Chromium y pruebas responsive de workspace, cartas y creador. Pendiente confirmar CI y accesibilidad manual. Commits: 7475f9c, 84d530c, 45d1afe, 2d631ad.
 ## HISTORIAL DE TRABAJO
 - 2026-12-04: A-021 y A-056 corregidos en los chequeos de CI/Pages; ambos quedan pendientes de validación por Actions. Commits: 88bf117, 4d8328c.
 - 2026-12-04: A-014 corregido parcialmente en persistencia/limpieza de recursos: el recolector protege referencias de la copia de seguridad y omite la limpieza si no puede validarla. Pendiente prueba de interrupción real. Commits: 10731e8, 36f6a0d.
