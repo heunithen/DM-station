@@ -51,7 +51,7 @@ const synced = source.map(item => {
 const differences = [];
 for (let i = 0; i < synced.length; i++) {
   for (const field of commonFields) {
-    if ((synced[i][field] ?? null) !== (enriched[i][field] ?? null)) {
+    if ((synced[i][field] ?? null) !== (enrichedByName.get(synced[i].name)[field] ?? null)) {
       differences.push(synced[i].name + ' · ' + field);
     }
   }
