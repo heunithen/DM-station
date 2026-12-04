@@ -54,28 +54,29 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-020 — Registro previo del mismo defecto que A-061: consolidado con A-061; entrada eliminada y regresión cubierta por validador. Pendiente la misma verificación. Commits: f29d6a1, adf86cf, 649468d.
 
 ## EN PROGRESO
-- A-005 — Cascada CSS acumulada: consolidaciones en 12-editorial-polish.css, 07-final-overrides.css, 04-campaign-panels.css, 05-content-formatting.css y 02-design-system.css. Se eliminaron bloques repetidos y !important redundantes; en 07 los !important bajaron de 81 a 22. Faltan revisar 01 y los !important restantes, más prueba visual. Commits: b72db5f, 2fa4285, 32175e6, f8fc959, 4762872, 6c4574d, b16ecd2, 99cc12f, 4243fb5, 4142cca, 4eec820, 48c0bcc.
+- A-005 — Cascada CSS acumulada: se eliminaron 19 líneas de ajustes tipográficos duplicados en 02-design-system.css; las reglas finales y sus breakpoints móviles permanecen. La hoja pasó de 46 a 40 declaraciones !important. Sigue en progreso: falta consolidar 01-base.css y revisar los selectores repetidos restantes, además de pruebas visuales. Commit: 39e5a3e.
 
 ## PENDIENTES DE RESOLUCIÓN
-- A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-010 | BAJA | La prueba editorial valida fragmentos de CSS/HTML, no el resultado visual — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-014 | MEDIA | El flujo de guardado no ofrece confirmación de persistencia atómica de datos binarios y metadatos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-021 | MEDIA | Los chequeos de sintaxis no cubren todos los scripts que se cargan — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-023 | MEDIA | Copias de catálogos de monstruos presentan divergencias de contenido — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-025 | BAJA | Los datos de equipo existen en dos catálogos con esquemas distintos y una fuente canónica no documentada — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-027 | BAJA | Módulo de almacenamiento de personajes aparentemente heredado y sin consumidores activos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-028 | BAJA | README no refleja el estado actual de la arquitectura ni la suite de pruebas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-034 | MEDIA | La publicación de personajes omite campos que el renderizador de mini fichas intenta presentar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-043 | BAJA | El menú contextual del tablero falla cuando la campaña no tiene escenas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-045 | MEDIA | Varias herramientas no toleran una campaña que todavía no tiene escenas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-046 | BAJA | El repositorio contiene cuatro imágenes de portada vacías y sin referencias encontradas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-047 | MEDIA | Tres criaturas válidas del bestiario quedan excluidas del constructor de encuentros por metadatos de VD vacíos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-050 | MEDIA | La tabla de progresión de la ficha mezcla rasgos de todas las subclases — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-051 | MEDIA | Los campos numéricos de la hoja no imponen límites coherentes antes de guardar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-056 | BAJA | La validación de despliegue comprueba un modelo GLB distinto del que utiliza el motor de dados — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-010 | BAJA | Las pruebas editoriales no comprueban el resultado visual real — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-014 | MEDIA | El flujo de guardado no confirma persistencia atómica de datos binarios y metadatos — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-021 | MEDIA | Los chequeos de sintaxis no cubren todos los scripts que se cargan — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-023 | MEDIA | Copias de catálogos de monstruos presentan divergencias de contenido — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-025 | BAJA | Los datos de equipo existen en dos catálogos con esquemas distintos y una fuente canónica no documentada — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-027 | BAJA | Módulo de almacenamiento de personajes aparentemente heredado y sin consumidores activos — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-028 | BAJA | README no refleja el estado actual de la arquitectura ni la suite de pruebas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-034 | MEDIA | La publicación de personajes omite campos que el renderizador de mini fichas intenta presentar — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-043 | BAJA | El menú contextual del tablero falla cuando la campaña no tiene escenas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-045 | MEDIA | Varias herramientas no toleran una campaña que todavía no tiene escenas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-046 | BAJA | El repositorio contiene cuatro imágenes de portada vacías y sin referencias encontradas — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-047 | MEDIA | Tres criaturas válidas del bestiario quedan excluidas del constructor de encuentros por metadatos de VD vacíos — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-050 | MEDIA | La tabla de progresión de la ficha mezcla rasgos de todas las subclases — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-051 | MEDIA | Los campos numéricos de la hoja no imponen límites coherentes antes de guardar — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
+- A-056 | BAJA | La validación de despliegue comprueba un modelo GLB distinto del que utiliza el motor de dados — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 
 ## HISTORIAL DE TRABAJO
-- 2026-12-04: primera tanda en main. Theme-color sincronizado y duplicado del precache eliminado; sin cambios en reglas de juego.
+- 2026-12-04: se inició la resolución sistemática. Theme-color sincronizado, duplicado del precache eliminado y primera consolidación CSS aplicada; sin cambios deliberados en reglas de juego.
+- 2026-12-04: A-005, commit 39e5a3e: retiradas 19 líneas tipográficas duplicadas en 02-design-system.css; continúa en progreso.
 - Los workflows de validación y despliegue del commit 9105231 terminaron con success. Los cambios de esta tanda requieren sus propias ejecuciones.
 
 ## REGLA DE ACTUALIZACIÓN
