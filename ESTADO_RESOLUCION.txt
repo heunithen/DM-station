@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-054 — Movimiento reducido en dados: se elimina el giro y el conteo animado cuando el sistema solicita movimiento reducido; se presenta directamente la orientación final y el resultado. Pendiente comprobar en navegador con la preferencia activada. Commits: e13d1d2, 558cc0a.
 - A-061 — URL duplicada en PRECACHE_URLS: eliminada la entrada duplicada; el validador ahora falla ante nuevas duplicaciones. Falta prueba de instalación/actualización del Service Worker en navegador. Commits: f29d6a1, adf86cf, 649468d.
 - A-020 — Registro previo del mismo defecto que A-061: consolidado con A-061; entrada eliminada y regresión cubierta por validador. Pendiente la misma verificación. Commits: f29d6a1, adf86cf, 649468d.
 
@@ -68,7 +69,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-051 | MEDIA | Los campos numéricos de la hoja no imponen límites coherentes antes de guardar — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-052 | MEDIA | Los controles para asignar puntuaciones de característica no tienen etiquetas accesibles asociadas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-053 | MEDIA | El asistente de creación reemplaza el contenido del paso sin trasladar el foco ni anunciar el nuevo paso — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-054 | BAJA | Las animaciones de resultado de dados no respetan completamente la preferencia de movimiento reducido — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-055 | ALTA | El watchdog de los dados 3D no cubre la carga asíncrona del modelo — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-056 | BAJA | La validación de despliegue comprueba un modelo GLB distinto del que utiliza el motor de dados — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-057 | BAJA | El tipo MIME de los archivos de escena se inserta en HTML sin escape — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
