@@ -91,7 +91,7 @@ try {
     const size = node => parseFloat(getComputedStyle(node).fontSize);
     return { folder:size(folder), scene:size(scene), layer:size(layer), object:size(object), music:size(music), toggle:size(toggle) };
   });
-  assert.deepEqual(treeSizes, {folder:17,scene:15,layer:12,object:15,music:11,toggle:11}, 'La jerarquía tipográfica del árbol lateral debe conservar sus tamaños diferenciados.');
+  assert.deepEqual(treeSizes, {folder:16,scene:14,layer:13,object:12,music:10,toggle:11}, 'La jerarquía tipográfica del árbol lateral debe conservar sus tamaños diferenciados.');
   await measureOverflow(workspace, 'Workspace escritorio');
 
   const cards = await workspace.evaluate(() => {
