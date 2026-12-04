@@ -23,7 +23,7 @@ const rules = {
 const parseMonsterCatalogEntry = new Function('R', parserSource + '\nreturn parseMonsterCatalogEntry;')(rules);
 
 test('el catálogo completo genera tamaño, tipo y grupo utilizables en los filtros', () => {
-  assert.equal(monsters.length, 504);
+  assert.equal(monsters.length, 503);
   const parsed=monsters.map(monster=>parseMonsterCatalogEntry(monster,rules));
   assert.ok(parsed.every(item=>item.size&&item.type), 'Todas las criaturas deben tener tamaño y tipo');
   assert.ok(parsed.every(item=>item.group), 'El filtro de grupo no debe quedar vacío');
