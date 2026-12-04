@@ -14,6 +14,8 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-058 — El borrado de pistas ocultaba errores: ahora conserva metadatos si IndexedDB falla y la sincronización tampoco ignora errores al limpiar pistas obsoletas. Pendiente probar con DB bloqueada. Commits: 8f5e7d5, e09f8a0.
+- A-059 — Eliminar carpetas/campañas dejaba registros musicales: se añadió limpieza transaccional de pistas y handles; el borrado de carpeta aborta si falla y el de campaña avisa si la limpieza falla. Pendiente prueba real. Commits: e429027, e682fad, 671ee57, 8ea0908.
 - A-058 — El borrado de pistas ocultaba errores de IndexedDB: ahora conserva el registro en la lista si falla la eliminación, muestra aviso y registra la excepción. Pendiente probar con DB bloqueada. Commit: 8f5e7d5.
 - A-024 — Los archivos de escena no tenían límites ni validación: se fija un máximo de 25 MB, lista de MIME/extensiones admitidas, verificación de coincidencia y prevalidación de lotes; se añadieron pruebas. Pendiente Actions y prueba con archivos reales/cuota. Commits: 0e3749f, 154876f, ec63a3d.
 - A-055 — El watchdog de dados 3D no cubría carga GLB: ahora inicia antes de Promise.all, limita carga y animación y libera modelos tardíos/superados; se añadió prueba de orden. Pendiente Actions y prueba con carga GLB bloqueada. Commits: 597d43a, 72dfd58, 18954bf.
