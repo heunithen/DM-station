@@ -14,6 +14,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-017 — Mismo defecto de theme-color, consolidado con A-013: corregido junto con A-013. Commits: 3e4a654, ec2b51b.
 
 ## CORREGIDOS — PENDIENTES DE VERIFICACIÓN
+- A-044 — La Bitácora anunciaba guardado aunque fallara: ahora interpreta el resultado real de persist() y muestra error si la escritura no se completa. Pendiente comprobar con fallo de almacenamiento. Commit: 15c704a.
 - A-022 — El autosave de borradores ocultaba errores: ahora registra el fallo y muestra un mensaje visible en el creador cuando no puede guardar. Pendiente probar cuota de almacenamiento agotada. Commit: 7a50999.
 - A-011 — El botón Guardar confirmaba antes de terminar: persist() ahora devuelve el resultado real y el botón espera antes de anunciar éxito; los fallos muestran error. Pendiente validar en ejecución. Commit: b237ead.
 - A-030 — Autosave podía guardar cambios en otra ficha: ahora captura ID/campaña/valores antes de encolar, lee y guarda por ID capturado, y vacía el temporizador al cambiar de ficha/vista/campaña. Pendiente prueba determinista A→B. Commit: e98f585.
@@ -61,7 +62,6 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-041 | MEDIA | Quitar un participante puede desplazar incorrectamente el turno activo de iniciativa — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-042 | ALTA | Las plantillas Jefe individual, Dúo y Trío priorizan composiciones más alejadas del presupuesto — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-043 | BAJA | El menú contextual del tablero falla cuando la campaña no tiene escenas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
-- A-044 | MEDIA | La Bitácora puede indicar que guardó automáticamente aunque la persistencia haya fallado — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-045 | MEDIA | Varias herramientas no toleran una campaña que todavía no tiene escenas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-046 | BAJA | El repositorio contiene cuatro imágenes de portada vacías y sin referencias encontradas — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
 - A-047 | MEDIA | Tres criaturas válidas del bestiario quedan excluidas del constructor de encuentros por metadatos de VD vacíos — Pendiente de corrección; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
