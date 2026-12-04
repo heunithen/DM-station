@@ -57,7 +57,7 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - A-021 — Cobertura de sintaxis incompleta: package.json amplía check:workspace para incluir scene-navigation.js, welcome-screen.js, character-color-system.js, character-storage.js, encounter-rules.js, dice3d.js, pwa.js y sw.js; Pages repite los chequeos. Pendiente Actions. Commits: 88bf117, 4d8328c.
 - A-056 — El workflow de Pages validaba un GLB distinto: ahora comprueba explícitamente dist/assets/D20 dorado.glb, el modelo usado por el motor de dados. Pendiente Actions y confirmación de copia a dist. Commit: 4d8328c.
 ## EN PROGRESO
-- A-005 — Cascada CSS acumulada: se eliminaron 19 líneas de ajustes tipográficos duplicados en 02-design-system.css (46→40 !important) y declaraciones duplicadas de visibilidad de cuadrícula/nivel de capa en 01-base.css. Se mantienen los valores finales y breakpoints. Sigue en progreso: revisión de reglas heredadas y selectores repetidos restantes, además de pruebas visuales. Commits: 39e5a3e, 5d4907c.
+- A-005 — Cascada CSS acumulada: se eliminaron 19 líneas de ajustes tipográficos duplicados en 02-design-system.css (46→40 !important), declaraciones duplicadas de visibilidad de cuadrícula y la repetición de z-index de .stage-world en 01-base.css. Se conservan los valores finales y breakpoints. Sigue en progreso: revisar reglas heredadas/selectores repetidos restantes y realizar pruebas visuales. Commits: 39e5a3e, 5d4907c, 9908bdc.
 
 ## PENDIENTES DE RESOLUCIÓN
 - A-009 | MEDIA | Datos de monstruos con campo description ausente en la mayoría de registros — Pendiente; consultar evidencia y recomendación en AUDITORIA_TECNICA.txt.
@@ -77,7 +77,8 @@ Este archivo conserva los identificadores de la auditoría. Una corrección apli
 - 2026-12-04: A-021 y A-056 corregidos en los chequeos de CI/Pages; ambos quedan pendientes de validación por Actions. Commits: 88bf117, 4d8328c.
 ## HISTORIAL DE TRABAJO
 - 2026-12-04: se inició la resolución sistemática. Theme-color sincronizado, duplicado del precache eliminado y primera consolidación CSS aplicada; sin cambios deliberados en reglas de juego.
-- 2026-12-04: A-005, commits 39e5a3e y 5d4907c: retiradas 19 líneas tipográficas duplicadas en 02-design-system.css y declaraciones duplicadas de capas/cuadrícula en 01-base.css; continúa en progreso.
+- 2026-12-04: A-005, commits 39e5a3e, 5d4907c y 9908bdc: retiradas reglas tipográficas duplicadas en 02-design-system.css y declaraciones redundantes de cuadrícula/apilamiento en 01-base.css; continúa en progreso.
+- 2026-12-04: A-034, commit 1d2cd38: corregida la selección de la función en la prueba de contrato; la validación CI del commit terminó con success. La ficha real en workspace sigue pendiente.
 - Los workflows de validación y despliegue del commit 9105231 terminaron con success. Los cambios de esta tanda requieren sus propias ejecuciones.
 
 ## REGLA DE ACTUALIZACIÓN
