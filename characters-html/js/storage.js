@@ -95,7 +95,10 @@ export const CharacterStorageHTML = Object.freeze({
     try {
       const tx = db.transaction(STORE, 'readonly');
       const done = transactionDone(tx);
-      const rows = await requestResult(tx.objectStore(STORE).getAll());
+      const store = tx.objectStore(STORE);
+      const canUseCampaignIndex = campaignId !== undefined && campaignId !== null && !includeUnassigned && store.indexNames?.contains?.('campaignId');
+      const request = canUseCampaignIndex ? store.index('campaignId').getAll(campaignId) : store.getAll();
+      const rows = await requestResult(request);
       await done;
       return filterCharactersForCampaign(rows, { campaignId, includeUnassigned });
     } finally {
