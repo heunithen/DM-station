@@ -24,7 +24,7 @@ async function initSpellModule(){
  const render=()=>{
   const val=id=>$('#'+id), q=norm(val('spellSearch').value),level=val('spellLevel').value,school=val('spellSchool').value,cls=val('spellClass').value,ritual=val('spellRitual').checked;
   const active=q!==''||level!==''||school!==''||cls!==''||ritual;
-  if(!active){visibleSpells=[];$('#spellCount').textContent='391 conjuros disponibles. Ajusta uno o varios filtros para mostrar resultados.';$('#spellResults').innerHTML='<p class="tool-empty">Los resultados aparecerán aquí cuando apliques filtros.</p>';return}
+  if(!active){visibleSpells=[];$('#spellCount').textContent=DM_TOOL_DATA.spells.length+' conjuros disponibles. Ajusta uno o varios filtros para mostrar resultados.';$('#spellResults').innerHTML='<p class="tool-empty">Los resultados aparecerán aquí cuando apliques filtros.</p>';return}
   const list=DM_TOOL_DATA.spells.filter(sp=>{
    const specials=sp.special||[];
    return (!q||norm(sp.name).includes(q))&&(level===''||Number(sp.level)===Number(level))&&(!school||sp.school===school)&&(!cls||(sp.classes||[]).some(c=>norm(c)===norm(cls)))&&(specials.some(v=>String(v).split(',').map(x=>x.trim()).includes('R'))===ritual);
