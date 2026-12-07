@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const assets = await readFile(new URL('../src/workspace/scene-assets.js', import.meta.url), 'utf8');
 const start = assets.indexOf('function openDB()');
-const end = assets.indexOf('\n  function makeId()', start);
+const end = assets.indexOf('function makeId()', start);
 assert.ok(start >= 0 && end > start, 'No se encontró openDB completo.');
 const openDBSource = assets.slice(start, end);
 
