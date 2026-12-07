@@ -12,13 +12,13 @@ test('workspace restores wheel zoom without intercepting editable controls', asy
 });
 
 test('token stat bubbles keep compact inputs despite global input sizing', async () => {
-  const source = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  const source = await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8');
   assert.match(source, /\.token-bubble input\{[\s\S]*?min-height:14px/);
   assert.match(source, /\.token-bubble\{[\s\S]*?min-height:16px/);
 });
 
 test('temporary HP and AC bubbles are circular, vertically centered, and overlap token edges symmetrically', async () => {
-  const source = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  const source = await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8');
   assert.match(source, /\.token-temp-bubble,\s*#sceneElements \.token \.token-ac-bubble\{\s*top:10px;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%/);
   assert.match(source, /\.token-temp-bubble\{left:-30px/);
   assert.match(source, /\.token-ac-bubble\{right:-30px/);
@@ -28,7 +28,7 @@ test('temporary HP and AC bubbles are circular, vertically centered, and overlap
 
 test('token render has no red HP bar under the portrait', async () => {
   const core = await readFile(new URL('../src/workspace/workspace-core.js', import.meta.url), 'utf8');
-  const styles = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8');
   assert.doesNotMatch(core, /token-hp-track/);
   assert.doesNotMatch(styles, /token-hp-track/);
 });
