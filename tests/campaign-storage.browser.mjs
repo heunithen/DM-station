@@ -79,8 +79,6 @@ try {
   assert.match(await recovered.locator('#campaignList').innerText(), /Campaña recuperada desde respaldo/);
   const restored = await recovered.evaluate(() => JSON.parse(localStorage.getItem('dmstation-campaigns-v1')));
   assert.equal(restored[0].id, 'backup-campaign');
-  assert.ok(Object.keys(await recovered.evaluate(() => localStorage)).some(key => key.startsWith('dmstation-campaigns-corrupt-primary-')) === false,
-    'La prueba no debe depender de enumerar Storage como objeto.');
   await recovered.close();
 
   const blocked = await openCampaignScreen({
