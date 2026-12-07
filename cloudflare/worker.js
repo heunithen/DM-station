@@ -21,13 +21,14 @@ export default {
     return json({inviteId,inviteToken,ownerToken,campaignName},201,origin);
    }
    const publicMatch=url.pathname.match(/^\/api\/invites\/([A-Za-z0-9_-]+)$/);
+   const submitMatch=url.pathname.match(/^\\/api\\/invites\\/([A-Za-z0-9_-]+)\\/submissions$/);
    if(request.method==="GET" && publicMatch){
     const invite=await env.DB.prepare("SELECT id,campaign_name,active FROM invites WHERE id=?").bind(publicMatch[1]).first();
     if(!invite||!invite.active)return json({error:"Este enlace ya no está disponible."},404,origin);
     return json({id:invite.id,campaignName:invite.campaign_name},200,origin);
    }
-   if(request.method==="POST" && publicMatch && url.pathname.endsWith("/submissions")){
-    const invite=await env.DB.prepare("SELECT id,active,invite_hash FROM invites WHERE id=?").bind(publicMatch[1]).first();
+   if(request.method==="POST" && submitMatch){
+    const invite=await env.DB.prepare("SELECT id,active,invite_hash FROM invites WHERE id=?").bind(submitMatch[1]).first();
     if(!invite||!invite.active||await digest(authToken(request))!==invite.invite_hash)return json({error:"Enlace inválido o desactivado."},403,origin);
     const body=await readJson(request), character=body.character;
     if(!validCharacter(character))return json({error:"La ficha está incompleta o no tiene un formato válido."},400,origin);
