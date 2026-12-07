@@ -137,6 +137,41 @@ try {
   const mobileStage = await workspace.locator('#stage').evaluate(node => node.getBoundingClientRect().width);
   assert.ok(mobileStage > 80, 'El tablero debe seguir siendo utilizable en móvil.');
   await capture(workspace, '03-workspace-mobile');
+  await workspace.setViewportSize({ width: 1366, height: 768 });
+  await workspace.evaluate(({ title, html }) => {
+    const module = document.getElementById('module');
+    module.classList.remove('hidden');
+    module.style.display = 'block';
+    module.style.position = 'fixed';
+    module.style.top = '78px';
+    module.style.right = '105px';
+    module.style.width = '520px';
+    module.style.height = '600px';
+    document.getElementById('moduleTitle').textContent = title;
+    document.getElementById('moduleBody').innerHTML = html;
+  }, { title: 'Bestiario', html: "<div class=\"bestiary-tool\">\n  <p>Consulta de criaturas y creación de encuentros.</p>\n  <div class=\"bestiary-filters\">\n    <label>VD <select><option>Todos</option><option>5</option></select></label>\n    <label>Tipo <select><option>Dragón</option><option>Humanoide</option></select></label>\n  </div>\n  <div class=\"bestiary-actions\"><button class=\"module-btn\">Crear token</button><button class=\"module-btn bestiary-statblock\">Ver ficha</button></div>\n  <div class=\"bestiary-description\">\n    <h3>Dragón azul adulto</h3>\n    <p>Un depredador alado que domina las tormentas y las arenas.</p>\n    <pre>Dragón Grande · Legal maligno\nCA 19 · PG 225 · Velocidad 40 pies, vuelo 80 pies</pre>\n    <div class=\"monster-statblock\">\n      <div class=\"monster-statblock-profile\">FUE +6 · DES +0 · CON +5 · INT +2 · SAB +3 · CAR +4</div>\n      <div class=\"monster-statblock-line\">Resistencias: relámpago. Sentidos: visión ciega 30 pies.</div>\n      <div class=\"monster-statblock-action\"><strong>Aliento eléctrico.</strong> Línea de relámpago; salvación de Destreza CD 19.</div>\n    </div>\n  </div>\n</div>" });
+  await capture(workspace, '07-bestiary-module-desktop');
+  await workspace.evaluate(({ title, html }) => {
+    document.getElementById('moduleTitle').textContent = title;
+    document.getElementById('moduleBody').innerHTML = html;
+  }, { title: 'Conjuros y reglas', html: "<div class=\"spell-entry\">\n  <details class=\"spell-card\" open>\n    <summary><b>Palabra de curación</b><small> Nivel 1 · Evocación</small></summary>\n    <div class=\"spell-card-text\"><p>Una criatura que puedas ver recupera puntos de golpe gracias a una palabra de poder restaurador.</p></div>\n    <div class=\"spell-card-stats\"><span><small>Alcance</small><b>60 pies</b></span><span><small>Duración</small><b>Instantánea</b></span></div>\n    <div class=\"spell-card-footer\"><button class=\"module-btn\" data-spell-card>Colocar carta</button></div>\n  </details>\n</div>\n<div class=\"rule-card\">\n  <header><b>Descanso largo</b><small>Reglas de recuperación</small></header>\n  <div class=\"rule-description\"><p>Un descanso largo permite recuperar recursos y representa un periodo de reposo prolongado.</p><p>El personaje recupera puntos de golpe y dados de golpe según las reglas aplicables.</p></div>\n  <footer>Manual del jugador · Reglas 2024</footer>\n</div>" });
+  await capture(workspace, '08-spells-rules-module-desktop');
+  await workspace.evaluate(html => {
+    document.getElementById('module').classList.add('hidden');
+    document.getElementById('sceneElements').innerHTML = html;
+  }, "<div class=\"token\" style=\"left:130px;top:110px\">\n  <div class=\"token-mark\">A</div>\n  <div class=\"token-bubble token-hp-bubble\">12</div>\n  <div class=\"token-temp-bubble\">5</div>\n  <div class=\"token-ac-bubble\">16</div>\n  <span>Aria Valen</span>\n</div>\n<div class=\"canvas-note\" data-note-color=\"yellow\" style=\"left:260px;top:80px;width:190px\">\n  <strong>Objetivo</strong><p>La puerta está sellada con un símbolo antiguo.</p><small>Nota del DM · Escena actual</small>\n</div>\n<div class=\"character-mini-card character-summary-card cyber-character-sheet\" style=\"left:500px;top:70px\">\n  <header class=\"summary-card-header\"><div class=\"mini-card-placeholder\">A</div><div><b>Aria Valen</b><small>Exploradora · Nivel 5</small><em>Humana · Guardabosques</em></div></header>\n  <div class=\"summary-card-main\">\n    <section class=\"summary-abilities\"><h4>Características</h4><span><b>FUE</b><strong>+1</strong></span><span><b>DES</b><strong>+4</strong></span><span><b>CON</b><strong>+2</strong></span></section>\n    <section class=\"summary-combat-grid\"><h4>Combate</h4><span><b>PG</b><strong>42/42</strong></span><span><b>CA</b><strong>16</strong></span><span><b>Iniciativa</b><strong>+4</strong></span></section>\n    <section class=\"summary-attacks\"><h4>Acciones</h4><div>Arco largo +7 · 1d8+4</div><div>Espada corta +7 · 1d6+4</div></section>\n  </div>\n  <footer>Competencia +3 · Velocidad 35 pies · Percepción pasiva 15</footer>\n</div>");
+  await capture(workspace, '09-tokens-notes-minisheet-desktop');
+  await workspace.evaluate(() => {
+    const overlay = document.getElementById('diceOverlay');
+    overlay.classList.remove('hidden');
+    overlay.style.display = 'flex';
+    document.getElementById('diceOverlaySubtitle').textContent = 'Tirada de salvación · Destreza';
+    document.getElementById('diceStage').innerHTML = '<div class="dice-canvas-wrap"><div class="die-icon die-d20">18</div></div><div class="dice-canvas-wrap"><div class="die-icon die-d6">4</div></div>';
+    document.getElementById('diceTotal').textContent = '18';
+    document.getElementById('diceVerdict').textContent = 'ÉXITO LIMPIO';
+    document.getElementById('diceBreakdown').textContent = 'd20: 16 + 2 · Daño: 4';
+  });
+  await capture(workspace, '10-dice-result-desktop');
 
   const creator = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   await creator.goto(baseUrl + '/characters-html/index.html', { waitUntil: 'domcontentloaded' });
