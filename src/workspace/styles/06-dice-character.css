@@ -101,3 +101,44 @@
 .scene-rule-card>div{padding:12px 16px;font:13px/1.6 Georgia,serif;color:#29251f;white-space:normal;overflow-wrap:anywhere}
 .scene-rule-card>div p{margin:0 0 10px}
 .scene-rule-card footer{padding:7px 14px;color:#6b6258;border-top:1px solid #d3c5ac}
+
+#sceneElements .scene-character-expanded {
+  width: 1120px;
+  height: 1260px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(184,153,224,.65);
+  border-radius: 12px;
+  background: #171821;
+  box-shadow: 0 18px 50px rgba(0,0,0,.45);
+}
+#sceneElements .scene-character-sheet-handle {
+  display: flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 14px;
+  color: #f3edf9;
+  background: #282237;
+  border-bottom: 1px solid rgba(184,153,224,.4);
+  cursor: grab;
+  user-select: none;
+}
+#sceneElements .scene-character-sheet-handle:active { cursor: grabbing; }
+#sceneElements .scene-character-sheet-handle strong { font-size: 14px; }
+#sceneElements .scene-character-sheet-handle span { color: #c3b5d5; font-size: 11px; }
+#sceneElements .scene-character-full-sheet {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #171821;
+}
+#sceneElements .scene-character-sheet-missing {
+  padding: 24px;
+  color: #f0d7a6;
+  background: #171821;
+}

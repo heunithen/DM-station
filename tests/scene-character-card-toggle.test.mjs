@@ -20,6 +20,9 @@ test('scene character compact state mirrors the character library card content',
 
 test('scene character cards expand and collapse in place on double click', () => {
   assert.match(core, /scene-character-expanded/);
+  assert.match(core, /scene-character-full-sheet/);
+  assert.match(core, /embedSheet=/);
+  assert.match(core, /scene-character-sheet-handle/);
   assert.match(core, /data-expanded="true"/);
   assert.match(core, /lastCharacterCardPointer/);
   assert.match(core, /now-previous\.time<450/);
@@ -29,6 +32,7 @@ test('scene character cards expand and collapse in place on double click', () =>
   assert.match(core, /\.stage-tools,[^']*\.scene-character-card/);
   assert.match(core, /const itemStyle=pos\+'transform:scale\('/);
   assert.match(styles, /#sceneElements \.scene-character-expanded/);
+  assert.match(styles, /scene-character-full-sheet/);
   assert.match(styles, /cursor:grab/);
 });
 

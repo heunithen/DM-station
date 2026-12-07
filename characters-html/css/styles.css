@@ -549,3 +549,50 @@
   overflow-wrap: break-word;
   text-align: left;
 }
+
+
+/* Modo incrustado: muestra la ficha final editable, sin la interfaz del creador. */
+html.embedded-character-sheet,
+html.embedded-character-sheet body {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
+}
+html.embedded-character-sheet body {
+  overflow: auto;
+}
+html.embedded-character-sheet .app-shell {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+html.embedded-character-sheet .intro,
+html.embedded-character-sheet .tabs,
+html.embedded-character-sheet #library,
+html.embedded-character-sheet #builder,
+html.embedded-character-sheet .notice,
+html.embedded-character-sheet footer {
+  display: none !important;
+}
+html.embedded-character-sheet .main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 12px;
+  box-sizing: border-box;
+}
+html.embedded-character-sheet #sheet.view.active {
+  display: block !important;
+  width: 100%;
+  margin: 0;
+}
+html.embedded-character-sheet #character-sheet-content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
