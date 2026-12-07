@@ -47,6 +47,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           DMSTATION_SCREENSHOT_DIR: ${{ runner.temp }}/dmstation-visual/base
+          DMSTATION_BASELINE: '1'
         run: node /tmp/dmstation-base/tests/browser-layout.browser.mjs
       - name: Capture pull request screenshots
         env:
