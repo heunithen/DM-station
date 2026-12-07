@@ -30,7 +30,7 @@ test('scene asset validation enforces size, MIME and extension rules', () => {
   assert.equal(sandbox.validateBlob(fakeBlob(limit, 'map.png'), 'map.png'), true);
   assert.throws(() => sandbox.validateBlob(fakeBlob(limit + 1, 'large.png'), 'large.png'), /25 MB/);
   assert.throws(() => sandbox.validateBlob(fakeBlob(10, 'fake.png', 'image/jpeg'), 'fake.png'), /no coinciden/);
-  assert.throws(() => sandbox.validateBlob(fakeBlob(10, 'payload.exe', 'application/octet-stream'), 'payload.exe'), /no reconoce el formato/);
+  assert.throws(() => sandbox.validateBlob(fakeBlob(10, 'payload.exe', 'application/octet-stream'), 'payload.exe'), /reconoce el formato/);
   assert.throws(() => sandbox.validateBlob(fakeBlob(0, 'empty.png'), 'empty.png'), /vacío/);
 });
 
