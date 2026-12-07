@@ -77,7 +77,13 @@ try {
   });
   await recovered.locator('.campaign-recovery-warning').waitFor({ state: 'visible' });
   assert.match(await recovered.locator('#campaignList').innerText(), /Campaña recuperada desde respaldo/);
-  const restored = await recovered.evaluate(() => JSON.parse(localStorage.getItem('dmstation-campaigns-v1')));
+  const recoveryState = await recovered.evaluate(() => ({
+    primary: localStorage.getItem('dmstation-campaigns-v1'),
+    backup: localStorage.getItem('dmstation-campaigns-backup-v1')
+  }));
+  assert.doesNotThrow(() => JSON.parse(recoveryState.primary),
+    'La lista principal debe restaurarse desde el backup. Estado: ' + JSON.stringify(recoveryState));
+  const restored = JSON.parse(recoveryState.primary);
   assert.equal(restored[0].id, 'backup-campaign');
   const preservedPrimary = await recovered.evaluate(() => Object.keys(localStorage)
     .filter(key => key.startsWith('dmstation-campaigns-corrupt-primary-'))
