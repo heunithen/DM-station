@@ -231,7 +231,7 @@ try {
   await measureOverflow(creator, 'Creador móvil');
   await capture(creator, '06-creator-builder-mobile');
 
-  process.stdout.write('Pruebas de navegador correctas: workspace, panel lateral, statblock, carta de conjuro, minificha, constructor y overflow en escritorio/móvil.\n');
+  process.stdout.write('Pruebas de navegador correctas: workspace, panel lateral, statblock, carta de conjuro, minificha, constructor, overflow y foco/teclado de los diálogos de campaña y mapa.\n');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
