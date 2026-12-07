@@ -229,7 +229,17 @@ try {
   await measureOverflow(creator, 'Creador escritorio');
   await creator.locator('[data-go="builder"]').first().click();
   await creator.locator('#builder.active').waitFor({ state: 'visible' });
+  const stepLive = creator.locator('#builder-step-live');
+  await stepLive.waitFor({ state: 'attached' });
+  assert.equal(await stepLive.getAttribute('role'), 'status');
+  assert.equal(await stepLive.getAttribute('aria-live'), 'polite');
+  assert.match(await stepLive.textContent(), /^Paso 1 de 12:/);
+  assert.equal(await creator.evaluate(() => document.activeElement.getAttribute('tabindex')), '-1');
   await capture(creator, '05-creator-builder-desktop');
+  await creator.locator('[data-wizard-next]').click();
+  await creator.waitForFunction(() => document.getElementById('builder-step-live')?.textContent.startsWith('Paso 2 de 12:'));
+  assert.equal(await creator.evaluate(() => document.activeElement.getAttribute('tabindex')), '-1');
+  await capture(creator, '12-creator-step-two-desktop');
   await measureOverflow(creator, 'Creador constructor');
 
   await creator.setViewportSize({ width: 390, height: 844 });
