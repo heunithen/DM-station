@@ -33,3 +33,9 @@ test('scene character cards remain synchronized with the library without losing 
   assert.match(panels, /syncSceneCharacterSnapshots\(sceneCharacters\)/);
   assert.match(panels, /const placement=\{type:item\.type,x:item\.x,y:item\.y,scale:item\.scale,expanded:item\.expanded/);
 });
+
+test('compact and expanded scene character cards participate in normal object interactions', () => {
+  assert.match(core, /querySelectorAll\('\.canvas-note,\.token,\.scene-character-card,\.character-mini-card/);
+  assert.match(styles, /#sceneElements \.scene-character-card\{[^}]*cursor:grab/);
+  assert.doesNotMatch(styles, /#sceneElements \.scene-character-card\{[^}]*cursor:zoom-in/);
+});
