@@ -64,6 +64,26 @@ try {
   await workspace.locator('#newCampaignName').press('Enter');
   await workspace.locator('#stage').waitFor({ state: 'visible' });
 
+  await workspace.evaluate(() => {
+    window.DMWorkspaceCore.addSceneItem('Fichas', {
+      type: 'character-card',
+      name: 'Personaje de prueba',
+      species: 'Humano',
+      characterClass: 'Guerrero',
+      level: 1,
+      x: 2100,
+      y: 1600,
+      expanded: false
+    });
+  });
+  const characterCard = workspace.locator('#sceneElements .scene-character-card[data-object]').first();
+  await characterCard.waitFor({ state: 'visible' });
+  await characterCard.dblclick({ position: { x: 35, y: 18 } });
+  await workspace.locator('#sceneElements .scene-character-card[data-expanded="true"]').waitFor({ state: 'visible' });
+  assert.ok(await workspace.locator('#sceneElements .scene-character-expanded').count() === 1, 'El doble clic debe ampliar la ficha del personaje en el tablero.');
+  await workspace.locator('#sceneElements .scene-character-card[data-expanded="true"]').dblclick({ position: { x: 35, y: 18 } });
+  await workspace.locator('#sceneElements .scene-character-card[data-expanded="false"]').waitFor({ state: 'visible' });
+
   const desktop = await workspace.evaluate(() => ({
     viewport: window.innerWidth,
     stage: document.querySelector('#stage').getBoundingClientRect().width,
