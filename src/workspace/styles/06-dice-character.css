@@ -4,7 +4,19 @@
 .quick-die-roll:hover .die-icon{transform:translateY(-2px) rotateX(18deg) rotateY(-13deg);filter:drop-shadow(3px 5px 3px #090711bb) brightness(1.12)}
 .quick-die-roll:active .die-icon{transform:translateY(1px) rotateX(18deg) rotateY(-13deg)}.quick-die-roll:focus:not(:focus-visible){outline:none}
 
-/* D&D 2024-inspired visual pass: bestiary, spells and rules */
+/* Tarjeta de personaje en escena: replica la tarjeta compacta de la biblioteca. */
+#sceneElements .scene-character-card{position:absolute;box-sizing:border-box;cursor:zoom-in;user-select:none;-webkit-user-select:none}
+#sceneElements .scene-character-library-card{
+ width:260px;min-width:230px;max-width:260px;min-height:0;padding:18px;
+ background:#20212c;color:#e8e5f0;border:1px solid #514467;border-radius:10px;
+ box-shadow:0 5px 18px #08071066;font-family:system-ui,'Liberation Sans',sans-serif;
+}
+#sceneElements .scene-character-library-card h3{margin:0 0 8px;color:#e8e5f0;font-size:16px;line-height:1.3;font-weight:700}
+#sceneElements .scene-character-library-card .library-portrait{display:block;width:88px;height:104px;object-fit:cover;border:1px solid #3b3c4b;border-radius:7px;margin:0 0 10px}
+#sceneElements .scene-character-library-card p{margin:4px 0;color:#b6b2c8;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#sceneElements .scene-character-expanded{cursor:zoom-out;user-select:text;-webkit-user-select:text;max-height:min(78vh,900px);overflow:auto;overscroll-behavior:contain}
+#sceneElements .scene-character-card:focus-visible{outline:2px solid #c4b5fd;outline-offset:3px}
+\n/* D&D 2024-inspired visual pass: bestiary, spells and rules */
 .bestiary-entry{background:#f7f1e5;color:#25221f;border:1px solid #c9bba0;border-left:4px solid #8f3038;border-radius:5px;overflow:hidden}
 .bestiary-entry>summary{color:#28231f;padding:11px 13px}.bestiary-entry>summary b{font:700 16px Georgia,serif}.bestiary-entry>summary small{color:#665e53;font:11px/1.4 Arial,sans-serif}
 .bestiary-description{padding:10px 13px 14px;background:#f7f1e5}.bestiary-description>p{font:italic 13px/1.5 Georgia,serif;color:#51483d}
