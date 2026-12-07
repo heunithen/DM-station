@@ -294,3 +294,26 @@
 .journal-page-link.active {
   box-shadow:inset 3px 0 #b99cdd
 }
+
+/* Colores de las notas adhesivas colocadas en escenas. */
+/* Colores editables de las notas adhesivas desde Propiedades. */
+#sceneElements .canvas-note[data-note-color="yellow"] {
+  background:#f2e4a8;
+  color:#342d1e
+}
+#sceneElements .canvas-note[data-note-color="blue"] {
+  background:#b9d7ed;
+  color:#1e2b39
+}
+#sceneElements .canvas-note[data-note-color="green"] {
+  background:#c2dfbd;
+  color:#263725
+}
+#sceneElements .canvas-note[data-note-color="pink"] {
+  background:#ecc5d5;
+  color:#3a2630
+}
+#sceneElements .canvas-note[data-note-color="purple"] {
+  background:#d4c2e8;
+  color:#30253b
+}
