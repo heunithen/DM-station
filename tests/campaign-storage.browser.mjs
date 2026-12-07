@@ -122,6 +122,7 @@ try {
   await explicitSave.locator('#newCampaignName').fill('Campaña para probar Guardar');
   await explicitSave.locator('#newCampaignName').press('Enter');
   await explicitSave.locator('#stage').waitFor({ state: 'visible' });
+  await explicitSave.waitForFunction(() => document.querySelector('.status')?.textContent.includes('Guardado local'));
   await explicitSave.evaluate(() => {
     const original = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
