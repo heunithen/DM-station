@@ -1,12 +1,17 @@
 # Arquitectura de estilos de DM Station
 
-Este directorio contiene la capa visual del espacio de trabajo. Los archivos se cargan desde `index.html` en orden numérico; ese orden forma parte de la cascada actual y no debe cambiarse como una simple tarea de limpieza.
+Este directorio contiene la capa visual del espacio de trabajo. Los archivos se cargan desde `index.html` en un orden explícito; ese orden forma parte de la cascada actual y no debe cambiarse como una simple tarea de limpieza. Las seis hojas `01-*` son segmentos consecutivos extraídos de `01-base.css`: se cargan en el mismo orden exacto en que estaban sus reglas originales, antes de `02-design-system.css`.
 
 ## Responsabilidad de cada hoja
 
 | Hoja | Responsabilidad |
 |---|---|
-| `01-base.css` | Estructura base del documento y del workspace: barras, columnas, escenario, capas, objetos y disposición general. Es la hoja más extensa y el principal candidato a una futura división por áreas. |
+| `01-base.css` | Estilos globales y estructura de la aplicación: reset, cabecera, barra lateral, marco del workspace y contenedor del escenario. |
+| `01-scene-canvas.css` | Escenario, mundo, fondos, notas de escena, tokens y controles de dados asociados al tablero. |
+| `01-workspace-panels.css` | Paneles laterales, árbol, listas, tarjetas y estructura de campañas/escenas. |
+| `01-tool-catalogs.css` | Estructura base de bestiario, conjuros, encuentros y objetos de escena. |
+| `01-notes-music-rules.css` | Estructura base de notas, reproductor musical y catálogo de reglas. |
+| `01-grid-map-responsive.css` | Cuadrículas, editor de mapas y ajustes de distribución/responsive que estaban al final de la hoja original. |
 | `02-design-system.css` | Variables de diseño, tipografía global, tamaños base, controles comunes, radios y accesibilidad transversal. |
 | `03-dice-controls.css` | Lanzador de dados, controles rápidos, animación y presentación de resultados. También conserva los controles de la barra de edición que dependen de esta zona. |
 | `04-campaign-panels.css` | Campañas, carpetas, escenas y paneles de campaña. |
@@ -31,6 +36,6 @@ Este directorio contiene la capa visual del espacio de trabajo. Los archivos se 
 
 ## Estado de la reorganización
 
-La primera fase trasladó ocho grupos desde las hojas genéricas hacia hojas propietarias. Aún quedan reglas históricas en `01-base.css`, `07-final-overrides.css` y `12-editorial-polish.css`. La siguiente fase debe inventariar los bloques restantes y dividir `01-base.css` por áreas sin cambiar el orden efectivo de las declaraciones.
+La primera fase trasladó ocho grupos desde las hojas genéricas hacia hojas propietarias. Aún quedan reglas históricas en `01-base.css`, `07-final-overrides.css` y `12-editorial-polish.css`. La primera división de `01-base.css` ya se realizó en seis segmentos consecutivos. La concatenación de los seis archivos reproduce byte por byte el contenido original de la hoja, por lo que no se alteró el orden de ninguna declaración. Las próximas extracciones deben centrarse en reglas que puedan asignarse a hojas propietarias sin romper la cascada.
 
 La cantidad de declaraciones `!important` no es por sí sola una métrica de calidad: cada caso debe evaluarse por selector y por la razón de precedencia que necesita.
