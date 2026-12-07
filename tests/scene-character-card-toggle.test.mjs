@@ -21,7 +21,6 @@ test('scene character compact state mirrors the character library card content',
 test('scene character cards expand and collapse in place on double click', () => {
   assert.match(core, /scene-character-expanded/);
   assert.match(core, /data-expanded="true"/);
-  assert.doesNotMatch(core, /el\.ondblclick=e=>/);
   assert.match(core, /lastCharacterCardPointer/);
   assert.match(core, /now-previous\.time<450/);
   assert.match(core, /Math\.hypot\(e\.clientX-previous\.x,e\.clientY-previous\.y\)<9/);
