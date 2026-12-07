@@ -1149,3 +1149,7 @@ La comparación visual automática se amplió de seis a diez vistas. Se añadier
 
 ACTUALIZACIÓN DE PROPIEDAD CSS — 2026-12-07
 Se trasladaron cuatro grupos adicionales desde 07-final-overrides.css a sus hojas propietarias: tarjetas de referencia del DM → 05-content-formatting.css; dock de dados rápidos → 06-dice-character.css; colores de notas adhesivas → 09-journal.css; marco de selección → 10-scene-navigation.css. La jerarquía tipográfica del árbol también pasó de 12-editorial-polish.css a 10-scene-navigation.css. 07-final-overrides.css queda limitado a tipografía de paneles de herramientas y baja de 5.770 a 3.487 caracteres; 12-editorial-polish.css queda sin !important. CI del commit 32723f3: 216 tests, diez capturas pixel-identical, cero diferencias.
+
+
+ACTUALIZACIÓN DE ACCESIBILIDAD DE DIÁLOGOS — 2026-12-07
+La suite Playwright ahora abre el diálogo Nueva campaña y verifica role=dialog, aria-modal, aria-labelledby, foco inicial en el campo, ciclo de foco con Tab/Shift+Tab, cierre con Escape y restauración del foco al botón de apertura. CI del commit 1bb4cb2: 216 tests y diez capturas idénticas.
