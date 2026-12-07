@@ -89,3 +89,111 @@
 .scene-rule-card>div{padding:12px 16px;font:13px/1.6 Georgia,serif;color:#29251f;white-space:normal;overflow-wrap:anywhere}
 .scene-rule-card>div p{margin:0 0 10px}
 .scene-rule-card footer{padding:7px 14px;color:#6b6258;border-top:1px solid #d3c5ac}
+
+/* Minificha: rasgos, habilidades, salvaciones, recursos y equipo. */
+/* Rasgos y dotes: nombre destacado y descripción legible en bloque propio. */
+#sceneElements .cyber-character-sheet .cyber-sheet-section .cyber-sheet-trait{
+  display:block;
+  min-width:0;
+  padding:7px 0 8px;
+  border-bottom:1px dotted #c8ad8b;
+  font-size:11px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-trait>b{
+  display:block;
+  margin:0 0 3px;
+  color:#713126;
+  font:700 12px/1.25 Georgia,'Times New Roman',serif;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-trait>p{
+  margin:0;
+  color:#49352d;
+  font:11px/1.45 Arial,Helvetica,sans-serif;
+  white-space:normal;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-trait>small{
+  display:inline-block;
+  margin:0 0 3px;
+  color:#8a633d;
+  font-size:9px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+#sceneElements .cyber-character-sheet .cyber-sheet-section.dm-traits-section{
+  padding:0 2px;
+}
+@media(max-width:900px){
+  #sceneElements .character-mini-card.character-summary-card{width:700px;min-width:700px;max-width:700px}
+}
+@media(max-width:650px){
+  #sceneElements .character-mini-card.character-summary-card{width:640px;min-width:640px;max-width:640px}
+}
+
+
+/* Minificha: mostrar las 18 habilidades y distinguir competencias reales. */
+#sceneElements .cyber-character-sheet .cyber-sheet-skills .cyber-skill-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:7px;
+  padding:3px 0;
+  font-size:10px;
+  line-height:1.3;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>b{
+  min-width:0;
+  font-size:10px;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>b small{
+  margin-left:3px;
+  color:#8b7561;
+  font-size:8px;
+  font-weight:700;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>strong{
+  min-width:22px;
+  text-align:right;
+  font-size:10px;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row>em{
+  min-width:53px;
+  color:#8b7561;
+  font-size:8px;
+  font-style:normal;
+  text-align:right;
+}
+#sceneElements .cyber-character-sheet .cyber-skill-row.is-proficient>em{
+  color:#71472c;
+  font-weight:800;
+}
+
+
+/* Minificha compacta: salvaciones, pasivas, sentidos, recursos y equipo. */
+#sceneElements .cyber-character-sheet .cyber-sheet-saves{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;
+}
+#sceneElements .cyber-character-sheet .cyber-save{
+ display:flex;align-items:center;justify-content:space-between;gap:2px;
+ padding:4px 3px;border:1px solid #d8c7aa;border-radius:4px;background:#f8f1e4;font-size:9px;
+}
+#sceneElements .cyber-character-sheet .cyber-save.is-proficient{border-color:#98703e;background:#efe0c5}
+#sceneElements .cyber-character-sheet .cyber-save i{font-style:normal;color:#8a633d;font-size:8px}
+#sceneElements .cyber-character-sheet .cyber-sheet-passives,
+#sceneElements .cyber-character-sheet .cyber-sheet-meta{display:flex;flex-wrap:wrap;gap:5px 9px;font-size:9px;line-height:1.35}
+#sceneElements .cyber-character-sheet .cyber-sheet-passives span{white-space:nowrap}
+#sceneElements .cyber-character-sheet .cyber-sheet-meta span{min-width:0}
+#sceneElements .cyber-character-sheet .cyber-sheet-equipment{font-size:9px;line-height:1.35;overflow-wrap:anywhere}
+#sceneElements .cyber-character-sheet .cyber-sheet-gold{display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid #d3c1a4;font-size:10px}
+#sceneElements .cyber-character-sheet .dm-traits-group h5,
+#sceneElements .cyber-character-sheet .dm-feats-group h5{margin:5px 0 1px;color:#7b3944;font:800 9px/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#sceneElements .cyber-character-sheet .dm-traits-group .cyber-sheet-trait,
+#sceneElements .cyber-character-sheet .dm-feats-group .cyber-sheet-trait{padding:3px 0 4px}
+#sceneElements .cyber-character-sheet .dm-traits-group .cyber-sheet-trait>b,
+#sceneElements .cyber-character-sheet .dm-feats-group .cyber-sheet-trait>b{font-size:10px}
+#sceneElements .cyber-character-sheet .cyber-sheet-spells{margin-top:6px;padding-top:5px;border-top:1px solid #c9b99d;display:grid;gap:2px;font-size:9px;line-height:1.35}
+#sceneElements .cyber-character-sheet .cyber-sheet-spells>b{color:#713126;font-size:10px}
+#sceneElements .cyber-character-sheet .cyber-sheet-spells small{color:#80684f}
+#sceneElements .cyber-character-sheet .cyber-sheet-section>h4{margin-top:7px;margin-bottom:4px}
