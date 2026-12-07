@@ -16,3 +16,18 @@ test('workspace stylesheets load once in the documented numeric cascade order', 
     await stat(new URL('../' + path.replace(/^\.\//, ''), import.meta.url));
   }
 });
+
+test('scene-tree styles belong to scene-navigation, not the generic final-overrides file', async () => {
+  const navigation = await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8');
+  const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  for (const selector of ['.tree-eye', '.tree-object-eye', '.tree-scene-row', '.tree-object-row', '.tree-delete', '.folder-row']) {
+    assert.match(navigation, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\  for (const path of stylesheets) {
+    await stat(new URL('../' + path.replace(/^\.\//, ''), import.meta.url));
+  }
+});')));
+    assert.doesNotMatch(overrides, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\  for (const path of stylesheets) {
+    await stat(new URL('../' + path.replace(/^\.\//, ''), import.meta.url));
+  }
+});')));
+  }
+});
