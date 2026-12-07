@@ -1,0 +1,12 @@
+name = "dm-station-character-transfer"
+main = "worker.js"
+compatibility_date = "2026-12-07"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dm-station-character-transfer"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Deploy from this directory after creating the D1 database:
+# npx wrangler d1 execute dm-station-character-transfer --remote --file=./schema.sql
+# npx wrangler deploy
