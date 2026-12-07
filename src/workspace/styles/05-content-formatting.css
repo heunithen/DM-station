@@ -39,3 +39,32 @@
 #sceneElements .scene-statblock header {
   position: static;
 }
+
+/* Jerarquía tipográfica y lectura de contenidos de las herramientas. */
+/* Texto de consulta en las herramientas: legible sin convertirlo todo en titulares. */
+#moduleBody{
+  color:var(--dm-text-secondary);
+  font-size:13px;
+  line-height:1.55;
+}
+#moduleBody p,#moduleBody li{
+  font-size:inherit;
+  line-height:1.6;
+}
+#moduleBody h1{font-size:23px!important;line-height:1.2!important}
+#moduleBody h2{font-size:19px!important;line-height:1.25!important}
+#moduleBody h3{font-size:16px!important;line-height:1.3!important}
+#moduleBody h4{font-size:13px!important;line-height:1.35!important}
+#moduleBody strong,#moduleBody b{font-weight:800}
+#moduleBody .bestiary-description{font-size:12px;line-height:1.62}
+#moduleBody .bestiary-description pre{
+  font:12px/1.58 Georgia,serif;
+  padding:13px 14px;
+}
+#moduleBody .spell-card-text{font-size:12px;line-height:1.65}
+#moduleBody .spell-card-stats small{font-size:9px}
+#moduleBody .spell-card-stats b{font-size:11px;line-height:1.35}
+#moduleBody .rule-description p{font-size:12px;line-height:1.65;padding:10px 12px}
+#moduleBody .rule-details{font-size:12px;line-height:1.6}
+#moduleBody .rule-name{font-size:14px}
+#moduleBody .rule-page{font-size:10px}
