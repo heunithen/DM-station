@@ -698,7 +698,7 @@ window.addEventListener('keydown',e=>{
 
 const DMWorkspaceCore = window.DMWorkspaceCore = Object.freeze({
  registerModule:registerWorkspaceModule, call:callWorkspaceModule, notify:message=>{const fn=workspaceModules.get('panels')?.toast;if(typeof fn==='function')return fn(message);console.warn('DM Station:',message);},
- getState:()=>state, getStarter:()=>starter, ensureFolders, getScene:scene, getFolder:folder, ensureSceneLayer, ensureToolLayers, addSceneItem,
+ getState:()=>state, getStarter:()=>starter, getActiveCampaign:()=>{const item=campaigns.find(entry=>entry.id===activeCampaignId);return item?{id:item.id,name:item.name}:null}, ensureFolders, getScene:scene, getFolder:folder, ensureSceneLayer, ensureToolLayers, addSceneItem,
  getSelectedLayer:()=>selectedLayer, setSelectedLayer:value=>{selectedLayer=Number(value)||0},
  getSelectedItem:()=>selectedItem, setSelectedItem:value=>{selectedItem=value}, getWorkspaceTool,
  render, persist, refreshSceneCanvas, renderFolderTree, renderCampaigns, syncCharacterSceneContext, shiftLayer, buildMapGridSvg, activateObjectScaleMode
