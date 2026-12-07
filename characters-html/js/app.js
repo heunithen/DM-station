@@ -502,10 +502,10 @@ function renderBuilder() {
     '</div></section>'+backgroundEquipmentMarkup+languagesMarkup+startingItemsMarkup+renderAbilities();
   renderBuilderNavigation();
   setBuilderStepVisibility();
-  announceBuilderStep();
   const actions=document.createElement('div');actions.className='builder-wizard-actions';
   actions.innerHTML=(builderStep>0?'<button type="button" class="secondary" data-wizard-back>Anterior</button>':'<span></span>')+'<button type="button" class="primary" data-wizard-next>'+(builderStep===11?'Crear personaje':'Siguiente')+'</button>';
   builderContent.append(actions);
+  announceBuilderStep();
   actions.querySelector('[data-wizard-back]')?.addEventListener('click',()=>{if(builderStep===2)backgroundSlideIndex=Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background));if(builderStep===3)speciesSlideIndex=Math.max(0,SPECIES.indexOf(builder.species));if(builderStep===1)classSlideIndex=Math.max(0,CLASSES.indexOf(builder.className));builderStep=Math.max(0,builderStep-1);renderBuilder();saveBuilderDraft();});
   actions.querySelector('[data-wizard-next]')?.addEventListener('click',builderWizardNext);
   builderContent.querySelectorAll('select,input:not([type=file]),textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));
