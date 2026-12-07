@@ -4,6 +4,8 @@ import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PR
 import { getBackgroundCharacteristics } from './background-characteristics.js';
 import { CLASS_FEATURES_LEVEL_1 } from './class-features.js';
 
+const guestInvite=(()=>{const params=new URLSearchParams(location.search);const invite=params.get('invite'),token=params.get('token');return invite&&token?{invite,token}:null})();
+
 const views = ['library','builder','sheet'];
 const list = document.querySelector('#character-list');
 const form = document.querySelector('#character-form');
@@ -906,8 +908,21 @@ form.addEventListener('submit',async event=>{
     campaignId:htmlCreatorSceneContext.campaignId,
     createdWith:'characters-html-builder-v1'
   };
-  try { const hitDie=Number(record.sheet.hitDice.split('d')[1]||8);record.sheet.hitPoints=Math.max(1,hitDie+Math.floor((adjusted.Constitución-10)/2));record.sheet.maxHitPoints=record.sheet.hitPoints;const saved=await CharacterStorageHTML.save(record);activeCharacterId=saved.id;localStorage.removeItem(draftKeyForCampaign(htmlCreatorSceneContext.campaignId));await publishHtmlCharacters();message.classList.remove('error');message.textContent='Personaje creado. Se ha generado su hoja editable.';await renderLibrary();showView('sheet'); }
-  catch(error){message.textContent='No se pudo guardar: '+error.message;}
+  try {
+   const hitDie=Number(record.sheet.hitDice.split('d')[1]||8);record.sheet.hitPoints=Math.max(1,hitDie+Math.floor((adjusted.Constitución-10)/2));record.sheet.maxHitPoints=record.sheet.hitPoints;
+   if(guestInvite){
+    const api=String(window.DMSTATION_TRANSFER_API||"").replace(/\/$/,"");
+    if(!api)throw new Error("El servicio de recepción aún no está configurado.");
+    const response=await fetch(api+"/api/invites/"+encodeURIComponent(guestInvite.invite)+"/submissions",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+guestInvite.token},body:JSON.stringify({character:record})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||"No se pudo enviar el personaje.");
+    message.classList.remove('error');message.textContent="Personaje enviado al Dungeon Master. La ficha quedó pendiente de aprobación.";
+    form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);
+    form.querySelector(".form-actions")?.remove();
+   }else{
+    const saved=await CharacterStorageHTML.save(record);activeCharacterId=saved.id;localStorage.removeItem(draftKeyForCampaign(htmlCreatorSceneContext.campaignId));await publishHtmlCharacters();message.classList.remove('error');message.textContent='Personaje creado. Se ha generado su hoja editable.';await renderLibrary();showView('sheet');
+   }
+  }catch(error){message.textContent='No se pudo guardar: '+error.message;}
 });
 function signed(n){return (Number(n)>=0?'+':'')+Number(n);}
 function abilityMod(n){return Math.floor((Number(n??10)-10)/2);}
@@ -1262,4 +1277,22 @@ window.addEventListener('message',async event=>{
  }
 });
 
-renderLibrary();applyStandard();
+async function initializeGuestInvite(){
+ if(!guestInvite)return;
+ document.querySelector(".tabs")?.setAttribute("hidden","");
+ document.querySelector("#library")?.setAttribute("hidden","");
+ const lead=document.querySelector(".intro .lead");
+ if(lead)lead.textContent="Crea tu personaje para la campaña del Dungeon Master y envíalo para su aprobación.";
+ const api=String(window.DMSTATION_TRANSFER_API||"").replace(/\/$/,"");
+ if(!api){message.textContent="El servicio de recepción todavía no está configurado.";message.classList.add("error");showView("builder");return;}
+ try{
+  const response=await fetch(api+"/api/invites/"+encodeURIComponent(guestInvite.invite));
+  const invite=await response.json();
+  if(!response.ok)throw new Error(invite.error||"Este enlace no está disponible.");
+  const eyebrow=document.querySelector(".intro .eyebrow");if(eyebrow)eyebrow.textContent="CAMPAÑA · "+invite.campaignName;
+  builder=freshBuilder();builderStep=0;classSlideIndex=0;classChosen=false;speciesSlideIndex=0;speciesSetup=false;speciesChosen=false;backgroundSlideIndex=0;backgroundSetup=false;backgroundChosen=false;rolled={};
+  showView("builder");renderBuilder();
+ }catch(error){showView("builder");message.textContent=error.message;message.classList.add("error");form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=true);}
+}
+if(guestInvite)initializeGuestInvite();else renderLibrary();
+applyStandard();
