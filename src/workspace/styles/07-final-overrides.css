@@ -228,22 +228,3 @@
   color:#c5bdd2!important;
   opacity:1!important;
 }
-
-/* Árbol de escenas: controles de visibilidad con iconos SVG de ojo. */
-.tree-eye,.tree-object-eye{display:grid;place-items:center;flex:none;padding:3px;border:0;background:transparent;color:#b9a9d2;cursor:pointer}
-.tree-eye svg,.tree-object-eye svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tree-eye:hover,.tree-object-eye:hover{color:#fff}
-.tree-scene-row{display:flex;align-items:center;gap:3px}
-.tree-scene-toggle{flex:none}
-.tree-scene-branch{min-width:0}
-.tree-object-row{display:flex;align-items:center;gap:4px;padding-left:16px}
-.tree-object-row .tree-object{flex:1;min-width:0;text-align:left}
-.workspace-empty-scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#c9c1d8;text-align:center;pointer-events:none}
-.workspace-empty-scene b{font:600 20px Georgia,serif;color:#eee8f8}
-.workspace-empty-scene span{font:12px system-ui,sans-serif;color:#aaa2b8}
-
-/* Direct delete controls in the right-hand scene tree */
-.tree-delete{flex:0 0 24px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #72505a;border-radius:5px;background:#30232b;color:#f0a4a9;font-size:18px;line-height:1;cursor:pointer;opacity:.82}
-.tree-delete:hover,.tree-delete:focus-visible{background:#6d303b;color:#fff;opacity:1;outline:1px solid #e6a1a7}
-.folder-row{display:flex;align-items:center;gap:3px}
-.tree-scene-row .tree-scene{flex:1;min-width:0;text-align:left}
