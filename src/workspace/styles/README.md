@@ -27,7 +27,7 @@ Este directorio contiene la capa visual del espacio de trabajo. Los archivos se 
 ## Validación automatizada
 
 - `npm test` ejecuta las pruebas unitarias y de contrato.
-- `npm run test:browser` ejecuta Playwright/Chromium para layout y persistencia de campañas.
+- `npm run test:browser` ejecuta Playwright/Chromium para layout, persistencia de campañas y foco/teclado del diálogo Nueva campaña.
 - En PR, GitHub Actions captura diez vistas de la rama base y de la rama propuesta y las compara byte por byte; si difieren, la CI falla y conserva el artefacto `dm-station-visual-review`. Para un cambio visual intencional, aplica la etiqueta `visual-change-approved`: la comparación estricta se omite, pero las capturas siguen generándose.
 
 ## Reglas para futuros arreglos visuales
