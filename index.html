@@ -28,7 +28,7 @@
 <header class="topbar">
  <div class="brand"><img class="app-logo" src="./assets/DMstation%20logo.png" alt="DM Station"></div>
  <div class="topgroup"><button class="topbtn" id="campaignName">⌂ &nbsp; Confines de Valdoria ▾</button><span class="divider"></span><span class="crumb">Escena / <b id="crumbScene">Escena inicial</b></span></div>
- <div class="topgroup"><span class="status"><i></i> Guardado local</span><button class="iconbtn" id="saveBtn" title="Guardar">↧</button><button class="iconbtn" id="settingsBtn" title="Ajustes">⚙</button></div>
+ <div class="topgroup"><button class="topbtn" id="campaignShareBtn" type="button" title="Compartir creación y revisar personajes recibidos">Compartir personajes</button><span class="status"><i></i> Guardado local</span><button class="iconbtn" id="saveBtn" title="Guardar">↧</button><button class="iconbtn" id="settingsBtn" title="Ajustes">⚙</button></div>
 </header>
 <div class="main">
  <nav class="rail" aria-label="Herramientas">
@@ -61,6 +61,7 @@
  <iframe src="./characters/" title="Creador y fichas de personaje D&D 2024"></iframe>
 </section>
 <audio id="folderAudio" preload="none" loop></audio><div class="module hidden" id="module"><div class="module-head"><b id="moduleTitle">Herramienta</b><button class="iconbtn" id="closeModule">✕</button></div><div class="module-body" id="moduleBody"></div></div>
+<script src="./src/workspace/transfer-config.js"></script>
 <script src="./src/workspace/workspace-core.js"></script>
 <script src="./src/workspace/scene-navigation.js"></script>
 <script src="./src/workspace/scene-assets.js"></script>
@@ -95,4 +96,5 @@
 
 
 <script src="./src/workspace/welcome-screen.js"></script>
+<script src="./src/workspace/campaign-sharing.js"></script>
 <script src="./pwa.js" defer></script>\n</body></html>
