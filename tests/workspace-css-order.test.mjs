@@ -65,7 +65,7 @@ test('tool reading typography belongs to content-formatting, not editorial-polis
 
 test('mini character sheet detail styles belong to dice-character, not editorial-polish', async () => {
   const character = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/06-dice-character.css', import.meta.url), 'utf8'));
-  const editorial = await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8');
+  const editorial = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8'));
   for (const selector of ['.cyber-character-sheet .cyber-sheet-trait', '.cyber-character-sheet .cyber-skill-row', '.cyber-character-sheet .cyber-sheet-saves', '.cyber-character-sheet .cyber-sheet-gold', '.cyber-character-sheet .cyber-sheet-spells']) {
     assert.ok(character.includes(selector), 'Falta ' + selector + ' en dice-character.');
     assert.ok(!editorial.includes(selector), selector + ' no debe permanecer en editorial-polish.');
@@ -73,8 +73,8 @@ test('mini character sheet detail styles belong to dice-character, not editorial
 });
 
 test('scene document and statblock formatting belongs to content-formatting', async () => {
-  const formatting = await readFile(new URL('../src/workspace/styles/05-content-formatting.css', import.meta.url), 'utf8');
-  const editorial = await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8');
+  const formatting = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/05-content-formatting.css', import.meta.url), 'utf8'));
+  const editorial = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8'));
   for (const selector of ['#sceneElements .scene-rule-card header{', '#sceneElements .scene-spell-card header{', '#sceneElements .scene-statblock header b{', '#sceneElements .scene-statblock .monster-statblock{', '#module .bestiary-description .monster-statblock{', '#module .spell-description{']) {
     assert.ok(formatting.includes(selector), 'Falta ' + selector + ' en content-formatting.');
     assert.ok(!editorial.includes(selector), selector + ' no debe permanecer en editorial-polish.');
