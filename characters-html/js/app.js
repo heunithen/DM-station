@@ -439,7 +439,8 @@ function announceBuilderStep(){
  const heading=group?.querySelector('h4,h3')||section?.querySelector('h3');
  const title=(heading?.textContent||'Creación del personaje').trim();
  live.textContent='Paso '+(builderStep+1)+' de 12: '+title;
- if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+ const focusTarget=heading||group||section;
+ if(focusTarget){focusTarget.setAttribute('tabindex','-1');focusTarget.focus({preventScroll:true});}
 }
 function renderBuilder() {
   if(builder.species&&!(SPECIES_RULES[builder.species]?.sizes||[]).includes(builder.speciesSize))builder.speciesSize=(SPECIES_RULES[builder.species]?.sizes||[])[0]||'';
