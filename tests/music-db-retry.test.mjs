@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const panels = await readFile(new URL('../src/workspace/workspace-panels.js', import.meta.url), 'utf8');
 const start = panels.indexOf('function musicDB()');
-const end = panels.indexOf('\\nasync function musicPut', start);
+const end = panels.indexOf('\nasync function musicPut', start);
 assert.ok(start >= 0 && end > start, 'No se encontró la función musicDB completa.');
 const musicDBSource = panels.slice(start, end);
 
