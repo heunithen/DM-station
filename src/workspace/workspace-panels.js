@@ -4,6 +4,20 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const panelsCore = window.DMWorkspaceCore;
 if (!panelsCore) throw new Error('DM Station: falta la API del núcleo del workspace.');
 let sceneCharacters=[];
+function syncSceneCharacterSnapshots(characters){
+ const state=panelsCore.getState?.();if(!state?.scenes?.length)return;
+ const byId=new Map((characters||[]).map(character=>[String(character.id),character]));
+ let changed=false;
+ state.scenes.forEach(scene=>(scene.layers||[]).forEach(layer=>(layer.items||[]).forEach(item=>{
+  if(!item?.characterId)return;
+  const latest=byId.get(String(item.characterId));if(!latest)return;
+  const before=JSON.stringify(item);
+  const placement={type:item.type,x:item.x,y:item.y,scale:item.scale,expanded:item.expanded,locked:item.locked,visible:item.visible,used:item.used,foe:item.foe};
+  Object.assign(item,latest,placement,{characterId:item.characterId});
+  if(JSON.stringify(item)!==before)changed=true;
+ })));
+ if(changed){panelsCore.render();panelsCore.persist();}
+}
 function restoreCharacterApp(){ $('#characterAppOverlay').classList.remove('minimized'); $('#closeCharacterApp').textContent='← Volver'; closeModule(); }
 $('#closeCharacterApp').onclick=()=>{ if($('#characterAppOverlay').classList.contains('minimized')){restoreCharacterApp();return;} $('#characterAppOverlay').classList.add('hidden'); };
 window.addEventListener('message',event=>{
@@ -13,7 +27,7 @@ window.addEventListener('message',event=>{
   panelsCore.call('dice','rollFromExternal',data.notation,data.label||'');
  }
  if(data?.type==='dm-station:characters' && Array.isArray(data.characters)){
-  sceneCharacters=data.characters;renderSceneCharacterList(sceneCharacters);if($('#moduleTitle')?.textContent==='Iniciativa')panelsCore.call('tools','initInitiativeModule');
+  sceneCharacters=data.characters;syncSceneCharacterSnapshots(sceneCharacters);renderSceneCharacterList(sceneCharacters);if($('#moduleTitle')?.textContent==='Iniciativa')panelsCore.call('tools','initInitiativeModule');
  }
 });
 function openModule(name){
