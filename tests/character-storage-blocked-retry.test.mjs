@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const storage = await readFile(new URL('../characters-html/js/storage.js', import.meta.url), 'utf8');
 const start = storage.indexOf('function openDatabase()');
-const end = storage.indexOf('\\nfunction ', start + 10);
+const end = storage.indexOf('function ', start + 10);
 assert.ok(start >= 0 && end > start, 'No se encontró openDatabase completo.');
 const openDatabaseSource = storage.slice(start, end);
 
