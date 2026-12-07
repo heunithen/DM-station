@@ -24,6 +24,12 @@ Este directorio contiene la capa visual del espacio de trabajo. Los archivos se 
 | `11-welcome-screen.css` | Pantalla de bienvenida y entrada a la aplicación. |
 | `12-editorial-polish.css` | Ajustes editoriales/responsive heredados que aún no se han asignado con seguridad a una hoja propietaria. Debe reducirse gradualmente, no eliminarse por nombre. |
 
+## Validación automatizada
+
+- `npm test` ejecuta las pruebas unitarias y de contrato.
+- `npm run test:browser` ejecuta Playwright/Chromium para layout y persistencia de campañas.
+- En PR, GitHub Actions captura seis vistas de la rama base y de la rama propuesta; el artefacto `dm-station-visual-review` permite compararlas antes de integrar.
+
 ## Reglas para futuros arreglos visuales
 
 1. Modificar primero la hoja propietaria del componente; evitar añadir reglas nuevas a `07-final-overrides.css` o `12-editorial-polish.css`.
