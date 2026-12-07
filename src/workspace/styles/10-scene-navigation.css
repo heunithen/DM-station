@@ -42,3 +42,32 @@
 .tree-delete:hover,.tree-delete:focus-visible{background:#6d303b;color:#fff;opacity:1;outline:1px solid #e6a1a7}
 .folder-row{display:flex;align-items:center;gap:3px}
 .tree-scene-row .tree-scene{flex:1;min-width:0;text-align:left}
+
+/* Panel derecho con pestañas Elementos / Propiedades. */
+.right-tabs{display:flex;align-items:center;gap:5px;padding:7px 9px}
+.right-tabs .right-tab{flex:0 1 auto;padding:7px 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:#aaa5b8;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer}
+.right-tabs .right-tab:hover{background:#302a3b;color:#f2ecff}
+.right-tabs .right-tab.active{background:#493765;border-color:#72549a;color:#fff}
+.right-tabs #sceneCount{margin-left:auto}
+.right-pane{min-height:0;overflow:auto}
+.properties-pane{padding:12px 11px 16px}
+.properties-empty{padding:22px 12px;text-align:center;color:#aaa5b8;font-size:12px;line-height:1.6;border:1px dashed #51465f;border-radius:8px;background:#211e29}
+.properties-heading{display:flex;align-items:center;gap:9px;margin:0 0 13px;padding:0 0 11px;border-bottom:1px solid #484052}
+.properties-type-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #70588f;border-radius:8px;background:#30263f;color:#e5d8ff;font-size:18px}
+.properties-heading strong{display:block;color:#f3effa;font-size:13px}
+.properties-heading small{display:block;margin-top:3px;color:#aaa3b6;font-size:10px}
+.properties-section{margin:0 0 13px;padding:0 0 11px;border-bottom:1px solid #393341}
+.properties-section h4{margin:0 0 9px;color:#c9b5e8;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.properties-field{display:flex;flex-direction:column;gap:5px;margin:0 0 9px;color:#c7c1d0;font-size:11px}
+.properties-field input,.properties-field textarea,.properties-field select{box-sizing:border-box;width:100%;min-width:0;padding:7px 8px;border:1px solid #4a4355;border-radius:5px;background:#191720;color:#f4f0fa;font:12px system-ui,sans-serif;outline:none}
+.properties-field input:focus,.properties-field textarea:focus,.properties-field select:focus{border-color:#9876c5;box-shadow:0 0 0 2px #9876c522}
+.properties-field textarea{min-height:82px;resize:vertical;line-height:1.45}
+.properties-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 9px}
+.properties-check{display:flex;align-items:center;gap:8px;margin:8px 0;color:#d5cfdf;font-size:11px}
+.properties-check input{accent-color:#9672c5}
+.properties-hint{margin:5px 0;color:#91899e;font-size:10px;line-height:1.45}
+.properties-actions{display:flex;gap:7px;margin-top:12px}
+.properties-actions button{flex:1;padding:8px 6px;border:1px solid #65517f;border-radius:5px;background:#30263d;color:#eee5fb;font-size:11px;cursor:pointer}
+.properties-actions button.danger{border-color:#74434d;background:#38242b;color:#f1b9c0}
+.right .layers{flex:1}
+.right .properties-pane{flex:1}
