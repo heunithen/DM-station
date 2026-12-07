@@ -9,6 +9,8 @@ const PRECACHE_URLS = [
   './src/workspace/scene-navigation.js',
   './src/workspace/character-color-system.js',
   './src/workspace/welcome-screen.js',
+  './src/workspace/transfer-config.js',
+  './src/workspace/campaign-sharing.js',
   './src/workspace/workspace-core.js',
   './src/workspace/workspace-tools.js',
   './src/workspace/workspace-scene.js',
