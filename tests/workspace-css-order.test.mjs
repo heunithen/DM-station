@@ -80,3 +80,12 @@ test('scene document and statblock formatting belongs to content-formatting', as
     assert.ok(!editorial.includes(selector), selector + ' no debe permanecer en editorial-polish.');
   }
 });
+
+test('scene tree typography belongs to scene-navigation, not editorial-polish', async () => {
+  const navigation = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8'));
+  const editorial = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8'));
+  for (const selector of ['.right .folder-name', '.right .tree-scene', '.right .tree-layer-name', '.right .tree-object']) {
+    assert.ok(navigation.includes(selector), 'Falta ' + selector + ' en scene-navigation.');
+    assert.ok(!editorial.includes(selector), selector + ' no debe permanecer en editorial-polish.');
+  }
+});
