@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const screenshotDir = process.env.DMSTATION_SCREENSHOT_DIR;
+const isBaselineCapture = process.env.DMSTATION_BASELINE === '1';
 if (screenshotDir) await mkdir(screenshotDir, { recursive: true });
 async function capture(page, name) {
   await page.evaluate(async () => {
@@ -230,15 +231,20 @@ try {
   await creator.locator('[data-go="builder"]').first().click();
   await creator.locator('#builder.active').waitFor({ state: 'visible' });
   const stepLive = creator.locator('#builder-step-live');
-  await stepLive.waitFor({ state: 'attached' });
-  assert.equal(await stepLive.getAttribute('role'), 'status');
-  assert.equal(await stepLive.getAttribute('aria-live'), 'polite');
-  assert.match(await stepLive.textContent(), /^Paso 1 de 12:/);
-  assert.equal(await creator.evaluate(() => document.activeElement.getAttribute('tabindex')), '-1');
+  if (!isBaselineCapture) {
+    await stepLive.waitFor({ state: 'attached' });
+    assert.equal(await stepLive.getAttribute('role'), 'status');
+    assert.equal(await stepLive.getAttribute('aria-live'), 'polite');
+    assert.match(await stepLive.textContent(), /^Paso 1 de 12:/);
+    assert.equal(await creator.evaluate(() => document.activeElement.getAttribute('tabindex')), '-1');
+  }
   await capture(creator, '05-creator-builder-desktop');
   await creator.locator('[data-wizard-next]').click();
-  await creator.waitForFunction(() => document.getElementById('builder-step-live')?.textContent.startsWith('Paso 2 de 12:'));
-  assert.equal(await creator.evaluate(() => document.activeElement.getAttribute('tabindex')), '-1');
+  await creator.waitForFunction(() => document.querySelector('.builder-wizard-meta strong')?.textContent.includes('Paso 2 de 12'));
+  if (!isBaselineCapture) {
+    await creator.waitForFunction(() => document.getElementById('builder-step-live')?.textContent.startsWith('Paso 2 de 12:'));
+    assert.equal(await creator.evaluate(() => document.activeElement.getAttribute('tabindex')), '-1');
+  }
   await capture(creator, '12-creator-step-two-desktop');
   await measureOverflow(creator, 'Creador constructor');
 
