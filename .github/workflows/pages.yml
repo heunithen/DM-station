@@ -69,6 +69,11 @@ jobs:
           test -s dist/characters-html/index.html
           test -s dist/src/workspace/workspace-core.js
           test -s dist/src/workspace/styles/01-base.css
+          test -s dist/src/workspace/styles/01-scene-canvas.css
+          test -s dist/src/workspace/styles/01-workspace-panels.css
+          test -s dist/src/workspace/styles/01-tool-catalogs.css
+          test -s dist/src/workspace/styles/01-notes-music-rules.css
+          test -s dist/src/workspace/styles/01-grid-map-responsive.css
           test -s dist/manifest.webmanifest
           test -s dist/sw.js
           test -s dist/pwa.js
