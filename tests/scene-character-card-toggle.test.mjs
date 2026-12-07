@@ -21,7 +21,11 @@ test('scene character compact state mirrors the character library card content',
 test('scene character cards expand and collapse in place on double click', () => {
   assert.match(core, /scene-character-expanded/);
   assert.match(core, /data-expanded="true"/);
-  assert.doesNotMatch(core, /el\.ondblclick=e=>/);\n  assert.match(core, /lastCharacterCardPointer/);\n  assert.match(core, /now-previous\.time<450/);\n  assert.match(core, /Math\.hypot\(e\.clientX-previous\.x,e\.clientY-previous\.y\)<9/);\n  assert.match(core, /currentItem\.expanded=currentItem\.expanded!==true;render\(\);persist\(\)/);
+  assert.doesNotMatch(core, /el\.ondblclick=e=>/);
+  assert.match(core, /lastCharacterCardPointer/);
+  assert.match(core, /now-previous\.time<450/);
+  assert.match(core, /Math\.hypot\(e\.clientX-previous\.x,e\.clientY-previous\.y\)<9/);
+  assert.match(core, /currentItem\.expanded=currentItem\.expanded!==true;render\(\);persist\(\)/);
   assert.match(core, /document\.querySelectorAll\('\.canvas-note,[^']*\.scene-character-card/);
   assert.match(core, /\.stage-tools,[^']*\.scene-character-card/);
   assert.match(core, /item\.expanded=item\.expanded!==true;render\(\);persist\(\)/);
