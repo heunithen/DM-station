@@ -4,7 +4,7 @@ Seguimiento derivado de `AUDITORIA_TECNICA.txt`. La auditoría conserva la evide
 
 Última actualización: 2026-12-07
 Rama: `fix/high-priority-css-architecture`
-Commit de trabajo: `315ab282c432da24a8adf41be0d83ba227402859`
+Commit de trabajo: `a10ae6229d71a987eab3b265f69456aa5803ea0e`
 
 ## Resumen
 
@@ -84,7 +84,7 @@ Las correcciones están implementadas y registradas. Se mantienen aquí hasta co
 
 ## EN PROGRESO
 
-- A-005 | ALTA | Arquitectura CSS: EN PROGRESO. Ocho grupos de responsabilidad fueron extraídos de las hojas genéricas. La antigua 01-base.css se dividió en seis segmentos consecutivos cuya concatenación reproduce exactamente el original; los 17 estilos se cargan en orden explícito y las cinco nuevas hojas están incluidas en el precache y en las verificaciones de Pages. Se formatearon las hojas para lectura y se documentó su propiedad. CI del commit 315ab28: 210 tests superados y comparación estricta de seis capturas base/rama idénticas byte por byte (cero píxeles modificados). La CI conserva artefactos de comparación y falla ante cambios visuales no autorizados; la etiqueta visual-change-approved permite autorizar un rediseño intencional. Pendientes revisión humana de capturas, accesibilidad manual y comprobaciones Kubuntu/Windows. No integrar PR 66 ni modificar main sin autorización.
+- A-005 | ALTA | Arquitectura CSS: EN PROGRESO. Ocho grupos de responsabilidad fueron extraídos de las hojas genéricas. La antigua 01-base.css se dividió en seis segmentos consecutivos cuya concatenación reproduce exactamente el original; los 17 estilos se cargan en orden explícito y las cinco nuevas hojas están incluidas en el precache y en las verificaciones de Pages. Se formatearon las hojas para lectura y se documentó su propiedad. CI del commit a10ae62: 210 tests superados y comparación estricta de diez capturas base/rama idénticas byte por byte (cero píxeles modificados). Las capturas incluyen bienvenida, workspace escritorio/móvil, creador, bestiario, conjuros/reglas, tokens/notas/minificha y dados. La CI conserva artefactos y falla ante cambios visuales no autorizados; la etiqueta visual-change-approved permite autorizar un rediseño intencional. Pendientes revisión humana de capturas, accesibilidad manual y comprobaciones Kubuntu/Windows. No integrar PR 66 ni modificar main sin autorización.
 
 ## PENDIENTES DE RESOLUCIÓN
 
@@ -132,3 +132,6 @@ Las correcciones están implementadas y registradas. Se mantienen aquí hasta co
 
 
 - 2026-12-07: A-005. La comparación estricta de capturas se integró a CI. En el commit 315ab28 pasaron 210 tests y las seis capturas de base/rama fueron idénticas byte por byte; cero píxeles modificados. La PR sigue abierta hasta completar revisión manual, accesibilidad y compatibilidad de plataformas.
+
+
+- 2026-12-07: A-005. La cobertura visual automatizada se amplió a diez vistas, incluyendo bestiario, conjuros/reglas, tokens/notas/minificha y dados. CI del commit a10ae62: 210 tests superados y las diez capturas idénticas byte por byte, cero píxeles modificados.
