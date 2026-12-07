@@ -44,5 +44,12 @@ test('a blocked music IndexedDB request rejects and allows a clean retry', async
   requests[1].onsuccess();
   assert.equal(await secondAttempt, database);
   assert.equal(await sandbox.musicDB(), database, 'Una conexión abierta debe reutilizarse.');
-  assert.equal(requests.length, 2);
+  database.onversionchange();
+  assert.equal(database.closed, true, 'El cambio de versión debe cerrar la conexión anterior.');
+  const thirdAttempt = sandbox.musicDB();
+  assert.equal(requests.length, 3, 'El cambio de versión debe permitir abrir una conexión nueva.');
+  const nextDatabase = { close() {} };
+  requests[2].result = nextDatabase;
+  requests[2].onsuccess();
+  assert.equal(await thirdAttempt, nextDatabase);
 });
