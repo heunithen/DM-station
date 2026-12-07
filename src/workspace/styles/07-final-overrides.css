@@ -4,9 +4,6 @@
   font-size:12px!important;
   line-height:1.65!important;
 }
-#moduleBody .module-row small,#moduleBody .tool-count,#moduleBody .bestiary-filters label,#moduleBody .spell-filter-grid label {
-  color:#b8b1c8
-}
 #moduleBody .character-choice-actions {
   display:flex;
   flex-wrap:wrap;
