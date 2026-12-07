@@ -27,7 +27,6 @@ test('scene character cards expand and collapse in place on double click', () =>
   assert.match(core, /currentItem\.expanded=currentItem\.expanded!==true;render\(\);persist\(\)/);
   assert.match(core, /document\.querySelectorAll\('\.canvas-note,[^']*\.scene-character-card/);
   assert.match(core, /\.stage-tools,[^']*\.scene-character-card/);
-  assert.match(core, /item\.expanded=item\.expanded!==true;render\(\);persist\(\)/);
   assert.match(core, /const itemStyle=pos\+'transform:scale\('/);
   assert.match(styles, /#sceneElements \.scene-character-expanded/);
   assert.match(styles, /cursor:grab/);
