@@ -18,7 +18,7 @@ CRITERIO DE ORDEN
 4. MANTENIMIENTO Y CALIDAD: finalmente rendimiento, accesibilidad, documentación, limpieza y cobertura de pruebas.
 
 1. PROBLEMAS VISUALES Y DE PRESENTACIÓN — REVISAR PRIMERO
-1) A-005 — PRIORIDAD ALTA. Capas de estilo acumuladas y uso intensivo de !important. Es el problema estructural visual principal: varias hojas CSS compiten y se sobreescriben, haciendo difícil determinar qué regla controla cada componente. Refactorización en curso en la PR 66: se han separado siete grupos de responsabilidad hacia hojas propietarias y 07-final-overrides.css se redujo aproximadamente un 66% respecto de su tamaño inicial en esta fase. La validación automatizada y la revisión visual siguen pendientes; no se considera cerrado.
+1) A-005 — PRIORIDAD ALTA. Capas de estilo acumuladas y uso intensivo de !important. Es el problema estructural visual principal: varias hojas CSS compiten y se sobreescriben, haciendo difícil determinar qué regla controla cada componente. Refactorización en curso en la PR 66: se han separado ocho grupos de responsabilidad hacia hojas propietarias. 07-final-overrides.css se redujo aproximadamente un 66% y 12-editorial-polish.css cerca de un 68% respecto de sus tamaños iniciales en esta fase. La validación automatizada y la revisión visual siguen pendientes; no se considera cerrado.
 2) A-001 — Dependencia externa de tipografías en el creador; sin conexión no se garantiza la tipografía prevista.
 3) A-013 y A-017 — Color de tema claro en una interfaz oscura. Son el mismo problema de presentación en la página principal/PWA; mantenerlos vinculados para no corregirlos por separado.
 4) A-010 — Las pruebas editoriales no comprueban el resultado visual real ni detectan necesariamente reglas posteriores, compresión u overflow.
