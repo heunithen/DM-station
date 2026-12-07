@@ -21,7 +21,7 @@ test('tokens render three independently editable stat bubbles and a separate edi
 test('scene elements can be locked and tokens can be marked used from the context menu', () => {
   const core = read('src/workspace/workspace-core.js');
   const scene = read('src/workspace/workspace-scene.js');
-  const styles = read('src/workspace/styles/07-final-overrides.css');
+  const styles = read('src/workspace/styles/10-scene-navigation.css');
   assert.match(scene, /data-scene-action="toggle-lock"/);
   assert.match(scene, /data-scene-action="toggle-used"/);
   assert.match(scene, /source\.locked=!source\.locked/);
