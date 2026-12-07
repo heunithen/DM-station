@@ -5,7 +5,8 @@
 .quick-die-roll:active .die-icon{transform:translateY(1px) rotateX(18deg) rotateY(-13deg)}.quick-die-roll:focus:not(:focus-visible){outline:none}
 
 /* Tarjeta de personaje en escena: replica la tarjeta compacta de la biblioteca. */
-#sceneElements .scene-character-card{position:absolute;box-sizing:border-box;cursor:zoom-in;user-select:none;-webkit-user-select:none}
+#sceneElements .scene-character-card{position:absolute;box-sizing:border-box;cursor:grab;user-select:none;-webkit-user-select:none}
+#sceneElements .scene-character-card:active{cursor:grabbing}
 #sceneElements .scene-character-library-card{
  width:260px;min-width:230px;max-width:260px;min-height:0;padding:18px;
  background:#20212c;color:#e8e5f0;border:1px solid #514467;border-radius:10px;
