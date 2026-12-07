@@ -29,7 +29,7 @@ test('scene elements can be locked and tokens can be marked used from the contex
   assert.match(core, /if\(currentItem\?\.locked\)return/);
   assert.match(core, /!item\.locked/);
   assert.match(core, /object-locked/);
-  assert.match(styles, /\.token\.token-used\{filter:grayscale\(1\)/);
+  assert.match(styles, /\.token\.token-used\s*\{\s*filter:\s*grayscale\(1\)/);
   assert.match(styles, /\.token-hp-bubble/);
   assert.match(styles, /\.token-temp-bubble/);
   assert.match(styles, /\.token-ac-bubble/);
