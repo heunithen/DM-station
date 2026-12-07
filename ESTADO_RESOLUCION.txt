@@ -92,6 +92,7 @@ Las correcciones están implementadas y registradas. Se mantienen aquí hasta co
 
 ## HISTORIAL DE TRABAJO
 
+- 2026-12-07: primera extracción de responsabilidad CSS. Se movió el bloque completo de estilos del árbol de escenas (1.538 caracteres; `.tree-eye`, `.tree-object-eye`, `.tree-scene-row`, `.tree-object-row`, `.tree-delete`, `.folder-row` y escena vacía) desde `07-final-overrides.css` a `10-scene-navigation.css`, sin alterar declaraciones ni selectores. Se añadió una prueba para impedir que esos estilos regresen al archivo genérico. La carga mantiene el orden de hojas; falta confirmar ejecución CI y revisar visualmente navegación/árbol.
 - 2026-12-07: A-005 elevado de MEDIA a ALTA por decisión del usuario. Se abre la rama `fix/high-priority-css-architecture` para una segunda fase de refactorización; el estado anterior CORREGIDO — PENDIENTE DE VERIFICACIÓN no se considera cierre estructural. La tarea permanece EN PROGRESO y no se afirma que los CSS ya estén reorganizados.
 - 2026-12-04: A-009 cerrado como falso positivo tras verificar los 503 statBlock y añadir prueba de contrato; no se añadieron descripciones artificiales. Commit: 878a0af.
 - 2026-12-04: A-010 pasa a corregido pendiente de verificación: se incorporó Playwright/Chromium y pruebas responsive de workspace, cartas y creador. Pendiente confirmar CI y accesibilidad manual. Commits: 7475f9c, 84d530c, 45d1afe, 2d631ad.
