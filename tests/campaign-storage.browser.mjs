@@ -79,6 +79,11 @@ try {
   assert.match(await recovered.locator('#campaignList').innerText(), /Campaña recuperada desde respaldo/);
   const restored = await recovered.evaluate(() => JSON.parse(localStorage.getItem('dmstation-campaigns-v1')));
   assert.equal(restored[0].id, 'backup-campaign');
+  const preservedPrimary = await recovered.evaluate(() => Object.keys(localStorage)
+    .filter(key => key.startsWith('dmstation-campaigns-corrupt-primary-'))
+    .map(key => localStorage.getItem(key)));
+  assert.deepEqual(preservedPrimary, ['{contenido principal dañado'],
+    'El contenido dañado debe conservarse antes de restaurar el respaldo.');
   await recovered.close();
 
   const blocked = await openCampaignScreen({
@@ -112,6 +117,24 @@ try {
   assert.ok(migrationResult.campaigns.some(item => item.name === 'Campaña nueva tras migración'));
   await migrated.close();
 
+  const explicitSave = await openCampaignScreen({});
+  await explicitSave.locator('#createCampaign').click();
+  await explicitSave.locator('#newCampaignName').fill('Campaña para probar Guardar');
+  await explicitSave.locator('#newCampaignName').press('Enter');
+  await explicitSave.locator('#stage').waitFor({ state: 'visible' });
+  await explicitSave.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'dmstation-campaigns-v1') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await explicitSave.locator('#saveBtn').click();
+  await explicitSave.waitForFunction(() => document.querySelector('.status')?.textContent === 'Error al guardar archivos');
+  assert.equal(await explicitSave.locator('#saveBtn').isDisabled(), false,
+    'El botón Guardar debe recuperar su estado tras un error.');
+  await explicitSave.close();
+
   const failedSave = await openCampaignScreen({}, 'fail-primary-write');
   await failedSave.locator('#createCampaign').click();
   await failedSave.locator('#newCampaignName').fill('No debe confirmarse');
@@ -122,7 +145,7 @@ try {
   assert.equal(await failedSave.evaluate(() => localStorage.getItem('dmstation-campaigns-v1')), null);
   await failedSave.close();
 
-  process.stdout.write('Pruebas de navegador correctas: recuperación desde respaldo, bloqueo ante corrupción, migración heredada y error de guardado sin confirmación falsa.\\n');
+  process.stdout.write('Pruebas de navegador correctas: recuperación desde respaldo, conservación de datos dañados, bloqueo ante corrupción, migración heredada y fallos de guardado sin confirmación falsa.\\n');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
