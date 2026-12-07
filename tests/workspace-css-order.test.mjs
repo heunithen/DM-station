@@ -34,3 +34,12 @@ test('campaign card styles belong to campaign-panels, not final-overrides', asyn
     assert.ok(!overrides.includes(selector), selector + ' no debe permanecer en final-overrides.');
   }
 });
+
+test('editing rail controls belong to dice-controls, not final-overrides', async () => {
+  const controls = await readFile(new URL('../src/workspace/styles/03-dice-controls.css', import.meta.url), 'utf8');
+  const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  for (const selector of ['.rail-edit-tools .workspace-tool', '.rail-edit-tools .workspace-tool.active', '.rail-tool-separator', '.rail-edit-tools .workspace-tool-icon']) {
+    assert.ok(controls.includes(selector), 'Falta ' + selector + ' en dice-controls.');
+    assert.ok(!overrides.includes(selector), selector + ' no debe permanecer en final-overrides.');
+  }
+});
