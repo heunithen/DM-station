@@ -1,47 +1,179 @@
 /* Distribuye el espacio vertical libre entre las tarjetas de cada columna. */
-#dmReferenceScreen .dm-column > .dm-card{
+#dmReferenceScreen .dm-column > .dm-card {
   flex:1 1 auto;
 }
-
-.stage-tools .quick-die-roll{width:42px;height:42px;min-height:42px;padding:4px;border-radius:50%;font-size:0;gap:0;overflow:hidden}
-.stage-tools .quick-die-roll-icon{width:32px;height:32px;flex:0 0 32px;object-fit:contain}
-@media(max-width:650px){.stage-tools .quick-die-roll{width:38px;height:38px;min-height:38px;padding:3px}.stage-tools .quick-die-roll-icon{width:30px;height:30px;flex-basis:30px}}
-
-/* Usar el icono de assets directamente en el botón flotante; no sustituirlo por un dado 3D. */
-#quickDiceDock .quick-die-roll{display:flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:3px;gap:0;border-radius:50%;font-size:0;line-height:0;overflow:hidden}
-#quickDiceDock .quick-die-roll>.quick-die-roll-icon{display:block;visibility:visible;opacity:1;width:32px;height:32px;min-width:32px;min-height:32px;max-width:none;max-height:none;flex:0 0 32px;object-fit:contain}
-@media(max-width:650px){#quickDiceDock .quick-die-roll{width:38px;height:38px;min-width:38px;min-height:38px}#quickDiceDock .quick-die-roll>.quick-die-roll-icon{width:30px;height:30px;min-width:30px;min-height:30px;flex-basis:30px}}
-
-
-.workspace-selection-marquee{position:fixed;z-index:2147483000;pointer-events:none;border:1px solid #b99aff;background:#8d65c633;box-shadow:inset 0 0 0 1px #e2d3ff55;border-radius:2px}
-
-
-/* Colores editables de las notas adhesivas desde Propiedades. */
-#sceneElements .canvas-note[data-note-color="yellow"]{background:#f2e4a8;color:#342d1e}
-#sceneElements .canvas-note[data-note-color="blue"]{background:#b9d7ed;color:#1e2b39}
-#sceneElements .canvas-note[data-note-color="green"]{background:#c2dfbd;color:#263725}
-#sceneElements .canvas-note[data-note-color="pink"]{background:#ecc5d5;color:#3a2630}
-#sceneElements .canvas-note[data-note-color="purple"]{background:#d4c2e8;color:#30253b}
-
-/* Mejor contraste y lectura de las explicaciones de las herramientas. */
-#moduleBody>p,#moduleBody .bestiary-tool>p,#moduleBody .rules-tool>p,#moduleBody .initiative-tool>p,#moduleBody .dice-tool>p,#moduleBody .notes-tool>p,#moduleBody .music-tool>p,#moduleBody .spell-filters>p{
- color:#c9c4d5!important;font-size:12px!important;line-height:1.65!important;
+.stage-tools .quick-die-roll {
+  width:42px;
+  height:42px;
+  min-height:42px;
+  padding:4px;
+  border-radius:50%;
+  font-size:0;
+  gap:0;
+  overflow:hidden
 }
-#moduleBody .module-row small,#moduleBody .tool-count,#moduleBody .bestiary-filters label,#moduleBody .spell-filter-grid label{color:#b8b1c8}
-#moduleBody .character-choice-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:100%}
-#moduleBody .character-choice-actions .module-btn{padding:7px 9px;font-size:10px;white-space:nowrap}
-#moduleBody .character-choice-actions .character-statblock-action{border-color:#8063ad;background:#332842;color:#eadcff}
-#moduleBody .bestiary-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
-#moduleBody .bestiary-actions .module-btn{font-size:10px;white-space:nowrap}
-#moduleBody .bestiary-actions .bestiary-statblock{border-color:#8063ad;background:#332842;color:#eadcff}
-#moduleBody .spell-card-footer [data-spell-card]{flex:none;padding:10px 14px;border:1px solid #d5b66e;border-radius:6px;background:linear-gradient(135deg,#80613a,#59422f);color:#fff4d8;box-shadow:0 2px 8px #08081066;font-size:11px;font-weight:800;letter-spacing:.15px}
-#moduleBody .spell-card-footer [data-spell-card]:hover{background:linear-gradient(135deg,#a17a45,#705239);border-color:#f0d18a;transform:translateY(-1px)}
-@media(max-width:520px){#moduleBody .character-choice{align-items:flex-start;flex-direction:column}#moduleBody .character-choice-actions{justify-content:flex-start}}
-
-
-
+.stage-tools .quick-die-roll-icon {
+  width:32px;
+  height:32px;
+  flex:0 0 32px;
+  object-fit:contain
+}
+@media(max-width:650px) {
+  .stage-tools .quick-die-roll {
+    width:38px;
+    height:38px;
+    min-height:38px;
+    padding:3px
+  }
+  .stage-tools .quick-die-roll-icon {
+    width:30px;
+    height:30px;
+    flex-basis:30px
+  }
+}
+/* Usar el icono de assets directamente en el botón flotante; no sustituirlo por un dado 3D. */
+#quickDiceDock .quick-die-roll {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  min-width:40px;
+  min-height:40px;
+  padding:3px;
+  gap:0;
+  border-radius:50%;
+  font-size:0;
+  line-height:0;
+  overflow:hidden
+}
+#quickDiceDock .quick-die-roll>.quick-die-roll-icon {
+  display:block;
+  visibility:visible;
+  opacity:1;
+  width:32px;
+  height:32px;
+  min-width:32px;
+  min-height:32px;
+  max-width:none;
+  max-height:none;
+  flex:0 0 32px;
+  object-fit:contain
+}
+@media(max-width:650px) {
+  #quickDiceDock .quick-die-roll {
+    width:38px;
+    height:38px;
+    min-width:38px;
+    min-height:38px
+  }
+  #quickDiceDock .quick-die-roll>.quick-die-roll-icon {
+    width:30px;
+    height:30px;
+    min-width:30px;
+    min-height:30px;
+    flex-basis:30px
+  }
+}
+.workspace-selection-marquee {
+  position:fixed;
+  z-index:2147483000;
+  pointer-events:none;
+  border:1px solid #b99aff;
+  background:#8d65c633;
+  box-shadow:inset 0 0 0 1px #e2d3ff55;
+  border-radius:2px
+}
+/* Colores editables de las notas adhesivas desde Propiedades. */
+#sceneElements .canvas-note[data-note-color="yellow"] {
+  background:#f2e4a8;
+  color:#342d1e
+}
+#sceneElements .canvas-note[data-note-color="blue"] {
+  background:#b9d7ed;
+  color:#1e2b39
+}
+#sceneElements .canvas-note[data-note-color="green"] {
+  background:#c2dfbd;
+  color:#263725
+}
+#sceneElements .canvas-note[data-note-color="pink"] {
+  background:#ecc5d5;
+  color:#3a2630
+}
+#sceneElements .canvas-note[data-note-color="purple"] {
+  background:#d4c2e8;
+  color:#30253b
+}
+/* Mejor contraste y lectura de las explicaciones de las herramientas. */
+#moduleBody>p,#moduleBody .bestiary-tool>p,#moduleBody .rules-tool>p,#moduleBody .initiative-tool>p,#moduleBody .dice-tool>p,#moduleBody .notes-tool>p,#moduleBody .music-tool>p,#moduleBody .spell-filters>p {
+  color:#c9c4d5!important;
+  font-size:12px!important;
+  line-height:1.65!important;
+}
+#moduleBody .module-row small,#moduleBody .tool-count,#moduleBody .bestiary-filters label,#moduleBody .spell-filter-grid label {
+  color:#b8b1c8
+}
+#moduleBody .character-choice-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:5px;
+  max-width:100%
+}
+#moduleBody .character-choice-actions .module-btn {
+  padding:7px 9px;
+  font-size:10px;
+  white-space:nowrap
+}
+#moduleBody .character-choice-actions .character-statblock-action {
+  border-color:#8063ad;
+  background:#332842;
+  color:#eadcff
+}
+#moduleBody .bestiary-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:5px
+}
+#moduleBody .bestiary-actions .module-btn {
+  font-size:10px;
+  white-space:nowrap
+}
+#moduleBody .bestiary-actions .bestiary-statblock {
+  border-color:#8063ad;
+  background:#332842;
+  color:#eadcff
+}
+#moduleBody .spell-card-footer [data-spell-card] {
+  flex:none;
+  padding:10px 14px;
+  border:1px solid #d5b66e;
+  border-radius:6px;
+  background:linear-gradient(135deg,#80613a,#59422f);
+  color:#fff4d8;
+  box-shadow:0 2px 8px #08081066;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.15px
+}
+#moduleBody .spell-card-footer [data-spell-card]:hover {
+  background:linear-gradient(135deg,#a17a45,#705239);
+  border-color:#f0d18a;
+  transform:translateY(-1px)
+}
+@media(max-width:520px) {
+  #moduleBody .character-choice {
+    align-items:flex-start;
+    flex-direction:column
+  }
+  #moduleBody .character-choice-actions {
+    justify-content:flex-start
+  }
+}
 /* Contraste tipográfico global del área de trabajo: títulos, etiquetas y metadatos. */
-#moduleTitle{
+#moduleTitle {
   color:#f4efff!important;
   font-size:19px!important;
   font-weight:800!important;
@@ -49,58 +181,33 @@
   letter-spacing:.01em!important;
   text-shadow:0 1px 2px #0006;
 }
-#moduleBody h1,#moduleBody h2,#moduleBody h3{
+#moduleBody h1,#moduleBody h2,#moduleBody h3 {
   color:#f0eaff!important;
   font-weight:750!important;
 }
-#moduleBody h4,#moduleBody h5{
+#moduleBody h4,#moduleBody h5 {
   color:#e1d5f2!important;
   font-weight:750!important;
 }
-#moduleBody label,
-#moduleBody .module-row,
-#moduleBody .module-row>span,
-#moduleBody .module-description,
-#moduleBody .tool-description,
-#moduleBody .tool-hint,
-#moduleBody .tool-empty,
-#moduleBody .rules-empty,
-#moduleBody .spell-summary-meta,
-#moduleBody .rule-page,
-#moduleBody .rule-source,
-#moduleBody .module-count,
-#moduleBody .tool-count{
+#moduleBody label, #moduleBody .module-row, #moduleBody .module-row>span, #moduleBody .module-description, #moduleBody .tool-description, #moduleBody .tool-hint, #moduleBody .tool-empty, #moduleBody .rules-empty, #moduleBody .spell-summary-meta, #moduleBody .rule-page, #moduleBody .rule-source, #moduleBody .module-count, #moduleBody .tool-count {
   color:#c9c3d5!important;
 }
-#moduleBody small,
-#moduleBody .module-row small,
-#moduleBody .module-subtitle,
-#moduleBody .module-meta,
-#moduleBody .muted,
-#moduleBody .hint,
-#moduleBody .empty-description{
+#moduleBody small, #moduleBody .module-row small, #moduleBody .module-subtitle, #moduleBody .module-meta, #moduleBody .muted, #moduleBody .hint, #moduleBody .empty-description {
   color:#b9b1c9!important;
   opacity:1!important;
 }
-#moduleBody .module-btn,
-#moduleBody button{
+#moduleBody .module-btn, #moduleBody button {
   opacity:1;
 }
-#moduleBody input::placeholder,
-#moduleBody textarea::placeholder{
+#moduleBody input::placeholder, #moduleBody textarea::placeholder {
   color:#aaa2b8!important;
   opacity:1!important;
 }
-#moduleBody .character-tool h2,
-#moduleBody .characters-tool h2,
-#moduleBody .character-library h2,
-#moduleBody .character-choice strong,
-#moduleBody .character-choice-name{
+#moduleBody .character-tool h2, #moduleBody .characters-tool h2, #moduleBody .character-library h2, #moduleBody .character-choice strong, #moduleBody .character-choice-name {
   color:#f4efff!important;
   font-weight:800!important;
 }
-#moduleBody .character-choice small,
-#moduleBody .character-choice p{
+#moduleBody .character-choice small, #moduleBody .character-choice p {
   color:#c5bdd2!important;
   opacity:1!important;
 }
