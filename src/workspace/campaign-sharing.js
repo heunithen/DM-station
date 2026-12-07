@@ -23,6 +23,7 @@
   let credentials=null;try{credentials=JSON.parse(localStorage.getItem(key(campaign.id))||"null")}catch{}
   const setStatus=t=>{status.textContent=t||""};
   const showLink=()=>{
+   if(credentials?.active===false){linkArea.innerHTML='<p class="dm-share-muted">El enlace anterior está revocado. Puedes generar uno nuevo; la bandeja de envíos anteriores seguirá disponible.</p><button type="button" class="primary" id="dmShareCreate">Generar nuevo enlace</button>';linkArea.querySelector("#dmShareCreate").onclick=create;return}
    if(!credentials){linkArea.innerHTML='<p class="dm-share-muted">Genera un enlace exclusivo para esta campaña. Cualquier persona que lo reciba podrá enviar una ficha hasta que revoques el enlace.</p><button type="button" class="primary" id="dmShareCreate">Generar enlace de creación</button>';linkArea.querySelector("#dmShareCreate").onclick=create;return}
    const link=new URL("./characters-html/",location.href);link.searchParams.set("invite",credentials.inviteId);link.hash=new URLSearchParams({token:credentials.inviteToken}).toString();
    linkArea.innerHTML='<p class="dm-share-muted">Enlace activo para esta campaña. Compártelo con los jugadores.</p><div class="dm-share-link"><input readonly aria-label="Enlace de creación"><button type="button" class="primary" id="dmShareCopy">Copiar enlace</button></div>';
@@ -49,7 +50,8 @@
       try{
        if(decision==="accepted"){
         const {CharacterStorageHTML}=await import("../../characters-html/js/storage.js");
-        await CharacterStorageHTML.save({...entry.character,id:undefined,campaignId:campaign.id,receivedFromInvite:credentials.inviteId});
+        const existing=await CharacterStorageHTML.list({campaignId:campaign.id});
+        if(!existing.some(character=>character.receivedSubmissionId===entry.id))await CharacterStorageHTML.save({...entry.character,id:undefined,campaignId:campaign.id,receivedFromInvite:credentials.inviteId,receivedSubmissionId:entry.id});
        }
        await request("/api/invites/"+encodeURIComponent(credentials.inviteId)+"/submissions/"+encodeURIComponent(entry.id),{method:"POST",token:credentials.ownerToken,body:{status:decision}});
        setStatus(decision==="accepted"?"Personaje añadido a la biblioteca de esta campaña.":"Personaje rechazado.");
@@ -60,7 +62,7 @@
     }
    }catch(e){inbox.innerHTML='<p class="dm-share-muted"></p>';inbox.querySelector("p").textContent=e.message}
   }
-  async function revoke(){if(!credentials)return; if(!confirm("¿Revocar el enlace de creación de esta campaña? Los jugadores ya no podrán enviar personajes."))return;try{await request("/api/invites/"+encodeURIComponent(credentials.inviteId)+"/revoke",{method:"POST",token:credentials.ownerToken});localStorage.removeItem(key(campaign.id));credentials=null;showLink();await refresh();setStatus("Enlace revocado.")}catch(e){setStatus(e.message)}}
+  async function revoke(){if(!credentials)return; if(!confirm("¿Revocar el enlace de creación de esta campaña? Los jugadores ya no podrán enviar personajes."))return;try{await request("/api/invites/"+encodeURIComponent(credentials.inviteId)+"/revoke",{method:"POST",token:credentials.ownerToken});credentials.active=false;localStorage.setItem(key(campaign.id),JSON.stringify(credentials));showLink();await refresh();setStatus("Enlace revocado. Los envíos anteriores siguen disponibles para revisión.")}catch(e){setStatus(e.message)}}
   overlay.querySelector("#dmShareClose").onclick=close;overlay.querySelector("#dmShareRefresh").onclick=refresh;overlay.querySelector("#dmShareRevoke").onclick=revoke;overlay.addEventListener("click",e=>{if(e.target===overlay)close()});showLink();refresh();
  }
  document.addEventListener("DOMContentLoaded",()=>{
