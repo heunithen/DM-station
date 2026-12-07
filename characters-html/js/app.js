@@ -4,7 +4,7 @@ import { CLASSES, SPECIES, SPECIES_CHOICES, BACKGROUNDS, ABILITIES, STANDARD, PR
 import { getBackgroundCharacteristics } from './background-characteristics.js';
 import { CLASS_FEATURES_LEVEL_1 } from './class-features.js';
 
-const guestInvite=(()=>{const params=new URLSearchParams(location.search);const invite=params.get('invite'),token=params.get('token');return invite&&token?{invite,token}:null})();
+const guestInvite=(()=>{const params=new URLSearchParams(location.search);const invite=params.get('invite'),token=new URLSearchParams(location.hash.slice(1)).get('token');return invite&&token?{invite,token}:null})();
 
 const views = ['library','builder','sheet'];
 const list = document.querySelector('#character-list');
