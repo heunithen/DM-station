@@ -83,6 +83,35 @@ try {
   await workspace.locator('#newCampaignName').press('Enter');
   await workspace.locator('#stage').waitFor({ state: 'visible' });
 
+  await workspace.evaluate(() => {
+    const opener = document.createElement('button');
+    opener.id = 'mapEditorTestOpener';
+    opener.textContent = 'Abrir editor de mapa';
+    document.body.append(opener);
+    opener.focus();
+    DMWorkspaceCore.call('scene', 'openMapEditor', {
+      dataUrl: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%232a2a2a%22/%3E%3C/svg%3E',
+      name: 'Mapa de prueba'
+    });
+  });
+  const mapDialog = workspace.locator('.map-editor-panel[role="dialog"]');
+  await mapDialog.waitFor({ state: 'visible' });
+  await workspace.waitForFunction(() => {
+    const image = document.getElementById('mapEditorImage');
+    return image && image.complete && image.naturalWidth > 0;
+  });
+  assert.equal(await mapDialog.getAttribute('aria-modal'), 'true');
+  assert.equal(await mapDialog.getAttribute('aria-labelledby'), 'mapEditorTitle');
+  assert.equal(await workspace.evaluate(() => document.activeElement.id), 'mapEditorName');
+  await workspace.keyboard.press('Shift+Tab');
+  assert.equal(await workspace.evaluate(() => document.activeElement.id), 'mapEditorSave');
+  await workspace.keyboard.press('Tab');
+  assert.equal(await workspace.evaluate(() => document.activeElement.id), 'mapEditorName');
+  await workspace.keyboard.press('Escape');
+  await workspace.locator('.map-editor-screen').waitFor({ state: 'detached' });
+  assert.equal(await workspace.evaluate(() => document.activeElement.id), 'mapEditorTestOpener');
+  await workspace.locator('#mapEditorTestOpener').evaluate(el => el.remove());
+
   const desktop = await workspace.evaluate(() => ({
     viewport: window.innerWidth,
     stage: document.querySelector('#stage').getBoundingClientRect().width,
