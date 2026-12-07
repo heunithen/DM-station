@@ -71,3 +71,85 @@
 .properties-actions button.danger{border-color:#74434d;background:#38242b;color:#f1b9c0}
 .right .layers{flex:1}
 .right .properties-pane{flex:1}
+
+/* Tokens de escena: indicadores de PG, CA, temporales y bloqueo. */
+/* Tokens: PG arriba, burbujas circulares laterales y nombre independiente debajo. */
+#sceneElements .token{
+ width:54px;height:54px;position:absolute;overflow:visible;isolation:isolate;
+}
+#sceneElements .token .token-mark{position:relative;z-index:1;pointer-events:none;font-size:17px;line-height:1}
+#sceneElements .token .token-bubble{
+ position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;gap:2px;
+ min-height:16px;padding:1px 3px;border:1px solid #d8c9a5;border-radius:12px;
+ background:#24212df2;color:#fff;box-shadow:0 2px 7px #000a;
+ font:700 8px/1.1 system-ui,sans-serif;white-space:nowrap;pointer-events:auto;
+}
+#sceneElements .token .token-bubble label{font-size:8px;color:#e5d5ae;font-weight:800}
+#sceneElements .token .token-bubble span{position:static;top:auto;left:auto;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:9px;line-height:1}
+#sceneElements .token .token-bubble input{
+ box-sizing:border-box;width:19px;min-width:0;height:14px;min-height:14px;max-height:14px;padding:0 1px;border:0;border-radius:3px;
+ background:transparent;color:#fff;text-align:center;font:700 9px/1 system-ui,sans-serif;
+ appearance:textfield;-moz-appearance:textfield;outline:none;
+}
+#sceneElements .token .token-bubble input::-webkit-inner-spin-button,
+#sceneElements .token .token-bubble input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#sceneElements .token .token-hp-bubble{top:-20px;left:50%;transform:translateX(-50%);background:#c62836;border:1px solid #fff;box-sizing:border-box}
+#sceneElements .token .token-temp-bubble,
+#sceneElements .token .token-ac-bubble{
+ top:10px;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;
+}
+#sceneElements .token .token-temp-bubble{left:-30px;background:#259b61;border:1px solid #fff;box-sizing:border-box}
+#sceneElements .token .token-ac-bubble{right:-30px;background:#42bfe8;border:1px solid #fff;box-sizing:border-box}
+#sceneElements .token .token-name-input{
+ position:absolute;z-index:4;top:82px;left:50%;transform:translateX(-50%);
+ box-sizing:border-box;width:112px;height:22px;padding:2px 5px;border:1px solid #74618f;
+ border-radius:5px;background:#191722ed;color:#fff;text-align:center;
+ font:600 10px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:auto;
+}
+#sceneElements .token.token-used{filter:grayscale(1);opacity:.72}
+#sceneElements .object-locked{cursor:not-allowed!important}
+#sceneElements .scene-lock-badge{
+ position:absolute;z-index:30;top:-13px;right:-13px;
+ width:15px;height:15px;display:grid;place-items:center;padding:1px;
+ border:1px solid #a58bcf;border-radius:50%;background:#211a30;color:#eee5ff;
+ font:800 8px/1.2 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;
+}
+
+
+/* Etiquetas de PG, Temp. y CA fuera de los indicadores y con jerarquía tipográfica uniforme. */
+#sceneElements .token .token-bubble label{display:none}
+#sceneElements .token .token-stat-label{
+ position:absolute;z-index:6;color:#e5d5ae;font:800 8px/1 system-ui,sans-serif;
+ letter-spacing:.02em;white-space:nowrap;text-align:center;pointer-events:none;
+}
+
+#sceneElements .token .token-label-temp{top:47px;left:-30px;width:34px}
+#sceneElements .token .token-label-ac{top:47px;right:-30px;width:34px}
+#sceneElements .scene-lock-badge svg{display:block;width:10px;height:10px;fill:none;stroke:#eee5ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sceneElements .scene-lock-feedback{background:#31503c;border-color:#8dc59c}
+#sceneElements .scene-lock-feedback svg{stroke:#d8ffe1}
+.rail-edit-tools .workspace-lock-tool svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* Indicadores de token: PG rojo, CA celeste y Temp. verde. */
+#sceneElements .token .token-label-temp{color:#36c77d}
+#sceneElements .token .token-label-ac{color:#58d2f5}
+
+/* Ajuste efectivo de la etiqueta PG: separarla visualmente del indicador. */
+#sceneElements .token .token-label-hp{
+  position:absolute;z-index:10;top:-41px;left:50%;right:auto;bottom:auto;
+  transform:translateX(-50%);display:block;visibility:visible;opacity:1;
+  line-height:1;white-space:nowrap;pointer-events:none;color:#e33443;
+}
+/* Mantener los valores laterales blancos y legibles en todos los navegadores. */
+#sceneElements .token .token-temp-bubble input,
+#sceneElements .token .token-ac-bubble input{
+  color:#fff;
+  -webkit-text-fill-color:#fff;
+  opacity:1;
+  visibility:visible;
+  font-size:11px;
+  font-weight:800;
+  line-height:1;
+  text-shadow:0 1px 2px #0008;
+}
