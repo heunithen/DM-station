@@ -21,7 +21,7 @@ test('scene-tree styles belong to scene-navigation, not the generic final-overri
   const navigation = await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8');
   const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
   for (const selector of ['.tree-eye', '.tree-object-eye', '.tree-scene-row', '.tree-object-row', '.tree-delete', '.folder-row']) {
-    assert.ok(navigation.includes(selector), \`Falta \${selector} en scene-navigation.\`);
-    assert.ok(!overrides.includes(selector), \`\${selector} no debe permanecer en final-overrides.\`);
+    assert.ok(navigation.includes(selector), 'Falta ' + selector + ' en scene-navigation.');
+    assert.ok(!overrides.includes(selector), selector + ' no debe permanecer en final-overrides.');
   }
 });
