@@ -89,3 +89,44 @@ test('scene tree typography belongs to scene-navigation, not editorial-polish', 
     assert.ok(!editorial.includes(selector), selector + ' no debe permanecer en editorial-polish.');
   }
 });
+
+test('DM reference cards belong to content-formatting, not final-overrides', async () => {
+  const formatting = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/05-content-formatting.css', import.meta.url), 'utf8'));
+  const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  assert.ok(formatting.includes('#dmReferenceScreen .dm-column > .dm-card'));
+  assert.ok(!overrides.includes('dmReferenceScreen'));
+});
+
+test('quick dice dock presentation belongs to dice-character, not final-overrides', async () => {
+  const dice = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/06-dice-character.css', import.meta.url), 'utf8'));
+  const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  for (const selector of ['.stage-tools .quick-die-roll', '#quickDiceDock .quick-die-roll', '#quickDiceDock .quick-die-roll>.quick-die-roll-icon']) {
+    assert.ok(dice.includes(selector), 'Falta ' + selector + ' en dice-character.');
+    assert.ok(!overrides.includes(selector), selector + ' no debe permanecer en final-overrides.');
+  }
+});
+
+test('scene note colors belong to journal, not final-overrides', async () => {
+  const journal = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/09-journal.css', import.meta.url), 'utf8'));
+  const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  for (const selector of ['#sceneElements .canvas-note[data-note-color="yellow"]', '#sceneElements .canvas-note[data-note-color="blue"]', '#sceneElements .canvas-note[data-note-color="green"]', '#sceneElements .canvas-note[data-note-color="pink"]', '#sceneElements .canvas-note[data-note-color="purple"]']) {
+    assert.ok(journal.includes(selector), 'Falta ' + selector + ' en journal.');
+    assert.ok(!overrides.includes(selector), selector + ' no debe permanecer en final-overrides.');
+  }
+});
+
+test('selection marquee belongs to scene-navigation, not final-overrides', async () => {
+  const navigation = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8'));
+  const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  assert.ok(navigation.includes('.workspace-selection-marquee'));
+  assert.ok(!overrides.includes('.workspace-selection-marquee'));
+});
+
+test('remaining final-overrides are limited to module panel typography', async () => {
+  const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  assert.ok(overrides.includes('#moduleTitle'));
+  assert.ok(overrides.includes('#moduleBody h1'));
+  for (const selector of ['dmReferenceScreen', 'quick-die-roll', 'quickDiceDock', 'canvas-note', 'workspace-selection-marquee']) {
+    assert.ok(!overrides.includes(selector), selector + ' ya debe tener una hoja propietaria.');
+  }
+});
