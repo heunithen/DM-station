@@ -21,10 +21,10 @@ test('scene character compact state mirrors the character library card content',
 test('scene character cards expand and collapse in place on double click', () => {
   assert.match(core, /scene-character-expanded/);
   assert.match(core, /data-expanded="true"/);
-  assert.match(core, /el\.ondblclick=e=>\{e\.preventDefault\(\);e\.stopPropagation\(\);toggle\(\)\}/);
+  assert.match(core, /el\.ondblclick=e=>\{e\.preventDefault\(\);e\.stopPropagation\(\);toggle\(\)\}/);\n  assert.match(core, /\.character-mini-card,\.scene-character-card,\.canvas-image/);\n  assert.match(core, /\.character-mini-card,\.scene-character-card,\.canvas-image,\.scene-statblock/);
   assert.match(core, /item\.expanded=item\.expanded!==true;render\(\);persist\(\)/);
   assert.match(core, /const itemStyle=pos\+'transform:scale\('/);
-  assert.match(styles, /#sceneElements \.scene-character-expanded/);
+  assert.match(styles, /#sceneElements \.scene-character-expanded/);\n  assert.match(styles, /cursor:grab/);\n  assert.doesNotMatch(styles, /scene-character-card\\{[^}]*cursor:zoom-in/);
 });
 
 test('scene character cards remain synchronized with the library without losing scene state', () => {
