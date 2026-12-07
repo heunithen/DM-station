@@ -22,8 +22,8 @@ test('temporary HP and AC bubbles are circular, vertically centered, and overlap
   assert.match(source, /#sceneElements \.token \.token-temp-bubble,\s*#sceneElements \.token \.token-ac-bubble\s*\{[^}]*top:\s*10px;[^}]*width:\s*34px;[^}]*height:\s*34px;[^}]*min-height:\s*34px;[^}]*padding:\s*0;[^}]*border-radius:50%/);
   assert.match(source, /\.token-temp-bubble\s*\{left:-30px/);
   assert.match(source, /\.token-ac-bubble\s*\{right:-30px/);
-  assert.match(source, /\.token-hp-bubble\s*\{top:-20px;left:50%;transform:translateX\(-50%\);background:#c62836/);
-  assert.match(source, /\.token-name-input\s*\{[\s\S]*?top:\s*82px;left:\s*50%/);
+  assert.match(source, /\.token-hp-bubble\s*\{[^}]*top:-20px;[^}]*left:50%;[^}]*transform:translateX\(-50%\);[^}]*background:#c62836/);
+  assert.match(source, /\.token-name-input\s*\{[\s\S]*?top:\s*82px;[\s\S]*?left:\s*50%/);
 });
 
 test('token render has no red HP bar under the portrait', async () => {
