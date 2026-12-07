@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const stylesheets = [...html.matchAll(/<link[^>]+href=["']([^"']+\.css(?:\?[^"']*)?)["'][^>]*>/g)]
+const stylesheets = [...html.matchAll(/<link[^>]+href=["']([^"']+\\.css(?:\\?[^"']*)?)["'][^>]*>/g)]
   .map(match => match[1])
   .filter(path => path.includes('/workspace/styles/'));
 
 test('workspace stylesheets load once in the documented numeric cascade order', async () => {
   const expected = ['01-base','02-design-system','03-dice-controls','04-campaign-panels','05-content-formatting','06-dice-character','07-final-overrides','08-character-color-system','09-journal','10-scene-navigation','11-welcome-screen','12-editorial-polish'].map(name => './src/workspace/styles/' + name);
-  const actual = stylesheets.map(path => path.replace(/\.css(?:\?.*)?$/, ''));
+  const actual = stylesheets.map(path => path.replace(/\\.css(?:\\?.*)?$/, ''));
   assert.deepEqual(actual, expected);
   assert.equal(new Set(stylesheets).size, stylesheets.length, 'No se deben cargar hojas duplicadas.');
   for (const path of stylesheets) {
-    await stat(new URL('../' + path.replace(/^\.\//, ''), import.meta.url));
+    await stat(new URL('../' + path.replace(/^\\.\\//, ''), import.meta.url));
   }
 });
 
@@ -21,13 +21,7 @@ test('scene-tree styles belong to scene-navigation, not the generic final-overri
   const navigation = await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8');
   const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
   for (const selector of ['.tree-eye', '.tree-object-eye', '.tree-scene-row', '.tree-object-row', '.tree-delete', '.folder-row']) {
-    assert.match(navigation, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\  for (const path of stylesheets) {
-    await stat(new URL('../' + path.replace(/^\.\//, ''), import.meta.url));
-  }
-});')));
-    assert.doesNotMatch(overrides, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\  for (const path of stylesheets) {
-    await stat(new URL('../' + path.replace(/^\.\//, ''), import.meta.url));
-  }
-});')));
+    assert.ok(navigation.includes(selector), `Falta ${selector} en scene-navigation.`);
+    assert.ok(!overrides.includes(selector), `${selector} no debe permanecer en final-overrides.`);
   }
 });
