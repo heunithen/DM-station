@@ -70,3 +70,12 @@ test('mini character sheet detail styles belong to dice-character, not editorial
     assert.ok(!editorial.includes(selector), selector + ' no debe permanecer en editorial-polish.');
   }
 });
+
+test('scene document and statblock formatting belongs to content-formatting', async () => {
+  const formatting = await readFile(new URL('../src/workspace/styles/05-content-formatting.css', import.meta.url), 'utf8');
+  const editorial = await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8');
+  for (const selector of ['#sceneElements .scene-rule-card{', '#sceneElements .scene-spell-card{', '#sceneElements .scene-statblock{', '#sceneElements .scene-statblock .monster-statblock', '#module .bestiary-description .monster-statblock', '#module .spell-description']) {
+    assert.ok(formatting.includes(selector), 'Falta ' + selector + ' en content-formatting.');
+    assert.ok(!editorial.includes(selector), selector + ' no debe permanecer en editorial-polish.');
+  }
+});
