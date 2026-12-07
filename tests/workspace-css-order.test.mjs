@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 
+const normalizeRuleBoundary = source => source.replace(/\s*\{/g, '{');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const stylesheets = [...html.matchAll(/<link[^>]+href=["']([^"']+\.css(?:\?[^"']*)?)["'][^>]*>/g)]
   .map(match => match[1])
@@ -18,8 +19,8 @@ test('workspace stylesheets load once in the documented numeric cascade order', 
 });
 
 test('scene-tree styles belong to scene-navigation, not the generic final-overrides file', async () => {
-  const navigation = await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8');
-  const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
+  const navigation = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8'));
+  const overrides = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8'));
   for (const selector of ['.tree-eye', '.tree-object-eye', '.tree-scene-row', '.tree-object-row', '.tree-delete', '.folder-row', '.right-tabs .right-tab', '.properties-field', '.properties-actions', '.right .properties-pane']) {
     assert.ok(navigation.includes(selector), 'Falta ' + selector + ' en scene-navigation.');
     assert.ok(!overrides.includes(selector), selector + ' no debe permanecer en final-overrides.');
@@ -27,7 +28,7 @@ test('scene-tree styles belong to scene-navigation, not the generic final-overri
 });
 
 test('campaign card styles belong to campaign-panels, not final-overrides', async () => {
-  const campaigns = await readFile(new URL('../src/workspace/styles/04-campaign-panels.css', import.meta.url), 'utf8');
+  const campaigns = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/04-campaign-panels.css', import.meta.url), 'utf8'));
   const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
   for (const selector of ['.campaign-card-wrap', '.campaign-card-open', '.campaign-delete']) {
     assert.ok(campaigns.includes(selector), 'Falta ' + selector + ' en campaign-panels.');
@@ -36,7 +37,7 @@ test('campaign card styles belong to campaign-panels, not final-overrides', asyn
 });
 
 test('editing rail controls belong to dice-controls, not final-overrides', async () => {
-  const controls = await readFile(new URL('../src/workspace/styles/03-dice-controls.css', import.meta.url), 'utf8');
+  const controls = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/03-dice-controls.css', import.meta.url), 'utf8'));
   const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
   for (const selector of ['.rail-edit-tools .workspace-tool', '.rail-edit-tools .workspace-tool.active', '.rail-tool-separator', '.rail-edit-tools .workspace-tool-icon']) {
     assert.ok(controls.includes(selector), 'Falta ' + selector + ' en dice-controls.');
@@ -54,8 +55,8 @@ test('scene token presentation belongs to scene-navigation, not final-overrides'
 });
 
 test('tool reading typography belongs to content-formatting, not editorial-polish', async () => {
-  const formatting = await readFile(new URL('../src/workspace/styles/05-content-formatting.css', import.meta.url), 'utf8');
-  const editorial = await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8');
+  const formatting = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/05-content-formatting.css', import.meta.url), 'utf8'));
+  const editorial = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8'));
   for (const selector of ['#moduleBody{', '#moduleBody h1', '#moduleBody h2', '#moduleBody .bestiary-description pre', '#moduleBody .spell-card-text', '#moduleBody .rule-description p']) {
     assert.ok(formatting.includes(selector), 'Falta ' + selector + ' en content-formatting.');
     if (selector !== '#moduleBody{') assert.ok(!editorial.includes(selector), selector + ' no debe permanecer en editorial-polish.');
@@ -63,7 +64,7 @@ test('tool reading typography belongs to content-formatting, not editorial-polis
 });
 
 test('mini character sheet detail styles belong to dice-character, not editorial-polish', async () => {
-  const character = await readFile(new URL('../src/workspace/styles/06-dice-character.css', import.meta.url), 'utf8');
+  const character = normalizeRuleBoundary(await readFile(new URL('../src/workspace/styles/06-dice-character.css', import.meta.url), 'utf8'));
   const editorial = await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8');
   for (const selector of ['.cyber-character-sheet .cyber-sheet-trait', '.cyber-character-sheet .cyber-skill-row', '.cyber-character-sheet .cyber-sheet-saves', '.cyber-character-sheet .cyber-sheet-gold', '.cyber-character-sheet .cyber-sheet-spells']) {
     assert.ok(character.includes(selector), 'Falta ' + selector + ' en dice-character.');
