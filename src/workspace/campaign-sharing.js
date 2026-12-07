@@ -24,7 +24,7 @@
   const setStatus=t=>{status.textContent=t||""};
   const showLink=()=>{
    if(!credentials){linkArea.innerHTML='<p class="dm-share-muted">Genera un enlace exclusivo para esta campaña. Cualquier persona que lo reciba podrá enviar una ficha hasta que revoques el enlace.</p><button type="button" class="primary" id="dmShareCreate">Generar enlace de creación</button>';linkArea.querySelector("#dmShareCreate").onclick=create;return}
-   const link=new URL("./characters-html/",location.href);link.searchParams.set("invite",credentials.inviteId);link.searchParams.set("token",credentials.inviteToken);
+   const link=new URL("./characters-html/",location.href);link.searchParams.set("invite",credentials.inviteId);link.hash=new URLSearchParams({token:credentials.inviteToken}).toString();
    linkArea.innerHTML='<p class="dm-share-muted">Enlace activo para esta campaña. Compártelo con los jugadores.</p><div class="dm-share-link"><input readonly aria-label="Enlace de creación"><button type="button" class="primary" id="dmShareCopy">Copiar enlace</button></div>';
    linkArea.querySelector("input").value=link.href;linkArea.querySelector("#dmShareCopy").onclick=async()=>{try{await navigator.clipboard.writeText(link.href);setStatus("Enlace copiado.")}catch{linkArea.querySelector("input").select();setStatus("Copia el enlace seleccionado.")}};
   };
