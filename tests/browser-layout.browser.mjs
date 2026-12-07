@@ -241,7 +241,10 @@ try {
   await creator.locator('[data-wizard-next]').click();
   await creator.waitForFunction(() => document.querySelector('.builder-wizard-meta strong')?.textContent.includes('Paso 2 de 12'));
   if (!isBaselineCapture) {
-    await creator.waitForFunction(() => document.getElementById('builder-step-live')?.textContent.startsWith('Paso 2 de 12:'));
+    await creator.waitForFunction(() =>
+      document.getElementById('builder-step-live')?.textContent.startsWith('Paso 2 de 12:')
+      && document.activeElement?.getAttribute('tabindex') === '-1'
+    );
     assert.equal(await creator.evaluate(() => document.activeElement.getAttribute('tabindex')), '-1');
     await creator.evaluate(() => document.activeElement.blur());
   }
