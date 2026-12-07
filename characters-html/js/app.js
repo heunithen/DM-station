@@ -439,18 +439,18 @@ function announceBuilderStep(){
  const heading=group?.querySelector('h4,h3')||section?.querySelector('h3');
  const title=(heading?.textContent||'Creación del personaje').trim();
  live.textContent='Paso '+(builderStep+1)+' de 12: '+title;
- const focusTarget=heading||group||section;
- if(focusTarget){
-  const moveFocus=()=>{
-   if(!focusTarget.isConnected)return;
-   const target=focusTarget.closest('[hidden]')?(section?.querySelector('h3')||section):focusTarget;
-   if(!target)return;
-   target.setAttribute('tabindex','-1');
-   target.focus({preventScroll:true});
-  };
-  moveFocus();
-  requestAnimationFrame(moveFocus);
- }
+ const moveFocus=()=>{
+  const visibleGroup=builderContent.querySelector('[data-wizard-group]:not([hidden])');
+  const visibleSection=visibleGroup?.closest('.builder-section');
+  const target=visibleGroup?.querySelector('h4,h3')
+    ||visibleSection?.querySelector('h3')
+    ||visibleGroup
+    ||visibleSection;
+  if(!target||target.closest('[hidden]')||!target.getClientRects().length)return;
+  target.setAttribute('tabindex','-1');
+  target.focus({preventScroll:true});
+ };
+ requestAnimationFrame(()=>requestAnimationFrame(moveFocus));
 }
 function renderBuilder() {
   if(builder.species&&!(SPECIES_RULES[builder.species]?.sizes||[]).includes(builder.speciesSize))builder.speciesSize=(SPECIES_RULES[builder.species]?.sizes||[])[0]||'';
