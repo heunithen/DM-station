@@ -171,6 +171,7 @@ try {
     document.getElementById('diceVerdict').textContent = 'ÉXITO LIMPIO';
     document.getElementById('diceBreakdown').textContent = 'd20: 16 + 2 · Daño: 4';
   });
+  await workspace.waitForTimeout(1000);
   await capture(workspace, '10-dice-result-desktop');
 
   const creator = await browser.newPage({ viewport: { width: 1366, height: 768 } });
