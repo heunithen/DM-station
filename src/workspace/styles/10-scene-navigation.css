@@ -677,3 +677,14 @@
 .right .tree-object {
   font-size:12px!important
 }
+
+/* Marco visual de selección de objetos sobre el escenario. */
+.workspace-selection-marquee {
+  position:fixed;
+  z-index:2147483000;
+  pointer-events:none;
+  border:1px solid #b99aff;
+  background:#8d65c633;
+  box-shadow:inset 0 0 0 1px #e2d3ff55;
+  border-radius:2px
+}
