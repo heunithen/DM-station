@@ -20,7 +20,7 @@ test('workspace stylesheets load once in the documented numeric cascade order', 
 test('scene-tree styles belong to scene-navigation, not the generic final-overrides file', async () => {
   const navigation = await readFile(new URL('../src/workspace/styles/10-scene-navigation.css', import.meta.url), 'utf8');
   const overrides = await readFile(new URL('../src/workspace/styles/07-final-overrides.css', import.meta.url), 'utf8');
-  for (const selector of ['.tree-eye', '.tree-object-eye', '.tree-scene-row', '.tree-object-row', '.tree-delete', '.folder-row']) {
+  for (const selector of ['.tree-eye', '.tree-object-eye', '.tree-scene-row', '.tree-object-row', '.tree-delete', '.folder-row', '.right-tabs .right-tab', '.properties-field', '.properties-actions', '.right .properties-pane']) {
     assert.ok(navigation.includes(selector), 'Falta ' + selector + ' en scene-navigation.');
     assert.ok(!overrides.includes(selector), selector + ' no debe permanecer en final-overrides.');
   }
