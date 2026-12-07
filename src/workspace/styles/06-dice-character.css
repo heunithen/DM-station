@@ -14,7 +14,7 @@
 #sceneElements .scene-character-library-card h3{margin:0 0 8px;color:#e8e5f0;font-size:16px;line-height:1.3;font-weight:700}
 #sceneElements .scene-character-library-card .library-portrait{display:block;width:88px;height:104px;object-fit:cover;border:1px solid #3b3c4b;border-radius:7px;margin:0 0 10px}
 #sceneElements .scene-character-library-card p{margin:4px 0;color:#b6b2c8;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-#sceneElements .scene-character-expanded{cursor:zoom-out;user-select:text;-webkit-user-select:text}
+#sceneElements .scene-character-expanded{cursor:zoom-out;user-select:text;-webkit-user-select:text;max-height:min(78vh,900px);overflow:auto;overscroll-behavior:contain}
 #sceneElements .scene-character-card:focus-visible{outline:2px solid #c4b5fd;outline-offset:3px}
 \n/* D&D 2024-inspired visual pass: bestiary, spells and rules */
 .bestiary-entry{background:#f7f1e5;color:#25221f;border:1px solid #c9bba0;border-left:4px solid #8f3038;border-radius:5px;overflow:hidden}
