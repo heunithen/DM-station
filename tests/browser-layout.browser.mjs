@@ -162,6 +162,31 @@ try {
   await creator.waitForTimeout(100);
   await measureOverflow(creator, 'Creador móvil');
 
+  const embeddedCharacterId = await creator.evaluate(async () => {
+    const { CharacterStorageHTML } = await import('/characters-html/js/storage.js');
+    const character = await CharacterStorageHTML.save({
+      name: 'Ficha completa de prueba',
+      campaignId: null,
+      characterClass: 'Guerrero',
+      species: 'Humano',
+      background: 'Soldado',
+      level: 1,
+      abilities: { Fuerza: 16, Destreza: 14, Constitución: 15, Inteligencia: 10, Sabiduría: 12, Carisma: 8 },
+      savingThrowProficiencies: ['Fuerza', 'Constitución'],
+      skills: ['Atletismo'],
+      sheet: { hitPoints: 12, maxHitPoints: 12, hitDice: '1d10', proficiencyBonus: 2, speed: 30 }
+    });
+    return character.id;
+  });
+  const embeddedSheet = await browser.newPage({ viewport: { width: 1120, height: 1218 } });
+  await embeddedSheet.goto(baseUrl + '/characters-html/?embedSheet=' + encodeURIComponent(embeddedCharacterId), { waitUntil: 'domcontentloaded' });
+  await embeddedSheet.locator('#character-sheet-content .sheet-identity h2').waitFor({ state: 'visible' });
+  assert.equal(await embeddedSheet.locator('#character-sheet-content .sheet-identity h2').textContent(), 'Ficha completa de prueba');
+  assert.equal(await embeddedSheet.locator('#character-sheet-content .sheet-abilities').count(), 1, 'La ficha incrustada debe usar la hoja completa del creador.');
+  assert.equal(await embeddedSheet.locator('#character-sheet-content .sheet-subtabs').count(), 1, 'La ficha incrustada debe conservar las pestañas reales de la hoja.');
+  assert.equal(await embeddedSheet.locator('.tabs').isVisible(), false, 'La navegación del creador no debe aparecer dentro de la ficha incrustada.');
+  await measureOverflow(embeddedSheet, 'Ficha completa incrustada');
+
   process.stdout.write('Pruebas de navegador correctas: workspace, panel lateral, statblock, carta de conjuro, minificha, constructor y overflow en escritorio/móvil.\n');
 } finally {
   if (browser) await browser.close();
