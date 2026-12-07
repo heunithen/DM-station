@@ -20,9 +20,9 @@ Este directorio contiene la capa visual del espacio de trabajo. Los archivos se 
 | `07-final-overrides.css` | Excepciones finales que todavía dependen de la cascada histórica. No debe convertirse en un lugar para agregar estilos nuevos. Cada regla que permanezca aquí debe tener una razón documentada y un destino futuro. |
 | `08-character-color-system.css` | Paleta semántica y aplicación de colores a características, recursos, conjuros, rasgos y fichas. |
 | `09-journal.css` | Bitácora, sesiones, páginas y notas de campaña. |
-| `10-scene-navigation.css` | Navegación entre escenas, árbol lateral, pestañas/Propiedades y presentación de tokens. |
+| `10-scene-navigation.css` | Navegación entre escenas, árbol lateral, pestañas/Propiedades, presentación de tokens y jerarquía tipográfica de carpeta/escena/capa/objeto. |
 | `11-welcome-screen.css` | Pantalla de bienvenida y entrada a la aplicación. |
-| `12-editorial-polish.css` | Ajustes editoriales/responsive heredados que aún no se han asignado con seguridad a una hoja propietaria. Debe reducirse gradualmente, no eliminarse por nombre. |
+| `12-editorial-polish.css` | Ajustes editoriales/responsive heredados de minificha, statblocks y anchos de panel que aún no se han asignado con seguridad a una hoja propietaria. La jerarquía tipográfica del árbol ya se trasladó a `10-scene-navigation.css`. Debe reducirse gradualmente, no eliminarse por nombre. |
 
 ## Validación automatizada
 
@@ -42,6 +42,6 @@ Este directorio contiene la capa visual del espacio de trabajo. Los archivos se 
 
 ## Estado de la reorganización
 
-La primera fase trasladó ocho grupos desde las hojas genéricas hacia hojas propietarias. Aún quedan reglas históricas en `01-base.css`, `07-final-overrides.css` y `12-editorial-polish.css`. La primera división de `01-base.css` ya se realizó en seis segmentos consecutivos. La concatenación de los seis archivos reproduce byte por byte el contenido original de la hoja, por lo que no se alteró el orden de ninguna declaración. Las próximas extracciones deben centrarse en reglas que puedan asignarse a hojas propietarias sin romper la cascada.
+La primera fase trasladó ocho grupos desde las hojas genéricas hacia hojas propietarias. Además, la jerarquía tipográfica de carpetas/escenas/capas/objetos se movió de `12-editorial-polish.css` a `10-scene-navigation.css`; el orden de cascada se conserva porque se añadió al final de la hoja propietaria y no existen reglas posteriores que la reemplacen. Aún quedan reglas históricas en `01-base.css`, `07-final-overrides.css` y `12-editorial-polish.css`. La primera división de `01-base.css` ya se realizó en seis segmentos consecutivos. La concatenación de los seis archivos reproduce byte por byte el contenido original de la hoja, por lo que no se alteró el orden de ninguna declaración. Las próximas extracciones deben centrarse en reglas que puedan asignarse a hojas propietarias sin romper la cascada.
 
 La cantidad de declaraciones `!important` no es por sí sola una métrica de calidad: cada caso debe evaluarse por selector y por la razón de precedencia que necesita.
