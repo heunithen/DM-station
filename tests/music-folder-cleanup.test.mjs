@@ -20,3 +20,14 @@ test('folder and campaign deletion invoke music cleanup', () => {
   assert.ok(scene.includes("await sceneCore.call('panels','deleteMusicFolders',[target])"));
   assert.ok(core.includes("await callWorkspaceModule('panels','deleteMusicFolders',item.workspace?.folders||[])"));
 });
+
+test('a failed manual track deletion does not remove the track from the visible list', () => {
+  const start = panels.indexOf("box.querySelectorAll('[data-mremove]')");
+  const end = panels.indexOf('function initMusicModule', start);
+  const handler = panels.slice(start, end);
+  const failure = handler.indexOf("catch(error)");
+  const remove = handler.indexOf('a.splice', failure);
+  assert.ok(failure >= 0 && remove > failure, 'La lista solo se debe modificar después de eliminar el blob.');
+  assert.match(handler, /No se pudo quitar la canción de la biblioteca local\. No se eliminó de la lista\./);
+  assert.match(handler, /catch\(error\)[\s\S]*?return\}a\.splice/);
+});
