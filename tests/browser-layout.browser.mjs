@@ -9,6 +9,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const screenshotDir = process.env.DMSTATION_SCREENSHOT_DIR;
 if (screenshotDir) await mkdir(screenshotDir, { recursive: true });
 async function capture(page, name) {
+  await page.evaluate(async () => {
+    document.querySelectorAll('img[loading="lazy"]').forEach(image => { image.loading = 'eager'; });
+    if (document.fonts?.ready) await document.fonts.ready;
+    await Promise.all([...document.images].map(image => image.decode ? image.decode().catch(() => {}) : Promise.resolve()));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   if (screenshotDir) await page.screenshot({ path: path.join(screenshotDir, name + '.png'), fullPage: true });
 }
 const mime = {
