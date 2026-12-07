@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const screenshotDir = process.env.DMSTATION_SCREENSHOT_DIR;
+if (screenshotDir) await mkdir(screenshotDir, { recursive: true });
+async function capture(page, name) {
+  if (screenshotDir) await page.screenshot({ path: path.join(screenshotDir, name + '.png'), fullPage: true });
+}
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -58,6 +63,7 @@ try {
 
   const workspace = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   await workspace.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  await capture(workspace, '01-welcome-desktop');
   await workspace.locator('#welcomeEnter').click();
   await workspace.locator('#createCampaign').click();
   await workspace.locator('#newCampaignName').fill('Prueba visual automatizada');
@@ -123,24 +129,29 @@ try {
   assert.ok(cards.spell.width > 250 && cards.spell.scrollWidth <= cards.spell.clientWidth + 1, 'La carta de conjuro debe tener ancho legible y sin overflow interno.');
   assert.ok(cards.spellTitleSize > cards.spellBodySize, 'El título de la carta de conjuro debe destacar sobre su descripción.');
   assert.ok(cards.mini.width >= 600 && cards.miniTitleSize >= 18, 'La minificha debe conservar jerarquía y ancho de lectura.');
+  await capture(workspace, '02-workspace-desktop');
 
   await workspace.setViewportSize({ width: 390, height: 844 });
   await workspace.waitForTimeout(100);
   await measureOverflow(workspace, 'Workspace móvil');
   const mobileStage = await workspace.locator('#stage').evaluate(node => node.getBoundingClientRect().width);
   assert.ok(mobileStage > 80, 'El tablero debe seguir siendo utilizable en móvil.');
+  await capture(workspace, '03-workspace-mobile');
 
   const creator = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   await creator.goto(baseUrl + '/characters-html/index.html', { waitUntil: 'domcontentloaded' });
   await creator.locator('.app-shell').waitFor({ state: 'visible' });
+  await capture(creator, '04-creator-home-desktop');
   await measureOverflow(creator, 'Creador escritorio');
   await creator.locator('[data-go="builder"]').first().click();
   await creator.locator('#builder.active').waitFor({ state: 'visible' });
+  await capture(creator, '05-creator-builder-desktop');
   await measureOverflow(creator, 'Creador constructor');
 
   await creator.setViewportSize({ width: 390, height: 844 });
   await creator.waitForTimeout(100);
   await measureOverflow(creator, 'Creador móvil');
+  await capture(creator, '06-creator-builder-mobile');
 
   process.stdout.write('Pruebas de navegador correctas: workspace, panel lateral, statblock, carta de conjuro, minificha, constructor y overflow en escritorio/móvil.\n');
 } finally {
