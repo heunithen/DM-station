@@ -63,6 +63,12 @@ El workspace se divide en módulos JavaScript registrados sobre una API común. 
 - La relación entre ambos catálogos de equipo se comprueba con `npm run check:equipment-catalog`. Para sincronizar los campos comunes sin perder los metadatos enriquecidos, usa `npm run sync:equipment-catalog`.
 - Los catálogos de conjuros, clases y subclases del creador se mantienen en sus directorios de datos correspondientes.
 
+## Envío de personajes desde enlaces de campaña
+
+El creador puede recibir fichas desde enlaces asociados a una campaña. Los envíos se guardan temporalmente en un servicio Cloudflare Worker + D1 y quedan pendientes de aprobación; al aceptarlos, se importan a la biblioteca local IndexedDB del DM. La función no sincroniza el resto de DM Station.
+
+El servicio se encuentra en `cloudflare/`. Para habilitarlo es necesario desplegar el Worker, crear su base D1 y establecer `window.DMSTATION_TRANSFER_API` en `src/workspace/transfer-config.js`. Hasta completar esa configuración, DM Station sigue funcionando localmente y el botón de compartir informa que el servicio no está disponible.
+
 ## Instalación y modo sin conexión
 
 DM Station incluye un manifiesto PWA y un Service Worker. Puede instalarse desde un navegador compatible mediante la opción **Instalar aplicación**.
