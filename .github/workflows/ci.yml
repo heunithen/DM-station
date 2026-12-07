@@ -52,6 +52,9 @@ jobs:
         env:
           DMSTATION_SCREENSHOT_DIR: ${{ runner.temp }}/dmstation-visual/head
         run: npm run test:browser
+      - name: Compare base and pull request screenshots
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'visual-change-approved')
+        run: node tests/compare-visual-screenshots.mjs "$RUNNER_TEMP/dmstation-visual/base" "$RUNNER_TEMP/dmstation-visual/head"
       - name: Upload visual review screenshots
         if: always()
         uses: actions/upload-artifact@v4
