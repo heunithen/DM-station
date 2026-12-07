@@ -237,6 +237,7 @@ try {
     assert.equal(await stepLive.getAttribute('aria-live'), 'polite');
     assert.match(await stepLive.textContent(), /^Paso 1 de 12:/);
     assert.equal(await creator.evaluate(() => document.activeElement.getAttribute('tabindex')), '-1');
+    await creator.evaluate(() => document.activeElement.blur());
   }
   await capture(creator, '05-creator-builder-desktop');
   await creator.locator('[data-wizard-next]').click();
@@ -244,6 +245,7 @@ try {
   if (!isBaselineCapture) {
     await creator.waitForFunction(() => document.getElementById('builder-step-live')?.textContent.startsWith('Paso 2 de 12:'));
     assert.equal(await creator.evaluate(() => document.activeElement.getAttribute('tabindex')), '-1');
+    await creator.evaluate(() => document.activeElement.blur());
   }
   await capture(creator, '12-creator-step-two-desktop');
   await measureOverflow(creator, 'Creador constructor');
