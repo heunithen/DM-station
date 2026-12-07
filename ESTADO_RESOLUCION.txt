@@ -4,7 +4,7 @@ Seguimiento derivado de `AUDITORIA_TECNICA.txt`. La auditoría conserva la evide
 
 Última actualización: 2026-12-07
 Rama: `fix/high-priority-css-architecture`
-Commit de trabajo: `a10ae6229d71a987eab3b265f69456aa5803ea0e`
+Commit de trabajo: `32723f3086dd4f6ecbada0a5d8bc5431d18d40e5`
 
 ## Resumen
 
@@ -84,7 +84,7 @@ Las correcciones están implementadas y registradas. Se mantienen aquí hasta co
 
 ## EN PROGRESO
 
-- A-005 | ALTA | Arquitectura CSS: EN PROGRESO. Ocho grupos de responsabilidad fueron extraídos de las hojas genéricas. La antigua 01-base.css se dividió en seis segmentos consecutivos cuya concatenación reproduce exactamente el original; los 17 estilos se cargan en orden explícito y las cinco nuevas hojas están incluidas en el precache y en las verificaciones de Pages. Se formatearon las hojas para lectura y se documentó su propiedad. CI del commit a10ae62: 210 tests superados y comparación estricta de diez capturas base/rama idénticas byte por byte (cero píxeles modificados). Las capturas incluyen bienvenida, workspace escritorio/móvil, creador, bestiario, conjuros/reglas, tokens/notas/minificha y dados. La CI conserva artefactos y falla ante cambios visuales no autorizados; la etiqueta visual-change-approved permite autorizar un rediseño intencional. Pendientes revisión humana de capturas, accesibilidad manual y comprobaciones Kubuntu/Windows. No integrar PR 66 ni modificar main sin autorización.
+- A-005 | ALTA | Arquitectura CSS: EN PROGRESO. Se completaron 13 extracciones de responsabilidad hacia hojas propietarias y la antigua 01-base.css se dividió en seis segmentos consecutivos cuya concatenación reproduce exactamente el original. Los 17 estilos se cargan en orden explícito y las cinco nuevas hojas están incluidas en el precache y en las verificaciones de Pages. 07-final-overrides.css quedó limitado a tipografía de paneles de herramientas y se redujo de 5.770 a 3.487 caracteres; 12-editorial-polish.css quedó con cero !important. CI del commit 32723f3: 216 tests superados y comparación estricta de diez capturas base/rama idénticas byte por byte (cero píxeles modificados). Pendientes revisión humana de capturas, accesibilidad manual y comprobaciones Kubuntu/Windows. No integrar PR 66 ni modificar main sin autorización.
 
 ## PENDIENTES DE RESOLUCIÓN
 
@@ -135,3 +135,6 @@ Las correcciones están implementadas y registradas. Se mantienen aquí hasta co
 
 
 - 2026-12-07: A-005. La cobertura visual automatizada se amplió a diez vistas, incluyendo bestiario, conjuros/reglas, tokens/notas/minificha y dados. CI del commit a10ae62: 210 tests superados y las diez capturas idénticas byte por byte, cero píxeles modificados.
+
+
+- 2026-12-07: A-005. Se completaron 13 extracciones de responsabilidad. 07-final-overrides.css queda solo para tipografía de paneles; 12-editorial-polish.css ya no contiene !important. CI del commit 32723f3: 216 tests y diez capturas idénticas byte por byte, cero píxeles modificados.
