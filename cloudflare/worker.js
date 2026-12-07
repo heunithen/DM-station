@@ -10,7 +10,8 @@ const authToken = request => (request.headers.get("authorization")||"").replace(
 const validCharacter = value => value && typeof value==="object" && !Array.isArray(value) && typeof value.name==="string" && value.name.trim().length>0 && value.name.length<=100 && typeof value.characterClass==="string" && value.abilities && typeof value.abilities==="object";
 export default {
  async fetch(request, env) {
-  const url=new URL(request.url), origin=request.headers.get("origin")||"*";
+  const url=new URL(request.url), requestOrigin=request.headers.get("origin")||"", origin=env.ALLOWED_ORIGIN||"https://heunithen.github.io";
+  if(requestOrigin && requestOrigin!==origin)return json({error:"Origen no autorizado."},403,origin);
   if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type,authorization","access-control-max-age":"86400"}});
   if(!env.DB) return json({error:"Base de datos no configurada."},503,origin);
   try {
