@@ -52,3 +52,21 @@ test('scene token presentation belongs to scene-navigation, not final-overrides'
     assert.ok(!overrides.includes(selector), selector + ' no debe permanecer en final-overrides.');
   }
 });
+
+test('tool reading typography belongs to content-formatting, not editorial-polish', async () => {
+  const formatting = await readFile(new URL('../src/workspace/styles/05-content-formatting.css', import.meta.url), 'utf8');
+  const editorial = await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8');
+  for (const selector of ['#moduleBody{', '#moduleBody h1', '#moduleBody h2', '#moduleBody .bestiary-description pre', '#moduleBody .spell-card-text', '#moduleBody .rule-description p']) {
+    assert.ok(formatting.includes(selector), 'Falta ' + selector + ' en content-formatting.');
+    assert.ok(!editorial.includes(selector), selector + ' no debe permanecer en editorial-polish.');
+  }
+});
+
+test('mini character sheet detail styles belong to dice-character, not editorial-polish', async () => {
+  const character = await readFile(new URL('../src/workspace/styles/06-dice-character.css', import.meta.url), 'utf8');
+  const editorial = await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8');
+  for (const selector of ['.cyber-character-sheet .cyber-sheet-trait', '.cyber-character-sheet .cyber-skill-row', '.cyber-character-sheet .cyber-sheet-saves', '.cyber-character-sheet .cyber-sheet-gold', '.cyber-character-sheet .cyber-sheet-spells']) {
+    assert.ok(character.includes(selector), 'Falta ' + selector + ' en dice-character.');
+    assert.ok(!editorial.includes(selector), selector + ' no debe permanecer en editorial-polish.');
+  }
+});
