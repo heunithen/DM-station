@@ -105,20 +105,6 @@
   padding:7px 10px;
   font-size:12px
 }
-.right .folder-name {
-  font-size:16px!important
-}
-.right .tree-scene {
-  font-size:14px!important;
-  line-height:1.35;
-  padding:7px 8px
-}
-.right .tree-layer-name {
-  font-size:13px!important
-}
-.right .tree-object {
-  font-size:12px!important
-}
 .right .folder-music-note {
   font-size:10px;
   line-height:1.45
