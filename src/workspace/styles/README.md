@@ -34,7 +34,7 @@ Este directorio contiene la capa visual del espacio de trabajo. Los archivos se 
 
 1. Modificar primero la hoja propietaria del componente; evitar añadir reglas nuevas a `07-final-overrides.css` o `12-editorial-polish.css`.
 2. Antes de mover una regla, comprobar selectores coincidentes, especificidad, orden de carga, media queries, estados y valores computados en Chromium.
-3. Mantener el orden de las 12 hojas mientras existan overrides que dependan de él.
+3. Mantener el orden de las 17 hojas mientras existan overrides que dependan de él.
 4. No eliminar `!important` por limpieza estética. Retirarlo solo cuando la regla ganadora y los estados afectados estén comprobados.
 5. Separar estructura/layout, tipografía, color, estados e interacción cuando un componente tenga suficiente complejidad; no crear archivos por cada selector aislado.
 6. Cada extracción debe incluir una prueba de propiedad y una comprobación de navegador. Los cambios visuales intencionales deben registrarse aparte de la refactorización estructural.
