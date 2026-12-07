@@ -21,7 +21,7 @@ export default {
     return json({inviteId,inviteToken,ownerToken,campaignName},201,origin);
    }
    const publicMatch=url.pathname.match(/^\/api\/invites\/([A-Za-z0-9_-]+)$/);
-   const submitMatch=url.pathname.match(/^\\/api\\/invites\\/([A-Za-z0-9_-]+)\\/submissions$/);
+   const submitMatch=url.pathname.match(/^\/api\/invites\/([A-Za-z0-9_-]+)\/submissions$/);
    if(request.method==="GET" && publicMatch){
     const invite=await env.DB.prepare("SELECT id,campaign_name,active FROM invites WHERE id=?").bind(publicMatch[1]).first();
     if(!invite||!invite.active)return json({error:"Este enlace ya no está disponible."},404,origin);
