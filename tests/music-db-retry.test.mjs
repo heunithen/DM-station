@@ -32,6 +32,10 @@ test('a blocked music IndexedDB request rejects and allows a clean retry', async
   assert.equal(requests.length, 1);
   requests[0].onblocked();
   await assert.rejects(firstAttempt, /bloqueada por otra pestaña/);
+  const lateDatabase = { closed: false, close() { this.closed = true; } };
+  requests[0].result = lateDatabase;
+  requests[0].onsuccess();
+  assert.equal(lateDatabase.closed, true, 'Una conexión tardía debe cerrarse después de rechazar la solicitud bloqueada.');
 
   const secondAttempt = sandbox.musicDB();
   assert.equal(requests.length, 2, 'La promesa bloqueada no debe impedir un nuevo intento.');
