@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const editorial = await readFile(new URL('../src/workspace/styles/12-editorial-polish.css', import.meta.url), 'utf8');
 const design = await readFile(new URL('../src/workspace/styles/02-design-system.css', import.meta.url), 'utf8');
+const character = await readFile(new URL('../src/workspace/styles/06-dice-character.css', import.meta.url), 'utf8');
 
 test('la capa editorial mejora los elementos reales del statblock, no solo etiquetas pre', () => {
   for (const selector of [
@@ -46,8 +47,8 @@ test('la minificha presenta rasgos y dotes en bloques legibles', async () => {
   const core = await readFile(new URL('../src/workspace/workspace-core.js', import.meta.url), 'utf8');
   assert.ok(core.includes('class="cyber-sheet-trait"'));
   assert.ok(core.includes('class="cyber-sheet-trait cyber-sheet-feat"'));
-  assert.match(editorial, /#sceneElements \.cyber-character-sheet \.cyber-sheet-trait>b\s*\{[^}]*font:700 12px\/1\.25/s);
-  assert.match(editorial, /#sceneElements \.cyber-character-sheet \.cyber-sheet-trait>p\s*\{[^}]*font:11px\/1\.45/);
+  assert.match(character, /#sceneElements \.cyber-character-sheet \.cyber-sheet-trait>b\s*\{[^}]*font:700 12px\/1\.25/s);
+  assert.match(character, /#sceneElements \.cyber-character-sheet \.cyber-sheet-trait>p\s*\{[^}]*font:11px\/1\.45/);
   assert.match(editorial, /width:760px/);
 });
 
@@ -59,5 +60,5 @@ test('la minificha muestra las 18 habilidades y diferencia competencia y pericia
   }
   assert.ok(core.includes("class=\"cyber-skill-row'+(v.trained?' is-proficient':'')+'\""));
   assert.ok(core.includes("v.expertise?'●●':v.trained?'●':'—'"));
-  assert.match(editorial, /\.cyber-character-sheet \.cyber-skill-row>em/);
+  assert.match(character, /\.cyber-character-sheet \.cyber-skill-row>em/);
 });
