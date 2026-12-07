@@ -35,5 +35,32 @@ jobs:
         run: npm install --no-package-lock
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Run browser layout checks
+      - name: Prepare base revision for visual comparison
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin "${{ github.event.pull_request.base.sha }}"
+          git worktree add /tmp/dmstation-base "${{ github.event.pull_request.base.sha }}"
+          mkdir -p /tmp/dmstation-base/tests
+          cp tests/browser-layout.browser.mjs /tmp/dmstation-base/tests/browser-layout.browser.mjs
+          ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/dmstation-base/node_modules
+      - name: Capture base revision screenshots
+        if: github.event_name == 'pull_request'
+        env:
+          DMSTATION_SCREENSHOT_DIR: ${{ runner.temp }}/dmstation-visual/base
+          DMSTATION_BASELINE: '1'
+        run: node /tmp/dmstation-base/tests/browser-layout.browser.mjs
+      - name: Capture pull request screenshots
+        env:
+          DMSTATION_SCREENSHOT_DIR: ${{ runner.temp }}/dmstation-visual/head
         run: npm run test:browser
+      - name: Compare base and pull request screenshots
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'visual-change-approved')
+        run: node tests/compare-visual-screenshots.mjs "$RUNNER_TEMP/dmstation-visual/base" "$RUNNER_TEMP/dmstation-visual/head"
+      - name: Upload visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dm-station-visual-review
+          path: ${{ runner.temp }}/dmstation-visual/
+          if-no-files-found: warn
+          retention-days: 14

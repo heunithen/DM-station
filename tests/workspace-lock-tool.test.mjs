@@ -5,7 +5,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 
 test('token stat labels render outside their bubbles with one shared label class', () => {
   const core = read('src/workspace/workspace-core.js');
-  const css = read('src/workspace/styles/07-final-overrides.css');
+  const css = read('src/workspace/styles/10-scene-navigation.css');
   for (const label of ['PG','Temp.','CA']) assert.ok(core.includes('token-label-'+({PG:'hp','Temp.':'temp','CA':'ac'}[label])));
   assert.match(core, /token-stat-label/);
   assert.match(css, /\.token-stat-label/);

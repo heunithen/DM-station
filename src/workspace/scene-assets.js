@@ -50,17 +50,31 @@
     if (dbPromise) return dbPromise;
     dbPromise = new Promise((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, 1);
+      let settled = false;
       request.onupgradeneeded = () => {
         const db = request.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
       };
       request.onsuccess = () => {
-        resolve(request.result);
+        const db = request.result;
+        if (settled) { db.close(); return; }
+        settled = true;
+        resolve(db);
         // Ask the browser to protect this origin's local campaign data from routine eviction.
         if (globalThis.navigator?.storage?.persist) globalThis.navigator.storage.persist().catch(() => {});
-      }
-      request.onerror = () => { dbPromise = null; reject(request.error || new Error('No se pudo abrir IndexedDB.')); };
-      request.onblocked = () => { dbPromise = null; reject(new Error('IndexedDB está bloqueado por otra pestaña de DM Station.')); };
+      };
+      request.onerror = () => {
+        if (settled) return;
+        settled = true;
+        dbPromise = null;
+        reject(request.error || new Error('No se pudo abrir IndexedDB.'));
+      };
+      request.onblocked = () => {
+        if (settled) return;
+        settled = true;
+        dbPromise = null;
+        reject(new Error('IndexedDB está bloqueado por otra pestaña de DM Station.'));
+      };
     });
     return dbPromise;
   }

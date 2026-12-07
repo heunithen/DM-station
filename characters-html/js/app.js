@@ -439,7 +439,18 @@ function announceBuilderStep(){
  const heading=group?.querySelector('h4,h3')||section?.querySelector('h3');
  const title=(heading?.textContent||'Creación del personaje').trim();
  live.textContent='Paso '+(builderStep+1)+' de 12: '+title;
- if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+ const moveFocus=()=>{
+  const visibleGroup=builderContent.querySelector('[data-wizard-group]:not([hidden])');
+  const visibleSection=visibleGroup?.closest('.builder-section');
+  const target=visibleGroup?.querySelector('h4,h3')
+    ||visibleSection?.querySelector('h3')
+    ||visibleGroup
+    ||visibleSection;
+  if(!target||target.closest('[hidden]')||!target.getClientRects().length)return;
+  target.setAttribute('tabindex','-1');
+  target.focus({preventScroll:true});
+ };
+ requestAnimationFrame(()=>requestAnimationFrame(moveFocus));
 }
 function renderBuilder() {
   if(builder.species&&!(SPECIES_RULES[builder.species]?.sizes||[]).includes(builder.speciesSize))builder.speciesSize=(SPECIES_RULES[builder.species]?.sizes||[])[0]||'';
@@ -501,10 +512,10 @@ function renderBuilder() {
     '</div></section>'+backgroundEquipmentMarkup+languagesMarkup+startingItemsMarkup+renderAbilities();
   renderBuilderNavigation();
   setBuilderStepVisibility();
-  announceBuilderStep();
   const actions=document.createElement('div');actions.className='builder-wizard-actions';
   actions.innerHTML=(builderStep>0?'<button type="button" class="secondary" data-wizard-back>Anterior</button>':'<span></span>')+'<button type="button" class="primary" data-wizard-next>'+(builderStep===11?'Crear personaje':'Siguiente')+'</button>';
   builderContent.append(actions);
+  announceBuilderStep();
   actions.querySelector('[data-wizard-back]')?.addEventListener('click',()=>{if(builderStep===2)backgroundSlideIndex=Math.max(0,Object.keys(BACKGROUNDS).indexOf(builder.background));if(builderStep===3)speciesSlideIndex=Math.max(0,SPECIES.indexOf(builder.species));if(builderStep===1)classSlideIndex=Math.max(0,CLASSES.indexOf(builder.className));builderStep=Math.max(0,builderStep-1);renderBuilder();saveBuilderDraft();});
   actions.querySelector('[data-wizard-next]')?.addEventListener('click',builderWizardNext);
   builderContent.querySelectorAll('select,input:not([type=file]),textarea').forEach(el=>el.addEventListener('change',handleBuilderChange));

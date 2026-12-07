@@ -1,13 +1,95 @@
-.welcome-screen{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;overflow:auto;padding:28px;background:radial-gradient(ellipse at 50% 15%,#373047 0%,#20202b 48%,#15161f 100%);color:#f2edf8;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
-.welcome-screen.hidden{display:none!important}
-.welcome-card{width:min(620px,100%);padding:clamp(28px,5vw,56px);text-align:center;border:1px solid #5b4b70;border-radius:18px;background:linear-gradient(145deg,#292633f5,#1e1e29f5);box-shadow:0 24px 80px #08081099}
-.welcome-logo{display:block;width:min(250px,65%);height:82px;object-fit:contain;margin:0 auto 28px}
-.welcome-eyebrow{color:#bda6df;font-size:10px;font-weight:750;letter-spacing:2.4px}
-.welcome-card h1{margin:13px 0 14px;font:500 clamp(30px,5vw,44px)/1.12 Georgia,serif;color:#f4edff}
-.welcome-card p{max-width:450px;margin:0 auto;color:#c5bfce;font-size:14px;line-height:1.7}
-.welcome-enter{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-width:230px;margin:30px 0 13px;padding:14px 22px;border:1px solid #b69a77;border-radius:8px;background:linear-gradient(110deg,#75549b,#594276);color:#fff;font:700 14px system-ui;cursor:pointer;box-shadow:0 7px 22px #08081055;transition:transform .18s,filter .18s}
-.welcome-enter:hover{transform:translateY(-2px);filter:brightness(1.13)}
-.welcome-enter:focus-visible{outline:3px solid #e2c58e;outline-offset:3px}
-.welcome-enter span{font-size:20px;line-height:14px}
-.welcome-footnote{display:block;color:#938da0;font-size:10px;line-height:1.5}
-@media(max-width:520px){.welcome-card{padding:30px 22px}.welcome-card p{font-size:13px}.welcome-logo{height:65px}}
+.welcome-screen {
+  position:fixed;
+  inset:0;
+  z-index:30000;
+  display:grid;
+  place-items:center;
+  overflow:auto;
+  padding:28px;
+  background:radial-gradient(ellipse at 50% 15%,#373047 0%,#20202b 48%,#15161f 100%);
+  color:#f2edf8;
+  font-family:Inter,ui-sans-serif,system-ui,sans-serif
+}
+.welcome-screen.hidden {
+  display:none!important
+}
+.welcome-card {
+  width:min(620px,100%);
+  padding:clamp(28px,5vw,56px);
+  text-align:center;
+  border:1px solid #5b4b70;
+  border-radius:18px;
+  background:linear-gradient(145deg,#292633f5,#1e1e29f5);
+  box-shadow:0 24px 80px #08081099
+}
+.welcome-logo {
+  display:block;
+  width:min(250px,65%);
+  height:82px;
+  object-fit:contain;
+  margin:0 auto 28px
+}
+.welcome-eyebrow {
+  color:#bda6df;
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:2.4px
+}
+.welcome-card h1 {
+  margin:13px 0 14px;
+  font:500 clamp(30px,5vw,44px)/1.12 Georgia,serif;
+  color:#f4edff
+}
+.welcome-card p {
+  max-width:450px;
+  margin:0 auto;
+  color:#c5bfce;
+  font-size:14px;
+  line-height:1.7
+}
+.welcome-enter {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  min-width:230px;
+  margin:30px 0 13px;
+  padding:14px 22px;
+  border:1px solid #b69a77;
+  border-radius:8px;
+  background:linear-gradient(110deg,#75549b,#594276);
+  color:#fff;
+  font:700 14px system-ui;
+  cursor:pointer;
+  box-shadow:0 7px 22px #08081055;
+  transition:transform .18s,filter .18s
+}
+.welcome-enter:hover {
+  transform:translateY(-2px);
+  filter:brightness(1.13)
+}
+.welcome-enter:focus-visible {
+  outline:3px solid #e2c58e;
+  outline-offset:3px
+}
+.welcome-enter span {
+  font-size:20px;
+  line-height:14px
+}
+.welcome-footnote {
+  display:block;
+  color:#938da0;
+  font-size:10px;
+  line-height:1.5
+}
+@media(max-width:520px) {
+  .welcome-card {
+    padding:30px 22px
+  }
+  .welcome-card p {
+    font-size:13px
+  }
+  .welcome-logo {
+    height:65px
+  }
+}

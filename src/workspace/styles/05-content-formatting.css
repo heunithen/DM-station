@@ -1,41 +1,447 @@
 /* Jerarquía editorial y lectura compacta */
-.module-head>b,.module-head>h2{font-size:15px!important;font-weight:750;letter-spacing:.15px}
-.module-body h1,.module-body h2,.module-body h3,.module-body h4{line-height:1.25}
-.module-body h1{font-size:21px}.module-body h2{font-size:18px}.module-body h3{font-size:15px}.module-body h4{font-size:12px}
-.module-body p,.module-body li{line-height:1.55}
-.module-body strong,.module-body b,.rule-description strong,.bestiary-description strong,.spell-card-text strong{font-weight:800;color:#fff}
-.rule-name{font-size:14px}.rule-card summary{padding:11px 13px}.rule-details{font-size:11px}
-.spell-entry summary b{font-size:16px}.bestiary-entry summary b{font-size:15px}
-.character-summary-card .summary-card-main{grid-template-columns:1.05fr .95fr 1.2fr}
-.character-summary-card .summary-card-bottom{grid-template-columns:1fr 1fr;gap:7px}
-.character-summary-card .summary-abilities>span{padding:2px 4px}
-.character-summary-card .summary-attacks>div,.character-summary-card .summary-card-bottom section>div>div{padding:2px 3px}
-.character-summary-card .summary-card-bottom h4{margin-bottom:4px}
-.character-summary-card .summary-skills{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5px}
-.character-summary-card .summary-skills>span{font-size:8px;min-width:0}
-.character-summary-card .summary-card-bottom section:nth-child(2)>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
-.object-resize-handle{position:absolute;width:17px;height:17px;padding:0;border:2px solid #fff;border-radius:50%;background:#8b6bc1;box-shadow:0 1px 6px #000b;z-index:100;touch-action:none}
- .object-resize-handle.scale-top-left{left:-9px;top:-9px;cursor:nwse-resize}
- .object-resize-handle.scale-bottom-right{right:-9px;bottom:-9px;cursor:nwse-resize}
-.object-resize-handle:after{content:"";position:absolute;inset:0;border:0;border-radius:0;color:#fff;font:700 13px/13px Arial,sans-serif;text-align:center}
- [data-object].scale-mode-active{outline:2px solid #b99aff!important;outline-offset:3px}
- .object-resize-handle.scale-top-left:after{content:"↖"}
- .object-resize-handle.scale-bottom-right:after{content:"↘"}
-.object-selected{outline:2px solid #b99aff!important;outline-offset:3px}
-.grid-config-menu{min-width:230px;gap:10px!important}
-.grid-config-menu label{font-size:10px}
-.grid-config-menu input[type=range]{width:112px;accent-color:#a78bfa}
-.grid-config-menu input[type=color]{width:46px;height:26px;border:1px solid #655879;border-radius:4px;overflow:hidden}
-.grid-config-menu output{min-width:27px;text-align:right;color:#d7c9ef;font-variant-numeric:tabular-nums}
-@media(max-width:650px){.module-body h1{font-size:19px}.module-body h2{font-size:16px}.module-body h3{font-size:14px}.character-summary-card .summary-card-main{grid-template-columns:1fr 1fr}.character-summary-card .summary-attacks{grid-column:1/-1}}
-
+.module-head>b,.module-head>h2 {
+  font-size:15px!important;
+  font-weight:750;
+  letter-spacing:.15px
+}
+.module-body h1,.module-body h2,.module-body h3,.module-body h4 {
+  line-height:1.25
+}
+.module-body h1 {
+  font-size:21px
+}
+.module-body h2 {
+  font-size:18px
+}
+.module-body h3 {
+  font-size:15px
+}
+.module-body h4 {
+  font-size:12px
+}
+.module-body p,.module-body li {
+  line-height:1.55
+}
+.module-body strong,.module-body b,.rule-description strong,.bestiary-description strong,.spell-card-text strong {
+  font-weight:800;
+  color:#fff
+}
+.rule-name {
+  font-size:14px
+}
+.rule-card summary {
+  padding:11px 13px
+}
+.rule-details {
+  font-size:11px
+}
+.spell-entry summary b {
+  font-size:16px
+}
+.bestiary-entry summary b {
+  font-size:15px
+}
+.character-summary-card .summary-card-main {
+  grid-template-columns:1.05fr .95fr 1.2fr
+}
+.character-summary-card .summary-card-bottom {
+  grid-template-columns:1fr 1fr;
+  gap:7px
+}
+.character-summary-card .summary-abilities>span {
+  padding:2px 4px
+}
+.character-summary-card .summary-attacks>div,.character-summary-card .summary-card-bottom section>div>div {
+  padding:2px 3px
+}
+.character-summary-card .summary-card-bottom h4 {
+  margin-bottom:4px
+}
+.character-summary-card .summary-skills {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 5px
+}
+.character-summary-card .summary-skills>span {
+  font-size:8px;
+  min-width:0
+}
+.character-summary-card .summary-card-bottom section:nth-child(2)>div {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 6px
+}
+.object-resize-handle {
+  position:absolute;
+  width:17px;
+  height:17px;
+  padding:0;
+  border:2px solid #fff;
+  border-radius:50%;
+  background:#8b6bc1;
+  box-shadow:0 1px 6px #000b;
+  z-index:100;
+  touch-action:none
+}
+.object-resize-handle.scale-top-left {
+  left:-9px;
+  top:-9px;
+  cursor:nwse-resize
+}
+.object-resize-handle.scale-bottom-right {
+  right:-9px;
+  bottom:-9px;
+  cursor:nwse-resize
+}
+.object-resize-handle:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border:0;
+  border-radius:0;
+  color:#fff;
+  font:700 13px/13px Arial,sans-serif;
+  text-align:center
+}
+[data-object].scale-mode-active {
+  outline:2px solid #b99aff!important;
+  outline-offset:3px
+}
+.object-resize-handle.scale-top-left:after {
+  content:"↖"
+}
+.object-resize-handle.scale-bottom-right:after {
+  content:"↘"
+}
+.object-selected {
+  outline:2px solid #b99aff!important;
+  outline-offset:3px
+}
+.grid-config-menu {
+  min-width:230px;
+  gap:10px!important
+}
+.grid-config-menu label {
+  font-size:10px
+}
+.grid-config-menu input[type=range] {
+  width:112px;
+  accent-color:#a78bfa
+}
+.grid-config-menu input[type=color] {
+  width:46px;
+  height:26px;
+  border:1px solid #655879;
+  border-radius:4px;
+  overflow:hidden
+}
+.grid-config-menu output {
+  min-width:27px;
+  text-align:right;
+  color:#d7c9ef;
+  font-variant-numeric:tabular-nums
+}
+@media(max-width:650px) {
+  .module-body h1 {
+    font-size:19px
+  }
+  .module-body h2 {
+    font-size:16px
+  }
+  .module-body h3 {
+    font-size:14px
+  }
+  .character-summary-card .summary-card-main {
+    grid-template-columns:1fr 1fr
+  }
+  .character-summary-card .summary-attacks {
+    grid-column:1/-1
+  }
+}
 /* Las fichas del workspace crecen con su contenido y no generan scroll interno. */
-#sceneElements .scene-statblock,
-#sceneElements .scene-spell-card,
-#sceneElements .scene-rule-card {
+#sceneElements .scene-statblock, #sceneElements .scene-spell-card, #sceneElements .scene-rule-card {
   max-height: none !important;
   overflow: visible !important;
 }
 #sceneElements .scene-statblock header {
   position: static;
+}
+/* Jerarquía tipográfica y lectura de contenidos de las herramientas. */
+/* Texto de consulta en las herramientas: legible sin convertirlo todo en titulares. */
+#moduleBody {
+  color:var(--dm-text-secondary);
+  font-size:13px;
+  line-height:1.55;
+}
+#moduleBody p,#moduleBody li {
+  font-size:inherit;
+  line-height:1.6;
+}
+#moduleBody h1 {
+  font-size:23px!important;
+  line-height:1.2!important
+}
+#moduleBody h2 {
+  font-size:19px!important;
+  line-height:1.25!important
+}
+#moduleBody h3 {
+  font-size:16px!important;
+  line-height:1.3!important
+}
+#moduleBody h4 {
+  font-size:13px!important;
+  line-height:1.35!important
+}
+#moduleBody strong,#moduleBody b {
+  font-weight:800
+}
+#moduleBody .bestiary-description {
+  font-size:12px;
+  line-height:1.62
+}
+#moduleBody .bestiary-description pre {
+  font:12px/1.58 Georgia,serif;
+  padding:13px 14px;
+}
+#moduleBody .spell-card-text {
+  font-size:12px;
+  line-height:1.65
+}
+#moduleBody .spell-card-stats small {
+  font-size:9px
+}
+#moduleBody .spell-card-stats b {
+  font-size:11px;
+  line-height:1.35
+}
+#moduleBody .rule-description p {
+  font-size:12px;
+  line-height:1.65;
+  padding:10px 12px
+}
+#moduleBody .rule-details {
+  font-size:12px;
+  line-height:1.6
+}
+#moduleBody .rule-name {
+  font-size:14px
+}
+#moduleBody .rule-page {
+  font-size:10px
+}
+/* Tarjetas de escena y statblocks: formato editorial de reglas, conjuros y bestiario. */
+/* Escena: documentos más legibles y con una jerarquía editorial consistente. */
+#sceneElements .scene-rule-card {
+  width:360px;
+  max-width:min(360px,88vw);
+  max-height:none;
+  overflow:visible;
+  border-width:1px;
+  border-color:#b49a6a;
+  box-shadow:0 8px 22px #000a;
+}
+#sceneElements .scene-rule-card header {
+  padding:11px 13px 9px;
+  border-bottom:2px solid #b08a4e;
+}
+#sceneElements .scene-rule-card header b {
+  font-size:18px;
+  line-height:1.2
+}
+#sceneElements .scene-rule-card header small {
+  font-size:10px;
+  line-height:1.4;
+  letter-spacing:.07em
+}
+#sceneElements .scene-rule-card>div {
+  padding:13px 15px;
+  font-size:13px;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+#sceneElements .scene-rule-card>div p {
+  margin:0 0 11px
+}
+#sceneElements .scene-rule-card>div p:last-child {
+  margin-bottom:0
+}
+#sceneElements .scene-rule-card footer {
+  padding:6px 12px;
+  font-size:9px;
+  line-height:1.45
+}
+#sceneElements .scene-statblock {
+  width:360px;
+  max-width:min(360px,88vw);
+  max-height:none;
+  overflow:visible;
+  border:1px solid #b08a55;
+  box-shadow:0 8px 22px #000a;
+}
+#sceneElements .scene-statblock header {
+  align-items:flex-start;
+  padding:10px 12px 8px;
+  border-bottom:2px solid #b08a55;
+}
+#sceneElements .scene-statblock pre {
+  padding:11px 13px;
+  font:11px/1.52 Georgia,serif;
+  overflow-wrap:anywhere;
+  tab-size:2;
+}
+#sceneElements .scene-spell-card {
+  width:320px;
+  max-width:min(320px,88vw);
+  max-height:none;
+  overflow:visible;
+  border:1px solid #b08a4e;
+  box-shadow:0 8px 22px #000a;
+}
+#sceneElements .scene-spell-card header {
+  padding:11px 13px 8px
+}
+#sceneElements .scene-spell-card header b {
+  font-size:18px;
+  line-height:1.2
+}
+#sceneElements .scene-spell-card header span {
+  font-size:10px;
+  line-height:1.35;
+  letter-spacing:.08em
+}
+#sceneElements .spell-card-tags {
+  gap:5px;
+  padding:7px 10px;
+  flex-wrap:wrap
+}
+#sceneElements .spell-card-tags i {
+  font-size:10px;
+  line-height:1.3;
+  padding:4px 6px
+}
+#sceneElements .spell-card-meta {
+  gap:8px;
+  padding:9px 11px
+}
+#sceneElements .spell-card-meta span {
+  font-size:11px;
+  line-height:1.4
+}
+#sceneElements .spell-card-meta b {
+  font-size:9px;
+  line-height:1.3;
+  letter-spacing:.04em;
+  margin-bottom:2px
+}
+#sceneElements .scene-spell-card>p {
+  padding:13px 14px;
+  font:12px/1.62 Georgia,serif;
+  overflow-wrap:anywhere;
+}
+#sceneElements .scene-spell-card footer {
+  padding:8px 11px;
+  font-size:9px;
+  line-height:1.45
+}
+/* Segunda pasada: aplicar el formato a la estructura real de los statblocks. */
+#sceneElements .scene-statblock header b {
+  font-size:18px;
+  line-height:1.18
+}
+#sceneElements .scene-statblock header small {
+  font-size:11px;
+  line-height:1.4
+}
+#sceneElements .scene-statblock .monster-statblock {
+  gap:6px;
+  padding:12px 14px;
+  font:12.5px/1.58 Georgia,serif;
+}
+#sceneElements .scene-statblock .monster-statblock-profile {
+  padding-bottom:8px;
+  font-size:13px;
+  line-height:1.4;
+  color:#70404a;
+  font-weight:700;
+  border-bottom:1px solid #c6a7a0;
+}
+#sceneElements .scene-statblock .monster-statblock-line {
+  padding:5px 8px;
+  font-size:12px;
+  line-height:1.5;
+  border-left:2px solid #c6a36b;
+  background:rgba(191,164,119,.13);
+}
+#sceneElements .scene-statblock .monster-statblock-section {
+  margin:10px 0 3px;
+  padding:7px 8px;
+  font-size:11px;
+  line-height:1.35;
+  color:#7b3944;
+  font-weight:800;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  border-bottom:1px solid #c7a77a;
+}
+#sceneElements .scene-statblock .monster-statblock-action, #sceneElements .scene-statblock .monster-statblock-text {
+  padding:3px 4px;
+  font-size:12px;
+  line-height:1.58;
+}
+#sceneElements .scene-statblock .monster-statblock-action strong {
+  font-weight:800;
+  color:#603d32
+}
+#module .bestiary-description .monster-statblock {
+  gap:6px;
+  padding:12px 14px;
+  font:12px/1.58 Georgia,serif;
+}
+#module .bestiary-description .monster-statblock-profile {
+  font-size:13px;
+  color:#70404a;
+  font-weight:700;
+  border-bottom:1px solid #c6a7a0
+}
+#module .bestiary-description .monster-statblock-line {
+  font-size:12px;
+  line-height:1.5
+}
+#module .bestiary-description .monster-statblock-section {
+  font-size:11px;
+  line-height:1.35;
+  color:#7b3944;
+  font-weight:800;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  border-bottom:1px solid #c7a77a
+}
+#module .bestiary-description .monster-statblock-action, #module .bestiary-description .monster-statblock-text {
+  font-size:12px;
+  line-height:1.58
+}
+#module .spell-description {
+  font-size:13px;
+  line-height:1.65
+}
+#module .spell-description p {
+  font-size:13px;
+  line-height:1.65
+}
+#module .rule-description p {
+  font-size:13px;
+  line-height:1.65;
+  padding:11px 13px
+}
+#module .rule-name {
+  font-size:15px
+}
+#module .rule-category,#module .rule-page {
+  font-size:10px
+}
+
+/* Presentación de tarjetas de la herramienta de referencia del DM. */
+/* Distribuye el espacio vertical libre entre las tarjetas de cada columna. */
+#dmReferenceScreen .dm-column > .dm-card {
+  flex:1 1 auto;
 }

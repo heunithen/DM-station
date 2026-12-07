@@ -1,0 +1,398 @@
+
+.canvas-note.note-green {
+  background:#dff0c9;
+  border-color:#a9c38a;
+  color:#3d542c
+}
+.music-folder-head,.music-list-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px
+}
+.music-folder-head {
+  padding:9px;
+  background:#302b40;
+  border:1px solid #4b4260;
+  border-radius:7px
+}
+.music-player {
+  padding:12px;
+  background:linear-gradient(145deg,#30283f,#201f2c);
+  border:1px solid #514467;
+  border-radius:9px
+}
+.music-now {
+  display:flex;
+  align-items:center;
+  gap:10px
+}
+.music-disc {
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle,#9d7ad4 0 18%,#342747 20% 100%);
+  border:2px solid #8e70b8;
+  flex:none
+}
+.music-now>div,.music-now b,.music-now small {
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.music-now b {
+  font-size:12px
+}
+.music-now small {
+  font-size:9px;
+  color:#aaa2ba;
+  margin-top:4px
+}
+.music-progress {
+  display:grid;
+  grid-template-columns:34px 1fr 34px;
+  align-items:center;
+  gap:6px;
+  margin:12px 0 8px;
+  color:#a9a1b9;
+  font-size:9px
+}
+.music-progress input,.music-volume input {
+  width:100%;
+  accent-color:#a78bfa
+}
+.music-controls {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex-wrap:wrap
+}
+.music-controls .music-play {
+  width:42px;
+  height:36px
+}
+.music-volume {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:#aaa2ba;
+  font-size:9px
+}
+.music-volume input {
+  width:74px
+}
+.music-list-head {
+  font-size:11px
+}
+.music-list-head span {
+  font-size:9px;
+  color:var(--muted)
+}
+.music-track-list {
+  display:grid;
+  gap:4px;
+  max-height:36vh;
+  overflow:auto
+}
+.music-track {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:7px;
+  background:#2a2937;
+  border:1px solid #414052;
+  border-radius:6px;
+  min-width:0
+}
+.music-track.playing {
+  border-color:#a78bfa;
+  background:#382e4c
+}
+.music-track-play {
+  width:27px;
+  height:27px;
+  flex:none;
+  border:1px solid #655184;
+  border-radius:50%;
+  background:#3b3150;
+  color:#e7d9ff
+}
+.music-track-copy {
+  min-width:0;
+  flex:1
+}
+.music-track-copy b,.music-track-copy small {
+  display:block;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis
+}
+.music-track-copy b {
+  font-size:10px
+}
+.music-track-copy small {
+  font-size:8px;
+  color:#9994a9;
+  margin-top:3px
+}
+.music-track .module-btn {
+  padding:5px 6px;
+  font-size:9px
+}
+.music-empty {
+  padding:12px;
+  border:1px dashed #514b61;
+  border-radius:6px;
+  text-align:center
+}
+.rules-tool {
+  display:grid;
+  gap:9px
+}
+.rules-tool>p {
+  font-size:10px;
+  line-height:1.5;
+  color:var(--muted)
+}
+.rules-toolbar {
+  position:sticky;
+  top:0;
+  z-index:4;
+  display:grid;
+  grid-template-columns:minmax(150px,1fr) minmax(130px,.55fr) auto;
+  gap:8px;
+  align-items:end;
+  padding:8px 0;
+  background:#191923;
+  border-bottom:1px solid #494357
+}
+.rules-toolbar>label {
+  display:grid;
+  gap:4px;
+  font-size:9px;
+  color:#b8b1c8
+}
+.rules-toolbar-actions {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+  font-size:9px;
+  color:var(--muted)
+}
+.rules-navigation {
+  position:sticky;
+  top:65px;
+  z-index:3;
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  padding:7px 0;
+  background:#191923;
+  font-size:10px
+}
+.rules-navigation a {
+  color:#b69be9;
+  font-weight:800;
+  text-decoration:none
+}
+.rules-group {
+  margin:8px 0
+}
+.rules-letter {
+  margin:12px 0 4px;
+  padding:4px 7px;
+  border-bottom:1px solid #514467;
+  color:#c3a9f4;
+  font-size:13px
+}
+.rule-card {
+  border-bottom:1px solid #393646;
+  background:transparent
+}
+.rule-card:hover {
+  background:#ffffff08
+}
+.rule-card[open] {
+  background:#9a7bd012
+}
+.rule-card summary {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:39px;
+  padding:7px 8px;
+  cursor:pointer;
+  list-style:none
+}
+.rule-card summary::-webkit-details-marker {
+  display:none
+}
+.rule-name {
+  flex:1;
+  min-width:0;
+  font-size:11px;
+  font-weight:800
+}
+.rule-name mark {
+  background:#f2d36c;
+  color:#1b2022;
+  border-radius:2px
+}
+.rule-category {
+  flex:0 0 auto;
+  padding:3px 7px;
+  border:1px solid currentColor;
+  border-radius:20px;
+  font-size:8px;
+  font-weight:800
+}
+.category-general {
+  color:#8fc5ff
+}
+.category-estado {
+  color:#ff9a9a
+}
+.category-accion {
+  color:#f2c66d
+}
+.category-peligro {
+  color:#ff806e
+}
+.category-area-de-efecto {
+  color:#c2a0ff
+}
+.category-actitud {
+  color:#85d6b0
+}
+.category-abreviatura {
+  color:#b9c2cc
+}
+.rule-page {
+  flex:0 0 auto;
+  color:var(--muted);
+  font-size:9px;
+  white-space:nowrap
+}
+.rule-details {
+  margin:0 8px 8px 14px;
+  padding:9px 11px 10px;
+  border-left:2px solid #9675c8;
+  background:#00000020
+}
+.rule-description {
+  max-width:78ch;
+  font-size:12px;
+  line-height:1.65;
+  color:#d6d0e2
+}
+.rule-description p {
+  margin:0 0 10px
+}
+.rule-description p:last-child {
+  margin-bottom:0
+}
+.rule-table-title {
+  margin-top:10px!important;
+  color:#f0e9fa
+}
+.rule-table-scroll {
+  max-width:100%;
+  overflow-x:auto;
+  margin:8px 0 12px
+}
+.rule-inline-table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:11px;
+  line-height:1.45
+}
+.rule-inline-table th,.rule-inline-table td {
+  padding:6px 8px;
+  border:1px solid #514a60;
+  text-align:left;
+  vertical-align:top
+}
+.rule-inline-table th {
+  background:#343044;
+  color:#f0e9fa;
+  font-weight:700
+}
+.rule-inline-table tbody tr:nth-child(even) {
+  background:#ffffff08
+}
+.rule-related {
+  max-width:75ch;
+  margin-top:10px;
+  padding-top:7px;
+  border-top:1px solid #464052;
+  font-size:10px;
+  color:var(--muted)
+}
+.rule-related button {
+  padding:0;
+  border:0;
+  background:none;
+  color:#b69be9;
+  text-decoration:underline;
+  cursor:pointer
+}
+.rule-source {
+  display:block;
+  margin-top:9px;
+  color:var(--muted);
+  font-size:8px
+}
+.rule-abbreviation {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 8px;
+  border-bottom:1px solid #393646;
+  font-size:10px
+}
+.rule-abbreviation>strong {
+  font-weight:900
+}
+.rule-abbreviation-meaning {
+  flex:1;
+  color:#d6d0e2
+}
+.rules-empty {
+  padding:18px;
+  text-align:center;
+  color:var(--muted)
+}
+@media(max-width:650px) {
+  .rules-toolbar {
+    grid-template-columns:1fr 1fr
+  }
+  .rules-toolbar>label:first-child {
+    grid-column:1/-1
+  }
+  .rules-toolbar-actions {
+    justify-content:space-between;
+    grid-column:1/-1
+  }
+  .rules-navigation {
+    top:105px
+  }
+  .rule-card summary {
+    gap:6px
+  }
+  .rule-category {
+    padding:2px 5px
+  }
+  .rule-abbreviation {
+    flex-wrap:wrap
+  }
+  .rule-abbreviation-meaning {
+    flex-basis:100%;
+    order:3
+  }
+}
