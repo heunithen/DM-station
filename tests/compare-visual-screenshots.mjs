@@ -30,5 +30,5 @@ if (differences.length) {
 
 process.stdout.write(
   'Comparación visual correcta: ' + baseFiles.length +
-  ' capturas idénticas byte por byte (por tanto, píxel por píxel).\\n'
+  ' capturas idénticas byte por byte (por tanto, píxel por píxel).\n'
 );
