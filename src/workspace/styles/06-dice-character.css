@@ -648,3 +648,49 @@
   margin-top:7px;
   margin-bottom:4px
 }
+
+/* Iconos y botones del dock de dados rápidos. */
+/* Usar el icono de assets directamente en el botón flotante; no sustituirlo por un dado 3D. */
+#quickDiceDock .quick-die-roll {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  min-width:40px;
+  min-height:40px;
+  padding:3px;
+  gap:0;
+  border-radius:50%;
+  font-size:0;
+  line-height:0;
+  overflow:hidden
+}
+#quickDiceDock .quick-die-roll>.quick-die-roll-icon {
+  display:block;
+  visibility:visible;
+  opacity:1;
+  width:32px;
+  height:32px;
+  min-width:32px;
+  min-height:32px;
+  max-width:none;
+  max-height:none;
+  flex:0 0 32px;
+  object-fit:contain
+}
+@media(max-width:650px) {
+  #quickDiceDock .quick-die-roll {
+    width:38px;
+    height:38px;
+    min-width:38px;
+    min-height:38px
+  }
+  #quickDiceDock .quick-die-roll>.quick-die-roll-icon {
+    width:30px;
+    height:30px;
+    min-width:30px;
+    min-height:30px;
+    flex-basis:30px
+  }
+}
