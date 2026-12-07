@@ -2,16 +2,16 @@
 
 Seguimiento derivado de `AUDITORIA_TECNICA.txt`. La auditoría conserva la evidencia completa; este archivo resume el estado de cada hallazgo.
 
-Última actualización: 2026-12-04
-Rama: `main`
-Commit base al actualizar: `e0abd2638d16d233b78b25a31c3114169644fa67`
+Última actualización: 2026-12-07
+Rama: `fix/high-priority-css-architecture`
+Commit de trabajo: `905c7f6876703215d3ac9f9627465209d428c5bb`
 
 ## Resumen
 
 - Hallazgos registrados: 60
 - Resueltos sin cambio adicional necesario: 8
-- Corregidos, pendientes de verificación: 52
-- En progreso: 0
+- Corregidos, pendientes de verificación: 51
+- En progreso: 1
 - Pendientes de resolución: 0
 
 ## RESUELTOS
@@ -33,7 +33,6 @@ Las correcciones están implementadas y registradas. Se mantienen aquí hasta co
 - A-002 | ALTA | Persistencia duplicada del workspace en localStorage: CORREGIDO — PENDIENTE DE VERIFICACIÓN. El guardado ya no vuelve a escribir el workspace activo en dmstation-workspace-v4; la colección completa se respalda en dmstation-campaigns-backup-v1 y, tras un guardado correcto, se elimina la copia heredada. La clave antigua se conserva solo como ruta de migración/recuperación. Se añadió prueba estática. Pendiente medir cuota y comprobar migración de instalaciones antiguas. Commits: 7fdb90f, c8a3881, f4ca75f, 9b3bb73.
 - A-003 | MEDIA | Biblioteca de personajes recupera todos los registros antes de filtrar por campaña: CORREGIDO — PENDIENTE DE VERIFICACIÓN. La base pasó a versión 3 e incorpora campaignKey: los registros antiguos sin campaña se migran a un sentinel indexable; list() consulta campaña y no asignados mediante el índice, incluso cuando includeUnassigned está activo. removeByCampaign también elimina por índice. Se añadió prueba de dos consultas indexadas y migración. Pendiente Actions y medir biblioteca grande. Commits: 5ad16fa, e8953cd, 0d095bb, 1f83760.
 - A-004 | MEDIA | Riesgo de renderizado obsoleto en la biblioteca del creador: CORREGIDO — PENDIENTE DE VERIFICACIÓN. renderLibrary asigna un requestId incremental y captura campaignId antes de leer; tanto el resultado como el catch verifican que sigan siendo la solicitud y campaña actuales antes de modificar el DOM. Se añadió prueba de concurrencia para respuestas antiguas y cambio de campaña. Pendiente reproducir con latencias reales en navegador. Commits: 0701be8, 307fed6, b778d39.
-- A-005 | ALTA | Capas de estilo acumuladas y uso intensivo de !important: EN PROGRESO — REFACTORIZACIÓN ESTRUCTURAL ABIERTA. Ocho grupos ya están asignados a hojas propietarias: árbol de escenas, pestañas/Propiedades, tarjetas de campaña, barra de edición, presentación de tokens, tipografía de herramientas, detalles de minificha y tarjetas/statblocks de escena. En esta fase se trasladaron 1.124 caracteres de tipografía a 05-content-formatting.css, 4.409 caracteres de minificha a 06-dice-character.css y 4.559 caracteres de tarjetas/statblocks a 05-content-formatting.css; se añadieron pruebas de propiedad y se actualizaron pruebas editoriales existentes. 07-final-overrides.css queda en 5.320 caracteres, aproximadamente 66% menos que al inicio de esta fase; 12-editorial-polish.css queda en 4.666 caracteres, aproximadamente 68% menos. Se mantienen 132 declaraciones !important en total (01: 11; 02: 37; 03: 10; 04: 1; 05: 14; 06: 6; 07: 21; 08: 23; 09: 3; 10: 1; 11: 1; 12: 4); no se eliminan a ciegas. Los estilos trasladados no presentan selectores idénticos en las hojas intermedias según el análisis estático, pero la cascada requiere validación de navegador. Pendiente CI del último lote, revisión visual manual, lector de pantalla y tamaños de pantalla. Commits de esta etapa: f78016b, 7c29ecf, 5a69c19, 6a6756a, 4711493, 8d8c0f9, 40beadd, 771aa9c, 5aa649e, b4c5d18, 8016c15, 316ce27, 72132d7, aff11be, f533aed.
 - A-007 | MEDIA | Apertura de base de datos de música sin gestión explícita de bloqueo/cambio de versión: CORREGIDO — PENDIENTE DE VERIFICACIÓN. musicDB ahora reutiliza la promesa de apertura, limpia el estado ante onblocked/onerror para permitir reintento y cierra la conexión ante onversionchange. Falta prueba con dos pestañas y cambio de versión. Commit: 0cbafc4.
 - A-008 | BAJA | Bloques finally vacíos en la capa de almacenamiento de personajes: CORREGIDO. Se eliminaron los cinco bloques finally vacíos de list/get/save/remove/removeByCampaign; no había ninguna operación de limpieza asociada. La prueba comprueba que no queden finally vacíos ni try sin catch/finally. Commits: e19bbd7, ec42169; prueba: 6386454.
 - A-010 | BAJA | La prueba editorial valida fragmentos de CSS/HTML, no el resultado visual: CORREGIDO — PENDIENTE DE VERIFICACIÓN. Se añadió tests/browser-layout.browser.mjs con Chromium/Playwright para comprobar overflow y dimensiones del workspace y panel lateral, jerarquía/overflow de statblock, carta de conjuro y minificha, además del creador en escritorio y móvil. CI instala Playwright/Chromium y ejecuta npm run test:browser. Las pruebas estructurales existentes se conservan. Pendiente confirmar ejecución y realizar revisión manual de accesibilidad, lector de pantalla y flujos E2E/offline. Commits: 7475f9c, 84d530c, 45d1afe, 2d631ad.
@@ -84,7 +83,7 @@ Las correcciones están implementadas y registradas. Se mantienen aquí hasta co
 
 ## EN PROGRESO
 
-- A-005 | ALTA | Refactorización estructural de CSS. La limpieza anterior redujo duplicados, pero no eliminó la dependencia de 12 hojas cargadas en cascada ni los overrides distribuidos. Esta fase debe consolidar reglas por componente/área, retirar la función de `07-final-overrides.css` como cajón de sastre, integrar `12-editorial-polish.css` en los módulos propietarios y reducir `!important` solo cuando la cascada resultante esté verificada. No declarar resuelto hasta superar pruebas automatizadas y revisión visual de módulos, estados y breakpoints. Rama de trabajo: `fix/high-priority-css-architecture`. Estado inicial: auditoría y priorización; cambios funcionales CSS aún no aplicados.
+- A-005 | ALTA | Arquitectura CSS: EN PROGRESO. Ocho grupos de responsabilidad fueron extraídos de las hojas genéricas. La antigua 01-base.css se dividió en seis segmentos consecutivos cuya concatenación reproduce exactamente el original; los 17 estilos se cargan en orden explícito y las cinco nuevas hojas están incluidas en el precache y en las verificaciones de Pages. Se formatearon las hojas para lectura y se añadió README de responsabilidades. Se incorporó captura comparativa de seis vistas de la versión base y la rama. CI del commit 905c7f6: 200 tests, validaciones de workspace/catálogos/offline y capturas base/rama completadas correctamente. Permanecen pendientes revisión humana de capturas, accesibilidad manual y comprobaciones Kubuntu/Windows. No integrar PR 66 ni modificar main sin autorización.
 
 ## PENDIENTES DE RESOLUCIÓN
 
@@ -117,3 +116,6 @@ Las correcciones están implementadas y registradas. Se mantienen aquí hasta co
 - 2026-12-04: A-034, commit 1d2cd38: corregida la selección de la función en la prueba de contrato; la validación CI del commit terminó con success. La ficha real en workspace sigue pendiente.
 
 - 2026-12-07: validación CI de la refactorización CSS confirmada en el HEAD actual de la PR 66, commit 585353ccd9b4aa4a6d08848119da3732dd4ca4be (run 47853474142): SUCCESS. Pasaron los 194 tests, validaciones de workspace/catálogo/creador/recursos offline e instalación y ejecución de Chromium/Playwright. También terminó SUCCESS el run 47853417288 para f533aed737c37d4d2ec5da3da6f8ea46af3f2374. Se verificaron los tamaños actuales: 07-final-overrides.css 5.320 caracteres (desde 15.550) y 12-editorial-polish.css 4.666 (desde 14.772); ocho grupos de responsabilidad reorganizados. El total de !important permanece en 132. La inspección de los bloques residuales encontró overrides dependientes de la cascada; no se movieron sin evidencia visual para evitar regresiones. PR 66 abierta, main intacta. Pendiente revisión visual manual, accesibilidad y comparación entre Kubuntu/Windows.
+
+
+- 2026-12-07: A-005. Se dividió 01-base.css en seis hojas secuenciales sin cambiar una sola regla ni el orden de cascada; se verificó reconstrucción exacta (51.119 caracteres). Se añadieron las cinco rutas nuevas al precache y a la validación de Pages. Se normalizó el formato de las hojas y se documentó su propiedad. CI del commit 905c7f6 superó 200 tests y generó las capturas comparativas de seis vistas en base y rama. Pendiente revisión humana de los artefactos y pruebas manuales de accesibilidad/plataformas.
